@@ -5,7 +5,9 @@
  * an intent, the server decides.
  *
  *   wallet     balances; opens the account and applies the top-up when due
- *   quickSeat  sit at the heads-up table waiting for an opponent, or open one
+ *   quickSeat  sit at the fullest quick-play table with a free chair, or open one
+ *   createPrivate  open a private table (real chips) and get its join code
+ *   joinPrivate    sit at a private table by its code
  *   act        fold / check / call / bet / raise in the current hand
  *   tick       let time move on: an expired turn, the next deal, cash-outs
  *   leave      stand up (at once between hands, else when the hand settles)
@@ -18,7 +20,7 @@ import { HttpsError, onCall, type CallableRequest } from 'firebase-functions/v2/
 import { onSchedule } from 'firebase-functions/v2/scheduler'
 import type { Action, Intent } from './hand'
 import { escrowTotal, nextReset, validId } from './ledger'
-import { actAt, dueTables, leaveAt, quickSeat as seatAt, tickAt } from './tables'
+import { actAt, createPrivate as startPrivate, dueTables, joinPrivate as joinByCode, leaveAt, quickSeat as seatAt, tickAt } from './tables'
 import { perform } from './wallet'
 
 // A hard ceiling on instances: a bug or an attack cannot run up the bill
@@ -57,6 +59,17 @@ export const wallet = onCall(async (req) => {
 export const quickSeat = onCall(async (req) => {
   const uid = who(req)
   return seatAt(db, uid, id(req.data?.requestId, 'requestId'))
+})
+
+export const createPrivate = onCall(async (req) => {
+  const uid = who(req)
+  return startPrivate(db, uid, id(req.data?.requestId, 'requestId'))
+})
+
+export const joinPrivate = onCall(async (req) => {
+  const uid = who(req)
+  if (typeof req.data?.code !== 'string' || req.data.code.length > 12) throw new HttpsError('invalid-argument', 'code')
+  return joinByCode(db, uid, req.data.code, id(req.data?.requestId, 'requestId'))
 })
 
 export const act = onCall(async (req) => {

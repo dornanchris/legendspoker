@@ -27,6 +27,8 @@ export type Net = {
   uid: string
   wallet(): Promise<WalletView>
   quickSeat(): Promise<Reply>
+  createPrivate(): Promise<Reply>
+  joinPrivate(code: string): Promise<Reply>
   act(tableId: string, intent: Omit<Intent, 'requestId'>): Promise<Reply>
   tick(tableId: string): Promise<Reply>
   leave(tableId: string): Promise<Reply>
@@ -73,6 +75,8 @@ async function open(): Promise<Net> {
     uid,
     wallet: () => call<WalletView>('wallet')({}),
     quickSeat: () => call<Reply>('quickSeat')({ requestId: requestId() }),
+    createPrivate: () => call<Reply>('createPrivate')({ requestId: requestId() }),
+    joinPrivate: (code) => call<Reply>('joinPrivate')({ code, requestId: requestId() }),
     act: (tableId, intent) => call<Reply>('act')({ tableId, ...intent, requestId: requestId() }),
     tick: (tableId) => call<Reply>('tick')({ tableId }),
     leave: (tableId) => call<Reply>('leave')({ tableId, requestId: requestId() }),

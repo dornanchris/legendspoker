@@ -124,6 +124,40 @@ same seat, quick play (one shared pool at the 2,000 stake; the 50K table off),
 private tables by code, cosmetic-only avatar loops (rule 3). *Test:* a mixed
 Steam/iOS/Android table of five plays a session.
 
+*Status (25 November 2026): quick play for two to five is built.* Server:
+tables of five chairs, a hand dealt as soon as two are seated, newcomers
+seated (and bought in) mid-hand and dealt in from the next hand, one shared
+pool that seats each player at the FULLEST table with a free chair (a new
+table only when none has room; racing seatings serialize on the lobby
+document), a table plays on as players come and go and closes only when
+one is left, who is cashed out. `check:emu` (85 checks) runs a race to
+open the first table, a mid-hand join, two joins at once filling the
+table, a five-handed hand, a disconnect during an all-in at five, a player
+timed out twice and taken off while four play on, the pool choosing four
+over one, and leaving one by one until the table breaks up. Client: two
+to five seats round the table from the player, a guest name for each
+(`web/online/names.ts`, two plain words from the player's id, until display
+names exist), "Next hand" for a player waiting to be dealt in, every winner
+of a multi-way pot named with their hand ("a flush, Ace high"), and a table
+that breaks up sends its last player straight to another table. Played
+through by three players in the browser pane: waiting alone, a second
+player dealing hand 1, a third joining mid-hand, hand 2 dealt to all three
+with the button moved, a three-way showdown, leaving mid-hand, and the
+table breaking up with its last player re-seated at a new table.
+*Private tables are built (25 November 2026), on real wallet chips (the
+owner, decision 2).* "Start a private table" seats the player (the same
+2,000 buy-in) and gives a six-character code (no 0/O or 1/I/L) to share;
+"Have a code?" seats a friend, in any case. Same five chairs and rules as
+quick play; never in the quick-play pool; a private table waits with one
+player and closes only when empty, which retires its code (`codes/{code}`,
+server only). Tables carry `kind: 'private'`, so fraud review (Phase F) can
+look at private tables first. `check:emu` (101 checks) covers the code,
+the pool, wrong and impossible codes, a friend leaving, the last leaving
+and the code retired; played through in the browser pane too.
+**Left in D:** a figure for each player (the Stranger in each player's
+colour, acting out their public actions, cosmetic loops only, rule 3); the
+mixed Steam/iOS/Android test of five (the real project).
+
 **E. Store and entitlements.** Versioned catalog, stable IDs. A Fortune
 purchase is one transaction: debit, entitlement, burn record; all five owned
 fires one alert. Steam ownership grants Card Shark and Leprechaun, selectable
@@ -167,8 +201,12 @@ extra chip sinks.
 
 1. Reset times: 00:00 and 12:00 UTC proposed; what happens exactly on the
    boundary.
-2. Private tables: free-play chips that never touch the wallet (proposed:
-   closes the chip-dumping route).
+2. ~~Private tables' chips~~ SETTLED (the owner): real wallet chips, the
+   same buy-in as quick play. The cost: two accounts at a private table can
+   pass chips on purpose (chip dumping), which free-play chips would have
+   ruled out. Covered by the fraud spec's signals (one-way transfers between
+   the same accounts, repeated co-seating), reviewed in Phase F with
+   private tables first.
 3. Bots in public seats: none at launch (two-human minimum) unless the
    population needs them; if ever, labelled legends with no tells and a
    house bankroll.

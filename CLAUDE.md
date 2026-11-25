@@ -136,10 +136,11 @@ web/
   online/         online play's client: config.ts (the emulators until the
                   real project exists; ?player=2 is a second account in one
                   browser, ?emu=HOST), net.ts (anonymous sign-in, the calls,
-                  live reads of the table and your own cards)
-  screens/online.ts  #/online: the lobby and the heads-up table. Draws what the
-                  server writes, sends intents, ticks when dueAt passes; never
-                  works out a hand itself (ONLINE-PLAN.md)
+                  live reads of the table and your own cards), names.ts (a
+                  guest name per player from their id, until display names)
+  screens/online.ts  #/online: the lobby and a quick-play table of two to five.
+                  Draws what the server writes, sends intents, ticks when
+                  dueAt passes; never works out a hand itself (ONLINE-PLAN.md)
   screens/        title, invitation, map+intro, open (the open table's
                   chairs), table, results, ledger, settings+about, ending.
                   table.ts keeps the 3b presentation queue
@@ -175,9 +176,11 @@ server/           the online backend, its own npm package (cd server; npm instal
   src/hand.ts     one online hand, PURE: the record (setup + secure deck +
                   moves) rebuilds poker-ts on every request, as a save
                   resumes; intents checked, timeouts, view() / holeCards()
-  src/tables.ts   heads-up quick play: one transaction per request loads
-                  table + hand + accounts, applies hand.ts and ledger.ts
-                  (settle()), writes it all; tick moves time on
+  src/tables.ts   quick play, five chairs, a hand from two players, joins
+                  between hands, the fullest open table first; private tables
+                  by a six-character code (real chips): one transaction
+                  per request loads table + hand + accounts, applies hand.ts
+                  and ledger.ts (settle()), writes it all; tick moves time on
   src/index.ts    the Cloud Functions: wallet, quickSeat, act, tick, leave,
                   and a sweep every 5 minutes
   build.mjs       bundles src/ AND the patched poker-ts from the repo root into

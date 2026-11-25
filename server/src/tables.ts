@@ -1,5 +1,7 @@
 /**
- * Online tables. Phase C: heads-up quick play at the 2,000-chip stake.
+ * Online tables. Quick play at the 2,000-chip stake: up to five players a
+ * table, a hand dealt as soon as two are seated, newcomers dealt in from
+ * the next hand.
  *
  * Every request is ONE Firestore transaction with the same shape: load the
  * table, its current hand record and the seated players' accounts; apply
@@ -14,7 +16,8 @@
  *                               that is not public
  *   tables/{id}/private/{uid}   that player's own two cards
  *   hands_private/{handId}      the hand record with its deck: server only
- *   lobbies/{lobby}             the one table waiting for an opponent
+ *   lobbies/{lobby}             written by every seating, so racing seatings
+ *                               serialize (quickSeat)
  *   player_stats/{uid}          hands played, showdowns won, active seconds
  *                               (counted from launch: the Victory and Time
  *                               rewards credit them later)
@@ -30,6 +33,7 @@
  * through the hand's pot, and leaving moves escrow -> wallet, but only once
  * the hand they are in has settled.
  */
+import { randomInt } from 'node:crypto'
 import { FieldValue, type Firestore, type Transaction } from 'firebase-admin/firestore'
 import { type Account, type Entry, type Request, MIN_BUY_IN, settle, step, validId } from './ledger'
 import {
@@ -41,10 +45,12 @@ import { ACCOUNTS, LEDGER } from './wallet'
 export const TABLES = 'tables'
 export const HANDS = 'hands_private'
 export const LOBBIES = 'lobbies'
+/** Private tables' join codes: codes/{code} -> table. Server only. */
+export const CODES = 'codes'
 export const STATS = 'player_stats'
 
-/** Heads up first (Phase D: up to five). */
-export const SEATS = 2
+/** Chairs at a quick-play table. A hand needs two; the rest join between hands. */
+export const SEATS = 5
 /** 2,000 buys 100 big blinds. Blinds are an open decision (ONLINE-PLAN.md). */
 export const SMALL_BLIND = 10
 export const BIG_BLIND = 20
@@ -58,19 +64,27 @@ export type TableSeat = { uid: string; stack: number; leaving: boolean; timeouts
 
 export type TableDoc = {
   id: string
+  /** 'quick': the shared pool. 'private': friends join with `code`, never
+   *  matched with strangers; real wallet chips all the same (the owner). */
+  kind: 'quick' | 'private'
+  code: string | null
   size: number
   smallBlind: number
   bigBlind: number
   buyIn: number
   /** By chair; the same chairs as the hand record's. */
   seats: (TableSeat | null)[]
+  /** How many chairs are taken: quick play fills the fullest table first. */
+  seated: number
   button: number
   handNo: number
   handId: string | null
   settledHandId: string | null
   hand: PublicHand | null
+  /** In the quick-play pool: a quick table with a free chair. */
   open: boolean
-  /** Played out: everyone has been cashed out; clients look for a new table. */
+  /** Played out: everyone has been cashed out (a private table's code is
+   *  retired); clients look for a new table. */
   closed: boolean
   /** When something next needs a tick (a turn's end, the next deal). */
   dueAt: number | null
@@ -91,13 +105,15 @@ type Ctx = {
   entries: Entry[]
   privates: Map<string, PrivateCards | null>
   stats: Map<string, { hands: number; wins: number; seconds: number }>
+  /** The table closed in this request (a private table's code goes with it). */
+  closedNow: boolean
 }
 
-export function newTable(id: string, now: number): TableDoc {
+export function newTable(id: string, now: number, kind: TableDoc['kind'] = 'quick', code: string | null = null): TableDoc {
   return {
-    id, size: SEATS, smallBlind: SMALL_BLIND, bigBlind: BIG_BLIND, buyIn: MIN_BUY_IN,
-    seats: Array.from({ length: SEATS }, () => null), button: 0, handNo: 0,
-    handId: null, settledHandId: null, hand: null, open: true, closed: false,
+    id, kind, code, size: SEATS, smallBlind: SMALL_BLIND, bigBlind: BIG_BLIND, buyIn: MIN_BUY_IN,
+    seats: Array.from({ length: SEATS }, () => null), seated: 0, button: 0, handNo: 0,
+    handId: null, settledHandId: null, hand: null, open: kind === 'quick', closed: false,
     dueAt: null, nextHandAt: null, version: 0, createdAt: now,
   }
 }
@@ -112,17 +128,19 @@ async function load(tx: Transaction, db: Firestore, table: TableDoc, extra: stri
   for (const s of snaps) if (s.exists) accounts.set(s.id, s.data() as Account)
   return {
     now, table: structuredClone(table), rec: recSnap?.exists ? (recSnap.data() as HandRecord) : null, recChanged: false,
-    accounts, touched: new Set(), entries: [], privates: new Map(), stats: new Map(),
+    accounts, touched: new Set(), entries: [], privates: new Map(), stats: new Map(), closedNow: false,
   }
 }
 
 function save(tx: Transaction, db: Firestore, ctx: Ctx) {
   const t = ctx.table
   const seated = t.seats.filter(Boolean).length
-  t.open = !t.closed && seated < t.size && t.handNo === 0
+  t.seated = seated
+  t.open = t.kind !== 'private' && !t.closed && seated < t.size
   t.dueAt = dueAt(ctx)
   t.version++
   tx.set(db.collection(TABLES).doc(t.id), t)
+  if (ctx.closedNow && t.code) tx.delete(db.collection(CODES).doc(t.code))
   if (ctx.recChanged && ctx.rec) tx.set(db.collection(HANDS).doc(ctx.rec.handId), ctx.rec)
   for (const uid of ctx.touched) tx.set(db.collection(ACCOUNTS).doc(uid), ctx.accounts.get(uid)!)
   for (const e of ctx.entries) tx.create(db.collection(LEDGER).doc(e.id), e)
@@ -237,9 +255,10 @@ function settleHand(ctx: Ctx, v: PublicHand) {
   cleanup(ctx)
 }
 
-/** Between hands: cash out whoever left, timed out or busted. A table that
- *  has played and is down to one player closes, and they are cashed out
- *  too (their client looks for a new table). */
+/** Between hands: cash out whoever left, timed out or busted. A quick-play
+ *  table that has played and is down to one player closes, and they are
+ *  cashed out too (their client looks for a new table). A private table
+ *  waits for friends with its code, and closes only when it is empty. */
 function cleanup(ctx: Ctx) {
   const t = ctx.table
   if (live(ctx)) return
@@ -251,10 +270,13 @@ function cleanup(ctx: Ctx) {
     ctx.privates.set(s.uid, null)
   }
   t.seats.forEach((s, i) => { if (s && (s.leaving || s.stack === 0)) out(i, 'auto') })
-  if (t.handNo > 0 && t.seats.filter(Boolean).length < 2) {
+  const left = t.seats.filter(Boolean).length
+  const done = t.kind === 'private' ? left === 0 : t.handNo > 0 && left < 2
+  if (done && !t.closed) {
     t.seats.forEach((s, i) => { if (s) out(i, 'closed') })
     t.closed = true
     t.nextHandAt = null
+    ctx.closedNow = true
   }
 }
 
@@ -299,7 +321,7 @@ function leaveTable(ctx: Ctx, uid: string, requestId: string): string | undefine
 
 // ---- Transactions -----------------------------------------------------------------
 
-export type Reply = { tableId?: string; error?: string; reconnected?: boolean }
+export type Reply = { tableId?: string; error?: string; reconnected?: boolean; code?: string }
 
 async function onTable(db: Firestore, tableId: string, now: number, extra: string[], fn: (ctx: Ctx) => string | undefined | void): Promise<Reply> {
   if (!validId(tableId)) return { error: 'bad-request' }
@@ -314,29 +336,83 @@ async function onTable(db: Firestore, tableId: string, now: number, extra: strin
   })
 }
 
-/** Quick play: the table waiting for an opponent, or a new one. A player
- *  already seated somewhere is sent back there (reconnecting). */
+/**
+ * Quick play: the FULLEST table with a free chair, so players gather rather
+ * than spread out one to a table; a new table only when none has room. A
+ * player already seated somewhere is sent back there (reconnecting). Every
+ * seating reads and writes the lobby document: two players racing to open
+ * the first table collide there, and the one retried finds the other's.
+ */
 export async function quickSeat(db: Firestore, uid: string, requestId: string, now = Date.now()): Promise<Reply> {
   if (!validId(requestId)) return { error: 'bad-request' }
   const lobbyRef = db.collection(LOBBIES).doc(LOBBY)
   return db.runTransaction(async (tx) => {
-    const [lobby, acct] = await tx.getAll(lobbyRef, db.collection(ACCOUNTS).doc(uid))
+    const [, acct] = await tx.getAll(lobbyRef, db.collection(ACCOUNTS).doc(uid))
     const seatedAt = acct.exists ? Object.keys((acct.data() as Account).escrow)[0] : undefined
     if (seatedAt) return { tableId: seatedAt, reconnected: true }
-    const waitingId = lobby.exists ? (lobby.data()!.tableId as string | null) : null
-    let table: TableDoc | null = null
-    if (waitingId) {
-      const w = await tx.get(db.collection(TABLES).doc(waitingId))
-      const t = w.exists ? (w.data() as TableDoc) : null
-      if (t && t.open && t.seats.some((s) => !s)) table = t
-    }
-    const ctx = await load(tx, db, table ?? newTable(db.collection(TABLES).doc().id, now), [uid], now)
+    const open = await tx.get(db.collection(TABLES).where('open', '==', true).orderBy('seated', 'desc').limit(5))
+    const found = open.docs.map((d) => d.data() as TableDoc).find((t) => !t.closed && t.seats.some((s) => !s))
+    const ctx = await load(tx, db, found ?? newTable(db.collection(TABLES).doc().id, now), [uid], now)
     const error = sit(ctx, uid, requestId)
     if (error) return { error }
     startIfReady(ctx)
     save(tx, db, ctx)
-    tx.set(lobbyRef, { tableId: ctx.table.open ? ctx.table.id : null, updatedAt: now })
+    tx.set(lobbyRef, { lastTable: ctx.table.id, updatedAt: now })
     return { tableId: ctx.table.id }
+  })
+}
+
+/** No 0/O, 1/I/L: a code read aloud or off a phone comes out right. */
+const CODE_LETTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'
+const newCode = () => Array.from({ length: 6 }, () => CODE_LETTERS[randomInt(CODE_LETTERS.length)]).join('')
+export const validCode = (c: unknown): c is string => typeof c === 'string' && new RegExp(`^[${CODE_LETTERS}]{6}$`).test(c)
+
+/**
+ * A private table: the player sits down (real chips: the 2,000 buy-in from
+ * their wallet, as at quick play) and gets a six-character code for their
+ * friends. Never in the quick-play pool. A player already seated somewhere
+ * is sent back there instead.
+ */
+export async function createPrivate(db: Firestore, uid: string, requestId: string, now = Date.now()): Promise<Reply> {
+  if (!validId(requestId)) return { error: 'bad-request' }
+  return db.runTransaction(async (tx) => {
+    const acct = await tx.get(db.collection(ACCOUNTS).doc(uid))
+    const seatedAt = acct.exists ? Object.keys((acct.data() as Account).escrow)[0] : undefined
+    if (seatedAt) return { tableId: seatedAt, reconnected: true }
+    let code = ''
+    for (let tries = 0; tries < 8 && !code; tries++) {
+      const c = newCode()
+      if (!(await tx.get(db.collection(CODES).doc(c))).exists) code = c
+    }
+    if (!code) return { error: 'try-again' }
+    const ctx = await load(tx, db, newTable(db.collection(TABLES).doc().id, now, 'private', code), [uid], now)
+    const error = sit(ctx, uid, requestId)
+    if (error) return { error }
+    save(tx, db, ctx)
+    tx.create(db.collection(CODES).doc(code), { tableId: ctx.table.id, createdAt: now })
+    return { tableId: ctx.table.id, code }
+  })
+}
+
+/** Join a private table by its code (any case). Same buy-in and rules as
+ *  quick play: dealt in from the next hand. */
+export async function joinPrivate(db: Firestore, uid: string, code: string, requestId: string, now = Date.now()): Promise<Reply> {
+  const c = typeof code === 'string' ? code.trim().toUpperCase() : ''
+  if (!validId(requestId) || !validCode(c)) return { error: validId(requestId) ? 'no-table' : 'bad-request' }
+  return db.runTransaction(async (tx) => {
+    const [codeDoc, acct] = await tx.getAll(db.collection(CODES).doc(c), db.collection(ACCOUNTS).doc(uid))
+    const seatedAt = acct.exists ? Object.keys((acct.data() as Account).escrow)[0] : undefined
+    if (seatedAt) return { tableId: seatedAt, reconnected: true }
+    if (!codeDoc.exists) return { error: 'no-table' }
+    const snap = await tx.get(db.collection(TABLES).doc(codeDoc.data()!.tableId as string))
+    const t = snap.exists ? (snap.data() as TableDoc) : null
+    if (!t || t.closed) return { error: 'no-table' }
+    const ctx = await load(tx, db, t, [uid], now)
+    const error = sit(ctx, uid, requestId)
+    if (error) return { tableId: t.id, error }
+    startIfReady(ctx)
+    save(tx, db, ctx)
+    return { tableId: t.id, code: c }
   })
 }
 

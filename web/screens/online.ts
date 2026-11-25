@@ -1,25 +1,30 @@
 /**
- * Online play, Phase C: heads-up quick play against another person.
+ * Online play: quick play against other people, two to five at a table.
  *
  * Two parts. The LOBBY shows the player's chips and when the next top-up
- * comes, and finds a table. The TABLE draws what the server writes to
+ * comes, and finds a seat. The TABLE draws what the server writes to
  * tables/{id} and the player's own two cards, and sends intents: it never
  * works out a hand, a pot or a winner itself (ONLINE-PLAN.md). It is the
  * campaign's plain table (the same felt, banners, cards and colour-coded
  * buttons, the raise slider that snaps to fives) without the room, the
  * figures or anyone's words: online there are no tells to read (rule 3),
- * and no chat or emotes (NOT BUILDING).
+ * and no chat or emotes (NOT BUILDING). Each player is shown by a guest
+ * name (online/names.ts) until accounts have display names.
  *
  * Time moves on only when someone asks: when the table's `dueAt` passes on
- * this device's clock, the screen calls `tick` (both players' screens do;
+ * this device's clock, the screen calls `tick` (every player's screen does;
  * the server plays it once). A clock running behind only makes that tick
  * late; one running ahead is ignored by the server and tried again.
+ *
+ * A table that breaks up (everyone else left) cashes the last player out;
+ * their screen looks for another table at once, unless they chose to leave.
  */
 import solverPkg from 'pokersolver'
 import type { Action, PublicHand } from '../../server/src/hand'
 import { formatChips, h } from '../dom.js'
 import { drawTower } from '../fx.js'
 import { USE_EMULATORS } from '../online/config.js'
+import { guestName } from '../online/names.js'
 import { type Net, type PrivateCards, type TableDoc, connect } from '../online/net.js'
 import * as sound from '../sound.js'
 import { header } from './shared.js'
@@ -29,15 +34,36 @@ const { Hand } = solverPkg as any
 
 /** server/src/hand.ts TURN_MS: only for drawing the clock. The server keeps time. */
 const TURN_MS = 30_000
+/** How long a broken-up table's message stays before looking for another. */
+const REQUEUE_MS = 2_500
 const SUITS: Record<string, 'clubs' | 'diamonds' | 'hearts' | 'spades'> = { c: 'clubs', d: 'diamonds', h: 'hearts', s: 'spades' }
 const card = (code: string | null) => cardEl(code ? ({ rank: code[0], suit: SUITS[code[1]] } as Parameters<typeof cardEl>[0]) : null)
 const clockTime = (ms: number) => new Date(ms).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
 
-/** "a pair of Kings", from the cards a showdown turned over. */
+const MANY: Record<string, string> = { A: 'Aces', K: 'Kings', Q: 'Queens', J: 'Jacks', T: 'Tens', 9: 'Nines', 8: 'Eights', 7: 'Sevens', 6: 'Sixes', 5: 'Fives', 4: 'Fours', 3: 'Threes', 2: 'Twos' }
+const ONE: Record<string, string> = { A: 'Ace', K: 'King', Q: 'Queen', J: 'Jack', T: 'Ten', 9: 'Nine', 8: 'Eight', 7: 'Seven', 6: 'Six', 5: 'Five', 4: 'Four', 3: 'Three', 2: 'Two' }
+
+/** "a pair of Kings", "a flush, Ace high", from the cards a showdown turned
+ *  over (pokersolver says "Pair, K's" and "Flush, Ah High"). */
 function handName(cards: string[], board: string[]): string {
   try {
-    const d: string = Hand.solve([...cards, ...board]).descr
-    return d.replace(/^Pair, (.*)'s$/, 'a pair of $1s').replace(/^Two Pair, /, 'two pair, ')
+    const words = (Hand.solve([...cards, ...board]).descr as string)
+      .replace(/\b([2-9TJQKA])'s/g, (_, r) => MANY[r])
+      .replace(/\b([2-9TJQKA])[cdhs]? High/g, (_, r) => `${ONE[r]} high`)
+      .replace(/ & /g, ' and ')
+    const [kind, rest = ''] = words.split(/, (.+)/)
+    switch (kind) {
+      case 'Pair': return `a pair of ${rest}`
+      case 'Two Pair': return `two pair, ${rest}`
+      case 'Three of a Kind': return `three ${rest}`
+      case 'Straight': return `a straight, ${rest}`
+      case 'Flush': return `a flush, ${rest}`
+      case 'Full House': return `a full house, ${rest}`
+      case 'Four of a Kind': return `four ${rest}`
+      case 'Straight Flush': return `a straight flush, ${rest}`
+      case 'Royal Flush': return 'a royal flush'
+      default: return words // high card: "Ace high"
+    }
   } catch { return 'a hand' }
 }
 
@@ -49,6 +75,30 @@ const REFUSED: Record<string, string> = {
   insufficient: 'Not enough chips for a seat.',
   'refund-debt': 'Your account has an unpaid refund; contact support.',
   'no-hand': 'No hand is being played.',
+  'no-table': 'No table has that code. Check it with whoever gave it to you.',
+  'table-full': 'That table is full.',
+  'try-again': 'Could not set up a table just now; try again.',
+}
+
+/** One opponent's plate: the campaign's seat markup. */
+type SeatEls = { root: HTMLElement; name: HTMLElement; dealer: HTMLElement; cards: HTMLElement; stack: HTMLElement; tower: HTMLElement; bet: HTMLElement; last: HTMLElement }
+
+function seatEls(): SeatEls {
+  const s: SeatEls = {
+    root: h('div', { class: 'seat' }),
+    name: h('span', { class: 'seat-name' }),
+    dealer: h('span', { class: 'dealer-btn', hidden: true, title: 'Dealer' }, 'D'),
+    cards: h('div', { class: 'cards' }),
+    stack: h('span', { class: 'stack' }),
+    tower: h('span', { class: 'pile tower', 'aria-hidden': 'true' }),
+    bet: h('div', { class: 'bet empty' }, h('span', { class: 'pile' }), h('span', { class: 'amt' })),
+    last: h('div', { class: 'last' }),
+  }
+  s.root.append(
+    h('div', { class: 'seat-head banner' }, s.dealer, s.name),
+    h('div', { class: 'hand-row' }, s.cards, h('div', { class: 'purse' }, s.tower, s.stack), s.bet),
+    s.last)
+  return s
 }
 
 export function onlineScreen(root: HTMLElement): () => void {
@@ -60,9 +110,15 @@ export function onlineScreen(root: HTMLElement): () => void {
   let pending = false
   let lastTick = 0
   let leaveArmed = 0
+  /** This player asked to leave: when the table lets them go, back to the lobby. */
+  let leftOnPurpose = false
+  let requeue: ReturnType<typeof setTimeout> | null = null
   let prev: PublicHand | null = null
+  const plates = new Map<number, SeatEls>()
   const screen = h('div', { class: 'online-root' })
   root.append(screen)
+
+  const nameOf = (uid: string | undefined) => (!uid ? '' : uid === net?.uid ? 'You' : guestName(uid))
 
   // ---- The lobby ----------------------------------------------------------------
 
@@ -72,10 +128,20 @@ export function onlineScreen(root: HTMLElement): () => void {
     const status = h('p', { class: 'online-note', 'aria-live': 'polite' }, note || 'Connecting…')
     const chips = h('div', { class: 'online-chips' })
     const topup = h('p', { class: 'online-note' })
-    const find = h('button', { type: 'button', class: 'menu-item primary', disabled: true }, h('span', null, 'Find a table'), h('small', null, 'Heads up · 2,000 chips · blinds 10/20'))
+    const who = h('p', { class: 'online-note small' })
+    const find = h('button', { type: 'button', class: 'menu-item primary', disabled: true },
+      h('span', null, 'Find a table'), h('small', null, 'Up to five players · 2,000 chips · blinds 10/20'))
+    const start = h('button', { type: 'button', class: 'menu-item', disabled: true },
+      h('span', null, 'Start a private table'), h('small', null, 'Friends join with its code · the same 2,000 buy-in'))
+    const code = h('input', {
+      type: 'text', class: 'online-code', maxlength: '6', placeholder: 'CODE', autocomplete: 'off',
+      autocapitalize: 'characters', spellcheck: 'false', 'aria-label': 'Table code',
+    }) as HTMLInputElement
+    const join = h('button', { type: 'submit', class: 'ghost', disabled: true }, 'Join')
+    const joinRow = h('form', { class: 'online-join' }, h('span', null, 'Have a code?'), code, join)
     screen.replaceChildren(h('div', { class: 'screen online-lobby' },
       header('Play online', '/'),
-      h('section', { class: 'online-panel' }, chips, topup, find, status,
+      h('section', { class: 'online-panel' }, chips, topup, find, start, joinRow, status, who,
         h('p', { class: 'online-note small' }, 'Play money only. Chips have no cash value and cannot be cashed out.'))))
     try {
       net = await connect()
@@ -87,10 +153,22 @@ export function onlineScreen(root: HTMLElement): () => void {
         : w.toppedUp
           ? `Topped up to 2,000. Next top-up ${clockTime(w.nextTopUp)}.`
           : `Below 2,000? You are topped up to 2,000 at ${clockTime(w.nextTopUp)}.`
-      find.disabled = false
-      if (w.atTables > 0) (find.firstChild as HTMLElement).textContent = 'Return to your table'
+      who.textContent = `At the table you are ${guestName(net.uid)}.`
+      find.disabled = start.disabled = join.disabled = false
+      if (w.atTables > 0) {
+        // Seated somewhere already: one table at a time.
+        (find.firstChild as HTMLElement).textContent = 'Return to your table'
+        start.hidden = joinRow.hidden = true
+      }
       if (!note) status.textContent = ''
-      find.onclick = () => seat(status, find)
+      find.onclick = () => seat(status, find, 'quick')
+      start.onclick = () => seat(status, start, 'start')
+      joinRow.onsubmit = (ev) => {
+        ev.preventDefault()
+        const c = code.value.trim().toUpperCase()
+        if (c.length !== 6) { status.textContent = 'A table code has six letters and numbers.'; return }
+        seat(status, join, 'join', c)
+      }
     } catch (e) {
       if (!alive) return
       status.textContent = USE_EMULATORS
@@ -100,25 +178,25 @@ export function onlineScreen(root: HTMLElement): () => void {
     }
   }
 
-  async function seat(status: HTMLElement, button: HTMLButtonElement) {
+  async function seat(status: HTMLElement, button: HTMLButtonElement | null, how: 'quick' | 'start' | 'join' = 'quick', code = '') {
     if (!net) return
-    button.disabled = true
-    status.textContent = 'Finding a table…'
+    if (button) button.disabled = true
+    status.textContent = how === 'start' ? 'Setting up your table…' : how === 'join' ? 'Looking for that table…' : 'Finding a table…'
     try {
-      const r = await net.quickSeat()
+      const r = how === 'start' ? await net.createPrivate() : how === 'join' ? await net.joinPrivate(code) : await net.quickSeat()
       if (!alive) return
       if (r.error) {
         const w = await net.wallet()
-        status.textContent = r.error === 'insufficient'
+        const msg = r.error === 'insufficient'
           ? `A seat costs 2,000 chips; you have ${formatChips(w.wallet)}. Below 2,000, you are topped up to 2,000 at ${clockTime(w.nextTopUp)}.`
           : REFUSED[r.error] ?? `Could not sit down (${r.error}).`
-        button.disabled = false
+        if (button) { status.textContent = msg; button.disabled = false } else lobby(msg)
         return
       }
       enter(r.tableId!)
     } catch (e) {
       status.textContent = 'Could not reach the online server.'
-      button.disabled = false
+      if (button) button.disabled = false
       console.error(e)
     }
   }
@@ -127,20 +205,15 @@ export function onlineScreen(root: HTMLElement): () => void {
 
   const els = {
     where: h('span', { class: 'meta' }),
+    kind: h('span', { class: 'tag' }, 'quick play'),
     leave: h('button', { type: 'button', class: 'ghost small leave' }, 'Leave'),
-    opponents: h('section', { class: 'opponents', 'aria-label': 'Opponent' }),
-    oppName: h('span', { class: 'seat-name' }, 'Opponent'),
-    oppDealer: h('span', { class: 'dealer-btn', hidden: true, title: 'Dealer' }, 'D'),
-    oppCards: h('div', { class: 'cards' }),
-    oppStack: h('span', { class: 'stack' }),
-    oppTower: h('span', { class: 'pile tower', 'aria-hidden': 'true' }),
-    oppBet: h('div', { class: 'bet empty' }, h('span', { class: 'pile' }), h('span', { class: 'amt' })),
-    oppLast: h('div', { class: 'last' }),
+    opponents: h('section', { class: 'opponents', 'aria-label': 'Other players' }),
     clock: h('div', { class: 'online-clock', hidden: true }, h('i')),
     clockText: h('div', { class: 'online-status', 'aria-live': 'polite' }),
     board: h('div', { class: 'board', 'aria-label': 'Community cards' }),
     pot: h('span', { class: 'pot-value' }, '0'),
     youDealer: h('span', { class: 'dealer-btn', hidden: true, title: 'Dealer' }, 'D'),
+    youName: h('span', { class: 'you-name' }, 'You'),
     youStack: h('span', { class: 'stack' }),
     youTower: h('span', { class: 'pile tower', 'aria-hidden': 'true' }),
     youCards: h('div', { class: 'you-cards', 'aria-label': 'Your cards' }),
@@ -159,18 +232,14 @@ export function onlineScreen(root: HTMLElement): () => void {
   }
   els.sliderWrap.append(els.sliderTicks, els.slider, els.sliderTag)
   els.raiseRow.append(els.quick, els.sliderWrap, els.raiseConfirm, els.raiseCancel)
-  els.opponents.append(h('div', { class: 'seat' },
-    h('div', { class: 'seat-head banner' }, els.oppDealer, els.oppName),
-    h('div', { class: 'hand-row' }, els.oppCards, h('div', { class: 'purse' }, els.oppTower, els.oppStack), els.oppBet),
-    els.oppLast))
   const tableView = h('div', { class: 'table-screen online-table' },
-    h('header', { class: 'table-bar' }, els.leave, h('div', { class: 'where' }, h('b', null, 'Online'), h('span', { class: 'tag' }, 'heads up'), els.where), h('span')),
+    h('header', { class: 'table-bar' }, els.leave, h('div', { class: 'where' }, h('b', null, 'Online'), els.kind, els.where), h('span')),
     h('main', { class: 'felt' },
       els.opponents,
       h('section', { class: 'middle' }, els.clock, els.clockText, els.board,
         h('div', { class: 'pot' }, h('span', { class: 'label' }, 'POT'), ' ', els.pot)),
       h('section', { class: 'you' },
-        h('div', { class: 'you-info' }, h('div', { class: 'you-tag banner' }, els.youDealer, h('span', { class: 'you-name' }, 'You')),
+        h('div', { class: 'you-info' }, h('div', { class: 'you-tag banner' }, els.youDealer, els.youName),
           h('div', { class: 'purse' }, els.youTower, els.youStack)),
         els.youCards, els.youBet),
       h('section', { class: 'controls', 'aria-label': 'Your actions' }, els.prompt, els.buttons, els.raiseRow),
@@ -180,6 +249,9 @@ export function onlineScreen(root: HTMLElement): () => void {
     stopWatching()
     prev = null
     mine = null
+    leftOnPurpose = false
+    plates.clear()
+    els.opponents.replaceChildren()
     screen.replaceChildren(tableView)
     els.over.hidden = true
     watching.push(net!.watchTable(tableId, (t) => { table = t; render() }))
@@ -189,6 +261,7 @@ export function onlineScreen(root: HTMLElement): () => void {
   function stopWatching() {
     for (const stop of watching) stop()
     watching = []
+    if (requeue) { clearTimeout(requeue); requeue = null }
   }
 
   const myChair = () => (table && net ? table.seats.findIndex((s) => s?.uid === net!.uid) : -1)
@@ -198,6 +271,16 @@ export function onlineScreen(root: HTMLElement): () => void {
     ;(el.lastChild as HTMLElement).textContent = n ? formatChips(n) : ''
   }
 
+  /** The other chairs, in the order play goes round from this player. */
+  function othersFrom(t: TableDoc, me: number): number[] {
+    const out: number[] = []
+    for (let k = 1; k < t.size; k++) {
+      const i = (me + k) % t.size
+      if (t.seats[i]) out.push(i)
+    }
+    return out
+  }
+
   function render() {
     if (!alive || !table || !net) return
     const t = table
@@ -205,26 +288,37 @@ export function onlineScreen(root: HTMLElement): () => void {
     if (t.closed || me < 0) return finished(t, me)
     const hand = t.hand && t.handId === t.hand.handId ? t.hand : null
     const live = hand && !hand.result ? hand : null
-    const opp = t.seats.findIndex((s, i) => s && i !== me)
-    els.where.textContent = ` · hand ${t.handNo || '–'} · blinds ${t.smallBlind}/${t.bigBlind}`
+    const others = othersFrom(t, me)
+    els.kind.textContent = t.kind === 'private' ? `private · code ${t.code}` : 'quick play'
+    els.where.textContent = ` · ${t.seated} of ${t.size} · hand ${t.handNo || '–'} · blinds ${t.smallBlind}/${t.bigBlind}`
     const seatOf = (i: number) => (live ? live.seats[i] : null)
     const stackOf = (i: number) => seatOf(i)?.stack ?? t.seats[i]?.stack ?? 0
-    const total = t.seats.reduce((a, s) => a + (s?.stack ?? 0), 0) || 4000
+    const total = t.seats.reduce((a, s) => a + (s?.stack ?? 0), 0) || 2000
 
-    // The opponent.
-    els.opponents.hidden = opp < 0
-    if (opp >= 0) {
-      els.oppStack.textContent = formatChips(stackOf(opp))
-      drawTower(els.oppTower, stackOf(opp), total, 3)
-      setBet(els.oppBet, seatOf(opp)?.bet ?? 0)
-      els.oppDealer.hidden = !hand || hand.button !== opp
-      const shown = hand?.result?.shown.find((x) => x.seat === opp)
-      const s = hand?.seats[opp]
-      els.oppCards.replaceChildren(...(shown ? shown.cards.map(card) : live && s && !s.folded ? [card(null), card(null)] : []))
-      els.oppLast.textContent = s?.folded ? 'Folded' : live && s?.allIn ? 'All in' : t.seats[opp]?.leaving ? 'Leaving' : ''
-      ;(els.opponents.firstChild as HTMLElement).classList.toggle('acting', live?.toAct === opp)
-    }
+    // The others, round the table from this player.
+    for (const [i, p] of plates) if (!others.includes(i)) { p.root.remove(); plates.delete(i) }
+    others.forEach((i, k) => {
+      let p = plates.get(i)
+      if (!p) { p = seatEls(); plates.set(i, p) }
+      if (els.opponents.children[k] !== p.root) els.opponents.insertBefore(p.root, els.opponents.children[k] ?? null)
+      const uid = t.seats[i]!.uid
+      const s = hand?.seats[i] ?? null
+      const shown = hand?.result?.shown.find((x) => x.seat === i)
+      p.name.textContent = guestName(uid)
+      p.stack.textContent = formatChips(stackOf(i))
+      drawTower(p.tower, stackOf(i), total, 3)
+      setBet(p.bet, seatOf(i)?.bet ?? 0)
+      p.dealer.hidden = !hand || hand.button !== i
+      p.cards.replaceChildren(...(shown ? shown.cards.map(card) : live && s && !s.folded ? [card(null), card(null)] : []))
+      p.last.textContent = t.seats[i]!.leaving ? 'Leaving'
+        : live && !s ? 'Next hand'
+        : s?.folded ? 'Folded'
+        : live && s?.allIn ? 'All in'
+        : hand?.result && hand.result.net[i] > 0 ? `Wins ${formatChips(hand.result.net[i])}` : ''
+      p.root.classList.toggle('acting', live?.toAct === i)
+    })
     // You.
+    els.youName.textContent = 'You'
     els.youStack.textContent = formatChips(stackOf(me))
     drawTower(els.youTower, stackOf(me), total, 4)
     setBet(els.youBet, seatOf(me)?.bet ?? 0)
@@ -237,7 +331,7 @@ export function onlineScreen(root: HTMLElement): () => void {
 
     sounds(hand, me)
     prev = hand
-    controls(t, hand, live, me, opp)
+    controls(t, hand, live, me, others.length)
   }
 
   /** Card, chip and turn sounds from what changed since the last view. */
@@ -256,19 +350,23 @@ export function onlineScreen(root: HTMLElement): () => void {
     if (!hand.result && hand.toAct === me && (!prev || prev.toAct !== me || prev.version !== hand.version || prev.handId !== hand.handId)) sound.yourTurn()
   }
 
-  function controls(t: TableDoc, hand: PublicHand | null, live: PublicHand | null, me: number, opp: number) {
+  function controls(t: TableDoc, hand: PublicHand | null, live: PublicHand | null, me: number, others: number) {
     const leaving = t.seats[me]?.leaving
     els.buttons.replaceChildren()
     const myTurn = !!live && live.toAct === me && !pending
     if (!myTurn) closeRaise()
     if (leaving) {
       els.prompt.textContent = 'You leave after this hand. Your turns check, or fold.'
-    } else if (opp < 0) {
-      els.prompt.textContent = 'Waiting for an opponent…'
+    } else if (others === 0) {
+      els.prompt.replaceChildren(...(t.kind === 'private'
+        ? ['Waiting for friends. Give them this code: ', h('b', { class: 'online-share' }, t.code ?? '')]
+        : ['Waiting for players…']))
     } else if (hand?.result) {
       els.prompt.textContent = resultText(hand, me)
+    } else if (live && !live.seats[me]) {
+      els.prompt.textContent = 'You are dealt in from the next hand.'
     } else if (live && live.toAct !== me) {
-      els.prompt.textContent = 'Your opponent is thinking.'
+      els.prompt.textContent = `${nameOf(t.seats[live.toAct!]?.uid)} is thinking.`
     } else if (live && myTurn) {
       turn(live, me)
     } else if (!live) {
@@ -276,15 +374,20 @@ export function onlineScreen(root: HTMLElement): () => void {
     }
   }
 
+  /** Who won what: "You win 120 with a flush", or every winner of a
+   *  multi-way pot, side pots and splits included, from the server's net. */
   function resultText(hand: PublicHand, me: number): string {
     const r = hand.result!
-    const won = r.net[me]
-    const mineShown = r.shown.find((x) => x.seat === me)
-    const theirs = r.shown.find((x) => x.seat !== me)
-    const what = (x: typeof mineShown) => (x ? ` with ${handName(x.cards, r.board)}` : '')
-    if (won > 0) return `You win ${formatChips(won)}${what(mineShown)}.`
-    if (won < 0) return r.shown.length ? `Your opponent wins${what(theirs)}.` : 'Your opponent takes the pot.'
-    return r.shown.length ? `Split pot${what(mineShown)}.` : 'Hand over.'
+    const withHand = (i: number) => {
+      const x = r.shown.find((s) => s.seat === i)
+      return x ? ` with ${handName(x.cards, r.board)}` : ''
+    }
+    const winners = r.net.map((n, i) => [i, n] as const).filter(([, n]) => n > 0)
+    if (!winners.length) return 'Hand over.'
+    const said = winners.map(([i, n]) => i === me
+      ? `You win ${formatChips(n)}${withHand(i)}`
+      : `${guestName(hand.seats[i]!.uid)} wins ${formatChips(n)}${withHand(i)}`)
+    return `${said.join('; ')}.`
   }
 
   function turn(v: PublicHand, me: number) {
@@ -385,36 +488,51 @@ export function onlineScreen(root: HTMLElement): () => void {
     els.clock.hidden = true
     els.clockText.textContent = ''
     els.prompt.textContent = ''
+    closeRaise()
+    els.buttons.replaceChildren()
     // A table that closes at the end of a hand closes in the same step that
     // settles it: show how that hand ended before saying so.
     const hand = t.hand
     const chair = hand?.result && net ? hand.seats.findIndex((s) => s?.uid === net!.uid) : -1
     let ending: HTMLElement | null = null
     if (hand?.result && chair >= 0) {
-      const opp = hand.seats.findIndex((s, i) => s && i !== chair)
-      const shown = hand.result.shown.find((x) => x.seat === opp)
       els.board.replaceChildren(...hand.result.board.map(card))
-      if (shown) els.oppCards.replaceChildren(...shown.cards.map(card))
+      for (const [i, p] of plates) {
+        const shown = hand.result.shown.find((x) => x.seat === i)
+        if (shown) p.cards.replaceChildren(...shown.cards.map(card))
+        setBet(p.bet, 0)
+        if (hand.seats[i]) p.stack.textContent = formatChips(hand.seats[i]!.stack)
+      }
       els.pot.textContent = '0'
       setBet(els.youBet, 0)
-      setBet(els.oppBet, 0)
       els.youStack.textContent = formatChips(hand.seats[chair]!.stack)
-      if (opp >= 0) els.oppStack.textContent = formatChips(hand.seats[opp]!.stack)
       ending = h('p', { class: 'online-ending' }, resultText(hand, chair))
     }
-    const why = me >= 0 ? 'The table has closed.' : t.closed ? 'The table has closed; your chips are back in your wallet.' : 'You have left the table; your chips are back in your wallet.'
-    els.over.replaceChildren(h('div', { class: 'online-over-box' },
-      ending,
-      h('p', null, why),
-      h('button', { type: 'button', class: 'menu-item primary', onclick: () => lobby() }, h('span', null, 'Back to the lobby'))))
+    // Only a quick-play table breaks up under someone; a private one closes
+    // when its last player leaves.
+    const broke = t.closed && !leftOnPurpose && t.kind !== 'private'
+    const why = leftOnPurpose
+      ? 'You have left the table; your chips are back in your wallet.'
+      : t.closed
+        ? 'Everyone else has gone, so the table has closed; your chips are back in your wallet.'
+        : 'Your time ran out twice in a row, so you were taken off the table; your chips are back in your wallet.'
+    const back = h('button', { type: 'button', class: 'menu-item', onclick: () => lobby() }, h('span', null, 'Back to the lobby'))
+    const finding = h('p', { class: 'online-note' })
+    els.over.replaceChildren(h('div', { class: 'online-over-box' }, ending, h('p', null, why), finding, back))
     els.over.hidden = false
-    closeRaise()
-    els.buttons.replaceChildren()
+    if (broke) {
+      // Straight on to another table, unless they would rather not.
+      finding.textContent = 'Finding you another table…'
+      requeue = setTimeout(() => { requeue = null; if (alive) seat(finding, null) }, REQUEUE_MS)
+    } else if (leftOnPurpose) {
+      requeue = setTimeout(() => { requeue = null; if (alive) lobby() }, REQUEUE_MS)
+    }
   }
 
   els.leave.onclick = async () => {
     if (!net || !table) return lobby()
-    const inHand = table.hand && !table.hand.result && table.hand.seats[myChair()] && !table.hand.seats[myChair()]!.folded
+    const me = myChair()
+    const inHand = table.hand && !table.hand.result && table.hand.seats[me] && !table.hand.seats[me]!.folded
     if (inHand && Date.now() - leaveArmed > 5000) {
       leaveArmed = Date.now()
       els.leave.textContent = 'Leave? Tap again'
@@ -422,8 +540,10 @@ export function onlineScreen(root: HTMLElement): () => void {
       return
     }
     els.leave.textContent = 'Leave'
+    leftOnPurpose = true
     const r = await net.leave(table.id).catch(() => ({ error: 'offline' }))
     if (r.error === 'not-seated') lobby()
+    else if (r.error) { leftOnPurpose = false; els.clockText.textContent = `Could not leave (${r.error}).` }
   }
 
   // ---- The clock: draw the turn's time, tick when something is due -------------------
@@ -437,8 +557,8 @@ export function onlineScreen(root: HTMLElement): () => void {
       els.clock.hidden = false
       ;(els.clock.firstChild as HTMLElement).style.width = `${(100 * left / TURN_MS).toFixed(1)}%`
       els.clock.classList.toggle('urgent', left < 8000)
-      const mineToAct = live.toAct === myChair()
-      els.clockText.textContent = `${mineToAct ? 'Your turn' : 'Opponent'} · ${Math.ceil(left / 1000)}s`
+      const who = live.toAct === myChair() ? 'Your turn' : nameOf(table.seats[live.toAct!]?.uid)
+      els.clockText.textContent = `${who} · ${Math.ceil(left / 1000)}s`
     } else {
       els.clock.hidden = true
       els.clockText.textContent = table.nextHandAt && table.hand?.result

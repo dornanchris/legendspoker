@@ -1468,3 +1468,7 @@ blockquote cite { display: block; font-style: normal; font-family: var(--sans); 
 .online-over-box { display: grid; gap: .8rem; padding: 1.2rem 1.6rem; max-width: 24rem; text-align: center;
   background: var(--panel); border: 1px solid var(--edge); border-radius: 10px; }
 .online-ending { color: var(--gold-soft); font-family: var(--serif); font-size: 1.15rem; margin: 0; }
+.online-join { display: flex; gap: .5rem; align-items: center; justify-content: center; color: var(--dim); }
+.online-code { width: 7.5em; padding: .45em .6em; text-align: center; letter-spacing: .25em; text-transform: uppercase;
+  font: 600 1rem var(--sans); color: var(--ink); background: var(--panel-2); border: 1px solid var(--edge); border-radius: 6px; }
+.online-share { font: 700 1.15rem var(--sans); letter-spacing: .2em; color: var(--gold-soft); }
