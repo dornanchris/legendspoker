@@ -34,3 +34,7 @@ web/bundle.js.map
 __pycache__/
 # the art build helpers (ART-PIPELINE.md) are source, not output
 !art-tools/build/
+
+# The online backend (server/): its bundle and the emulators' logs
+server/lib/
+*-debug.log

@@ -50,6 +50,19 @@ idempotency key on every entry, `npm run check:ledger` in the style of
 buy-in, cash-out and top-up cannot overspend; two devices claiming one reset
 window get one top-up; circulation reconciles.
 
+*Status (25 November 2026):* the ledger, its Firestore transaction layer,
+the `wallet` function and the rules are built; `check:ledger` and
+`check:emu` pass (the races above, the function end to end with an emulator
+sign-in, every rule). Defaults taken, each one constant in
+`server/src/ledger.ts` and easy to change: a new account opens with 2,000,
+which counts as that window's top-up; a window counts as used only when
+chips are granted (busting later in a window, or standing up from a table,
+still gets that window's top-up); a window opens exactly on its hour.
+Left in B: the real Firebase project (the owner: Blaze plan, a budget
+alert); platform sign-in and linking (Game Center, Play Games, a Steam
+ticket exchanged for a custom token), which needs that project and each
+store's setup; the client showing its chips and next top-up.
+
 **C. The server-run heads-up table.** The hand logic split from the AI so the
 server can import it. Clients send intents (hand ID, action, amount, expected
 version, request ID); the server checks seat, turn, deadline, legal size and

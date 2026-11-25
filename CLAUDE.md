@@ -160,6 +160,18 @@ android/          the Capacitor Android project (Android Studio); landscape
 desktop/          the Electron shell for Steam: loads dist/index.html from
                   disk, landscape window. `npm run desktop` runs it
 ONLINE-PLAN.md    online play: build order, card-security rules, open decisions
+server/           the online backend, its own npm package (cd server; npm install)
+  src/ledger.ts   the chip ledger's rules, PURE: wallet / escrow / debt, the
+                  opening grant, the twice-daily top-up, reconcile()
+  src/wallet.ts   runs a ledger request in one Firestore transaction,
+                  idempotent by the entry id
+  src/index.ts    the Cloud Functions (Phase B: `wallet` only)
+  firestore.rules clients read their own account and entries, write nothing
+  test/ledger-check.ts  `npm run check:ledger` (root or server/): random
+                  requests and retries, the book must reconcile every step
+  test/emulator-check.ts  `npm run check:emu` (server/): races, the function
+                  end to end and every rule, in the local emulators (needs
+                  Java 11+; the demo-legendspoker project needs no account)
 ROSTER.md         GENERATED casting book: never edit by hand
 ART-PIPELINE.md   the art workflow, step by step, and the queue of characters
 FIX-LATER.md      what we go back to: redraws, layout bugs, owed decisions

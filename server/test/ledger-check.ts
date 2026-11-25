@@ -1,0 +1,196 @@
+/**
+ * `npm run check:ledger` — the chip ledger's rules, with no Firebase.
+ *
+ * 1. The spec's top-up examples and the window boundaries, by hand.
+ * 2. A random run: thousands of requests (reads at jumping clocks, buy-ins,
+ *    cash-outs, admin grants and corrections, bad requests, and RETRIES of
+ *    earlier requests under the same key) against an in-memory store that
+ *    behaves as wallet.ts's transaction does. After every request the book
+ *    must reconcile: wallets + escrow == minted - burned, and the log alone
+ *    rebuilds every account (WHO holds the chips, not just how many).
+ * 3. The online-deck guard: nothing under server/src may import src/rng.ts.
+ *
+ * Run from the repo root (tsx server/test/ledger-check.ts) or server/.
+ */
+import { readdirSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import {
+  type Account, type Entry, type Request, MIN_BUY_IN, TOP_UP_TO,
+  keyOf, nextReset, reconcile, step, topUp, windowOf,
+} from '../src/ledger'
+
+let failures = 0
+const fail = (msg: string) => { failures++; if (failures <= 20) console.error('FAIL', msg) }
+const eq = (got: unknown, want: unknown, what: string) => {
+  if (JSON.stringify(got) !== JSON.stringify(want)) fail(`${what}: got ${JSON.stringify(got)}, want ${JSON.stringify(want)}`)
+}
+
+const H = 3600e3
+const T0 = Date.UTC(2026, 10, 25, 9, 30) // 09:30 UTC: the 00Z window
+const acct = (over: Partial<Account> = {}): Account =>
+  ({ uid: 'p', wallet: 0, escrow: {}, debt: 0, topUpWindow: null, version: 1, ...over })
+
+// ---- 1. By hand -----------------------------------------------------------
+
+// The economy spec's examples: 0 -> 2,000; 750 -> 2,000; 2,000 or more stays.
+eq(topUp(acct({ wallet: 0 }), T0).account.wallet, 2000, 'top-up from 0')
+eq(topUp(acct({ wallet: 750 }), T0).account.wallet, 2000, 'top-up from 750')
+eq(topUp(acct({ wallet: 2000 }), T0).entries.length, 0, 'no top-up at 2,000')
+eq(topUp(acct({ wallet: 9000 }), T0).entries.length, 0, 'no top-up above 2,000')
+// Never while seated, even with an empty wallet; never with refund debt.
+eq(topUp(acct({ wallet: 0, escrow: { t1: 500 } }), T0).entries.length, 0, 'no top-up while seated')
+eq(topUp(acct({ wallet: 0, escrow: { t1: 0 } }), T0).entries.length, 0, 'no top-up while seated, even busted')
+eq(topUp(acct({ wallet: 0, debt: 300 }), T0).entries.length, 0, 'no top-up with refund debt')
+// Once a window; the next window grants again; missed windows never stack.
+{
+  const once = topUp(acct({ wallet: 100 }), T0).account
+  eq(topUp({ ...once, wallet: 0 }, T0 + H).entries.length, 0, 'second top-up in one window')
+  eq(topUp({ ...once, wallet: 0 }, T0 + 3 * H).account.wallet, 2000, 'top-up in the next window (12Z)')
+  const later = topUp({ ...once, wallet: 0 }, T0 + 72 * H)
+  eq(later.entries.map((e) => e.amount), [2000], 'three days away: one top-up, not six')
+}
+// A window marked used only when chips are granted: rich at the start of a
+// window, busted later in it, still gets that window's top-up.
+{
+  const rich = topUp(acct({ wallet: 5000 }), T0)
+  eq(rich.account.topUpWindow, null, 'no grant, window not used')
+  eq(topUp({ ...rich.account, wallet: 0 }, T0 + H).account.wallet, 2000, 'busted later in the window')
+}
+// Window boundaries: a window opens exactly on its hour.
+eq(windowOf(Date.UTC(2026, 10, 25, 11, 59, 59, 999)), '2026-11-25T00Z', '11:59:59.999 is the 00Z window')
+eq(windowOf(Date.UTC(2026, 10, 25, 12, 0, 0, 0)), '2026-11-25T12Z', '12:00:00.000 is the 12Z window')
+eq(windowOf(Date.UTC(2026, 10, 25, 23, 59, 59, 999)), '2026-11-25T12Z', 'late evening')
+eq(windowOf(Date.UTC(2026, 10, 26, 0, 0, 0, 0)), '2026-11-26T00Z', 'midnight opens a new day')
+eq(new Date(nextReset(T0)).toISOString(), '2026-11-25T12:00:00.000Z', 'next reset after 09:30')
+eq(new Date(nextReset(Date.UTC(2026, 10, 25, 12))).toISOString(), '2026-11-26T00:00:00.000Z', 'next reset at 12:00 exactly')
+eq(new Date(nextReset(Date.UTC(2026, 11, 31, 18))).toISOString(), '2027-01-01T00:00:00.000Z', 'next reset over the new year')
+// A new account: the opening grant, and no top-up on top of it this window.
+{
+  const r = step(null, 'p', { kind: 'wallet' }, T0)
+  eq(r.entries.map((e) => [e.kind, e.amount]), [['opening', 2000]], 'opening grant only')
+  eq(step(r.account, 'p', { kind: 'wallet' }, T0 + 3 * H).entries.length, 0, 'at 2,000 the next window adds nothing')
+}
+// Buy-in rules.
+{
+  const a = acct({ wallet: 5000, topUpWindow: windowOf(T0) })
+  const buy = (r: Partial<Extract<Request, { kind: 'buyin' }>>, who = a) =>
+    step(who, 'p', { kind: 'buyin', table: 't1', amount: MIN_BUY_IN, requestId: 'r1', ...r }, T0)
+  eq(buy({}).account.wallet, 3000, 'buy-in moves chips to escrow')
+  eq(buy({}).account.escrow, { t1: 2000 }, 'escrow holds the buy-in')
+  eq(buy({ amount: 1999 }).error, 'below-minimum', 'below the minimum buy-in')
+  eq(buy({ amount: 2000.5 }).error, 'below-minimum', 'not a whole number of chips')
+  eq(buy({ amount: 6000 }).error, 'insufficient', 'more than the wallet')
+  eq(buy({ table: 'a/b' }).error, 'bad-request', 'a table id that is not a safe id')
+  eq(buy({}, { ...a, debt: 1 }).error, 'refund-debt', 'refund debt blocks a buy-in')
+  eq(buy({}, buy({}).account).error, 'already-seated', 'one seat per table')
+  const out = step(buy({}).account, 'p', { kind: 'cashout', table: 't1', requestId: 'r2' }, T0)
+  eq([out.account.wallet, out.account.escrow], [5000, {}], 'cash-out returns the seat')
+  eq(step(a, 'p', { kind: 'cashout', table: 't1', requestId: 'r2' }, T0).error, 'not-seated', 'cash-out unseated')
+}
+// A refused request still keeps the top-up it triggered (the wallet was touched).
+{
+  const r = step(acct({ wallet: 0 }), 'p', { kind: 'buyin', table: 't1', amount: 9000, requestId: 'r1' }, T0)
+  eq([r.error, r.account.wallet, r.entries.map((e) => e.kind)], ['insufficient', 2000, ['topup']], 'refused buy-in, top-up stands')
+}
+
+// ---- 2. A random run --------------------------------------------------------
+
+/** What wallet.ts does inside its transaction, against plain maps. */
+class Store {
+  accounts = new Map<string, Account>()
+  ledger = new Map<string, Entry>()
+  apply(uid: string, r: Request, now: number) {
+    const key = keyOf(uid, r)
+    if (key && this.ledger.has(key)) return { replayed: true, entries: [] as Entry[] }
+    const prior = this.accounts.get(uid) ?? null
+    const out = step(prior, uid, r, now)
+    for (const e of out.entries) {
+      // tx.create() refuses an id that exists: the whole transaction fails.
+      if (this.ledger.has(e.id)) throw new Error(`duplicate ledger id ${e.id}`)
+    }
+    for (const e of out.entries) this.ledger.set(e.id, e)
+    this.accounts.set(uid, out.account)
+    return { replayed: false, prior, ...out }
+  }
+}
+
+// Not the game's RNG: nothing under server/ uses src/rng.ts (see part 3).
+let s = 0x2f6b1e9d
+const rand = () => ((s ^= s << 13), (s ^= s >>> 17), (s ^= s << 5), (s >>> 0) / 4294967296)
+const pick = <T>(xs: readonly T[]) => xs[Math.floor(rand() * xs.length)]
+
+const store = new Store()
+const players = ['ada', 'bo', 'cy', 'di', 'ed', 'flo']
+const tables = ['t1', 't2', 't3']
+const sent: [string, Request][] = []
+let now = T0
+let n = 0
+const counts: Record<string, number> = {}
+
+for (let i = 0; i < 20000; i++) {
+  // The clock: mostly minutes, sometimes a window or days.
+  const jump = rand()
+  now += jump < 0.9 ? Math.floor(rand() * 20 * 60e3) : jump < 0.98 ? 12 * H : Math.floor(rand() * 96 * H)
+  const uid = pick(players)
+  const roll = rand()
+  let r: Request
+  let p = uid
+  if (roll < 0.1 && sent.length) [p, r] = pick(sent) // a retry, same key
+  else if (roll < 0.35) r = { kind: 'wallet' }
+  else if (roll < 0.6) r = { kind: 'buyin', table: pick(tables), amount: pick([MIN_BUY_IN, 2500, 4000, 1500, 50000]), requestId: `q${n++}` }
+  else if (roll < 0.8) r = { kind: 'cashout', table: pick(tables), requestId: `q${n++}` }
+  else if (roll < 0.88) r = { kind: 'grant', amount: pick([1, 100, 5000]), ref: `g${n++}` }
+  else r = { kind: 'correction', amount: pick([1, 700, 3000]), ref: `c${n++}` }
+  sent.push([p, r])
+
+  const res = store.apply(p, r, now)
+  counts[res.replayed ? 'retry' : 'error' in res && res.error ? `refused:${res.error}` : r.kind] =
+    (counts[res.replayed ? 'retry' : 'error' in res && res.error ? `refused:${res.error}` : r.kind] ?? 0) + 1
+
+  if (!res.replayed && 'prior' in res) {
+    for (const e of res.entries) {
+      if (e.kind === 'topup') {
+        const before = res.prior
+        if (before && (Object.keys(before.escrow).length || before.debt > 0)) fail(`top-up while seated or in debt: ${e.id}`)
+        if (e.walletAfter !== TOP_UP_TO) fail(`top-up did not land on exactly ${TOP_UP_TO}: ${e.id}`)
+      }
+    }
+  }
+  const problems = reconcile([...store.accounts.values()], [...store.ledger.values()])
+  if (problems.length) { fail(`after request ${i} (${r.kind}): ${problems.join('; ')}`); break }
+}
+
+// Every top-up belongs to a distinct (player, window).
+{
+  const seen = new Set<string>()
+  for (const e of store.ledger.values()) {
+    if (e.kind !== 'topup') continue
+    const k = `${e.account}@${windowOf(e.at)}`
+    if (seen.has(k)) fail(`two top-ups for ${k}`)
+    seen.add(k)
+  }
+}
+
+// ---- 3. The online-deck guard ---------------------------------------------
+
+const SRC = fileURLToPath(new URL('../src/', import.meta.url))
+const walk = (dir: string): string[] => readdirSync(dir, { withFileTypes: true })
+  .flatMap((d) => (d.isDirectory() ? walk(join(dir, d.name)) : [join(dir, d.name)]))
+for (const f of walk(SRC)) {
+  if (/(from|import)\s*\(?\s*['"][^'"]*\brng(\.ts|\.js)?['"]/.test(readFileSync(f, 'utf8'))) {
+    fail(`${f} imports rng.ts: the online deck never comes from mulberry32 (CLAUDE.md, ONLINE GOTCHAS)`)
+  }
+}
+
+// ---- Report ----------------------------------------------------------------
+
+const minted = [...store.ledger.values()].filter((e) => e.from === 'mint').reduce((a, e) => a + e.amount, 0)
+const burned = [...store.ledger.values()].filter((e) => e.to === 'burn').reduce((a, e) => a + e.amount, 0)
+console.log(`requests: ${Object.entries(counts).sort().map(([k, v]) => `${k} ${v}`).join(', ')}`)
+console.log(`ledger: ${store.ledger.size} entries, ${minted} minted, ${burned} burned, ${minted - burned} in circulation`)
+if (failures) {
+  console.error(`check:ledger FAILED (${failures})`)
+  process.exit(1)
+}
+console.log('check:ledger passed: every request reconciled, retries changed nothing, no rng.ts under server/src')

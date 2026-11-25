@@ -1,0 +1,28 @@
+rules_version = '2';
+
+// Clients READ a little and WRITE nothing. Every chip, entitlement, hand and
+// deck is written by the server's Admin SDK, which these rules do not bind.
+// (ONLINE-PLAN.md: the server decides; clients send intents through
+// functions.) emulator-check.ts holds each line below to a test.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Your own balances.
+    match /accounts/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    // Your own ledger entries. Rules are not filters: a client query must
+    // say where('account', '==', <own uid>) or it is refused whole.
+    match /chip_transactions/{id} {
+      allow read: if request.auth != null && resource.data.account == request.auth.uid;
+      allow write: if false;
+    }
+
+    // Everything else, the decks in hands_private/ above all: nobody.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
