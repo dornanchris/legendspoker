@@ -165,13 +165,27 @@ server/           the online backend, its own npm package (cd server; npm instal
                   opening grant, the twice-daily top-up, reconcile()
   src/wallet.ts   runs a ledger request in one Firestore transaction,
                   idempotent by the entry id
-  src/index.ts    the Cloud Functions (Phase B: `wallet` only)
-  firestore.rules clients read their own account and entries, write nothing
+  src/hand.ts     one online hand, PURE: the record (setup + secure deck +
+                  moves) rebuilds poker-ts on every request, as a save
+                  resumes; intents checked, timeouts, view() / holeCards()
+  src/tables.ts   heads-up quick play: one transaction per request loads
+                  table + hand + accounts, applies hand.ts and ledger.ts
+                  (settle()), writes it all; tick moves time on
+  src/index.ts    the Cloud Functions: wallet, quickSeat, act, tick, leave,
+                  and a sweep every 5 minutes
+  build.mjs       bundles src/ AND the patched poker-ts from the repo root into
+                  lib/index.js (left external, a deploy loads it unpatched)
+  firestore.rules clients read their own account, entries, cards and
+                  counters, and the public table; they write nothing
   test/ledger-check.ts  `npm run check:ledger` (root or server/): random
                   requests and retries, the book must reconcile every step
-  test/emulator-check.ts  `npm run check:emu` (server/): races, the function
-                  end to end and every rule, in the local emulators (needs
-                  Java 11+; the demo-legendspoker project needs no account)
+  test/online-hand-check.ts  `npm run check:online [hands]` (root): 10,000
+                  server hands with cheats, retries, timeouts and a JSON round
+                  trip per step; no card leaked, paid as the textbook says
+  test/emulator-check.ts, test/table-emulator-check.ts  `npm run check:emu`
+                  (server/): races, tables, disconnects, every rule and the
+                  functions end to end, in the local emulators (needs Java
+                  11+; the demo-legendspoker project needs no account)
 ROSTER.md         GENERATED casting book: never edit by hand
 ART-PIPELINE.md   the art workflow, step by step, and the queue of characters
 FIX-LATER.md      what we go back to: redraws, layout bugs, owed decisions

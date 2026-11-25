@@ -75,6 +75,26 @@ turn; a disconnect during an all-in or a server restart neither makes nor
 destroys chips; 10,000 simulated server hands conserve chips AND pay the
 right player.
 
+*Status (25 November 2026): the server half is built.* `server/src/hand.ts`
+(the hand as a record rebuilt per request) and `server/src/tables.ts`
+(heads-up quick play, settlement through the ledger, timeouts, leaving,
+the sweep). `check:online` plays 10,000 hands (about 8,300 showdowns, 6,700
+with side pots, 9,000 cheats refused, 3,400 timeouts): no card leaked, chips
+conserved, paid as the textbook settlement says. `check:emu` runs 78 checks
+in the emulators: matchmaking and reconnecting, every cheat refused, a
+duplicated move played once, settlement once, a disconnect during an all-in
+with racing ticks, two timeouts taking a player off, leaving mid-hand, the
+rules, and the functions end to end. Defaults taken (constants in
+`hand.ts` / `tables.ts`): blinds 10/20 (100 big blinds deep); 30 s a turn
+plus 2 s grace for the player's own late click; a 5 s pause between hands;
+two timed-out hands in a row take a player off; every live hand is shown at
+a showdown (no mucking); a heads-up table that loses a player after play
+starts closes and cashes the other out, whose client looks for a new table.
+**Left in C:** the client (web/online/: sign-in, the table screen reading
+`tables/{id}` and the player's private cards, calling act/tick/leave), and
+the two-real-devices test, which needs the real Firebase project (or the
+emulators served on the local network).
+
 **D. Full multiplayer.** 2–5 seats, joins between hands, reconnect to the
 same seat, quick play (one shared pool at the 2,000 stake; the 50K table off),
 private tables by code, cosmetic-only avatar loops (rule 3). *Test:* a mixed
@@ -134,6 +154,12 @@ extra chip sinks.
 6. Victory characters need new concepts: "Rocky", "The Babe" and a 1980
    goalie break rule 5 (franchise, licensed name, a living player).
 7. Chip pack prices and sizes (Release 2), the 50K table, blinds.
+8. **The short-stack gap** (found by check:emu). The minimum buy-in and the
+   top-up are both 2,000, so a player who cashes out with 1 to 1,999 chips
+   cannot sit down again until the next window, up to 12 hours. As built
+   (it is what the specs say). Options: let anyone below 2,000 buy in with
+   everything they have; top up whenever a player cannot afford the buy-in
+   (more chips enter the game); or keep it.
 
 ## Risks
 

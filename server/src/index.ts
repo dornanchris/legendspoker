@@ -1,15 +1,24 @@
 /**
- * The Cloud Functions. Phase B exposes ONE call to clients: `wallet`, which
- * opens the account on first use, applies the twice-daily top-up when due
- * and returns the balances. Buy-ins, cash-outs and settlement are server
- * operations (wallet.ts) that Phase C's table service calls: a client never
- * moves chips by asking to.
+ * The Cloud Functions: thin wrappers that check who is asking and the shape
+ * of what they ask, then hand over to wallet.ts and tables.ts, where the
+ * rules live. A client never moves chips or cards by asking to: it states
+ * an intent, the server decides.
+ *
+ *   wallet     balances; opens the account and applies the top-up when due
+ *   quickSeat  sit at the heads-up table waiting for an opponent, or open one
+ *   act        fold / check / call / bet / raise in the current hand
+ *   tick       let time move on: an expired turn, the next deal, cash-outs
+ *   leave      stand up (at once between hands, else when the hand settles)
+ *   sweep      every 5 minutes: tick tables nobody is watching
  */
 import { initializeApp } from 'firebase-admin/app'
 import { getFirestore } from 'firebase-admin/firestore'
 import { setGlobalOptions } from 'firebase-functions/v2'
-import { HttpsError, onCall } from 'firebase-functions/v2/https'
-import { escrowTotal, nextReset } from './ledger'
+import { HttpsError, onCall, type CallableRequest } from 'firebase-functions/v2/https'
+import { onSchedule } from 'firebase-functions/v2/scheduler'
+import type { Action, Intent } from './hand'
+import { escrowTotal, nextReset, validId } from './ledger'
+import { actAt, dueTables, leaveAt, quickSeat as seatAt, tickAt } from './tables'
 import { perform } from './wallet'
 
 // A hard ceiling on instances: a bug or an attack cannot run up the bill
@@ -18,11 +27,23 @@ setGlobalOptions({ region: 'us-central1', maxInstances: 10 })
 
 initializeApp()
 const db = getFirestore()
+db.settings({ ignoreUndefinedProperties: true })
+
+const ACTIONS: readonly Action[] = ['fold', 'check', 'call', 'bet', 'raise']
+
+function who(req: CallableRequest): string {
+  if (!req.auth) throw new HttpsError('unauthenticated', 'Sign in first.')
+  return req.auth.uid
+}
+function id(v: unknown, what: string): string {
+  if (!validId(v)) throw new HttpsError('invalid-argument', `${what} is missing or not an id`)
+  return v
+}
 
 export const wallet = onCall(async (req) => {
-  if (!req.auth) throw new HttpsError('unauthenticated', 'Sign in first.')
+  const uid = who(req)
   const now = Date.now()
-  const r = await perform(db, req.auth.uid, { kind: 'wallet' }, now)
+  const r = await perform(db, uid, { kind: 'wallet' }, now)
   const granted = r.entries.filter((e) => e.kind === 'opening' || e.kind === 'topup')
   return {
     wallet: r.account.wallet,
@@ -30,5 +51,38 @@ export const wallet = onCall(async (req) => {
     debt: r.account.debt,
     toppedUp: granted.reduce((n, e) => n + e.amount, 0),
     nextTopUp: nextReset(now),
+  }
+})
+
+export const quickSeat = onCall(async (req) => {
+  const uid = who(req)
+  return seatAt(db, uid, id(req.data?.requestId, 'requestId'))
+})
+
+export const act = onCall(async (req) => {
+  const uid = who(req)
+  const d = req.data ?? {}
+  if (typeof d.handId !== 'string' || d.handId.length > 80) throw new HttpsError('invalid-argument', 'handId')
+  if (!ACTIONS.includes(d.action)) throw new HttpsError('invalid-argument', 'action')
+  if (!Number.isSafeInteger(d.expectedVersion) || d.expectedVersion < 0) throw new HttpsError('invalid-argument', 'expectedVersion')
+  if (d.amount !== undefined && typeof d.amount !== 'number') throw new HttpsError('invalid-argument', 'amount')
+  const intent: Intent = { handId: d.handId, action: d.action, expectedVersion: d.expectedVersion, requestId: id(d.requestId, 'requestId') }
+  if (d.amount !== undefined) intent.amount = d.amount
+  return actAt(db, uid, id(d.tableId, 'tableId'), intent)
+})
+
+export const tick = onCall(async (req) => {
+  who(req)
+  return tickAt(db, id(req.data?.tableId, 'tableId'))
+})
+
+export const leave = onCall(async (req) => {
+  const uid = who(req)
+  return leaveAt(db, uid, id(req.data?.tableId, 'tableId'), id(req.data?.requestId, 'requestId'))
+})
+
+export const sweep = onSchedule('every 5 minutes', async () => {
+  for (const tableId of await dueTables(db)) {
+    try { await tickAt(db, tableId) } catch (e) { console.error(`sweep: ${tableId}`, e) }
   }
 })

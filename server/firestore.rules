@@ -20,6 +20,25 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // A table as everyone at it sees it: seats, stacks, bets, the board,
+    // whose turn. No card in it is private (tables.ts writes only view()).
+    match /tables/{tableId} {
+      allow read: if request.auth != null;
+      allow write: if false;
+
+      // Your own two cards at this table.
+      match /private/{uid} {
+        allow read: if request.auth != null && request.auth.uid == uid;
+        allow write: if false;
+      }
+    }
+
+    // Your own counters (hands, showdowns won, active seconds).
+    match /player_stats/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+
     // Everything else, the decks in hands_private/ above all: nobody.
     match /{document=**} {
       allow read, write: if false;

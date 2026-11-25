@@ -1,7 +1,6 @@
-// Bundles src/ into lib/index.js, the file Cloud Functions loads. npm
-// packages stay external (deploy installs them from package.json); anything
-// imported by relative path is bundled, which is how Phase C will bring in
-// the shared poker engine from ../src.
+// Bundles src/ into lib/index.js, the file Cloud Functions loads. The
+// shared engine pieces (../src/engine-guard.ts) and poker-ts come in with
+// it; only Firebase is installed by the deploy.
 import { build } from 'esbuild'
 import { dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -14,7 +13,12 @@ await build({
   platform: 'node',
   target: 'node22',
   format: 'esm',
-  packages: 'external',
+  // Firebase stays external (deploy installs it). Everything else is
+  // bundled: above all poker-ts, from the repo root where patches/ is
+  // applied. Left external it would load an unpatched copy, or none.
+  external: ['firebase-admin', 'firebase-functions'],
+  // poker-ts is CommonJS and requires node builtins; ESM needs a require.
+  banner: { js: "import { createRequire as __cr } from 'node:module'; const require = __cr(import.meta.url);" },
   sourcemap: true,
   logLevel: 'warning',
 })

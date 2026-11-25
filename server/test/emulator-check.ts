@@ -141,6 +141,11 @@ console.log('rules')
   await rule(assertFails(getDoc(doc(alice, 'hands_private/h1'))), 'cannot read a deck')
   await rule(assertFails(getDoc(doc(nobody, 'accounts/alice'))), 'signed out: reads nothing')
   await env.cleanup()
+  // The seeds are not real ledger entries: take them out, so the table
+  // checks that run next reconcile a clean book.
+  for (const path of ['accounts/alice', 'accounts/bob', 'chip_transactions/opening:alice', 'chip_transactions/opening:bob', 'hands_private/h1']) {
+    await db.doc(path).delete()
+  }
 }
 
 if (failures) {

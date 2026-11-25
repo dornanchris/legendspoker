@@ -44,8 +44,8 @@ export type Account = {
   version: number
 }
 
-export type Bucket = 'mint' | 'burn' | 'wallet' | 'debt' | `escrow:${string}`
-export type Kind = 'opening' | 'topup' | 'grant' | 'buyin' | 'cashout' | 'correction'
+export type Bucket = 'mint' | 'burn' | 'wallet' | 'debt' | `escrow:${string}` | `pot:${string}`
+export type Kind = 'opening' | 'topup' | 'grant' | 'buyin' | 'cashout' | 'correction' | 'settle'
 
 export type Entry = {
   /** The idempotency key, and the ledger document's id. */
@@ -198,9 +198,44 @@ export function step(prior: Account | null, uid: string, r: Request, now: number
   const t = topUp(opened.account, now)
   const done = act(t.account, r, now)
   const entries = [...opened.entries, ...t.entries, ...done.entries]
-  const changed = entries.length > 0 || !prior
+  // A busted seat's cash-out moves no chips but still frees the seat.
+  const changed = entries.length > 0 || !prior || done.account !== t.account
   const account = changed ? { ...done.account, version: done.account.version + 1 } : done.account
   return done.error ? { account, entries, error: done.error } : { account, entries }
+}
+
+/**
+ * A finished hand, settled: each player's chips at the table move by what
+ * the hand says they won or lost (`net`, by uid, summing to zero), through
+ * the hand's own pot. Losers' entries go escrow -> pot, winners' pot ->
+ * escrow, so every pot nets to zero and nothing is minted or burned. One
+ * entry per player per hand (`settle:<hand>:<uid>`): a hand settles once.
+ */
+export function settle(
+  accounts: Map<string, Account>, table: string, hand: string, net: Map<string, number>, now: number,
+): { accounts: Map<string, Account>; entries: Entry[] } | { error: string } {
+  let sum = 0
+  for (const n of net.values()) {
+    if (!Number.isSafeInteger(n)) return { error: 'fractional-chips' }
+    sum += n
+  }
+  if (sum !== 0) return { error: 'not-conserved' }
+  if (!validId(table) || !/^[A-Za-z0-9_-]{1,80}$/.test(hand)) return { error: 'bad-request' }
+  const out = new Map(accounts)
+  const entries: Entry[] = []
+  for (const [uid, n] of net) {
+    const a = accounts.get(uid)
+    if (!a || !(table in a.escrow)) return { error: `not-seated:${uid}` }
+    if (a.escrow[table] + n < 0) return { error: `overdraw:${uid}` }
+    if (n === 0) continue
+    const b: Account = { ...a, escrow: { ...a.escrow, [table]: a.escrow[table] + n }, version: a.version + 1 }
+    out.set(uid, b)
+    const id = `settle:${hand}:${uid}`
+    entries.push(n > 0
+      ? entry(b, id, 'settle', n, `pot:${hand}`, `escrow:${table}`, hand, now)
+      : entry(b, id, 'settle', -n, `escrow:${table}`, `pot:${hand}`, hand, now))
+  }
+  return { accounts: out, entries }
 }
 
 // ---- Reconciliation: used by check:ledger now, a scheduled job later ----
@@ -255,6 +290,13 @@ export function reconcile(accounts: Account[], entries: Entry[]): string[] {
   const issued = netIssued(entries)
   const circ = circulation(accounts)
   if (issued !== circ) problems.push(`circulation ${circ} != minted - burned ${issued}`)
+  // Every hand's pot pays out exactly what went in.
+  const pots = new Map<string, number>()
+  for (const e of entries) {
+    if (e.to.startsWith('pot:')) pots.set(e.to, (pots.get(e.to) ?? 0) + e.amount)
+    if (e.from.startsWith('pot:')) pots.set(e.from, (pots.get(e.from) ?? 0) - e.amount)
+  }
+  for (const [pot, left] of pots) if (left !== 0) problems.push(`${pot} has ${left} chips left in it`)
   const built = rebuild(entries)
   for (const a of accounts) {
     const b = built.get(a.uid) ?? { wallet: 0, escrow: {} }
