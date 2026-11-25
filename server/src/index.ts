@@ -58,18 +58,18 @@ export const wallet = onCall(async (req) => {
 
 export const quickSeat = onCall(async (req) => {
   const uid = who(req)
-  return seatAt(db, uid, id(req.data?.requestId, 'requestId'))
+  return seatAt(db, uid, id(req.data?.requestId, 'requestId'), Date.now(), req.data?.colour)
 })
 
 export const createPrivate = onCall(async (req) => {
   const uid = who(req)
-  return startPrivate(db, uid, id(req.data?.requestId, 'requestId'))
+  return startPrivate(db, uid, id(req.data?.requestId, 'requestId'), Date.now(), req.data?.colour)
 })
 
 export const joinPrivate = onCall(async (req) => {
   const uid = who(req)
   if (typeof req.data?.code !== 'string' || req.data.code.length > 12) throw new HttpsError('invalid-argument', 'code')
-  return joinByCode(db, uid, req.data.code, id(req.data?.requestId, 'requestId'))
+  return joinByCode(db, uid, req.data.code, id(req.data?.requestId, 'requestId'), Date.now(), req.data?.colour)
 })
 
 export const act = onCall(async (req) => {

@@ -270,7 +270,7 @@ console.log('tables: leaving')
 console.log('tables: private')
 {
   const [H, I, J] = ['hal', 'ivy', 'jo']
-  const made = await createPrivate(db, H, rid(), clock)
+  const made = await createPrivate(db, H, rid(), clock, 'crimson')
   const P = made.tableId!
   check(!!P && validCode(made.code), `a private table and its code (${made.code})`)
   let t = await table(P)
@@ -283,8 +283,10 @@ console.log('tables: private')
   await leaveAt(db, J, q.tableId!, rid(), clock)
   check((await joinPrivate(db, I, 'ZZZZZZ', rid(), clock)).error === 'no-table', 'a code nobody made finds nothing')
   check((await joinPrivate(db, I, 'O0I1L!', rid(), clock)).error === 'no-table', 'a code that cannot exist finds nothing')
-  const j = await joinPrivate(db, I, ` ${made.code!.toLowerCase()} `, rid(), clock)
+  const j = await joinPrivate(db, I, ` ${made.code!.toLowerCase()} `, rid(), clock, 'chartreuse')
   t = await table(P)
+  check(t.seats.find((s) => s?.uid === H)?.colour === 'crimson' && t.seats.find((s) => s?.uid === I)?.colour === 'teal',
+    'each seat keeps the colour its player chose; a colour that is not offered is teal')
   check(j.tableId === P && !!t.hand && inHand(t) === 2, 'the code, in any case, seats a friend; a hand is dealt')
   t = await playOut(P, (t) => passive(t.hand!))
   check(!!t.hand!.result && atTable(t) === 4000, 'a hand between friends settles like any other')

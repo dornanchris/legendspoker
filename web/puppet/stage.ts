@@ -196,14 +196,18 @@ export class Stage {
     if (entry && !this.loading.has(id)) this.loading.set(id, PuppetPlayer.load(entry, true, undefined, this.accent))
   }
 
-  /** Put someone in a chair (null empties it). Someone with no puppet leaves it empty. */
-  async seat(seat: number, id: string | null): Promise<void> {
+  /**
+   * Put someone in a chair (null empties it). Someone with no puppet leaves
+   * it empty. `accent` tints this one figure (online: every player is the
+   * Stranger in their own colour); by default, the player's colour.
+   */
+  async seat(seat: number, id: string | null, accent: string | undefined = this.accent): Promise<void> {
     this.actors.delete(seat)
     const entry = id ? PUPPETS[id] : undefined
     if (!id || !entry) return
-    const ready = this.loading.get(id)
-    this.loading.delete(id)
-    const player = await (ready ?? PuppetPlayer.load(entry, true, undefined, this.accent))
+    const ready = accent === this.accent ? this.loading.get(id) : undefined
+    if (ready) this.loading.delete(id)
+    const player = await (ready ?? PuppetPlayer.load(entry, true, undefined, accent))
     if (!this.alive) return
     player.face.still = this.still
     const d = this.room.data

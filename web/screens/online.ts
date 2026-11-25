@@ -26,9 +26,23 @@ import { drawTower } from '../fx.js'
 import { USE_EMULATORS } from '../online/config.js'
 import { guestName } from '../online/names.js'
 import { type Net, type PrivateCards, type TableDoc, connect } from '../online/net.js'
+import { PUPPETS, ROOMS } from '../puppet/cast.js'
+import { DEALER, PRIO, type Prio, type SeatSpot, Stage } from '../puppet/stage.js'
 import * as sound from '../sound.js'
+import * as store from '../store.js'
 import { header } from './shared.js'
 import { cardEl } from './table.js'
+
+/** The room online tables are staged in: the tour's first, so it gives
+ *  nothing away. One line to change. */
+const ONLINE_ROOM = 'white_house'
+/** How every other player is drawn: the Stranger, in their own colour. No
+ *  tells (rule 3); it acts out only what the table already shows. */
+const FIGURE = 'stranger'
+/** Which of the room's four chairs the others sit in, by how many there are,
+ *  so they spread round Death (rooms draw spots only for four). One: the
+ *  chair right of Death, as the campaign's heads-up table seats its opponent. */
+const CHAIRS: Record<number, number[]> = { 0: [], 1: [2], 2: [1, 2], 3: [0, 1, 3], 4: [0, 1, 2, 3] }
 
 const { Hand } = solverPkg as any
 
@@ -124,6 +138,7 @@ export function onlineScreen(root: HTMLElement): () => void {
 
   async function lobby(note = '') {
     stopWatching()
+    stageDown()
     table = null
     const status = h('p', { class: 'online-note', 'aria-live': 'polite' }, note || 'Connecting…')
     const chips = h('div', { class: 'online-chips' })
@@ -183,7 +198,8 @@ export function onlineScreen(root: HTMLElement): () => void {
     if (button) button.disabled = true
     status.textContent = how === 'start' ? 'Setting up your table…' : how === 'join' ? 'Looking for that table…' : 'Finding a table…'
     try {
-      const r = how === 'start' ? await net.createPrivate() : how === 'join' ? await net.joinPrivate(code) : await net.quickSeat()
+      const colour = store.get().settings.accent
+      const r = how === 'start' ? await net.createPrivate(colour) : how === 'join' ? await net.joinPrivate(code, colour) : await net.quickSeat(colour)
       if (!alive) return
       if (r.error) {
         const w = await net.wallet()
@@ -229,6 +245,8 @@ export function onlineScreen(root: HTMLElement): () => void {
     raiseConfirm: h('button', { type: 'button', class: 'act-bet' }, 'Confirm'),
     raiseCancel: h('button', { type: 'button', class: 'ghost', title: 'Cancel', 'aria-label': 'Cancel' }, '✕'),
     over: h('div', { class: 'online-over', hidden: true }),
+    stageCanvas: h('canvas', { class: 'stage', 'aria-hidden': 'true' }) as HTMLCanvasElement,
+    dealer: h('div', { class: 'dealer' }, h('span', { class: 'dealer-name' }, 'Death'), h('span', { class: 'dealer-role' }, 'deals')),
   }
   els.sliderWrap.append(els.sliderTicks, els.slider, els.sliderTag)
   els.raiseRow.append(els.quick, els.sliderWrap, els.raiseConfirm, els.raiseCancel)
@@ -236,13 +254,13 @@ export function onlineScreen(root: HTMLElement): () => void {
     h('header', { class: 'table-bar' }, els.leave, h('div', { class: 'where' }, h('b', null, 'Online'), els.kind, els.where), h('span')),
     h('main', { class: 'felt' },
       els.opponents,
-      h('section', { class: 'middle' }, els.clock, els.clockText, els.board,
+      h('section', { class: 'middle' }, els.board,
         h('div', { class: 'pot' }, h('span', { class: 'label' }, 'POT'), ' ', els.pot)),
       h('section', { class: 'you' },
         h('div', { class: 'you-info' }, h('div', { class: 'you-tag banner' }, els.youDealer, els.youName),
           h('div', { class: 'purse' }, els.youTower, els.youStack)),
         els.youCards, els.youBet),
-      h('section', { class: 'controls', 'aria-label': 'Your actions' }, els.prompt, els.buttons, els.raiseRow),
+      h('section', { class: 'controls', 'aria-label': 'Your actions' }, els.clock, els.clockText, els.prompt, els.buttons, els.raiseRow),
       els.over))
 
   function enter(tableId: string) {
@@ -254,8 +272,193 @@ export function onlineScreen(root: HTMLElement): () => void {
     els.opponents.replaceChildren()
     screen.replaceChildren(tableView)
     els.over.hidden = true
+    stageFailed = false
     watching.push(net!.watchTable(tableId, (t) => { table = t; render() }))
     watching.push(net!.watchCards(tableId, (c) => { mine = c; render() }))
+  }
+
+  // ---- The figures --------------------------------------------------------------------
+  // Everything below reads the public table and chance, never a card: the
+  // figures cannot give anything away (rule 3).
+
+  let stage: Stage | null = null
+  let stageReady = false
+  /** How many others the room is laid out for: its own spots for that many
+   *  (as the campaign seats a table), so a change of count rebuilds it. */
+  let stageCount = -1
+  /** The room's art would not load: the plain table, and no more tries at this table. */
+  let stageFailed = false
+  /** The others in turn order from this player: the room's seats 1, 2, ... */
+  let order: number[] = []
+  /** Who is drawn in each of the room's seats. */
+  const drawn = new Map<number, string>()
+  const felt = tableView.querySelector<HTMLElement>('.felt')!
+  const resized = new ResizeObserver(() => layout())
+  const later = (fn: () => void, ms: number) => setTimeout(() => { if (alive && stage && stageReady) fn() }, ms)
+
+  function stageUp(count = 0) {
+    stageDown()
+    const room = ROOMS[ONLINE_ROOM]
+    if (!room || !Stage.fits(room, count, CHAIRS[count])) return
+    const settings = store.get().settings
+    stage = new Stage(els.stageCanvas, room, count, CHAIRS[count])
+    stageCount = count
+    stage.accent = settings.accent
+    stage.youAt = null
+    stage.setStill(settings.reduceMotion)
+    stage.setPresence(null)
+    felt.prepend(els.stageCanvas)
+    els.opponents.after(els.dealer)
+    felt.classList.add('staged')
+    tableView.classList.add('staged')
+    stage.onReady = () => { stageReady = true; drawn.clear(); render() }
+    stage.load([null]).catch(() => { stageFailed = true; stageDown() })
+    resized.observe(els.stageCanvas)
+    ;(window as any).__stage = stage
+  }
+
+  /** Back to the plain table: leaving, or the room's art did not load. */
+  function stageDown() {
+    stage?.destroy()
+    stage = null
+    stageReady = false
+    stageCount = -1
+    drawn.clear()
+    resized.disconnect()
+    els.stageCanvas.remove()
+    els.dealer.remove()
+    felt.classList.remove('staged')
+    tableView.classList.remove('staged')
+    for (const p of plates.values()) p.root.removeAttribute('style')
+    felt.querySelector<HTMLElement>('.middle')?.removeAttribute('style')
+  }
+
+  /** The room's seat for table chair i (0: not drawn). */
+  const chairOf = (_t: TableDoc, _me: number, i: number) => order.indexOf(i) + 1
+
+  /** A Stranger for each other player, in turn order and in their colour;
+   *  the room laid out afresh when the number at the table changes. */
+  function syncFigures(t: TableDoc, me: number) {
+    order = othersFrom(t, me).slice(0, 4)
+    if (!stageFailed && (!stage || order.length !== stageCount)) return stageUp(order.length)
+    if (!stage || !stageReady) return
+    order.forEach((i, j) => {
+      const s = t.seats[i]!
+      const key = `${s.uid}:${s.colour ?? 'teal'}`
+      if (drawn.get(j + 1) === key) return
+      stage!.seat(j + 1, FIGURE, s.colour ?? 'teal')
+      drawn.set(j + 1, key)
+    })
+  }
+
+  /** What the figures act out, from what changed in the public view. */
+  function cueFigures(t: TableDoc, me: number, before: PublicHand | null, hand: PublicHand | null) {
+    if (!stage || !stageReady || !hand) return
+    const fig = (i: number, clip: string, prio: Prio = PRIO.act) => { if (i !== me) stage?.cue(chairOf(t, me, i), clip, prio) }
+    if (!before || before.handId !== hand.handId) {
+      stage.cue(DEALER, t.handNo % 2 ? 'deal_left' : 'deal_right', PRIO.act)
+      hand.seats.forEach((s, i) => { if (s) later(() => fig(i, 'peek', PRIO.tell), 300 + Math.random() * 1600) })
+      return
+    }
+    // The player whose turn it was: chips in, or folded, as everyone saw.
+    if (hand.version > before.version && before.toAct !== null) {
+      const a = before.toAct, was = before.seats[a], now = hand.seats[a]
+      if (was && now) {
+        const put = was.stack - now.stack
+        const top = Math.max(...before.seats.map((s) => s?.bet ?? 0))
+        fig(a, now.folded ? 'fold' : put === 0 ? 'check' : now.stack === 0 ? 'all_in' : put === top - was.bet ? 'call' : 'bet')
+      }
+    }
+    if (hand.board.length > before.board.length) stage.cue(DEALER, hand.board.length - before.board.length >= 3 ? 'flop' : 'turn', PRIO.act)
+    if (hand.result && !before.result) {
+      const r = hand.result
+      for (const x of r.shown) fig(x.seat, 'show')
+      later(() => {
+        r.net.forEach((n, i) => {
+          const s = hand.seats[i]
+          if (!s) return
+          const start = s.stack - n
+          if (n > 0) fig(i, n >= start * 0.5 ? 'win_big' : 'win_small', PRIO.tell)
+          else if (n < 0 && r.shown.some((x) => x.seat === i)) fig(i, -n >= start * 0.5 ? 'lose_big' : 'lost_pot', PRIO.tell)
+        })
+        const w = r.net.findIndex((n) => n > 0)
+        if (w < 0) return
+        const side = w === me ? 'you' : stage!.geometry().seats.get(chairOf(t, me, w))?.side === 'r' ? 'right' : 'left'
+        stage!.cue(DEALER, `push_${side}`, PRIO.act)
+      }, 900)
+    }
+  }
+
+  /** Small business at random, as the campaign's figures have: never tied to anything. */
+  const fidgets = setInterval(() => {
+    if (!stage || !stageReady) return
+    const list = PUPPETS[FIGURE]?.anim.fidgets ?? []
+    for (const [k, key] of drawn) {
+      if (!key || !list.length || Math.random() > 0.022) continue
+      stage.cue(k, list[Math.floor(Math.random() * list.length)], PRIO.idle, true)
+      break
+    }
+    if (Math.random() < 0.012) stage.cue(DEALER, Math.random() < 0.5 ? 'weary' : 'look_up', PRIO.idle)
+  }, 1300)
+
+  /** The game's pieces grow with the screen (table.ts scaleGame). */
+  function scale(): number {
+    const s = Math.max(1, Math.min(4, window.innerHeight / 385))
+    tableView.style.setProperty('--s', s.toFixed(3))
+    tableView.style.setProperty('--s2', (1 + (s - 1) / 2).toFixed(3))
+    return 1 + (s - 1) / 2
+  }
+
+  /**
+   * The campaign's layoutStage (table.ts), trimmed: each plate on the felt in
+   * front of its figure, spread so none overlap and kept on screen; Death's
+   * plate; the board under it and under any plate it would reach, moved
+   * right where it would lie on your own cards.
+   */
+  function layout() {
+    const s2 = scale()
+    const t = table
+    if (!stage || !stageReady || !t) return
+    const me = myChair()
+    if (me < 0) return
+    const g = stage.geometry()
+    const width = els.stageCanvas.clientWidth
+    const xs = [1, 2, 3, 4].flatMap((k) => (g.seats.has(k) ? [g.seats.get(k)!.x] : [])).sort((a, b) => a - b)
+    const gap = Math.min(...xs.slice(1).map((x, i) => x - xs[i]))
+    let plate = Math.max(104, Math.min(158 * s2, gap - 10))
+    for (const p of plates.values()) plate = Math.max(plate, (p.cards.parentElement as HTMLElement).offsetWidth, (p.name.parentElement as HTMLElement).offsetWidth)
+    els.opponents.style.setProperty('--plate', `${plate}px`)
+    const place = (el: HTMLElement, at: SeatSpot, below: number) => {
+      const top = at.line + below * g.k
+      el.style.left = `${at.x}px`
+      el.style.top = `${top}px`
+      el.style.setProperty('--lift', `${Math.max(0, top - at.head)}px`)
+      el.dataset.side = at.side
+    }
+    const lo = plate / 2 + 4, hi = width - plate / 2 - 4
+    const spot = (i: number) => g.seats.get(chairOf(t, me, i))
+    const row = [...plates.keys()].filter((i) => spot(i)).sort((a, b) => spot(a)!.x - spot(b)!.x)
+    const spread = row.map((i) => Math.max(lo, Math.min(hi, spot(i)!.x)))
+    for (let j = 1; j < spread.length; j++) spread[j] = Math.max(spread[j], spread[j - 1] + plate + 6)
+    if (spread.length) spread[spread.length - 1] = Math.min(spread[spread.length - 1], hi)
+    for (let j = spread.length - 2; j >= 0; j--) spread[j] = Math.min(spread[j], spread[j + 1] - plate - 6)
+    row.forEach((i, j) => place(plates.get(i)!.root, { ...spot(i)!, x: spread[j] }, 18))
+    const d = g.seats.get(DEALER)!
+    place(els.dealer, d, 64)
+    const mid = felt.querySelector<HTMLElement>('.middle')!
+    const below = els.dealer.offsetTop + els.dealer.offsetHeight + 6 * s2
+    let under = 0
+    for (const p of plates.values()) {
+      if (Math.abs(p.root.offsetLeft - d.x) < plate * 1.6) under = Math.max(under, p.root.offsetTop + p.root.offsetHeight + 4)
+    }
+    mid.style.left = `${d.x}px`
+    mid.style.top = `${Math.max(d.line + 128 * g.k, below, under)}px`
+    const you = (els.youCards.parentElement as HTMLElement).getBoundingClientRect()
+    const at = els.board.getBoundingClientRect()
+    if (at.width && at.bottom > you.top - 4 && at.left < you.right + 10) {
+      const room = width - 8 - (mid.getBoundingClientRect().right - felt.getBoundingClientRect().left)
+      mid.style.left = `${d.x + Math.min(you.right + 10 - at.left, Math.max(0, room))}px`
+    }
   }
 
   function stopWatching() {
@@ -330,8 +533,11 @@ export function onlineScreen(root: HTMLElement): () => void {
     els.pot.textContent = formatChips(live ? live.pot + live.seats.reduce((a, s) => a + (s?.bet ?? 0), 0) : 0)
 
     sounds(hand, me)
+    syncFigures(t, me)
+    cueFigures(t, me, prev, hand)
     prev = hand
     controls(t, hand, live, me, others.length)
+    layout()
   }
 
   /** Card, chip and turn sounds from what changed since the last view. */
@@ -586,7 +792,9 @@ export function onlineScreen(root: HTMLElement): () => void {
   return () => {
     alive = false
     clearInterval(clock)
+    clearInterval(fidgets)
     stopWatching()
+    stageDown()
     document.removeEventListener('keydown', keys)
   }
 }

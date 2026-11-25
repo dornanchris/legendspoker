@@ -26,9 +26,10 @@ export type WalletView = { wallet: number; atTables: number; debt: number; toppe
 export type Net = {
   uid: string
   wallet(): Promise<WalletView>
-  quickSeat(): Promise<Reply>
-  createPrivate(): Promise<Reply>
-  joinPrivate(code: string): Promise<Reply>
+  /** `colour`: how the others draw this player (their Stranger's accent; cosmetic). */
+  quickSeat(colour?: string): Promise<Reply>
+  createPrivate(colour?: string): Promise<Reply>
+  joinPrivate(code: string, colour?: string): Promise<Reply>
   act(tableId: string, intent: Omit<Intent, 'requestId'>): Promise<Reply>
   tick(tableId: string): Promise<Reply>
   leave(tableId: string): Promise<Reply>
@@ -74,9 +75,9 @@ async function open(): Promise<Net> {
   return {
     uid,
     wallet: () => call<WalletView>('wallet')({}),
-    quickSeat: () => call<Reply>('quickSeat')({ requestId: requestId() }),
-    createPrivate: () => call<Reply>('createPrivate')({ requestId: requestId() }),
-    joinPrivate: (code) => call<Reply>('joinPrivate')({ code, requestId: requestId() }),
+    quickSeat: (colour) => call<Reply>('quickSeat')({ colour, requestId: requestId() }),
+    createPrivate: (colour) => call<Reply>('createPrivate')({ colour, requestId: requestId() }),
+    joinPrivate: (code, colour) => call<Reply>('joinPrivate')({ code, colour, requestId: requestId() }),
     act: (tableId, intent) => call<Reply>('act')({ tableId, ...intent, requestId: requestId() }),
     tick: (tableId) => call<Reply>('tick')({ tableId }),
     leave: (tableId) => call<Reply>('leave')({ tableId, requestId: requestId() }),

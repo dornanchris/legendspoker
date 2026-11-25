@@ -60,7 +60,13 @@ export const BETWEEN_HANDS_MS = 5_000
 export const MAX_TIMEOUTS = 2
 export const LOBBY = 'quick-heads-up-2000'
 
-export type TableSeat = { uid: string; stack: number; leaving: boolean; timeouts: number }
+/** `colour`: the Stranger's accent every screen draws this player in (cosmetic). */
+export type TableSeat = { uid: string; stack: number; leaving: boolean; timeouts: number; colour: Colour }
+
+/** web/puppet/accent.ts ACCENTS: the colours a player may choose. Anything else is teal. */
+export const COLOURS = ['teal', 'crimson', 'gold', 'violet', 'ivory'] as const
+export type Colour = (typeof COLOURS)[number]
+export const colourOf = (c: unknown): Colour => (COLOURS.includes(c as Colour) ? (c as Colour) : 'teal')
 
 export type TableDoc = {
   id: string
@@ -183,14 +189,14 @@ function dueAt(ctx: Ctx): number | null {
   return ready >= 2 ? t.nextHandAt ?? ctx.now : null
 }
 
-function sit(ctx: Ctx, uid: string, requestId: string): string | undefined {
+function sit(ctx: Ctx, uid: string, requestId: string, colour: unknown = 'teal'): string | undefined {
   const t = ctx.table
   if (chairOf(t, uid) >= 0) return
   const chair = t.seats.findIndex((s) => !s)
   if (chair < 0 || t.closed) return 'table-full'
   const err = ledger(ctx, uid, { kind: 'buyin', table: t.id, amount: t.buyIn, requestId })
   if (err) return err
-  t.seats[chair] = { uid, stack: t.buyIn, leaving: false, timeouts: 0 }
+  t.seats[chair] = { uid, stack: t.buyIn, leaving: false, timeouts: 0, colour: colourOf(colour) }
 }
 
 function startIfReady(ctx: Ctx) {
@@ -343,7 +349,7 @@ async function onTable(db: Firestore, tableId: string, now: number, extra: strin
  * seating reads and writes the lobby document: two players racing to open
  * the first table collide there, and the one retried finds the other's.
  */
-export async function quickSeat(db: Firestore, uid: string, requestId: string, now = Date.now()): Promise<Reply> {
+export async function quickSeat(db: Firestore, uid: string, requestId: string, now = Date.now(), colour?: unknown): Promise<Reply> {
   if (!validId(requestId)) return { error: 'bad-request' }
   const lobbyRef = db.collection(LOBBIES).doc(LOBBY)
   return db.runTransaction(async (tx) => {
@@ -353,7 +359,7 @@ export async function quickSeat(db: Firestore, uid: string, requestId: string, n
     const open = await tx.get(db.collection(TABLES).where('open', '==', true).orderBy('seated', 'desc').limit(5))
     const found = open.docs.map((d) => d.data() as TableDoc).find((t) => !t.closed && t.seats.some((s) => !s))
     const ctx = await load(tx, db, found ?? newTable(db.collection(TABLES).doc().id, now), [uid], now)
-    const error = sit(ctx, uid, requestId)
+    const error = sit(ctx, uid, requestId, colour)
     if (error) return { error }
     startIfReady(ctx)
     save(tx, db, ctx)
@@ -373,7 +379,7 @@ export const validCode = (c: unknown): c is string => typeof c === 'string' && n
  * friends. Never in the quick-play pool. A player already seated somewhere
  * is sent back there instead.
  */
-export async function createPrivate(db: Firestore, uid: string, requestId: string, now = Date.now()): Promise<Reply> {
+export async function createPrivate(db: Firestore, uid: string, requestId: string, now = Date.now(), colour?: unknown): Promise<Reply> {
   if (!validId(requestId)) return { error: 'bad-request' }
   return db.runTransaction(async (tx) => {
     const acct = await tx.get(db.collection(ACCOUNTS).doc(uid))
@@ -386,7 +392,7 @@ export async function createPrivate(db: Firestore, uid: string, requestId: strin
     }
     if (!code) return { error: 'try-again' }
     const ctx = await load(tx, db, newTable(db.collection(TABLES).doc().id, now, 'private', code), [uid], now)
-    const error = sit(ctx, uid, requestId)
+    const error = sit(ctx, uid, requestId, colour)
     if (error) return { error }
     save(tx, db, ctx)
     tx.create(db.collection(CODES).doc(code), { tableId: ctx.table.id, createdAt: now })
@@ -396,7 +402,7 @@ export async function createPrivate(db: Firestore, uid: string, requestId: strin
 
 /** Join a private table by its code (any case). Same buy-in and rules as
  *  quick play: dealt in from the next hand. */
-export async function joinPrivate(db: Firestore, uid: string, code: string, requestId: string, now = Date.now()): Promise<Reply> {
+export async function joinPrivate(db: Firestore, uid: string, code: string, requestId: string, now = Date.now(), colour?: unknown): Promise<Reply> {
   const c = typeof code === 'string' ? code.trim().toUpperCase() : ''
   if (!validId(requestId) || !validCode(c)) return { error: validId(requestId) ? 'no-table' : 'bad-request' }
   return db.runTransaction(async (tx) => {
@@ -408,7 +414,7 @@ export async function joinPrivate(db: Firestore, uid: string, code: string, requ
     const t = snap.exists ? (snap.data() as TableDoc) : null
     if (!t || t.closed) return { error: 'no-table' }
     const ctx = await load(tx, db, t, [uid], now)
-    const error = sit(ctx, uid, requestId)
+    const error = sit(ctx, uid, requestId, colour)
     if (error) return { tableId: t.id, error }
     startIfReady(ctx)
     save(tx, db, ctx)

@@ -154,9 +154,29 @@ server only). Tables carry `kind: 'private'`, so fraud review (Phase F) can
 look at private tables first. `check:emu` (101 checks) covers the code,
 the pool, wrong and impossible codes, a friend leaving, the last leaving
 and the code retired; played through in the browser pane too.
-**Left in D:** a figure for each player (the Stranger in each player's
-colour, acting out their public actions, cosmetic loops only, rule 3); the
-mixed Steam/iOS/Android test of five (the real project).
+*Player figures are built (25 November 2026).* The online table is staged
+in a room (the White House, the tour's first, so it spoils nothing:
+`ONLINE_ROOM` in `web/screens/online.ts`) with Death dealing. Every other
+player is the Stranger in the colour they chose in Settings ("Your
+colour"), which each seating sends and the server keeps on the seat
+(`colour`, one of the five offered, anything else teal), so every screen
+draws a player alike. The others sit in turn order in the room's chairs
+spread for how many there are (`CHAIRS`: one opponent takes the chair
+right of Death, as the campaign's heads-up table seats one); the room is
+laid out afresh when the count changes. Rule 3 holds by construction: the
+figures are driven only by the public table and chance, never a card. Each
+acts out its own move as everyone saw it (fold, check, call, bet or raise
+as `bet`, all in), peeks at the deal, turns its cards over at a showdown,
+and wins or loses by the pot's size; random fidgets as in the campaign.
+Death deals, lays the flop and turn, and pushes the pot to a winner. The
+plates sit in front of the figures by a trimmed port of the campaign's
+staged layout; the plain table remains if the art fails to load. The
+player is not drawn (as at the campaign's tables of several). Checked in
+the browser pane at 1280x720: two Strangers flanking Death, plates clear
+of Death's and of the board, the board clear of your cards and the
+controls, and a figure and Death playing their clips after a check.
+**Left in D:** the mixed Steam/iOS/Android test of five (the real
+project); the player drawn at a heads-up table (the campaign does it).
 
 **E. Store and entitlements.** Versioned catalog, stable IDs. A Fortune
 purchase is one transaction: debit, entitlement, burn record; all five owned

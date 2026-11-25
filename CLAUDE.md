@@ -140,7 +140,10 @@ web/
                   guest name per player from their id, until display names)
   screens/online.ts  #/online: the lobby and a quick-play table of two to five.
                   Draws what the server writes, sends intents, ticks when
-                  dueAt passes; never works out a hand itself (ONLINE-PLAN.md)
+                  dueAt passes; never works out a hand itself (ONLINE-PLAN.md).
+                  Staged in a room: every other player the Stranger in their
+                  own colour, driven only by the public table and chance
+                  (rule 3), Death dealing
   screens/        title, invitation, map+intro, open (the open table's
                   chairs), table, results, ledger, settings+about, ending.
                   table.ts keeps the 3b presentation queue
