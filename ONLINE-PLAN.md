@@ -90,10 +90,34 @@ plus 2 s grace for the player's own late click; a 5 s pause between hands;
 two timed-out hands in a row take a player off; every live hand is shown at
 a showdown (no mucking); a heads-up table that loses a player after play
 starts closes and cashes the other out, whose client looks for a new table.
-**Left in C:** the client (web/online/: sign-in, the table screen reading
-`tables/{id}` and the player's private cards, calling act/tick/leave), and
-the two-real-devices test, which needs the real Firebase project (or the
-emulators served on the local network).
+*The client is built too (25 November 2026):* "Play online" on the title
+menu opens `#/online` (`web/screens/online.ts`, `web/online/`). A lobby
+(chips, the next top-up in local time, Find a table / Return to your
+table) and the heads-up table: the campaign's plain table, banners, cards
+and colour-coded buttons, its raise slider (snaps to fives, ½ pot / pot /
+all in, "Raise to N"), a turn clock, the result named from the turned-over
+cards, the pause before the next hand, Leave (tap twice in a hand), and the
+end of a table. Sign-in is anonymous (one Firebase account per device,
+kept). Played through by two players in the browser pane against the
+emulators: seating, a raise and a call to the flop, a reload mid-hand
+returning to the same hand and cards, both turns timing out, leaving
+mid-hand, the table closing with the hand's result shown, chips right in
+the ledger, and the short-stack refusal worded for the player.
+
+To play it locally: `npm run web`, and in `server/` `npm run emulators`;
+open `http://localhost:5173/#/online` in two windows, the second with
+`?player=2` before the `#` (each window its own account). On phones on the
+same Wi-Fi: `npm run emulators:lan` instead, and open
+`http://<this Mac's address>:5173/#/online` in the phone's browser. The
+emulators are found on the host that served the page; `?emu=HOST` overrides.
+
+**Left in C:** the two-real-devices test in the apps (iOS, Android,
+Steam), which wants the real Firebase project (`web/online/config.ts`,
+REAL_PROJECT); the apps reaching the emulators over plain http would need
+App Transport Security and Android cleartext exceptions for a test build
+only. Not started: the bundle grew from 4 to 5.7 MB with Firebase (the web
+build is not minified); a figure for each player (Phase D, the Stranger as
+the default online avatar, rule 3).
 
 **D. Full multiplayer.** 2–5 seats, joins between hands, reconnect to the
 same seat, quick play (one shared pool at the 2,000 stake; the 50K table off),

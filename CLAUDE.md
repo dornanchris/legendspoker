@@ -133,6 +133,13 @@ data/
 web/
   app.ts          boot + hash router (#/tour, #/ledger/..., works from file://)
   store.ts        the Save in localStorage, guarded; live-only persistence
+  online/         online play's client: config.ts (the emulators until the
+                  real project exists; ?player=2 is a second account in one
+                  browser, ?emu=HOST), net.ts (anonymous sign-in, the calls,
+                  live reads of the table and your own cards)
+  screens/online.ts  #/online: the lobby and the heads-up table. Draws what the
+                  server writes, sends intents, ticks when dueAt passes; never
+                  works out a hand itself (ONLINE-PLAN.md)
   screens/        title, invitation, map+intro, open (the open table's
                   chairs), table, results, ledger, settings+about, ending.
                   table.ts keeps the 3b presentation queue

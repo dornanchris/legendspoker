@@ -1446,3 +1446,25 @@ blockquote cite { display: block; font-style: normal; font-family: var(--sans); 
 
 /* Shown instead of the game when poker-ts is unpatched (src/engine-guard.ts). */
 .engine-error { max-width: 40em; margin: 15vh auto; padding: 0 16px; font: 1.1rem/1.5 var(--serif); color: var(--ink); }
+
+/* ---- Online play (web/screens/online.ts) ---------------------------------- */
+.online-root { height: 100%; }
+/* the hidden attribute wins over the display rules the table borrows */
+.online-root [hidden] { display: none !important; }
+.online-panel { max-width: 30rem; margin: 2.2rem auto 0; display: grid; gap: .8rem; text-align: center; }
+.online-chips { font-family: var(--serif); color: var(--gold-soft); }
+.online-chips b { font-size: 2.4rem; font-weight: 600; }
+.online-note { color: var(--dim); margin: 0; }
+.online-note.small { font-size: .8rem; color: var(--faint); }
+.online-table .felt { position: relative; }
+.online-clock { width: min(60%, 18rem); height: 4px; margin: 0 auto 4px; border-radius: 2px; background: #0005; overflow: hidden; }
+.online-clock > i { display: block; height: 100%; width: 100%; background: var(--gold); transition: width .25s linear; }
+.online-clock.urgent > i { background: var(--red); }
+.online-status { min-height: 1.3em; text-align: center; color: var(--dim); font-size: .85rem; }
+.dealer-btn { display: inline-grid; place-items: center; width: 1.35em; height: 1.35em; margin-right: .35em; border-radius: 50%;
+  background: var(--card-bg); color: var(--card-ink); font: 700 .7em var(--sans); vertical-align: middle; }
+.online-over { position: absolute; inset: 0; z-index: 30; display: grid; place-items: center; background: #0009; }
+.online-over[hidden] { display: none; }
+.online-over-box { display: grid; gap: .8rem; padding: 1.2rem 1.6rem; max-width: 24rem; text-align: center;
+  background: var(--panel); border: 1px solid var(--edge); border-radius: 10px; }
+.online-ending { color: var(--gold-soft); font-family: var(--serif); font-size: 1.15rem; margin: 0; }

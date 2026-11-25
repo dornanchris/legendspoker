@@ -9,6 +9,7 @@ import { endingScreen } from './screens/ending.js'
 import { puppetScreen } from './screens/puppet.js'
 import { ikTestScreen } from './screens/iktest.js'
 import { curtainPreview } from './screens/results.js'
+import { onlineScreen } from './screens/online.js'
 import * as sound from './sound.js'
 import { assertPatchedEngine } from '../src/engine-guard.js'
 
@@ -50,6 +51,7 @@ const ROUTES: Record<string, Screen> = {
   puppet: puppetScreen,
   iktest: ikTestScreen,
   curtain: curtainPreview,
+  online: onlineScreen,
 }
 
 let cleanup: (() => void) | void = undefined

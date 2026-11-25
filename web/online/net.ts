@@ -1,0 +1,84 @@
+/**
+ * The game's side of online play: sign-in, the server's calls, and live
+ * reads of the table and the player's own cards. Nothing here decides
+ * anything. The client states intents and draws what the server writes
+ * (ONLINE-PLAN.md: the server decides; clients send intents only).
+ *
+ * Sign-in is anonymous for now: a Firebase account per device, kept across
+ * launches. Linking it to Game Center, Play Games or Steam (Phase B, left)
+ * keeps the same account and its chips.
+ */
+import { type FirebaseApp, getApps, initializeApp } from 'firebase/app'
+import {
+  type Auth, browserLocalPersistence, connectAuthEmulator, indexedDBLocalPersistence,
+  inMemoryPersistence, initializeAuth, onAuthStateChanged, signInAnonymously,
+} from 'firebase/auth'
+import { connectFirestoreEmulator, doc, getFirestore, onSnapshot } from 'firebase/firestore'
+import { connectFunctionsEmulator, getFunctions, httpsCallable } from 'firebase/functions'
+import type { Intent } from '../../server/src/hand'
+import type { PrivateCards, Reply, TableDoc } from '../../server/src/tables'
+import { DEMO_PROJECT, EMULATOR_PORTS, REAL_PROJECT, REGION, USE_EMULATORS, emulatorHost, playerSlot } from './config'
+
+export type { PrivateCards, TableDoc }
+
+export type WalletView = { wallet: number; atTables: number; debt: number; toppedUp: number; nextTopUp: number }
+
+export type Net = {
+  uid: string
+  wallet(): Promise<WalletView>
+  quickSeat(): Promise<Reply>
+  act(tableId: string, intent: Omit<Intent, 'requestId'>): Promise<Reply>
+  tick(tableId: string): Promise<Reply>
+  leave(tableId: string): Promise<Reply>
+  watchTable(tableId: string, on: (t: TableDoc | null) => void): () => void
+  watchCards(tableId: string, on: (c: PrivateCards | null) => void): () => void
+}
+
+/** A request id the server accepts ([A-Za-z0-9_-]). getRandomValues works
+ *  on plain http too, where a phone on the local network opens the game. */
+export function requestId(): string {
+  const b = new Uint8Array(16)
+  crypto.getRandomValues(b)
+  return Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('')
+}
+
+let connecting: Promise<Net> | null = null
+
+/** Sign in (once per window) and hand back the calls. */
+export function connect(): Promise<Net> {
+  return (connecting ??= open().catch((e) => { connecting = null; throw e }))
+}
+
+async function open(): Promise<Net> {
+  const slot = playerSlot()
+  const name = slot === '1' ? '[DEFAULT]' : `player-${slot}`
+  const app: FirebaseApp = getApps().find((a) => a.name === name) ?? initializeApp(REAL_PROJECT ?? DEMO_PROJECT, name)
+  const auth: Auth = initializeAuth(app, { persistence: [indexedDBLocalPersistence, browserLocalPersistence, inMemoryPersistence] })
+  const db = getFirestore(app)
+  const fns = getFunctions(app, REGION)
+  if (USE_EMULATORS) {
+    const host = emulatorHost()
+    connectAuthEmulator(auth, `http://${host}:${EMULATOR_PORTS.auth}`, { disableWarnings: true })
+    connectFirestoreEmulator(db, host, EMULATOR_PORTS.firestore)
+    connectFunctionsEmulator(fns, host, EMULATOR_PORTS.functions)
+  }
+  // An account kept from an earlier launch, or a new anonymous one.
+  const known = await new Promise<string | null>((resolve) => {
+    const stop = onAuthStateChanged(auth, (u) => { stop(); resolve(u?.uid ?? null) })
+  })
+  const uid = known ?? (await signInAnonymously(auth)).user.uid
+
+  const call = <T>(fn: string) => async (data: unknown): Promise<T> => (await httpsCallable(fns, fn)(data)).data as T
+  return {
+    uid,
+    wallet: () => call<WalletView>('wallet')({}),
+    quickSeat: () => call<Reply>('quickSeat')({ requestId: requestId() }),
+    act: (tableId, intent) => call<Reply>('act')({ tableId, ...intent, requestId: requestId() }),
+    tick: (tableId) => call<Reply>('tick')({ tableId }),
+    leave: (tableId) => call<Reply>('leave')({ tableId, requestId: requestId() }),
+    watchTable: (tableId, on) =>
+      onSnapshot(doc(db, 'tables', tableId), (s) => on(s.exists() ? (s.data() as TableDoc) : null), () => on(null)),
+    watchCards: (tableId, on) =>
+      onSnapshot(doc(db, 'tables', tableId, 'private', uid), (s) => on(s.exists() ? (s.data() as PrivateCards) : null), () => on(null)),
+  }
+}
