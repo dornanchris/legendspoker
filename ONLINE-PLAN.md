@@ -1,0 +1,136 @@
+# ONLINE-PLAN — play-money multiplayer, the economy and the store
+
+The owner's six specs (November 2026: Multiplayer Requirements, Analytics
+Framework, Cheating & Fraud Prevention, Character Collections, Chip Economy &
+Monetization, Launch & Post-Launch Roadmap) mapped onto this codebase. The
+specs are the source of truth for WHAT; this file is the build order and the
+decisions taken. Values the specs mark "proposed" stay unresolved until the
+owner settles them here.
+
+## Settled (the owner)
+
+- **Scope changed:** online play is in. Firebase pay-as-you-go (Blaze) for
+  the backend; Steam's $100 app fee; Apple and Google accounts already paid.
+- Steam $4.99, mobile free, shared play-money tables, cross-play, no ads, no
+  cash-out, no transfers outside a table.
+- **The campaign is untouched.** Its saves, unlocks and seeded RNG stay as
+  they are; nothing online reads a local save to grant chips or cosmetics.
+- Currency, chip packs and the twice-daily top-up exist **online only**
+  (CLAUDE.md, NOT BUILDING). Still not built: chat, an emote button,
+  leaderboards, XP.
+
+## Two releases
+
+- **Release 1:** the campaign on Steam, iOS and Android, plus free
+  multiplayer: 2,000-chip tables, the twice-daily top-up, Fortune skins bought
+  with chips won at the tables, Card Shark and Leprechaun from owning the
+  Steam game. No paid chips.
+- **Release 2:** chip packs (Apple, Google, Steam), refunds, refund debt,
+  the fraud review queue, after a gaming-law review (Washington State first).
+
+This takes purchase verification, refunds and most fraud work off the
+launch path; the roadmap spec allows it ("defer those features rather than
+compromise ... financial integrity").
+
+## Build order (each phase ends in a pass/fail test)
+
+**A. The campaign on every platform (no backend).** Capacitor Android beside
+iOS; an Electron desktop shell for Steam (`desktop/`). *Test:* the campaign
+plays through on a Steam build, an iPhone and an Android phone; saves
+survive a restart.
+
+**B. Backend foundation.** Firebase project with the local emulators
+(`server/`). One account per player, platform identities linked explicitly
+(Game Center, Play Games, Steam ticket via a custom token); never merged by
+matching email. Firestore rules refuse every client write to wallets,
+entitlements and game state. The ledger: integer chips, append-only
+`chip_transactions`, wallet / table escrow / refund debt kept apart, an
+idempotency key on every entry, `npm run check:ledger` in the style of
+`check:pots`. The top-up, applied lazily on wallet access. *Test:* concurrent
+buy-in, cash-out and top-up cannot overspend; two devices claiming one reset
+window get one top-up; circulation reconciles.
+
+**C. The server-run heads-up table.** The hand logic split from the AI so the
+server can import it. Clients send intents (hand ID, action, amount, expected
+version, request ID); the server checks seat, turn, deadline, legal size and
+stack. The deck and per-player cards as below. Server-side deadlines:
+auto-check when legal, else fold. One settlement per hand under a unique ID.
+Active-play seconds and contested showdown wins counted from here on (the
+Victory and Time rewards credit them later). *Test:* two real devices play
+heads up; a modified client cannot see cards, change balances or act out of
+turn; a disconnect during an all-in or a server restart neither makes nor
+destroys chips; 10,000 simulated server hands conserve chips AND pay the
+right player.
+
+**D. Full multiplayer.** 2–5 seats, joins between hands, reconnect to the
+same seat, quick play (one shared pool at the 2,000 stake; the 50K table off),
+private tables by code, cosmetic-only avatar loops (rule 3). *Test:* a mixed
+Steam/iOS/Android table of five plays a session.
+
+**E. Store and entitlements.** Versioned catalog, stable IDs. A Fortune
+purchase is one transaction: debit, entitlement, burn record; all five owned
+fires one alert. Steam ownership grants Card Shark and Leprechaun, selectable
+on Steam only, seen by everyone (Apple's rules on content bought elsewhere:
+verify). New puppets through ART-PIPELINE.md; online avatars need cosmetic
+clips only, no tells. (Release 2: chip packs; RevenueCat for Apple and Google
+receipts and refunds, Steam's microtransaction API by hand.)
+
+**F. Analytics and admin.** Events through our own backend on every platform
+(Firebase Analytics does not cover a desktop Electron app). Daily summaries by
+a scheduled function, incrementally. A small admin page on Firebase Hosting:
+admin claim + MFA, every action logged. Email alerts for ledger mismatch,
+cost spikes and milestones.
+
+**G. Launch operations.** Steam page, privacy policy, account deletion,
+support path, a staged playtest.
+
+**After launch:** Victory Collection, Father Time, Hall of Fame (manual),
+extra chip sinks.
+
+## Online card security (non-negotiable)
+
+- **The online deck never comes from `src/rng.ts`.** mulberry32 has a 32-bit
+  seed and ships in the app: a player can search every seed against their two
+  cards and the flop in seconds to minutes and know the whole deck. The
+  server shuffles once per hand with `crypto.randomInt` and stores the order
+  in `hands_private/{handId}` (rules: no client read or write). Rebuilding the
+  hand passes that stored order to poker-ts through the same shuffle hook
+  `seededShuffle` uses. A check refuses any import of `rng.ts` under
+  `server/`.
+- Each player's cards go to `tables/{id}/private/{uid}`, readable by that
+  player only. Board cards reach the public table document only as they are
+  turned; showdown cards only when the rules show them.
+- **poker-ts never clears a folded player's cards** (CLAUDE.md gotchas):
+  the server tracks folds itself and a test proves a folded hand is never
+  written anywhere public.
+- The Firebase admin key lives only in Cloud Functions: never in the app,
+  never in git. MFA on the Firebase console.
+
+## Open decisions (the owner's)
+
+1. Reset times: 00:00 and 12:00 UTC proposed; what happens exactly on the
+   boundary.
+2. Private tables: free-play chips that never touch the wallet (proposed:
+   closes the chip-dumping route).
+3. Bots in public seats: none at launch (two-human minimum) unless the
+   population needs them; if ever, labelled legends with no tells and a
+   house bankroll.
+4. Fortune and Steam characters: online avatars only, or also playable in the
+   campaign (which needs dials, quirks and tells)?
+5. Phantom launch bonus: how a 14-day window is checked on Steam.
+6. Victory characters need new concepts: "Rocky", "The Babe" and a 1980
+   goalie break rule 5 (franchise, licensed name, a living player).
+7. Chip pack prices and sizes (Release 2), the 50K table, blinds.
+
+## Risks
+
+- **Population.** Live tables need two humans at once. Heads up and private
+  invites first; labelled bots only if queues stay empty.
+- **Paid chips and the law.** Purchasable chips have been held a "thing of
+  value" in Washington State (the Big Fish Casino case). Lawyer before
+  Release 2; adult age ratings on the stores.
+- **Economy shape.** Chips enter only by top-ups and purchases (no rake).
+  9.25M of Fortune skins from free play means other players busting about
+  4,600 times; with few players the top tiers will in practice be bought.
+- **Workload.** Eight new puppets before launch (five Fortune, three Steam)
+  and three platforms of store code.

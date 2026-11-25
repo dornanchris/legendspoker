@@ -1,5 +1,5 @@
 {
-  "appId": "com.dornanchris.legendspoker",
+  "appId": "com.cddevs.legendspoker",
   "appName": "Legends Poker",
   "webDir": "dist",
   "backgroundColor": "#0f0d0c",
@@ -8,5 +8,10 @@
     "backgroundColor": "#0f0d0c",
     "scrollEnabled": false,
     "allowsLinkPreview": false
+  },
+  "android": {
+    "backgroundColor": "#0f0d0c",
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
   }
 }

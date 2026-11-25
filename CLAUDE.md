@@ -16,9 +16,13 @@ as the final opponent. Spiritual successor to *Imagine Poker* (Candywriter,
 2008). Full design rationale lives in `character-poker-design-doc.md` — read
 it before proposing anything about roster, story, or tone.
 
-**Context that governs scope:** $0 budget, solo dev, side project, not
-expected to make money. Prefer the cheap, boring, working solution. Do not
-add infrastructure for problems we don't have yet.
+**Context that governs scope:** solo dev, side project. Prefer the cheap,
+boring, working solution. Do not add infrastructure for problems we don't
+have yet. **Online play is now in scope (the owner, November 2026):** a
+shared play-money multiplayer on Steam ($4.99), iOS and Android (free),
+backed by Firebase pay-as-you-go. Its build order, rules and open decisions
+live in `ONLINE-PLAN.md`; read it before touching anything online. The
+campaign stays exactly as it is.
 
 ## NON-NEGOTIABLE RULES
 
@@ -74,6 +78,12 @@ concept mockups importing free-to-play scaffolding from other poker apps.
 Progression is **respect** (diegetic, per-table); unlocks come from beating
 characters. If a UI element doesn't serve reading opponents, the tour, or the
 story, it's noise on an already-busy landscape screen.
+
+**The one exception is ONLINE play (the owner, November 2026):** play-money
+chips, a twice-daily top-up to 2,000, chip packs (Release 2) and cosmetic
+characters bought with chips exist there and only there (`ONLINE-PLAN.md`).
+Everything else on this list stays out of online too: no chat, no emote
+button, no leaderboards, no XP. The campaign never sees chips or a store.
 
 ## REPO LAYOUT
 
@@ -145,6 +155,11 @@ web/
                   half/ and portrait (~120 MB of web/'s ~800; no bench)
 ios/              the Capacitor iOS project (Xcode, Swift Package Manager);
                   landscape only. capacitor.config.json is at the root
+android/          the Capacitor Android project (Android Studio); landscape
+                  only. `npm run android` builds dist/, syncs and opens it
+desktop/          the Electron shell for Steam: loads dist/index.html from
+                  disk, landscape window. `npm run desktop` runs it
+ONLINE-PLAN.md    online play: build order, card-security rules, open decisions
 ROSTER.md         GENERATED casting book: never edit by hand
 ART-PIPELINE.md   the art workflow, step by step, and the queue of characters
 FIX-LATER.md      what we go back to: redraws, layout bugs, owed decisions
@@ -1288,3 +1303,15 @@ $25 one-off and works from Windows.
   check:data's tripwires hold it.
 - If a decision contradicts the design doc, stop and flag it rather than
   silently overriding — the doc records *why*, and the why usually matters.
+
+## ONLINE GOTCHAS (before any server code: ONLINE-PLAN.md)
+
+- **The online deck never comes from `src/rng.ts`.** mulberry32's 32-bit
+  seed can be searched from two hole cards and a flop in minutes, and its
+  code ships in the app. The server shuffles with `crypto.randomInt`, stores
+  the order where no client can read it, and rebuilds hands from that order
+  through the shuffle hook. The campaign keeps mulberry32 unchanged.
+- **poker-ts keeps a folded player's cards** (`holeCards()` above): never
+  use it to fill anything public online.
+- The server decides cards, actions, outcomes, balances and entitlements.
+  Clients send intents only.

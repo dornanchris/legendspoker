@@ -25,12 +25,15 @@
     "ios": "npm run build:app && cap sync ios && cap open ios",
     "postinstall": "node web/patches.mjs install",
     "check:other": "tsx src/other-check.ts",
-    "check:look": "tsx src/look-check.ts"
+    "check:look": "tsx src/look-check.ts",
+    "android": "npm run build:app && cap sync android && cap open android",
+    "desktop": "npm run build:app && electron desktop/main.cjs"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@capacitor/android": "^8.5.3",
     "@capacitor/core": "^8.5.3",
     "@capacitor/ios": "^8.5.3",
     "poker-ts": "^1.5.0",
@@ -39,6 +42,7 @@
   "devDependencies": {
     "@capacitor/cli": "^8.5.3",
     "@types/node": "^26.1.2",
+    "electron": "^45.5.0",
     "esbuild": "^0.28.2",
     "patch-package": "^8.0.1",
     "tsx": "^4.23.5",
