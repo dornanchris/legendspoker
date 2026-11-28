@@ -93,6 +93,8 @@ import deathPlayerRig from '../art/death_player/rig.json'
 import deathPlayerAnim from '../art/death_player/anim.json'
 import strangerRig from '../art/stranger/rig.json'
 import strangerAnim from '../art/stranger/anim.json'
+import moneyBagsRig from '../art/money_bags/rig.json'
+import moneyBagsAnim from '../art/money_bags/anim.json'
 import pravuilRig from '../art/pravuil/rig.json'
 import pravuilAnim from '../art/pravuil/anim.json'
 import whiteHouse from '../art/rooms/white_house/room.json'
@@ -209,6 +211,8 @@ export const PUPPETS: Record<string, CastEntry> = {
   death_player: { rig: deathPlayerRig as unknown as RigData, anim: deathPlayerAnim as unknown as AnimData, base: 'art/death_player/' },
   // the player, seen once (the finale's left-hand chair), in their own colour; later the online avatar
   stranger: { rig: strangerRig as unknown as RigData, anim: strangerAnim as unknown as AnimData, base: 'art/stranger/' },
+  // the store's figures (server/src/catalog.ts `puppet`): online avatars, cosmetic loops only, no tells (rule 3)
+  money_bags: { rig: moneyBagsRig as unknown as RigData, anim: moneyBagsAnim as unknown as AnimData, base: 'art/money_bags/' },
   // the Recording Angel, who deals the finale while Death plays (front-on, like Death's dealer kit)
   pravuil: { rig: pravuilRig as unknown as RigData, anim: pravuilAnim as unknown as AnimData, base: 'art/pravuil/' },
 }

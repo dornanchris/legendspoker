@@ -72,7 +72,8 @@ thin (the Robot's whirr and twitch). A frame with "halo": [r, g, b] turns a glow
 (the Horseman's candle) into that colour, see-through as it fades to white.
 "felt_holes": felt below the rail that hole-filling enclosed (between two
 hands) is dropped again. "felt_blue": the felt is only its bluer shades (a character in the felt's
-green, Medusa's snakes). "felt_teal": the felt counts in its bluer shades too (the teal a sheet drew
+green, Medusa's snakes). "felt_green": n, the felt is only where its green is n over its red (a
+coat in dark green and the felt drawn yellower on one sheet: Money Bags). "felt_teal": the felt counts in its bluer shades too (the teal a sheet drew
 in shadow between two hands). "rail_band": [above, below] drops only rail-coloured shapes lying wholly
 within those rows round the table line: the drawn rail is a thin band, and
 skin shading as orange as it reaches up the arm. "head_match": "face" places a
@@ -145,6 +146,8 @@ FELT_TEAL = False
 # "felt_blue" (spec): the felt is only the bluer green (her snakes are the felt's green otherwise)
 FELT_BLUE = False
 FELT_DARK_TEAL = False
+# "felt_green" (spec): the felt only where green is that far over red (a dark green coat is not)
+FELT_GREEN = None
 # "felt_bg" (spec): the felt's blue is at least this share of its green; green
 # cloth or armour in shadow is far less blue (the Green Knight: felt 0.85, plate 0.45)
 FELT_BG = None
@@ -171,6 +174,8 @@ def table_colour(a, ty, with_wood=True):
         felt |= (g > r + 40) & (b > r + 30) & (g > b - 12) & (g > 85)   # not a dark teal cloth
     if FELT_BLUE:
         felt &= b > r + 25
+    if FELT_GREEN:
+        felt &= g > r + FELT_GREEN
     if FELT_BG:
         felt &= b > FELT_BG * g
         shade = (r < 30) & (b > g + 10) & (b > 30)      # and the felt's navy shadow under the rail
@@ -399,8 +404,9 @@ def main(spec_path):
     NO_WOOD = bool(spec.get('no_wood'))
     global FELT_TEAL
     FELT_TEAL = bool(spec.get('felt_teal'))
-    global FELT_BLUE, FELT_DARK_TEAL
+    global FELT_BLUE, FELT_DARK_TEAL, FELT_GREEN
     FELT_BLUE = bool(spec.get('felt_blue'))
+    FELT_GREEN = spec.get('felt_green')
     FELT_DARK_TEAL = bool(spec.get('felt_dark_teal'))
     global FELT_BG
     FELT_BG = spec.get('felt_bg')

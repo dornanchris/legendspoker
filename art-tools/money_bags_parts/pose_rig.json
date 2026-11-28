@@ -1,0 +1,702 @@
+{
+ "id": "money_bags",
+ "name": "Money Bags",
+ "note": "Polygons in the rest pose (A1) pixels. A Fortune skin (online avatar, 250,000 chips): the Stranger's silhouette made rich, drawn over the Stranger's own poses, so its rig is the Stranger's, measured again on this drawing (a little bigger, the rail lower). No face (a shadow with two gold glints), so no face layers; NO tells (rule 3): it acts out only what the player did, and sheet C's loops are fidgets. Fixed colours: no accent masks.",
+ "sheets": {
+  "A": "sources/poses_a.png",
+  "B": "sources/poses_b.png",
+  "C": "sources/poses_c.png"
+ },
+ "poses": {
+  "A1": {
+   "sheet": "A",
+   "box": [
+    16,
+    12,
+    493,
+    480
+   ],
+   "what": "Rest: forearms on the table's edge, gloved hands apart"
+  },
+  "A2": {
+   "sheet": "A",
+   "box": [
+    522,
+    28,
+    492,
+    464
+   ],
+   "reg": [
+    1.0,
+    7,
+    16
+   ],
+   "what": "Peeking at the cards (right hand)"
+  },
+  "A3": {
+   "sheet": "A",
+   "box": [
+    1027,
+    12,
+    493,
+    480
+   ],
+   "reg": [
+    1.0,
+    8,
+    0
+   ],
+   "what": "Check: two fingers tap the felt"
+  },
+  "A4": {
+   "sheet": "A",
+   "box": [
+    16,
+    509,
+    493,
+    485
+   ],
+   "reg": [
+    1.0,
+    -6,
+    11
+   ],
+   "what": "Call: right hand pushes forward along the felt"
+  },
+  "A5": {
+   "sheet": "A",
+   "box": [
+    522,
+    533,
+    491,
+    461
+   ],
+   "reg": [
+    1.0,
+    -1,
+    35
+   ],
+   "what": "Bet: leans in, right hand pushed well forward"
+  },
+  "A6": {
+   "sheet": "A",
+   "box": [
+    1027,
+    509,
+    493,
+    485
+   ],
+   "reg": [
+    1.0,
+    9,
+    9
+   ],
+   "what": "Fold: a small push of the hand"
+  },
+  "B1": {
+   "sheet": "B",
+   "box": [
+    13,
+    23,
+    494,
+    490
+   ],
+   "reg": [
+    1.0,
+    -1,
+    -9
+   ],
+   "what": "All in: both hands push forward together"
+  },
+  "B2": {
+   "sheet": "B",
+   "box": [
+    518,
+    27,
+    496,
+    485
+   ],
+   "reg": [
+    1.0,
+    10,
+    -9
+   ],
+   "what": "Show: right hand turns palm up"
+  },
+  "B3": {
+   "sheet": "B",
+   "box": [
+    1018,
+    11,
+    505,
+    501
+   ],
+   "reg": [
+    1.0,
+    -21,
+    -30
+   ],
+   "what": "Big win: both fists raised (`win_big`)"
+  },
+  "B4": {
+   "sheet": "B",
+   "box": [
+    13,
+    539,
+    494,
+    467
+   ],
+   "reg": [
+    1.0,
+    19,
+    18
+   ],
+   "what": "Crushing loss: hat brim pulled down, head bowed (`lose_big`)"
+  },
+  "B5": {
+   "sheet": "B",
+   "box": [
+    518,
+    529,
+    496,
+    477
+   ],
+   "reg": [
+    1.0,
+    -5,
+    7
+   ],
+   "what": "Heads up: leaning in on both forearms"
+  },
+  "B6": {
+   "sheet": "B",
+   "box": [
+    1018,
+    529,
+    505,
+    477
+   ],
+   "reg": [
+    1.0,
+    -5,
+    4
+   ],
+   "what": "Talking: a hand raised, palm open"
+  },
+  "C1": {
+   "sheet": "C",
+   "box": [
+    15,
+    18,
+    493,
+    489
+   ],
+   "reg": [
+    1.0,
+    11,
+    -8
+   ],
+   "what": "LOOP: tips the hat by its gold buckle"
+  },
+  "C2": {
+   "sheet": "C",
+   "box": [
+    515,
+    19,
+    497,
+    488
+   ],
+   "reg": [
+    1.0,
+    -12,
+    -19
+   ],
+   "what": "LOOP: pats the money bag at the belt"
+  },
+  "C3": {
+   "sheet": "C",
+   "box": [
+    1027,
+    19,
+    493,
+    488
+   ],
+   "reg": [
+    1.0,
+    -4,
+    -19
+   ],
+   "what": "LOOP: straightens the gold scarf"
+  },
+  "C4": {
+   "sheet": "C",
+   "box": [
+    13,
+    518,
+    495,
+    488
+   ],
+   "reg": [
+    1.0,
+    -3,
+    -8
+   ],
+   "what": "LOOP: leans back, settling in"
+  },
+  "C5": {
+   "sheet": "C",
+   "box": [
+    524,
+    522,
+    488,
+    484
+   ],
+   "reg": [
+    1.0,
+    0,
+    -4
+   ],
+   "what": "LOOP: turns back a cuff to show the banknote lining"
+  },
+  "C6": {
+   "sheet": "C",
+   "box": [
+    1027,
+    519,
+    493,
+    488
+   ],
+   "reg": [
+    1.0,
+    -1,
+    -14
+   ],
+   "what": "LOOP: glances round the room"
+  }
+ },
+ "rest": "A1",
+ "table_y": 378,
+ "scale": 1.0,
+ "origin_x": 300,
+ "register_box": [
+  150,
+  238,
+  350,
+  358
+ ],
+ "register_span": 40,
+ "collar_y": 194,
+ "neck": [
+  268,
+  196
+ ],
+ "frame_margin": 60,
+ "stock_box": [
+  225,
+  190,
+  345,
+  250
+ ],
+ "master": {
+  "piece": "money_bags_parts/money_bags_face/money_bags_master.png",
+  "cut_below": 205,
+  "face": "money_bags_parts/face.json",
+  "file": "money_bags_parts/money_bags_rig/master.png",
+  "layers": "money_bags_parts/money_bags_rig/face",
+  "head_box": [
+   0,
+   0,
+   495,
+   320
+  ],
+  "place": [
+   0,
+   0,
+   1.0
+  ],
+  "replace_head": false,
+  "keep_poly": [
+   [
+    100,
+    0
+   ],
+   [
+    432,
+    0
+   ],
+   [
+    432,
+    124
+   ],
+   [
+    332,
+    126
+   ],
+   [
+    324,
+    160
+   ],
+   [
+    310,
+    190
+   ],
+   [
+    264,
+    200
+   ],
+   [
+    236,
+    190
+   ],
+   [
+    230,
+    160
+   ],
+   [
+    208,
+    128
+   ],
+   [
+    100,
+    124
+   ]
+  ],
+  "shoulder_y": 205
+ },
+ "arms": {
+  "near": {
+   "elbow": [
+    40,
+    345
+   ],
+   "extend": 0,
+   "rest": "rest",
+   "upper": [
+    [
+     12,
+     290
+    ],
+    [
+     110,
+     290
+    ],
+    [
+     110,
+     345
+    ],
+    [
+     12,
+     355
+    ]
+   ],
+   "assets": {
+    "rest": {
+     "pose": "A1",
+     "what": "the right forearm in its coat sleeve, the banknote cuff and the gloved hand",
+     "poly": [
+      [
+       8,
+       342
+      ],
+      [
+       45,
+       316
+      ],
+      [
+       95,
+       318
+      ],
+      [
+       130,
+       334
+      ],
+      [
+       168,
+       344
+      ],
+      [
+       176,
+       362
+      ],
+      [
+       180,
+       383
+      ],
+      [
+       236,
+       385
+      ],
+      [
+       252,
+       400
+      ],
+      [
+       266,
+       436
+      ],
+      [
+       263,
+       472
+      ],
+      [
+       215,
+       478
+      ],
+      [
+       140,
+       460
+      ],
+      [
+       80,
+       444
+      ],
+      [
+       40,
+       432
+      ],
+      [
+       8,
+       416
+      ]
+     ]
+    }
+   }
+  },
+  "far": {
+   "elbow": [
+    456,
+    336
+   ],
+   "extend": 0,
+   "rest": "rest",
+   "upper": [
+    [
+     410,
+     290
+    ],
+    [
+     488,
+     290
+    ],
+    [
+     488,
+     340
+    ],
+    [
+     410,
+     340
+    ]
+   ],
+   "assets": {
+    "rest": {
+     "pose": "A1",
+     "what": "the left forearm in its coat sleeve, the banknote cuff and the gloved hand",
+     "poly": [
+      [
+       306,
+       402
+      ],
+      [
+       328,
+       378
+      ],
+      [
+       350,
+       358
+      ],
+      [
+       378,
+       344
+      ],
+      [
+       420,
+       334
+      ],
+      [
+       456,
+       320
+      ],
+      [
+       480,
+       344
+      ],
+      [
+       488,
+       390
+      ],
+      [
+       472,
+       414
+      ],
+      [
+       432,
+       432
+      ],
+      [
+       424,
+       472
+      ],
+      [
+       380,
+       480
+      ],
+      [
+       318,
+       472
+      ],
+      [
+       302,
+       442
+      ]
+     ]
+    }
+   }
+  }
+ },
+ "frames": {
+  "peek": {
+   "pose": "A2",
+   "head": "own",
+   "below": 110
+  },
+  "check": {
+   "pose": "A3",
+   "head": "own",
+   "below": 110
+  },
+  "call": {
+   "pose": "A4",
+   "head": "own",
+   "below": 110
+  },
+  "bet": {
+   "pose": "A5",
+   "head": "own",
+   "below": 110,
+   "except": [
+    [
+     [
+      466,
+      390
+     ],
+     [
+      500,
+      390
+     ],
+     [
+      500,
+      414
+     ],
+     [
+      466,
+      414
+     ]
+    ]
+   ]
+  },
+  "fold": {
+   "pose": "A6",
+   "head": "own",
+   "below": 110,
+   "except": [
+    [
+     [
+      470,
+      390
+     ],
+     [
+      500,
+      390
+     ],
+     [
+      500,
+      416
+     ],
+     [
+      470,
+      416
+     ]
+    ]
+   ]
+  },
+  "all_in": {
+   "pose": "B1",
+   "head": "own",
+   "below": 110
+  },
+  "show": {
+   "pose": "B2",
+   "head": "own",
+   "below": 110
+  },
+  "win_big": {
+   "pose": "B3",
+   "head": "own",
+   "below": 110
+  },
+  "lose_big": {
+   "pose": "B4",
+   "head": "own",
+   "below": 110
+  },
+  "heads_up": {
+   "pose": "B5",
+   "head": "own",
+   "below": 110
+  },
+  "talk": {
+   "pose": "B6",
+   "head": "own",
+   "below": 110
+  },
+  "tip": {
+   "pose": "C1",
+   "head": "own",
+   "below": 110
+  },
+  "pat_bag": {
+   "pose": "C2",
+   "head": "own",
+   "below": 110
+  },
+  "scarf": {
+   "pose": "C3",
+   "head": "own",
+   "below": 110
+  },
+  "settle": {
+   "pose": "C4",
+   "head": "own",
+   "below": 110
+  },
+  "cuff": {
+   "pose": "C5",
+   "head": "own",
+   "below": 110
+  },
+  "glance": {
+   "pose": "C6",
+   "head": "own",
+   "below": 110
+  },
+  "lost_pot": {
+   "pose": "C4",
+   "head": "own",
+   "below": 110
+  }
+ },
+ "runtime": "../web/art/money_bags",
+ "felt_lines": 3,
+ "no_peel": true,
+ "drop_rail": 30,
+ "rail_band": [
+  45,
+  90
+ ],
+ "rail_blue": 40,
+ "felt_holes": true,
+ "back_strip": 6,
+ "wood_rows_only": true,
+ "felt_green": 50,
+ "no_wood": true
+}
