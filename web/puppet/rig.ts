@@ -71,7 +71,7 @@ export const picSize = (p: Pic): [number, number] =>
   p instanceof HTMLCanvasElement ? [p.width, p.height] : [p.naturalWidth, p.naturalHeight]
 
 /** An image with its accent (mask white where the teal is) recoloured: see web/puppet/accent.ts. */
-function tint(im: Pic, mask: HTMLImageElement, a: Accent): HTMLCanvasElement {
+export function tint(im: Pic, mask: HTMLImageElement, a: Accent): HTMLCanvasElement {
   const [w, h] = picSize(im)
   const out = document.createElement('canvas')
   out.width = w
