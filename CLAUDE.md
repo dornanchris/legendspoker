@@ -143,7 +143,7 @@ web/
                   dueAt passes; never works out a hand itself (ONLINE-PLAN.md).
                   Staged in a room: every other player the Stranger in their
                   own colour, driven only by the public table and chance
-                  (rule 3), Death dealing
+                  (rule 3), Death dealing; heads up, the player is seen too
   screens/        title, invitation, map+intro, open (the open table's
                   chairs), table, results, ledger, settings+about, ending.
                   table.ts keeps the 3b presentation queue

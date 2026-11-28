@@ -171,12 +171,19 @@ and wins or loses by the pot's size; random fidgets as in the campaign.
 Death deals, lays the flop and turn, and pushes the pot to a winner. The
 plates sit in front of the figures by a trimmed port of the campaign's
 staged layout; the plain table remains if the art fails to load. The
-player is not drawn (as at the campaign's tables of several). Checked in
+player is not drawn at a table of three or more (as at the campaign's
+tables of several); **heads up the player is SEEN**, as in the campaign:
+their own Stranger, in the colour their seat keeps, in the room's second
+chair, across Death from the other (`YOU_CHAIR`), acting out their own
+moves, peeks, showdowns and fidgets the same way (never a tell). Their
+cards and stack stay bottom left. Checked in
 the browser pane at 1280x720: two Strangers flanking Death, plates clear
 of Death's and of the board, the board clear of your cards and the
 controls, and a figure and Death playing their clips after a check.
+Heads up checked at 1280x720: you in the left chair, the other in the
+right, each acting out a check, Death laying the flop and pushing the pot.
 **Left in D:** the mixed Steam/iOS/Android test of five (the real
-project); the player drawn at a heads-up table (the campaign does it).
+project).
 
 **E. Store and entitlements.** Versioned catalog, stable IDs. A Fortune
 purchase is one transaction: debit, entitlement, burn record; all five owned

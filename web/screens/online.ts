@@ -43,6 +43,10 @@ const FIGURE = 'stranger'
  *  so they spread round Death (rooms draw spots only for four). One: the
  *  chair right of Death, as the campaign's heads-up table seats its opponent. */
 const CHAIRS: Record<number, number[]> = { 0: [], 1: [2], 2: [1, 2], 3: [0, 1, 3], 4: [0, 1, 2, 3] }
+/** Heads up, the player is SEEN, as in the campaign (table.ts headsUp): their
+ *  own Stranger in the room's second chair, across Death from the one other.
+ *  Drawn in the colour their seat keeps, so they see what the other sees. */
+const YOU_CHAIR = 1
 
 const { Hand } = solverPkg as any
 
@@ -303,8 +307,10 @@ export function onlineScreen(root: HTMLElement): () => void {
     const settings = store.get().settings
     stage = new Stage(els.stageCanvas, room, count, CHAIRS[count])
     stageCount = count
-    stage.accent = settings.accent
-    stage.youAt = null
+    stage.accent = table?.seats[myChair()]?.colour ?? settings.accent
+    const all = Object.values(room.data.seats).reduce((a, b) => (b.length > a.length ? b : a), [])
+    stage.youAt = count === 1 ? all[YOU_CHAIR] ?? null : null
+    stage.youAs = FIGURE
     stage.setStill(settings.reduceMotion)
     stage.setPresence(null)
     felt.prepend(els.stageCanvas)
@@ -333,8 +339,10 @@ export function onlineScreen(root: HTMLElement): () => void {
     felt.querySelector<HTMLElement>('.middle')?.removeAttribute('style')
   }
 
-  /** The room's seat for table chair i (0: not drawn). */
+  /** The room's seat for table chair i (0: the player, drawn only heads up). */
   const chairOf = (_t: TableDoc, _me: number, i: number) => order.indexOf(i) + 1
+  /** The player's own figure is in the room (heads up). */
+  const youSeen = () => !!stage?.youAt
 
   /** A Stranger for each other player, in turn order and in their colour;
    *  the room laid out afresh when the number at the table changes. */
@@ -354,7 +362,7 @@ export function onlineScreen(root: HTMLElement): () => void {
   /** What the figures act out, from what changed in the public view. */
   function cueFigures(t: TableDoc, me: number, before: PublicHand | null, hand: PublicHand | null) {
     if (!stage || !stageReady || !hand) return
-    const fig = (i: number, clip: string, prio: Prio = PRIO.act) => { if (i !== me) stage?.cue(chairOf(t, me, i), clip, prio) }
+    const fig = (i: number, clip: string, prio: Prio = PRIO.act) => { if (i !== me || youSeen()) stage?.cue(chairOf(t, me, i), clip, prio) }
     if (!before || before.handId !== hand.handId) {
       stage.cue(DEALER, t.handNo % 2 ? 'deal_left' : 'deal_right', PRIO.act)
       hand.seats.forEach((s, i) => { if (s) later(() => fig(i, 'peek', PRIO.tell), 300 + Math.random() * 1600) })
@@ -383,7 +391,7 @@ export function onlineScreen(root: HTMLElement): () => void {
         })
         const w = r.net.findIndex((n) => n > 0)
         if (w < 0) return
-        const side = w === me ? 'you' : stage!.geometry().seats.get(chairOf(t, me, w))?.side === 'r' ? 'right' : 'left'
+        const side = w === me && !youSeen() ? 'you' : stage!.geometry().seats.get(chairOf(t, me, w))?.side === 'r' ? 'right' : 'left'
         stage!.cue(DEALER, `push_${side}`, PRIO.act)
       }, 900)
     }
@@ -393,8 +401,8 @@ export function onlineScreen(root: HTMLElement): () => void {
   const fidgets = setInterval(() => {
     if (!stage || !stageReady) return
     const list = PUPPETS[FIGURE]?.anim.fidgets ?? []
-    for (const [k, key] of drawn) {
-      if (!key || !list.length || Math.random() > 0.022) continue
+    for (const k of [...drawn.keys(), ...(youSeen() ? [0] : [])]) {
+      if (!list.length || Math.random() > 0.022) continue
       stage.cue(k, list[Math.floor(Math.random() * list.length)], PRIO.idle, true)
       break
     }
