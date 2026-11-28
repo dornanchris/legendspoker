@@ -1472,3 +1472,12 @@ blockquote cite { display: block; font-style: normal; font-family: var(--sans); 
 .online-code { width: 7.5em; padding: .45em .6em; text-align: center; letter-spacing: .25em; text-transform: uppercase;
   font: 600 1rem var(--sans); color: var(--ink); background: var(--panel-2); border: 1px solid var(--edge); border-radius: 6px; }
 .online-share { font: 700 1.15rem var(--sans); letter-spacing: .2em; color: var(--gold-soft); }
+
+/* Online: the figures (catalogue) under the lobby */
+.online-figures h3 { margin: 0 0 .2em; font-size: 1.05em; }
+.online-figure-list { list-style: none; margin: .4em 0 0; padding: 0; display: grid; gap: .35em; }
+.online-figure { display: flex; align-items: center; justify-content: space-between; gap: .8em; padding: .35em .5em; border-radius: 6px; background: rgba(255, 255, 255, .04); }
+.online-figure.worn { outline: 1px solid rgba(214, 178, 94, .7); }
+.online-figure > span { display: flex; flex-direction: column; min-width: 0; }
+.online-figure small { opacity: .7; font-size: .8em; }
+.online-figure button { white-space: nowrap; flex: none; }

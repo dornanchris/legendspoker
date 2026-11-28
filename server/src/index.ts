@@ -19,7 +19,9 @@ import { setGlobalOptions } from 'firebase-functions/v2'
 import { HttpsError, onCall, type CallableRequest } from 'firebase-functions/v2/https'
 import { onSchedule } from 'firebase-functions/v2/scheduler'
 import type { Action, Intent } from './hand'
+import { CATALOG_VERSION, DEFAULT_FIGURE } from './catalog'
 import { escrowTotal, nextReset, validId } from './ledger'
+import { claimSteam, steamWebApi } from './store'
 import { actAt, createPrivate as startPrivate, dueTables, joinPrivate as joinByCode, leaveAt, quickSeat as seatAt, tickAt } from './tables'
 import { perform } from './wallet'
 
@@ -53,23 +55,51 @@ export const wallet = onCall(async (req) => {
     debt: r.account.debt,
     toppedUp: granted.reduce((n, e) => n + e.amount, 0),
     nextTopUp: nextReset(now),
+    owned: Object.keys(r.account.owned ?? {}),
+    figure: r.account.figure ?? DEFAULT_FIGURE,
+    catalog: CATALOG_VERSION,
   }
+})
+
+/** Buy a figure with chips: one transaction, never charged twice (ledger.ts). */
+export const buy = onCall(async (req) => {
+  const uid = who(req)
+  const r = await perform(db, uid, { kind: 'purchase', item: id(req.data?.item, 'item') })
+  return { error: r.error, owned: Object.keys(r.account.owned ?? {}), wallet: r.account.wallet, replayed: r.replayed }
+})
+
+/** Choose the figure to sit down as, from those owned and wearable here. */
+export const chooseFigure = onCall(async (req) => {
+  const uid = who(req)
+  const r = await perform(db, uid, { kind: 'figure', figure: id(req.data?.figure, 'figure'), platform: String(req.data?.platform ?? 'web') })
+  return { error: r.error, figure: r.account.figure ?? DEFAULT_FIGURE }
+})
+
+/**
+ * The Steam characters, from a Steamworks session ticket. Refused until the
+ * Steam app exists: STEAM_APP_ID and STEAM_WEB_API_KEY (the publisher key,
+ * bound as a secret) must both be set.
+ */
+export const claimSteamItems = onCall(async (req) => {
+  const uid = who(req)
+  const appId = process.env.STEAM_APP_ID ?? '', key = process.env.STEAM_WEB_API_KEY ?? ''
+  return claimSteam(db, uid, req.data?.ticket, appId && key ? steamWebApi(appId, key) : null)
 })
 
 export const quickSeat = onCall(async (req) => {
   const uid = who(req)
-  return seatAt(db, uid, id(req.data?.requestId, 'requestId'), Date.now(), req.data?.colour)
+  return seatAt(db, uid, id(req.data?.requestId, 'requestId'), Date.now(), req.data?.colour, req.data?.platform)
 })
 
 export const createPrivate = onCall(async (req) => {
   const uid = who(req)
-  return startPrivate(db, uid, id(req.data?.requestId, 'requestId'), Date.now(), req.data?.colour)
+  return startPrivate(db, uid, id(req.data?.requestId, 'requestId'), Date.now(), req.data?.colour, req.data?.platform)
 })
 
 export const joinPrivate = onCall(async (req) => {
   const uid = who(req)
   if (typeof req.data?.code !== 'string' || req.data.code.length > 12) throw new HttpsError('invalid-argument', 'code')
-  return joinByCode(db, uid, req.data.code, id(req.data?.requestId, 'requestId'), Date.now(), req.data?.colour)
+  return joinByCode(db, uid, req.data.code, id(req.data?.requestId, 'requestId'), Date.now(), req.data?.colour, req.data?.platform)
 })
 
 export const act = onCall(async (req) => {

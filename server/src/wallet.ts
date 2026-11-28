@@ -13,12 +13,14 @@
  * refuses every client write to it.
  */
 import type { Firestore } from 'firebase-admin/firestore'
-import { type Account, type Entry, type Request, keyOf, step } from './ledger'
+import { type Account, type Alert, type Entry, type Request, keyOf, step } from './ledger'
 
 export const ACCOUNTS = 'accounts'
 export const LEDGER = 'chip_transactions'
+/** Things an admin must look at (Phase F reads and emails them). Server only. */
+export const ALERTS = 'alerts'
 
-export type Done = { account: Account; entries: Entry[]; error?: string; replayed?: boolean }
+export type Done = { account: Account; entries: Entry[]; error?: string; replayed?: boolean; alert?: Alert }
 
 export async function perform(db: Firestore, uid: string, r: Request, now = Date.now()): Promise<Done> {
   const accountRef = db.collection(ACCOUNTS).doc(uid)
@@ -28,9 +30,13 @@ export async function perform(db: Firestore, uid: string, r: Request, now = Date
     const [prior, done] = await tx.getAll(...refs)
     if (done?.exists && prior.exists) return { account: prior.data() as Account, entries: [], replayed: true }
     const out = step(prior.exists ? (prior.data() as Account) : null, uid, r, now)
-    if (out.entries.length || !prior.exists) {
+    // Written when anything changed: chips moved, a new account, or a choice (the figure).
+    if (!prior.exists || out.account.version !== (prior.data() as Account).version) {
       tx.set(accountRef, out.account)
       for (const e of out.entries) tx.create(db.collection(LEDGER).doc(e.id), e)
+      // Once per account: the alert's id is the account's, and the flag that
+      // raised it is written in this same transaction.
+      if (out.alert) tx.create(db.collection(ALERTS).doc(out.alert.id), out.alert)
     }
     return out
   })

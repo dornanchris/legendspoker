@@ -3,7 +3,8 @@
  *
  * 1. The spec's top-up examples and the window boundaries, by hand.
  * 2. A random run: thousands of requests (reads at jumping clocks, buy-ins,
- *    cash-outs, admin grants and corrections, bad requests, and RETRIES of
+ *    cash-outs, admin grants and corrections, figure purchases and choices,
+ *    bad requests, and RETRIES of
  *    earlier requests under the same key) against an in-memory store that
  *    behaves as wallet.ts's transaction does. After every request the book
  *    must reconcile: wallets + escrow == minted - burned, and the log alone
@@ -19,6 +20,7 @@ import {
   type Account, type Entry, type Request, MIN_BUY_IN, TOP_UP_TO,
   keyOf, nextReset, reconcile, step, topUp, windowOf,
 } from '../src/ledger'
+import { FORTUNE, itemOf } from '../src/catalog'
 
 let failures = 0
 const fail = (msg: string) => { failures++; if (failures <= 20) console.error('FAIL', msg) }
@@ -94,12 +96,51 @@ eq(new Date(nextReset(Date.UTC(2026, 11, 31, 18))).toISOString(), '2027-01-01T00
   eq([r.error, r.account.wallet, r.entries.map((e) => e.kind)], ['insufficient', 2000, ['topup']], 'refused buy-in, top-up stands')
 }
 
+// Figures bought with chips: one step, price checked, chips burned, never twice.
+{
+  const rich = acct({ wallet: 300_000, topUpWindow: windowOf(T0) })
+  const r = step(rich, 'p', { kind: 'purchase', item: 'money_bags' }, T0)
+  eq([r.error, r.account.wallet, r.entries.map((e) => [e.kind, e.amount, e.from, e.to, e.ref])],
+    [undefined, 50_000, [['purchase', 250_000, 'wallet', 'burn', 'money_bags']]], 'Money Bags bought')
+  eq(r.account.owned?.money_bags?.ref, 'purchase:p:money_bags', 'the entitlement points at its ledger entry')
+  eq(keyOf('p', { kind: 'purchase', item: 'money_bags' }), 'purchase:p:money_bags', 'a purchase is keyed by its item, so a retry is a replay')
+  eq(step(r.account, 'p', { kind: 'purchase', item: 'money_bags' }, T0).error, 'owned', 'bought twice')
+  eq(step(rich, 'p', { kind: 'purchase', item: 'the_miser' }, T0).error, 'insufficient', 'cannot afford the Miser')
+  eq(step(rich, 'p', { kind: 'purchase', item: 'card_shark' }, T0).error, 'not-for-sale', 'Steam figures are not sold for chips')
+  eq(step(rich, 'p', { kind: 'purchase', item: 'stranger' }, T0).error, 'not-for-sale', 'the Stranger is free')
+  eq(step(rich, 'p', { kind: 'purchase', item: 'nope' }, T0).error, 'not-for-sale', 'an unknown item')
+  eq(step(acct({ wallet: 300_000, debt: 5 }), 'p', { kind: 'purchase', item: 'money_bags' }, T0).error, 'refund-debt', 'not while in refund debt')
+  eq(step(acct({ wallet: 250_000, escrow: { t1: 2000 }, topUpWindow: windowOf(T0) }), 'p', { kind: 'purchase', item: 'money_bags' }, T0).account.escrow,
+    { t1: 2000 }, 'chips at a table are never spent')
+}
+// All five Fortune skins: the completion alert, exactly once.
+{
+  let a = acct({ wallet: 9_250_000, topUpWindow: windowOf(T0) })
+  const alerts: string[] = []
+  for (const id of FORTUNE) {
+    const r = step(a, 'p', { kind: 'purchase', item: id }, T0)
+    if (r.alert) alerts.push(r.alert.id)
+    a = r.account
+  }
+  eq([a.wallet, alerts, !!a.fortuneDone], [0, ['fortune-complete:p'], true], 'all five, one alert, nothing left')
+}
+// Choosing a figure: owned and wearable here only; no chips move.
+{
+  const a = acct({ wallet: 2000, topUpWindow: windowOf(T0), owned: { card_shark: { source: 'steam', at: T0, catalog: 1, ref: 'steam:1' } } })
+  eq(step(a, 'p', { kind: 'figure', figure: 'money_bags', platform: 'ios' }, T0).error, 'not-owned', 'an unowned figure')
+  eq(step(a, 'p', { kind: 'figure', figure: 'card_shark', platform: 'ios' }, T0).error, 'steam-only', 'a Steam figure off Steam')
+  const r = step(a, 'p', { kind: 'figure', figure: 'card_shark', platform: 'steam' }, T0)
+  eq([r.error, r.account.figure, r.entries.length, r.account.version], [undefined, 'card_shark', 0, 2], 'chosen on Steam')
+  eq(step(r.account, 'p', { kind: 'figure', figure: 'stranger', platform: 'web' }, T0).account.figure, 'stranger', 'back to the Stranger, anywhere')
+}
+
 // ---- 2. A random run --------------------------------------------------------
 
 /** What wallet.ts does inside its transaction, against plain maps. */
 class Store {
   accounts = new Map<string, Account>()
   ledger = new Map<string, Entry>()
+  alerts = new Set<string>()
   apply(uid: string, r: Request, now: number) {
     const key = keyOf(uid, r)
     if (key && this.ledger.has(key)) return { replayed: true, entries: [] as Entry[] }
@@ -109,7 +150,9 @@ class Store {
       // tx.create() refuses an id that exists: the whole transaction fails.
       if (this.ledger.has(e.id)) throw new Error(`duplicate ledger id ${e.id}`)
     }
+    if (out.alert && this.alerts.has(out.alert.id)) throw new Error(`a second ${out.alert.id}`)
     for (const e of out.entries) this.ledger.set(e.id, e)
+    if (out.alert) this.alerts.add(out.alert.id)
     this.accounts.set(uid, out.account)
     return { replayed: false, prior, ...out }
   }
@@ -140,7 +183,9 @@ for (let i = 0; i < 20000; i++) {
   else if (roll < 0.35) r = { kind: 'wallet' }
   else if (roll < 0.6) r = { kind: 'buyin', table: pick(tables), amount: pick([MIN_BUY_IN, 2500, 4000, 1500, 50000]), requestId: `q${n++}` }
   else if (roll < 0.8) r = { kind: 'cashout', table: pick(tables), requestId: `q${n++}` }
-  else if (roll < 0.88) r = { kind: 'grant', amount: pick([1, 100, 5000]), ref: `g${n++}` }
+  else if (roll < 0.86) r = { kind: 'grant', amount: pick([1, 100, 5000, 600_000, 3_000_000]), ref: `g${n++}` }
+  else if (roll < 0.91) r = { kind: 'purchase', item: pick([...FORTUNE, 'card_shark', 'stranger']) }
+  else if (roll < 0.94) r = { kind: 'figure', figure: pick([...FORTUNE, 'card_shark', 'stranger', 'nope']), platform: pick(['steam', 'ios', 'web']) }
   else r = { kind: 'correction', amount: pick([1, 700, 3000]), ref: `c${n++}` }
   sent.push([p, r])
 
@@ -160,6 +205,15 @@ for (let i = 0; i < 20000; i++) {
   const problems = reconcile([...store.accounts.values()], [...store.ledger.values()])
   if (problems.length) { fail(`after request ${i} (${r.kind}): ${problems.join('; ')}`); break }
 }
+
+// Every completion alert: an account that owns all five, once.
+for (const id of store.alerts) {
+  const a = store.accounts.get(id.replace('fortune-complete:', ''))
+  if (!a || !FORTUNE.every((f) => a.owned?.[f])) fail(`${id} without all five`)
+}
+if (!store.alerts.size) fail('the random run never completed the Fortune collection: widen it')
+// Every figure a seat could be drawn as is in the catalogue.
+for (const a of store.accounts.values()) if (a.figure && !itemOf(a.figure)) fail(`${a.uid} wears ${a.figure}`)
 
 // Every top-up belongs to a distinct (player, window).
 {

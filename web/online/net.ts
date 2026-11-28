@@ -18,10 +18,16 @@ import { connectFunctionsEmulator, getFunctions, httpsCallable } from 'firebase/
 import type { Intent } from '../../server/src/hand'
 import type { PrivateCards, Reply, TableDoc } from '../../server/src/tables'
 import { DEMO_PROJECT, EMULATOR_PORTS, REAL_PROJECT, REGION, USE_EMULATORS, emulatorHost, playerSlot } from './config'
+import { platform } from './platform'
 
 export type { PrivateCards, TableDoc }
 
-export type WalletView = { wallet: number; atTables: number; debt: number; toppedUp: number; nextTopUp: number }
+export type WalletView = {
+  wallet: number; atTables: number; debt: number; toppedUp: number; nextTopUp: number
+  /** Catalogue ids owned beyond the Stranger, and the figure chosen. */
+  owned: string[]; figure: string; catalog: number
+}
+export type BuyReply = { error?: string; owned: string[]; wallet: number; replayed?: boolean }
 
 export type Net = {
   uid: string
@@ -30,6 +36,10 @@ export type Net = {
   quickSeat(colour?: string): Promise<Reply>
   createPrivate(colour?: string): Promise<Reply>
   joinPrivate(code: string, colour?: string): Promise<Reply>
+  /** Buy a figure with chips (the server checks the price and charges once). */
+  buy(item: string): Promise<BuyReply>
+  /** Sit down as this figure from now on (owned and wearable here). */
+  chooseFigure(figure: string): Promise<{ error?: string; figure: string }>
   act(tableId: string, intent: Omit<Intent, 'requestId'>): Promise<Reply>
   tick(tableId: string): Promise<Reply>
   leave(tableId: string): Promise<Reply>
@@ -75,9 +85,11 @@ async function open(): Promise<Net> {
   return {
     uid,
     wallet: () => call<WalletView>('wallet')({}),
-    quickSeat: (colour) => call<Reply>('quickSeat')({ colour, requestId: requestId() }),
-    createPrivate: (colour) => call<Reply>('createPrivate')({ colour, requestId: requestId() }),
-    joinPrivate: (code, colour) => call<Reply>('joinPrivate')({ code, colour, requestId: requestId() }),
+    quickSeat: (colour) => call<Reply>('quickSeat')({ colour, platform: platform(), requestId: requestId() }),
+    createPrivate: (colour) => call<Reply>('createPrivate')({ colour, platform: platform(), requestId: requestId() }),
+    joinPrivate: (code, colour) => call<Reply>('joinPrivate')({ code, colour, platform: platform(), requestId: requestId() }),
+    buy: (item) => call<BuyReply>('buy')({ item }),
+    chooseFigure: (figure) => call<{ error?: string; figure: string }>('chooseFigure')({ figure, platform: platform() }),
     act: (tableId, intent) => call<Reply>('act')({ tableId, ...intent, requestId: requestId() }),
     tick: (tableId) => call<Reply>('tick')({ tableId }),
     leave: (tableId) => call<Reply>('leave')({ tableId, requestId: requestId() }),

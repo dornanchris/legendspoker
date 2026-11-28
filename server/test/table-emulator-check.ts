@@ -23,7 +23,7 @@ import {
   type PrivateCards, type TableDoc, BETWEEN_HANDS_MS, HANDS, STATS, TABLES,
   actAt, createPrivate, dueTables, joinPrivate, leaveAt, quickSeat, tickAt, validCode,
 } from '../src/tables'
-import { ACCOUNTS, LEDGER } from '../src/wallet'
+import { ACCOUNTS, LEDGER, perform } from '../src/wallet'
 
 const PROJECT = 'demo-legendspoker'
 let failures = 0
@@ -298,6 +298,18 @@ console.log('tables: private')
   t = await table(P)
   check(t.closed && t.seated === 0, 'the last one leaves: the table closes')
   check((await joinPrivate(db, I, made.code!, rid(), clock)).error === 'no-table', 'and its code no longer opens anything')
+  // The figure a seat is drawn as: owned, chosen, and wearable from where they play.
+  const [K, L] = ['kit', 'lou']
+  for (const uid of [K, L]) {
+    await perform(db, uid, { kind: 'wallet' }, clock)
+    await db.collection(ACCOUNTS).doc(uid).update({ owned: { card_shark: { source: 'steam', at: clock, catalog: 1, ref: 'steam:test' } }, figure: 'card_shark' })
+  }
+  const k = await createPrivate(db, K, rid(), clock, 'gold', 'steam')
+  await joinPrivate(db, L, k.code!, rid(), clock, 'gold', 'ios')
+  t = await table(k.tableId!)
+  check(t.seats.find((s) => s?.uid === K)?.figure === 'card_shark' && t.seats.find((s) => s?.uid === L)?.figure === 'stranger',
+    'a Steam figure is worn from Steam; off Steam the same player sits as the Stranger')
+  for (const uid of [L, K]) await leaveAt(db, uid, k.tableId!, rid(), clock)
   const h = await account(H), i = await account(I)
   check(h.wallet + i.wallet === 4000 && !(P in h.escrow) && !(P in i.escrow), `both cashed out, 4,000 between them (${h.wallet} + ${i.wallet})`)
 }

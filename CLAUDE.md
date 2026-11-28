@@ -135,7 +135,8 @@ web/
   store.ts        the Save in localStorage, guarded; live-only persistence
   online/         online play's client: config.ts (the emulators until the
                   real project exists; ?player=2 is a second account in one
-                  browser, ?emu=HOST), net.ts (anonymous sign-in, the calls,
+                  browser, ?emu=HOST), platform.ts (Steam/iOS/Android/web,
+                  only for which figure is worn), net.ts (anonymous sign-in, the calls,
                   live reads of the table and your own cards), names.ts (a
                   guest name per player from their id, until display names)
   screens/online.ts  #/online: the lobby and a quick-play table of two to five.
@@ -175,7 +176,11 @@ server/           the online backend, its own npm package (cd server; npm instal
   src/ledger.ts   the chip ledger's rules, PURE: wallet / escrow / debt, the
                   opening grant, the twice-daily top-up, reconcile()
   src/wallet.ts   runs a ledger request in one Firestore transaction,
-                  idempotent by the entry id
+                  idempotent by the entry id; writes a purchase's alert
+  src/catalog.ts  the store's catalogue (versioned, stable ids, shared with
+                  the client): the Stranger, five Fortune skins, three Steam
+  src/store.ts    Steam grants from a ticket checked with Steam, one Steam
+                  account per game account, an audit record per grant
   src/hand.ts     one online hand, PURE: the record (setup + secure deck +
                   moves) rebuilds poker-ts on every request, as a save
                   resumes; intents checked, timeouts, view() / holeCards()
@@ -202,6 +207,8 @@ server/           the online backend, its own npm package (cd server; npm instal
 ROSTER.md         GENERATED casting book: never edit by hand
 ART-PIPELINE.md   the art workflow, step by step, and the queue of characters
 FIX-LATER.md      what we go back to: redraws, layout bugs, owed decisions
+ONLINE-CHARACTER-PROMPTS.md  GENERATED (art-tools/prompts/online_cast.py): the
+                  eight online figures' prompts, drawn over the Stranger's poses
 art-tools/
   split_parts.py  cuts an AI-generated parts sheet into layers + parts.json
   cut_sheet.py    split_parts plus each kit's fixes as data (<id>_parts/cut.json):

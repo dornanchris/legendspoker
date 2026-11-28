@@ -20,11 +20,13 @@
  * their screen looks for another table at once, unless they chose to leave.
  */
 import solverPkg from 'pokersolver'
+import { CATALOG, type Item, itemOf, wearable } from '../../server/src/catalog'
 import type { Action, PublicHand } from '../../server/src/hand'
 import { formatChips, h } from '../dom.js'
 import { drawTower } from '../fx.js'
 import { USE_EMULATORS } from '../online/config.js'
 import { guestName } from '../online/names.js'
+import { platform } from '../online/platform.js'
 import { type Net, type PrivateCards, type TableDoc, connect } from '../online/net.js'
 import { PUPPETS, ROOMS } from '../puppet/cast.js'
 import { DEALER, PRIO, type Prio, type SeatSpot, Stage } from '../puppet/stage.js'
@@ -43,6 +45,11 @@ const FIGURE = 'stranger'
  *  so they spread round Death (rooms draw spots only for four). One: the
  *  chair right of Death, as the campaign's heads-up table seats its opponent. */
 const CHAIRS: Record<number, number[]> = { 0: [], 1: [2], 2: [1, 2], 3: [0, 1, 3], 4: [0, 1, 2, 3] }
+/** The puppet a seat's catalogue figure is drawn as: the Stranger until its art is built. */
+const puppetOf = (figure: string | undefined) => {
+  const p = itemOf(figure)?.puppet
+  return p && PUPPETS[p] ? p : FIGURE
+}
 /** Heads up, the player is SEEN, as in the campaign (table.ts headsUp): their
  *  own Stranger in the room's second chair, across Death from the one other.
  *  Drawn in the colour their seat keeps, so they see what the other sees. */
@@ -83,6 +90,15 @@ function handName(cards: string[], board: string[]): string {
       default: return words // high card: "Ace high"
     }
   } catch { return 'a hand' }
+}
+
+const COLLECTION: Record<Item['collection'], string> = { base: 'Everyone’s', fortune: 'Fortune', steam: 'Steam edition' }
+const BUY_REFUSED: Record<string, string> = {
+  insufficient: 'Not enough chips in your wallet for that one.',
+  owned: 'You already own it.',
+  'not-for-sale': 'That one is not sold for chips.',
+  'refund-debt': 'Not while a refund is still owed.',
+  offline: 'Could not reach the online server.',
 }
 
 const REFUSED: Record<string, string> = {
@@ -158,10 +174,12 @@ export function onlineScreen(root: HTMLElement): () => void {
     }) as HTMLInputElement
     const join = h('button', { type: 'submit', class: 'ghost', disabled: true }, 'Join')
     const joinRow = h('form', { class: 'online-join' }, h('span', null, 'Have a code?'), code, join)
+    const figures = h('section', { class: 'online-panel online-figures', 'aria-label': 'Figures' })
     screen.replaceChildren(h('div', { class: 'screen online-lobby' },
       header('Play online', '/'),
       h('section', { class: 'online-panel' }, chips, topup, find, start, joinRow, status, who,
-        h('p', { class: 'online-note small' }, 'Play money only. Chips have no cash value and cannot be cashed out.'))))
+        h('p', { class: 'online-note small' }, 'Play money only. Chips have no cash value and cannot be cashed out.')),
+      figures))
     try {
       net = await connect()
       const w = await net.wallet()
@@ -173,6 +191,7 @@ export function onlineScreen(root: HTMLElement): () => void {
           ? `Topped up to 2,000. Next top-up ${clockTime(w.nextTopUp)}.`
           : `Below 2,000? You are topped up to 2,000 at ${clockTime(w.nextTopUp)}.`
       who.textContent = `At the table you are ${guestName(net.uid)}.`
+      shop(figures, w.wallet, w.owned, w.figure, status)
       find.disabled = start.disabled = join.disabled = false
       if (w.atTables > 0) {
         // Seated somewhere already: one table at a time.
@@ -195,6 +214,55 @@ export function onlineScreen(root: HTMLElement): () => void {
         : 'Could not reach the online server. Check your connection and try again.'
       console.error(e)
     }
+  }
+
+  /**
+   * The figures: the Stranger, the Fortune skins bought with chips, the Steam
+   * edition's characters. Wear one you own; buy a Fortune skin (asked twice,
+   * the server charges once). Cosmetic: nothing here touches a hand.
+   */
+  function shop(panel: HTMLElement, wallet: number, owned: string[], worn: string, status: HTMLElement) {
+    const here = platform()
+    let armed = ''
+    let armedAt = 0
+    const has = (i: Item) => i.source === 'free' || owned.includes(i.id)
+    const row = (i: Item) => {
+      const btn = h('button', { type: 'button', class: 'ghost' }) as HTMLButtonElement
+      const note = h('small', null)
+      if (has(i) && !wearable(i, here)) { btn.textContent = 'Worn on Steam'; btn.disabled = true }
+      else if (has(i)) {
+        btn.textContent = i.id === worn ? 'Worn' : 'Wear'
+        btn.disabled = i.id === worn
+        btn.onclick = async () => {
+          btn.disabled = true
+          const r = await net!.chooseFigure(i.id).catch(() => ({ error: 'offline', figure: worn }))
+          lobby(r.error ? `Could not change figure (${r.error}).` : `You sit down as ${i.name} from your next table.`)
+        }
+      } else if (i.source === 'chips') {
+        btn.textContent = `${formatChips(i.price!)} chips`
+        btn.disabled = wallet < i.price!
+        btn.onclick = async () => {
+          if (armed !== i.id || Date.now() - armedAt > 5000) {
+            armed = i.id
+            armedAt = Date.now()
+            btn.textContent = `Buy for ${formatChips(i.price!)}? Tap again`
+            return
+          }
+          btn.disabled = true
+          const r = await net!.buy(i.id).catch(() => ({ error: 'offline' }) as { error: string })
+          lobby(r.error ? (BUY_REFUSED[r.error] ?? `Could not buy ${i.name} (${r.error}).`) : `${i.name} is yours. Wear it below.`)
+        }
+      } else { btn.textContent = i.source === 'steam_bonus' ? 'Steam launch bonus' : 'With the Steam edition'; btn.disabled = true }
+      if (!PUPPETS[i.puppet]) note.textContent = 'Drawn as the Stranger until its art is finished.'
+      else if (i.source === 'free') note.textContent = 'In your colour.'
+      return h('li', { class: `online-figure${i.id === worn ? ' worn' : ''}` },
+        h('span', null, h('b', null, i.name), h('small', null, COLLECTION[i.collection]), note), btn)
+    }
+    panel.replaceChildren(
+      h('h3', null, 'Your figure'),
+      h('p', { class: 'online-note small' }, 'How the others see you at the table. Bought with chips won at the tables; kept for good.'),
+      h('ul', { class: 'online-figure-list' }, ...CATALOG.map(row)))
+    void status
   }
 
   async function seat(status: HTMLElement, button: HTMLButtonElement | null, how: 'quick' | 'start' | 'join' = 'quick', code = '') {
@@ -310,7 +378,7 @@ export function onlineScreen(root: HTMLElement): () => void {
     stage.accent = table?.seats[myChair()]?.colour ?? settings.accent
     const all = Object.values(room.data.seats).reduce((a, b) => (b.length > a.length ? b : a), [])
     stage.youAt = count === 1 ? all[YOU_CHAIR] ?? null : null
-    stage.youAs = FIGURE
+    stage.youAs = puppetOf(table?.seats[myChair()]?.figure)
     stage.setStill(settings.reduceMotion)
     stage.setPresence(null)
     felt.prepend(els.stageCanvas)
@@ -352,9 +420,9 @@ export function onlineScreen(root: HTMLElement): () => void {
     if (!stage || !stageReady) return
     order.forEach((i, j) => {
       const s = t.seats[i]!
-      const key = `${s.uid}:${s.colour ?? 'teal'}`
+      const key = `${s.uid}:${s.colour ?? 'teal'}:${s.figure ?? ''}`
       if (drawn.get(j + 1) === key) return
-      stage!.seat(j + 1, FIGURE, s.colour ?? 'teal')
+      stage!.seat(j + 1, puppetOf(s.figure), s.colour ?? 'teal')
       drawn.set(j + 1, key)
     })
   }
@@ -400,8 +468,8 @@ export function onlineScreen(root: HTMLElement): () => void {
   /** Small business at random, as the campaign's figures have: never tied to anything. */
   const fidgets = setInterval(() => {
     if (!stage || !stageReady) return
-    const list = PUPPETS[FIGURE]?.anim.fidgets ?? []
     for (const k of [...drawn.keys(), ...(youSeen() ? [0] : [])]) {
+      const list = PUPPETS[k === 0 ? stage.youAs : puppetOf(table?.seats[order[k - 1]]?.figure)]?.anim.fidgets ?? []
       if (!list.length || Math.random() > 0.022) continue
       stage.cue(k, list[Math.floor(Math.random() * list.length)], PRIO.idle, true)
       break

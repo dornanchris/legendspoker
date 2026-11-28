@@ -18,7 +18,8 @@ import { getFirestore } from 'firebase-admin/firestore'
 import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing'
 import { collection, doc, getDoc, getDocs, query, setDoc, updateDoc, where } from 'firebase/firestore'
 import { type Account, type Entry, reconcile, windowOf } from '../src/ledger'
-import { ACCOUNTS, LEDGER, perform } from '../src/wallet'
+import { ACCOUNTS, ALERTS, LEDGER, perform } from '../src/wallet'
+import { type SteamOwnership, GRANTS, claimSteam } from '../src/store'
 
 const PROJECT = 'demo-legendspoker'
 let failures = 0
@@ -77,6 +78,49 @@ console.log('races')
   check(tops.length === 1 && (await account('cy')).wallet === 2000, `ten devices claim one window: one top-up (${JSON.stringify(tally(out))})`)
 }
 
+// ---- 1b. The store ---------------------------------------------------------
+
+console.log('store')
+{
+  // Ten buys of one figure at once, from an account that can afford it twice: charged once.
+  await perform(db, 'shopper', { kind: 'wallet' }, T0)
+  await perform(db, 'shopper', { kind: 'grant', amount: 500_000, ref: 'test-shopper' }, T0)
+  const out = await race(Array.from({ length: 10 }, () => () => perform(db, 'shopper', { kind: 'purchase', item: 'money_bags' }, T0)))
+  const a = await account('shopper')
+  const bought = (await entries('shopper')).filter((e) => e.kind === 'purchase')
+  check(a.wallet === 252_000 && bought.length === 1 && !!a.owned?.money_bags, `ten racing buys, one charge: ${JSON.stringify(tally(out))}, wallet ${a.wallet}`)
+  check((await perform(db, 'shopper', { kind: 'purchase', item: 'money_bags' }, T0)).replayed === true, 'buying it again later is a replay, not a charge')
+  // All five: one alert in the alerts collection, however the last buys race.
+  await perform(db, 'shopper', { kind: 'grant', amount: 9_000_000, ref: 'test-shopper-2' }, T0)
+  await race(['mr_money', 'dr_diamonds', 'gold_gentleman', 'the_miser', 'the_miser', 'gold_gentleman'].map((item) => () =>
+    perform(db, 'shopper', { kind: 'purchase', item }, T0)))
+  for (const item of ['mr_money', 'dr_diamonds', 'gold_gentleman', 'the_miser']) await perform(db, 'shopper', { kind: 'purchase', item }, T0)
+  const done = await account('shopper')
+  const alerts = (await db.collection(ALERTS).where('account', '==', 'shopper').get()).docs.map((d) => d.id)
+  check(done.wallet === 252_000 + 9_000_000 - 9_000_000 && JSON.stringify(alerts) === '["fortune-complete:shopper"]',
+    `all five, one alert: wallet ${done.wallet}, alerts ${JSON.stringify(alerts)}`)
+  // A figure choice is written although no chips move.
+  check(!(await perform(db, 'shopper', { kind: 'figure', figure: 'the_miser', platform: 'ios' }, T0)).error && (await account('shopper')).figure === 'the_miser',
+    'choosing a figure is saved')
+
+  // Steam: verified ownership grants the two Steam figures, once, to one account.
+  const steam = (o: Partial<SteamOwnership> = {}) => async () => ({ steamId: '76561190000000001', ownerSteamId: '76561190000000001', owns: true, purchasedAt: T0, ...o })
+  const ticket = 'ab'.repeat(16)
+  check((await claimSteam(db, 'shopper', ticket, null, T0)).error === 'steam-not-configured', 'no Steam config: refused')
+  check((await claimSteam(db, 'shopper', 'not hex', steam(), T0)).error === 'bad-request', 'a ticket that is not hex: refused')
+  check((await claimSteam(db, 'shopper', ticket, async () => null, T0)).error === 'steam-invalid', 'a ticket Steam rejects: refused')
+  check((await claimSteam(db, 'shopper', ticket, steam({ owns: false }), T0)).error === 'steam-not-owned', 'no copy of the game: nothing')
+  check((await claimSteam(db, 'shopper', ticket, steam({ ownerSteamId: '76561190000000002' }), T0)).error === 'steam-borrowed', 'a family-shared copy: nothing')
+  const got = await claimSteam(db, 'shopper', ticket, steam(), T0)
+  check(JSON.stringify(got.granted) === '["card_shark","leprechaun"]', `the Card Shark and the Leprechaun, no Phantom until the window is set: ${JSON.stringify(got)}`)
+  check(JSON.stringify((await claimSteam(db, 'shopper', ticket, steam(), T0)).granted) === '[]', 'claimed again: nothing new')
+  const audit = (await db.collection(GRANTS).where('uid', '==', 'shopper').get()).docs.map((d) => d.id).sort()
+  check(JSON.stringify(audit) === '["shopper:card_shark","shopper:leprechaun"]', 'each grant has its audit record')
+  await perform(db, 'second', { kind: 'wallet' }, T0)
+  check((await claimSteam(db, 'second', ticket, steam(), T0)).error === 'steam-claimed-elsewhere', 'the same Steam account on a second game account: refused')
+  check((await perform(db, 'shopper', { kind: 'figure', figure: 'card_shark', platform: 'android' }, T0)).error === 'steam-only', 'a Steam figure is not chosen off Steam')
+}
+
 // ---- 2. End to end through the functions emulator ---------------------------
 
 console.log('functions')
@@ -97,6 +141,17 @@ console.log('functions')
   check((await account(signUp.localId))?.wallet === 2000, 'the account is in Firestore under the signed-in uid')
   const anon = await call()
   check(anon.status === 401, `no sign-in is refused (HTTP ${anon.status})`)
+  const fn = async (name: string, data: unknown) => ((await (await fetch(`http://127.0.0.1:5001/${PROJECT}/us-central1/${name}`, {
+    method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${signUp.idToken}` }, body: JSON.stringify({ data }),
+  })).json()) as { result?: any }).result
+  const buy = await fn('buy', { item: 'money_bags' })
+  check(buy?.error === 'insufficient' && buy.wallet === 2000, `buy with 2,000 chips: ${JSON.stringify(buy)}`)
+  const pick = await fn('chooseFigure', { figure: 'card_shark', platform: 'steam' })
+  check(pick?.error === 'not-owned' && pick.figure === 'stranger', `choosing an unowned figure: ${JSON.stringify(pick)}`)
+  const claim = await fn('claimSteamItems', { ticket: 'ab'.repeat(16) })
+  check(claim?.error === 'steam-not-configured', `Steam claims wait for the Steam app: ${JSON.stringify(claim)}`)
+  const w = await fn('wallet', {})
+  check(JSON.stringify(w?.owned) === '[]' && w?.figure === 'stranger' && w?.catalog === 1, `the wallet says what is owned and worn: ${JSON.stringify(w)}`)
 }
 
 // ---- 3. The book reconciles -------------------------------------------------
@@ -139,6 +194,10 @@ console.log('rules')
   await rule(assertFails(getDoc(doc(alice, 'chip_transactions/opening:bob'))), "cannot read another player's entry")
   await rule(assertFails(setDoc(doc(alice, 'chip_transactions/x'), { account: 'alice', amount: 1e9 })), 'cannot write a ledger entry')
   await rule(assertFails(getDoc(doc(alice, 'hands_private/h1'))), 'cannot read a deck')
+  await rule(assertFails(getDoc(doc(alice, 'alerts/fortune-complete:alice'))), 'cannot read the alerts')
+  await rule(assertFails(getDoc(doc(alice, 'grants/alice:card_shark'))), 'cannot read the grant records')
+  await rule(assertFails(setDoc(doc(alice, 'grants/alice:card_shark'), { uid: 'alice' })), 'cannot grant itself a figure')
+  await rule(assertFails(getDoc(doc(alice, 'steam_claims/1'))), 'cannot read Steam claims')
   await rule(assertFails(getDoc(doc(nobody, 'accounts/alice'))), 'signed out: reads nothing')
   await env.cleanup()
   // The seeds are not real ledger entries: take them out, so the table

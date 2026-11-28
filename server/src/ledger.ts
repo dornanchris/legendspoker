@@ -12,13 +12,14 @@
  * - Every movement is one ledger entry: `amount` chips from one bucket to
  *   another. Chips are created only FROM 'mint' (the first grant, top-ups,
  *   admin grants; purchases in Release 2) and destroyed only TO 'burn'
- *   (admin corrections now; cosmetics in Phase E). Buy-ins, cash-outs and
+ *   (admin corrections; cosmetics bought with chips). Buy-ins, cash-outs and
  *   (Phase C) hand settlement move chips; they never make them.
  * - An entry's id is its idempotency key. A request retried with the same
  *   key finds its entry already written and changes nothing.
  * So at every moment: sum of wallets + escrow == minted - burned, and the
  * log alone rebuilds every balance (`rebuild`). check:ledger holds both.
  */
+import { CATALOG_VERSION, FORTUNE, type Owned, type Platform, itemOf, owns, platformOf, wearable } from './catalog'
 
 /** Every table's buy-in, and the size of the smallest chip pack. */
 export const MIN_BUY_IN = 2000
@@ -42,10 +43,16 @@ export type Account = {
   topUpWindow: string | null
   /** Bumped on every write; the client can tell stale reads apart. */
   version: number
+  /** Figures owned beyond the Stranger, by catalogue id (catalog.ts). */
+  owned?: Record<string, Owned>
+  /** The figure the player chose to sit down as. */
+  figure?: string
+  /** When the last Fortune skin was bought: the completion alert went out. */
+  fortuneDone?: number | null
 }
 
 export type Bucket = 'mint' | 'burn' | 'wallet' | 'debt' | `escrow:${string}` | `pot:${string}`
-export type Kind = 'opening' | 'topup' | 'grant' | 'buyin' | 'cashout' | 'correction' | 'settle'
+export type Kind = 'opening' | 'topup' | 'grant' | 'buyin' | 'cashout' | 'correction' | 'settle' | 'purchase'
 
 export type Entry = {
   /** The idempotency key, and the ledger document's id. */
@@ -70,6 +77,14 @@ export type Request =
   | { kind: 'cashout'; table: string; requestId: string }
   | { kind: 'grant'; amount: number; ref: string }
   | { kind: 'correction'; amount: number; ref: string }
+  /** Buy a figure with chips. Keyed by the item: one purchase per account
+   *  per item, ever, so a retried or doubled buy can never charge twice. */
+  | { kind: 'purchase'; item: string }
+  /** Choose the figure to sit down as (no chips move). */
+  | { kind: 'figure'; figure: string; platform: Platform | string }
+
+/** Something an admin must look at, written once (its id dedups it). */
+export type Alert = { id: string; kind: 'fortune-complete'; account: string; at: number }
 
 export type Outcome = {
   account: Account
@@ -78,6 +93,7 @@ export type Outcome = {
   /** Set when the request itself was refused. A top-up may still be in
    *  `entries`: the wallet was touched, so the top-up stands. */
   error?: string
+  alert?: Alert
 }
 
 /** Ids, table ids and references: safe as Firestore document id parts. */
@@ -111,6 +127,8 @@ export function keyOf(uid: string, r: Request): string | null {
     case 'cashout': return `cashout:${uid}:${r.requestId}`
     case 'grant': return `grant:${uid}:${r.ref}`
     case 'correction': return `correction:${uid}:${r.ref}`
+    case 'purchase': return `purchase:${uid}:${r.item}`
+    case 'figure': return null
   }
 }
 
@@ -185,6 +203,29 @@ function act(a: Account, r: Request, now: number): Outcome {
       const b: Account = { ...a, wallet: a.wallet - r.amount }
       return { account: b, entries: [entry(b, key, 'correction', r.amount, 'wallet', 'burn', r.ref, now)] }
     }
+    case 'purchase': {
+      // A Fortune skin, in one step: price checked, chips taken from the
+      // wallet and burned, the entitlement recorded with this entry as its proof.
+      const item = itemOf(r.item)
+      if (!item || item.source !== 'chips' || !chips(item.price)) return refuse(a, 'not-for-sale')
+      if (owns(a.owned, item.id)) return refuse(a, 'owned')
+      if (a.debt > 0) return refuse(a, 'refund-debt')
+      if (a.wallet < item.price) return refuse(a, 'insufficient')
+      const owned = { ...a.owned, [item.id]: { source: 'chips' as const, at: now, catalog: CATALOG_VERSION, ref: key } }
+      const done = FORTUNE.every((id) => owns(owned, id)) && !a.fortuneDone
+      const b: Account = { ...a, wallet: a.wallet - item.price, owned, ...(done ? { fortuneDone: now } : {}) }
+      const out: Outcome = { account: b, entries: [entry(b, key, 'purchase', item.price, 'wallet', 'burn', item.id, now)] }
+      if (done) out.alert = { id: `fortune-complete:${a.uid}`, kind: 'fortune-complete', account: a.uid, at: now }
+      return out
+    }
+    case 'figure': {
+      const item = itemOf(r.figure)
+      if (!item) return refuse(a, 'bad-request')
+      if (!owns(a.owned, item.id)) return refuse(a, 'not-owned')
+      if (!wearable(item, platformOf(r.platform))) return refuse(a, 'steam-only')
+      if ((a.figure ?? 'stranger') === item.id) return { account: a, entries: [] }
+      return { account: { ...a, figure: item.id }, entries: [] }
+    }
   }
 }
 
@@ -201,7 +242,9 @@ export function step(prior: Account | null, uid: string, r: Request, now: number
   // A busted seat's cash-out moves no chips but still frees the seat.
   const changed = entries.length > 0 || !prior || done.account !== t.account
   const account = changed ? { ...done.account, version: done.account.version + 1 } : done.account
-  return done.error ? { account, entries, error: done.error } : { account, entries }
+  const out: Outcome = done.error ? { account, entries, error: done.error } : { account, entries }
+  if (done.alert) out.alert = done.alert
+  return out
 }
 
 /**
@@ -309,5 +352,19 @@ export function reconcile(accounts: Account[], entries: Entry[]): string[] {
     for (const [t, v] of Object.entries(a.escrow)) if (v < 0 || !Number.isSafeInteger(v)) problems.push(`${a.uid}: escrow ${t} is ${v}`)
   }
   for (const uid of built.keys()) if (!accounts.some((a) => a.uid === uid)) problems.push(`${uid}: in the log, no account`)
+  // Every figure bought with chips has its purchase in the log at its price, and every purchase its figure.
+  const bought = new Map(entries.filter((e) => e.kind === 'purchase').map((e) => [e.id, e]))
+  for (const a of accounts) {
+    for (const [id, o] of Object.entries(a.owned ?? {})) {
+      if (o.source !== 'chips') continue
+      const e = bought.get(`purchase:${a.uid}:${id}`)
+      if (!e) problems.push(`${a.uid}: owns ${id}, no purchase in the log`)
+      else if (e.amount !== itemOf(id)?.price || e.to !== 'burn') problems.push(`${a.uid}: ${id} bought for ${e.amount} chips to ${e.to}`)
+    }
+  }
+  for (const e of bought.values()) {
+    const a = accounts.find((x) => x.uid === e.account)
+    if (!a?.owned?.[e.ref ?? '']) problems.push(`${e.id}: paid for, not owned`)
+  }
   return problems
 }
