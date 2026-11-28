@@ -73,7 +73,9 @@ thin (the Robot's whirr and twitch). A frame with "halo": [r, g, b] turns a glow
 "felt_holes": felt below the rail that hole-filling enclosed (between two
 hands) is dropped again. "felt_blue": the felt is only its bluer shades (a character in the felt's
 green, Medusa's snakes). "felt_green": n, the felt is only where its green is n over its red (a
-coat in dark green and the felt drawn yellower on one sheet: Money Bags). "felt_teal": the felt counts in its bluer shades too (the teal a sheet drew
+coat in dark green and the felt drawn yellower on one sheet: Money Bags). "white_ring": the
+sheet's white caught inside him counts as paper only where the outline's dark rings it: a
+white highlight drawn among light colours stays (Dr. Diamonds' crystal facets). "felt_teal": the felt counts in its bluer shades too (the teal a sheet drew
 in shadow between two hands). "rail_band": [above, below] drops only rail-coloured shapes lying wholly
 within those rows round the table line: the drawn rail is a thin band, and
 skin shading as orange as it reaches up the arm. "head_match": "face" places a
@@ -161,6 +163,23 @@ def poly_mask(shape, pts):
 
 NO_WOOD = False
 WOOD_BLUE = None
+WHITE_RING = False
+
+
+def paper_only(white, rgb):
+    """With "white_ring": only the white pieces ringed mostly by dark outline
+    (the sheet's paper); a highlight ringed by light colour is drawn."""
+    if not WHITE_RING:
+        return white
+    lab, n = ndimage.label(white)
+    keep = np.zeros(n + 1, bool)
+    dark = rgb.max(-1) < 90
+    for i, sl in enumerate(ndimage.find_objects(lab), 1):
+        ys, xs = slice(max(0, sl[0].start - 3), sl[0].stop + 3), slice(max(0, sl[1].start - 3), sl[1].stop + 3)
+        comp = lab[ys, xs] == i
+        ring = ndimage.binary_dilation(comp, iterations=2) & ~comp
+        keep[i] = ring.any() and dark[ys, xs][ring].mean() >= 0.5
+    return keep[lab] & white
 
 
 def table_colour(a, ty, with_wood=True):
@@ -404,7 +423,8 @@ def main(spec_path):
     NO_WOOD = bool(spec.get('no_wood'))
     global FELT_TEAL
     FELT_TEAL = bool(spec.get('felt_teal'))
-    global FELT_BLUE, FELT_DARK_TEAL, FELT_GREEN
+    global FELT_BLUE, FELT_DARK_TEAL, FELT_GREEN, WHITE_RING
+    WHITE_RING = bool(spec.get('white_ring'))
     FELT_BLUE = bool(spec.get('felt_blue'))
     FELT_GREEN = spec.get('felt_green')
     FELT_DARK_TEAL = bool(spec.get('felt_dark_teal'))
@@ -521,6 +541,7 @@ def main(spec_path):
                 m &= ~ndimage.binary_dilation(blue, iterations=1) & ~(near & (c.min(-1) > 170) & (np.ptp(c, axis=-1) < 45))
             c = src[..., :3].astype(int)                   # the sheet's white caught between a hand and him
             white = (c.min(-1) > 236) & (np.ptp(c, axis=-1) < 12) & (src[..., 3] > 128)
+            white = paper_only(white, c)
             for kw in spec.get('keep_white', []):          # a white highlight that is his (Nemo's pearl)
                 white &= ~poly_mask(src.shape[:2], kw)
             lab, n = ndimage.label(white)
@@ -753,6 +774,7 @@ def main(spec_path):
                 fm &= ~ndimage.binary_dilation(np.isin(lab, 1 + np.nonzero(sz >= 40)[0]), iterations=1)
         c = F[..., :3].astype(int)                         # the sheet's white caught between an arm and him
         white = (c.min(-1) > 236) & (np.ptp(c, axis=-1) < 12) & (F[..., 3] > 128)
+        white = paper_only(white, c)
         for kw in spec.get('keep_white', []):
             white &= ~pm(kw)
         lab, n = ndimage.label(white)

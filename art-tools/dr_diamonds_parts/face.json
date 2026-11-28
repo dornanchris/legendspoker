@@ -1,0 +1,7 @@
+{
+ "note": "The master is the rest pose's own head: the cut diamond with its glowing eyes and the head mirror. The character sheet draws eye and chin pieces, unused: the crystal does not move. It talks with its hands (the talk frame) and a nod.",
+ "master": "dr_diamonds_parts/dr_diamonds_face/dr_diamonds_master.png",
+ "pieces": "dr_diamonds_parts/dr_diamonds_face/dr_diamonds_face_%02d.png",
+ "layers": {},
+ "regions": {}
+}

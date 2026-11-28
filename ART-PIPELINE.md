@@ -149,7 +149,7 @@ add it to `ROOMS` in `web/puppet/cast.ts`.
 | Hall of Doors, Last Crossing: **live on the real table** | built (the Hall drawn twice: `champions_1`, `champions_2`; the dock house) | cast reused; the finale: the Stranger (the player, in their colour), Death as a player, Pravuil dealing | | |
 | Hidden guests (they sit in the table's room) | | JFK (redrawn), Loki | | |
 | Hidden: the Pyre: **live on the real table** | built (heads up) | the Phoenix | | |
-| Online figures (the store; cosmetic loops only, no tells: rule 3) | | Money Bags (`money_bags_parts/`, the Stranger's rig measured again) | | Mr. Money, Dr. Diamonds, the Gold Gentleman, the Miser; the Steam figures |
+| Online figures (the store; cosmetic loops only, no tells: rule 3) | | Money Bags, Dr. Diamonds (`<id>_parts/`, the Stranger's rig measured again) | | Mr. Money, the Gold Gentleman, the Miser; the Steam figures |
 | **Art for single-player: complete.** Later | | | | Death and the Stranger as ONLINE avatars (three-quarter, any chair, cosmetic loops only: rule 3) when online is designed; the redraw list in FIX-LATER.md |
 
 Seats at Rome: 1 Spartacus, 2 the Pope, 3 Cerberus (mirrored, giant),

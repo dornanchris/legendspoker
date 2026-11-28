@@ -233,10 +233,10 @@ Stranger's own 18 poses so its rig (`avatar_parts/pose_rig.json`) fits.
 Tests: check:ledger (purchases, figures, the alert, all in the random run);
 check:emu (ten racing buys charged once; all five, one alert; the Steam
 claim's refusals and grants; a Steam figure worn on Steam and the Stranger
-off it; the new functions; the rules). **Money Bags is built** (27 November
-2026): `money_bags` in `PUPPETS`, 19 clips, its sheet C loops as fidgets, no
-tells (`art-tools/money_bags_parts/README.md`); the table draws it through
-`puppetOf`. **Left in E:** the other seven puppets (the owner's images, then a
+off it; the new functions; the rules). **Money Bags and Dr. Diamonds are built**
+(27 November 2026): `money_bags` and `dr_diamonds` in `PUPPETS`, 19 clips each,
+sheet C's loops as fidgets, no tells (each kit's README); the table draws them
+through `puppetOf`. **Left in E:** the other six puppets (the owner's images, then a
 build each); Steamworks in the Electron build;
 Apple's rules on showing content bought elsewhere (verify before iOS
 release); Release 2's chip packs.
