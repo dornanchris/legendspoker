@@ -27,6 +27,7 @@ import { drawTower } from '../fx.js'
 import { USE_EMULATORS } from '../online/config.js'
 import { guestName } from '../online/names.js'
 import { platform } from '../online/platform.js'
+import * as telemetry from '../online/telemetry.js'
 import { type Net, type PrivateCards, type TableDoc, connect } from '../online/net.js'
 import { PUPPETS, ROOMS } from '../puppet/cast.js'
 import { DEALER, PRIO, type Prio, type SeatSpot, Stage } from '../puppet/stage.js'
@@ -271,6 +272,7 @@ export function onlineScreen(root: HTMLElement): () => void {
     status.textContent = how === 'start' ? 'Setting up your table…' : how === 'join' ? 'Looking for that table…' : 'Finding a table…'
     try {
       const colour = store.get().settings.accent
+      const asked = Date.now()
       const r = how === 'start' ? await net.createPrivate(colour) : how === 'join' ? await net.joinPrivate(code, colour) : await net.quickSeat(colour)
       if (!alive) return
       if (r.error) {
@@ -281,6 +283,7 @@ export function onlineScreen(root: HTMLElement): () => void {
         if (button) { status.textContent = msg; button.disabled = false } else lobby(msg)
         return
       }
+      if (!r.reconnected) telemetry.track('online_queue', { outcome: 'seated', waitMs: Date.now() - asked })
       enter(r.tableId!)
     } catch (e) {
       status.textContent = 'Could not reach the online server.'

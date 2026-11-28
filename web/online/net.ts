@@ -40,6 +40,8 @@ export type Net = {
   buy(item: string): Promise<BuyReply>
   /** Sit down as this figure from now on (owned and wearable here). */
   chooseFigure(figure: string): Promise<{ error?: string; figure: string }>
+  /** Anonymous play statistics (web/online/telemetry.ts). */
+  track(events: { name: string; props: Record<string, string | number> }[]): Promise<{ counted: number }>
   act(tableId: string, intent: Omit<Intent, 'requestId'>): Promise<Reply>
   tick(tableId: string): Promise<Reply>
   leave(tableId: string): Promise<Reply>
@@ -90,6 +92,7 @@ async function open(): Promise<Net> {
     joinPrivate: (code, colour) => call<Reply>('joinPrivate')({ code, colour, platform: platform(), requestId: requestId() }),
     buy: (item) => call<BuyReply>('buy')({ item }),
     chooseFigure: (figure) => call<{ error?: string; figure: string }>('chooseFigure')({ figure, platform: platform() }),
+    track: (events) => call<{ counted: number }>('track')({ events, platform: platform() }),
     act: (tableId, intent) => call<Reply>('act')({ tableId, ...intent, requestId: requestId() }),
     tick: (tableId) => call<Reply>('tick')({ tableId }),
     leave: (tableId) => call<Reply>('leave')({ tableId, requestId: requestId() }),

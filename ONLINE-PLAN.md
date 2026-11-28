@@ -244,6 +244,72 @@ a scheduled function, incrementally. A small admin page on Firebase Hosting:
 admin claim + MFA, every action logged. Email alerts for ledger mismatch,
 cost spikes and milestones.
 
+*Status (28 November 2026): built and tested on the emulators; the
+owner's setup is listed below.* Everything counts incrementally; no job
+scans raw events.
+- **Events** (`server/src/telemetry.ts`, `track`): the game sends a small
+  fixed set (session start, campaign table start/end and completion, play
+  time, online seating) from every platform through our own function.
+  Each is checked against a schema (no free text, nothing personal) and
+  only COUNTED: `daily_metrics/<day>` (active players once a day by
+  `active_days/<day>__<uid>`, by platform; new players; retention d1/d7/d30
+  on each first day; the campaign funnel per table; play seconds, an hour
+  at most per event) and `player_stats/<uid>`. Client events never decide
+  chips or rewards; online play time is also counted by the server from
+  real hands (`activeSeconds`, `totalSeconds`). In the game:
+  `web/online/telemetry.ts` queues them in localStorage and sends batches;
+  OFF until the real project exists (`?telemetry` sends to the emulators)
+  and whenever the player turns off **Share play statistics** in Settings
+  (on by default: open decision 9).
+- **Hands**: each settled hand writes `match_summaries/<hand>` (players,
+  net, showdown, timeouts) in its own transaction: one document per hand,
+  so tables never wait on a shared counter.
+- **The daily job** (`server/src/daily.ts`, 00:30 UTC): the day's ledger
+  entries by kind (issued: opening, top-up, grant; removed: purchase,
+  correction), hands, players, showdowns, timeouts; the bankroll bands,
+  median and top shares; and the SUPPLY CHECK: circulation held to minted
+  minus burned in one consistent snapshot, carried forward in
+  `metrics/supply`; a mismatch is an urgent alert. A day runs once
+  (`jobs/daily-<day>`). The one full read is the accounts collection:
+  cheap at launch, revisit at hundreds of thousands of accounts.
+- **Fraud flags** (decision 2's cost): every two-party transfer (one loser,
+  one winner) adds to `pair_flows/<a>__<b>`; ten or more hands, 20,000+
+  chips and 90%+ one way raises `fraud_flags/transfer:<pair>` (open, with
+  the evidence and how many hands were private) and a review alert.
+  PROPOSED thresholds (`FLAG_RULE` in metrics.ts); evidence, never a verdict.
+- **Alerts** (`server/src/alerts.ts`): one document each, its id the thing
+  it is about, so each fires once: ledger mismatch and a table that fails
+  (urgent, mailed), all five Fortune skins and 10M chips (mailed),
+  suspicious transfers (review queue), 100 hours (dashboard). A mailed
+  alert writes a `mail` document for the "Trigger Email from Firestore"
+  extension. Sundays a full `reconcile()` of the ledger; Mondays a weekly
+  summary mail.
+- **The admin page** (`server/admin/`, Firebase Hosting): dashboard (the
+  last 14 days, supply, reconcile, open counts), the review queue (close
+  with a note), a player lookup (account, stats, ledger, grants, flags) and
+  chip adjustments as ledger entries (grant or correction, a reason
+  required, the entry's ref the log entry). The functions require the
+  `admin` custom claim AND a second factor (an authenticator app, TOTP)
+  in production; every call, lookups included, goes to `admin_log`.
+- Tests: `npm run check:metrics` (pure rules), and `check:emu` now runs
+  `test/ops-emulator-check.ts` (events, the daily job, flags, milestones,
+  mail, the admin calls and their log, the weekly reconcile finding a
+  tampered wallet, the rules). The admin page's signed-in screens were not
+  driven in a browser (the pane cannot finish the sign-in popup); the
+  calls behind them are tested end to end.
+
+**The owner's setup for Phase F** (with the real project):
+1. Authentication: upgrade to Identity Platform (free to 50,000 monthly
+   users) and turn on multi-factor authentication with TOTP; turn on the
+   Google provider for the admin page.
+2. Sign in to the admin page once, then
+   `npx tsx scripts/make-admin.ts <your email>` (server/), sign out and in,
+   and set up the authenticator app the page offers.
+3. Install the "Trigger Email from Firestore" extension (collection
+   `mail`, an SMTP sender), and put `ADMIN_EMAIL=<you>` in `server/.env`.
+4. Cloud Billing: a budget with email alerts (the cost-spike alert is
+   Google's, not ours). Cloud Monitoring: an alert on function errors.
+
 **G. Launch operations.** Steam page, privacy policy, account deletion,
 support path, a staged playtest.
 
@@ -288,6 +354,10 @@ extra chip sinks.
 6. Victory characters need new concepts: "Rocky", "The Babe" and a 1980
    goalie break rule 5 (franchise, licensed name, a living player).
 7. Chip pack prices and sizes (Release 2), the 50K table, blinds.
+9. **Play statistics on by default?** The game sends anonymous counts
+   (no cards, names or typed text) unless "Share play statistics" is
+   turned off. Opt-out suits most regions; some (the EU's ePrivacy rules)
+   may want opt-in. The privacy policy (Phase G) must say which.
 8. **The short-stack gap** (found by check:emu). The minimum buy-in and the
    top-up are both 2,000, so a player who cashes out with 1 to 1,999 chips
    cannot sit down again until the next window, up to 12 hours. As built

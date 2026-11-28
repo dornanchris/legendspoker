@@ -37,4 +37,5 @@ __pycache__/
 
 # The online backend (server/): its bundle and the emulators' logs
 server/lib/
+server/admin/public/admin.js
 *-debug.log

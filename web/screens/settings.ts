@@ -6,7 +6,7 @@ import { header } from './shared.js'
 import * as sound from '../sound.js'
 import { ACCENTS, type AccentName } from '../puppet/accent.js'
 
-type Flag = 'reduceMotion' | 'fastForward' | 'largeText' | 'sound' | 'log'
+type Flag = 'reduceMotion' | 'fastForward' | 'largeText' | 'sound' | 'log' | 'shareStats'
 
 /** A switch for one setting, saved as it is flipped. Shared with the table's menu. */
 export function toggleSetting(label: string, hint: string, key: Flag, after?: (on: boolean) => void): HTMLElement {
@@ -106,6 +106,7 @@ export function settingsScreen(root: HTMLElement): void {
       toggle('Larger text', 'Everything a size bigger.', 'largeText'),
       toggle('Reduce motion', 'No sliding, fading or glowing.', 'reduceMotion'),
       canLog() ? toggle('Log', LOG_HINT, 'log') : null,
+      toggle('Share play statistics', 'Anonymous counts of how the game is played (tables tried, time played), so it can be balanced. Never your cards or anything personal.', 'shareStats'),
       save.player ? h('div', { class: 'setting stacked danger-zone' }, h('b', null, 'Start over'),
         h('small', null, 'Tear up the invitation and begin again from the first table.'), erase) : null)))
 }

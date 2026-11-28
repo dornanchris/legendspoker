@@ -136,7 +136,9 @@ web/
   online/         online play's client: config.ts (the emulators until the
                   real project exists; ?player=2 is a second account in one
                   browser, ?emu=HOST), platform.ts (Steam/iOS/Android/web,
-                  only for which figure is worn), net.ts (anonymous sign-in, the calls,
+                  only for which figure is worn), telemetry.ts (anonymous
+                  play statistics, queued; off until the real project and
+                  when Settings says so), net.ts (anonymous sign-in, the calls,
                   live reads of the table and your own cards), names.ts (a
                   guest name per player from their id, until display names)
   screens/online.ts  #/online: the lobby and a quick-play table of two to five.
@@ -181,6 +183,17 @@ server/           the online backend, its own npm package (cd server; npm instal
                   the client): the Stranger, five Fortune skins, three Steam
   src/store.ts    Steam grants from a ticket checked with Steam, one Steam
                   account per game account, an audit record per grant
+  src/metrics.ts  analytics and fraud rules, PURE: the day's economy, who
+                  holds the chips, two-party transfers and the flag rule,
+                  the client event schema
+  src/telemetry.ts  `track`: events COUNTED into daily_metrics/player_stats
+  src/daily.ts    the daily job (economy, hands, supply check, fraud flags,
+                  milestones), the weekly reconcile, the weekly summary
+  src/alerts.ts   alerts raised once by id; mailed ones become `mail` docs
+  src/admin.ts    the admin calls: admin claim + second factor, all logged
+  admin/          the admin page (Firebase Hosting): dashboard, review
+                  queue, player lookup, chip adjustments
+  scripts/make-admin.ts  give an account the admin claim
   src/hand.ts     one online hand, PURE: the record (setup + secure deck +
                   moves) rebuilds poker-ts on every request, as a save
                   resumes; intents checked, timeouts, view() / holeCards()
@@ -200,7 +213,8 @@ server/           the online backend, its own npm package (cd server; npm instal
   test/online-hand-check.ts  `npm run check:online [hands]` (root): 10,000
                   server hands with cheats, retries, timeouts and a JSON round
                   trip per step; no card leaked, paid as the textbook says
-  test/emulator-check.ts, test/table-emulator-check.ts  `npm run check:emu`
+  test/metrics-check.ts  `npm run check:metrics` (root or server/)
+  test/emulator-check.ts, test/table-emulator-check.ts, test/ops-emulator-check.ts  `npm run check:emu`
                   (server/): races, tables, disconnects, every rule and the
                   functions end to end, in the local emulators (needs Java
                   11+; the demo-legendspoker project needs no account)

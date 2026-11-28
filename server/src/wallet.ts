@@ -13,12 +13,12 @@
  * refuses every client write to it.
  */
 import type { Firestore } from 'firebase-admin/firestore'
+import { ALERTS } from './alerts'
 import { type Account, type Alert, type Entry, type Request, keyOf, step } from './ledger'
 
 export const ACCOUNTS = 'accounts'
 export const LEDGER = 'chip_transactions'
-/** Things an admin must look at (Phase F reads and emails them). Server only. */
-export const ALERTS = 'alerts'
+export { ALERTS } from './alerts'
 
 export type Done = { account: Account; entries: Entry[]; error?: string; replayed?: boolean; alert?: Alert }
 
@@ -36,7 +36,7 @@ export async function perform(db: Firestore, uid: string, r: Request, now = Date
       for (const e of out.entries) tx.create(db.collection(LEDGER).doc(e.id), e)
       // Once per account: the alert's id is the account's, and the flag that
       // raised it is written in this same transaction.
-      if (out.alert) tx.create(db.collection(ALERTS).doc(out.alert.id), out.alert)
+      if (out.alert) tx.create(db.collection(ALERTS).doc(out.alert.id), { ...out.alert, status: 'open', summary: 'An account owns all five Fortune skins' })
     }
     return out
   })

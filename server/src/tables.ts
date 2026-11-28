@@ -37,6 +37,7 @@ import { randomInt } from 'node:crypto'
 import { FieldValue, type Firestore, type Transaction } from 'firebase-admin/firestore'
 import { type Account, type Entry, type Request, MIN_BUY_IN, settle, step, validId } from './ledger'
 import { figureFor, platformOf } from './catalog'
+import type { HandSummary } from './metrics'
 import {
   type HandRecord, type Intent, type PublicHand, GRACE_MS,
   act, activeSeconds, holeCards, nextOccupied, startHand, timeout, view,
@@ -49,6 +50,8 @@ export const LOBBIES = 'lobbies'
 /** Private tables' join codes: codes/{code} -> table. Server only. */
 export const CODES = 'codes'
 export const STATS = 'player_stats'
+/** One per settled hand, for analytics and the fraud review (metrics.ts). */
+export const SUMMARIES = 'match_summaries'
 
 /** Chairs at a quick-play table. A hand needs two; the rest join between hands. */
 export const SEATS = 5
@@ -113,6 +116,8 @@ type Ctx = {
   entries: Entry[]
   privates: Map<string, PrivateCards | null>
   stats: Map<string, { hands: number; wins: number; seconds: number }>
+  /** The hand settled in this request, summed up for analytics (match_summaries). */
+  summary: HandSummary | null
   /** The table closed in this request (a private table's code goes with it). */
   closedNow: boolean
 }
@@ -136,7 +141,7 @@ async function load(tx: Transaction, db: Firestore, table: TableDoc, extra: stri
   for (const s of snaps) if (s.exists) accounts.set(s.id, s.data() as Account)
   return {
     now, table: structuredClone(table), rec: recSnap?.exists ? (recSnap.data() as HandRecord) : null, recChanged: false,
-    accounts, touched: new Set(), entries: [], privates: new Map(), stats: new Map(), closedNow: false,
+    accounts, touched: new Set(), entries: [], privates: new Map(), stats: new Map(), summary: null, closedNow: false,
   }
 }
 
@@ -162,9 +167,13 @@ function save(tx: Transaction, db: Firestore, ctx: Ctx) {
       handsPlayed: FieldValue.increment(s.hands),
       showdownsWon: FieldValue.increment(s.wins),
       activeSeconds: FieldValue.increment(s.seconds),
+      totalSeconds: FieldValue.increment(s.seconds),
       updatedAt: ctx.now,
     }, { merge: true })
   }
+  // One document per hand, never shared: the daily job adds them up, so no
+  // two tables ever wait on the same counter.
+  if (ctx.summary) tx.create(db.collection(SUMMARIES).doc(ctx.summary.hand), ctx.summary)
 }
 
 // ---- The rules ------------------------------------------------------------------
@@ -259,6 +268,12 @@ function settleHand(ctx: Ctx, v: PublicHand) {
     if (seat.timeouts >= MAX_TIMEOUTS) seat.leaving = true
     ctx.stats.set(s.uid, { hands: 1, wins: res.showdownWins.includes(i) ? 1 : 0, seconds: secs[i] })
   })
+  ctx.summary = {
+    hand: rec.handId, table: t.id, kind: t.kind, at: ctx.now,
+    players: [...net.keys()], net: Object.fromEntries(net),
+    showdown: res.shown.length > 1, timeouts: rec.moves.filter((m) => m.auto).length,
+    moved: [...net.values()].reduce((n, x) => n + Math.max(0, x), 0),
+  }
   t.settledHandId = rec.handId
   t.nextHandAt = ctx.now + BETWEEN_HANDS_MS
   cleanup(ctx)
