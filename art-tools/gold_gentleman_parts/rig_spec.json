@@ -1,0 +1,493 @@
+{
+ "kit": "gold_gentleman_parts",
+ "id": "gold_gentleman",
+ "name": "The Gold Gentleman",
+ "note": "Polygons in the rest pose (A1) pixels. A Fortune skin (online avatar, 2,500,000 chips), drawn over the Stranger's own poses: an old gentleman all in gold, top hat to gloves, white hair and moustache, pince-nez, a ruby at his cravat. The Stranger's rig, measured again on this drawing. No face layers (the master is the rest pose's own head; it nods); NO tells (rule 3): it acts out only what the player did. Sheet C (cosmetic loops) is not drawn yet: lost_pot and one fidget stand in from the head. Fixed colours: no accent masks.",
+ "what": {
+  "A1": "Rest: forearms on the table's edge, gloved hands apart",
+  "A2": "Peeking at the cards (right hand)",
+  "A3": "Check: two fingers tap the felt",
+  "A4": "Call: right hand pushes forward along the felt",
+  "A5": "Bet: leans in, right hand pushed well forward",
+  "A6": "Fold: a small push of the hand",
+  "B1": "All in: both hands push forward together",
+  "B2": "Show: right hand turns palm up",
+  "B3": "Big win: both fists raised, laughing (`win_big`)",
+  "B4": "Crushing loss: the top hat pulled down over his face (`lose_big`)",
+  "B5": "Heads up: leaning in on both forearms",
+  "B6": "Talking: a hand raised, palm open"
+ },
+ "prop": null,
+ "frames": {
+  "peek": "A2",
+  "check": "A3",
+  "call": "A4",
+  "bet": "A5",
+  "fold": "A6",
+  "all_in": "B1",
+  "show": "B2",
+  "win_big": "B3",
+  "lose_big": "B4",
+  "heads_up": "B5",
+  "talk": "B6"
+ },
+ "common": {
+  "table_y": 386,
+  "scale": 1.0,
+  "origin_x": 300,
+  "register_box": [
+   150,
+   210,
+   350,
+   340
+  ],
+  "register_span": 40,
+  "collar_y": 205,
+  "neck": [
+   255,
+   205
+  ],
+  "frame_margin": 60,
+  "stock_box": [
+   215,
+   200,
+   300,
+   270
+  ]
+ },
+ "cut_below": 205,
+ "keep_poly": [
+  [
+   120,
+   0
+  ],
+  [
+   330,
+   0
+  ],
+  [
+   330,
+   100
+  ],
+  [
+   320,
+   150
+  ],
+  [
+   312,
+   185
+  ],
+  [
+   290,
+   205
+  ],
+  [
+   250,
+   210
+  ],
+  [
+   205,
+   205
+  ],
+  [
+   175,
+   190
+  ],
+  [
+   150,
+   175
+  ],
+  [
+   125,
+   150
+  ],
+  [
+   120,
+   100
+  ]
+ ],
+ "shoulder_y": 205,
+ "arms": {
+  "near": {
+   "elbow": [
+    35,
+    360
+   ],
+   "extend": 0,
+   "rest": "rest",
+   "upper": [
+    [
+     10,
+     290
+    ],
+    [
+     120,
+     290
+    ],
+    [
+     120,
+     345
+    ],
+    [
+     10,
+     355
+    ]
+   ],
+   "assets": {
+    "rest": {
+     "pose": "A1",
+     "what": "the right forearm in its gold sleeve and the gloved hand",
+     "poly": [
+      [
+       5,
+       330
+      ],
+      [
+       60,
+       335
+      ],
+      [
+       110,
+       350
+      ],
+      [
+       160,
+       370
+      ],
+      [
+       200,
+       390
+      ],
+      [
+       240,
+       405
+      ],
+      [
+       252,
+       440
+      ],
+      [
+       250,
+       470
+      ],
+      [
+       215,
+       476
+      ],
+      [
+       170,
+       462
+      ],
+      [
+       120,
+       442
+      ],
+      [
+       80,
+       432
+      ],
+      [
+       40,
+       427
+      ],
+      [
+       5,
+       422
+      ]
+     ]
+    }
+   }
+  },
+  "far": {
+   "elbow": [
+    465,
+    350
+   ],
+   "extend": 0,
+   "rest": "rest",
+   "upper": [
+    [
+     400,
+     290
+    ],
+    [
+     492,
+     290
+    ],
+    [
+     492,
+     345
+    ],
+    [
+     400,
+     345
+    ]
+   ],
+   "assets": {
+    "rest": {
+     "pose": "A1",
+     "what": "the left forearm in its gold sleeve and the gloved hand",
+     "poly": [
+      [
+       305,
+       425
+      ],
+      [
+       312,
+       405
+      ],
+      [
+       340,
+       395
+      ],
+      [
+       375,
+       388
+      ],
+      [
+       410,
+       370
+      ],
+      [
+       445,
+       345
+      ],
+      [
+       488,
+       335
+      ],
+      [
+       492,
+       422
+      ],
+      [
+       470,
+       438
+      ],
+      [
+       435,
+       442
+      ],
+      [
+       415,
+       462
+      ],
+      [
+       370,
+       470
+      ],
+      [
+       320,
+       464
+      ]
+     ]
+    }
+   }
+  }
+ },
+ "filters": {
+  "felt_lines": 3,
+  "no_peel": true,
+  "felt_holes": true,
+  "back_strip": 6,
+  "no_wood": true,
+  "rail_blue": 10,
+  "line_warm": "rail"
+ },
+ "frame_extra": {
+  "peek": {
+   "biggest": true,
+   "except": [
+    [
+     [
+      25,
+      421
+     ],
+     [
+      43,
+      421
+     ],
+     [
+      43,
+      438
+     ],
+     [
+      25,
+      438
+     ]
+    ]
+   ]
+  },
+  "check": {
+   "biggest": true,
+   "except": [
+    [
+     [
+      5,
+      421
+     ],
+     [
+      30,
+      421
+     ],
+     [
+      30,
+      440
+     ],
+     [
+      5,
+      440
+     ]
+    ]
+   ]
+  },
+  "call": {
+   "biggest": true,
+   "except": [
+    [
+     [
+      -14,
+      402
+     ],
+     [
+      27,
+      402
+     ],
+     [
+      27,
+      425
+     ],
+     [
+      -14,
+      425
+     ]
+    ]
+   ]
+  },
+  "bet": {
+   "biggest": true,
+   "except": [
+    [
+     [
+      4,
+      408
+     ],
+     [
+      32,
+      408
+     ],
+     [
+      32,
+      429
+     ],
+     [
+      4,
+      429
+     ]
+    ]
+   ]
+  },
+  "fold": {
+   "biggest": true,
+   "except": [
+    [
+     [
+      -10,
+      409
+     ],
+     [
+      15,
+      409
+     ],
+     [
+      15,
+      428
+     ],
+     [
+      -10,
+      428
+     ]
+    ]
+   ]
+  },
+  "all_in": {
+   "biggest": true,
+   "except": [
+    [
+     [
+      -4,
+      410
+     ],
+     [
+      42,
+      410
+     ],
+     [
+      42,
+      434
+     ],
+     [
+      -4,
+      434
+     ]
+    ]
+   ]
+  },
+  "show": {
+   "biggest": true
+  },
+  "win_big": {
+   "biggest": true
+  },
+  "lose_big": {
+   "biggest": true,
+   "except": [
+    [
+     [
+      9,
+      406
+     ],
+     [
+      46,
+      406
+     ],
+     [
+      46,
+      427
+     ],
+     [
+      9,
+      427
+     ]
+    ]
+   ]
+  },
+  "heads_up": {
+   "biggest": true
+  },
+  "talk": {
+   "biggest": true,
+   "except": [
+    [
+     [
+      1,
+      423
+     ],
+     [
+      22,
+      423
+     ],
+     [
+      22,
+      438
+     ],
+     [
+      1,
+      438
+     ]
+    ]
+   ]
+  }
+ },
+ "no_prop": []
+}
