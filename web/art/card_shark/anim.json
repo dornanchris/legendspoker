@@ -2346,6 +2346,14 @@
   "shoulders",
   "glance"
  ],
+ "win": {
+  "small": "win_small",
+  "big": "win_big"
+ },
+ "lose": {
+  "small": "lost_pot",
+  "big": "lose_big"
+ },
  "reference": {
   "rest": "ref_rest.png",
   "peek": "ref_peek.png",
@@ -2366,13 +2374,5 @@
   "shoulders": "ref_shoulders.png",
   "glance": "ref_glance.png",
   "lost_pot": "ref_lost_pot.png"
- },
- "win": {
-  "small": "win_small",
-  "big": "win_big"
- },
- "lose": {
-  "small": "lost_pot",
-  "big": "lose_big"
  }
 }
