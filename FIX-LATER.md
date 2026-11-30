@@ -96,6 +96,10 @@ is done, and say so in the commit.
 
 ## Room and puppet leftovers (the last build)
 
+- **The Card Shark never blinks:** it has eyes (Money Bags and Dr. Diamonds
+  have none to blink), but its character sheet's eye pieces are front-on and
+  the head is three-quarter. A blink made from its own head (the Grey's way,
+  `grey_alien_parts/eyes.py`) would bring it to life at rest.
 - **Money Bags:** sheet C cell 2 (patting the bag) was cropped by its cell, so
   the coat's back is cut straight down at the left in the drawing itself; a
   redraw of that one pose, or a coat edge painted in. In bet, all in and the

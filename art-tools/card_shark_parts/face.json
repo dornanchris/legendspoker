@@ -1,0 +1,7 @@
+{
+ "note": "The master is the rest pose's own head: the shark's head, its eyeshade and the fin behind it. The character sheet draws eye pieces, unused (the eyes would need a three-quarter blink of their own). It talks with a nod.",
+ "master": "card_shark_parts/card_shark_face/card_shark_master.png",
+ "pieces": "card_shark_parts/card_shark_face/card_shark_face_%02d.png",
+ "layers": {},
+ "regions": {}
+}
