@@ -1,0 +1,7 @@
+{
+ "note": "The master is the rest pose's own head: the bowler, the monocle, the moustache. The character sheet draws eye, mouth and monocle pieces, unused (front-on, and a three-quarter head would need its own). It talks with a nod.",
+ "master": "mr_money_parts/mr_money_face/mr_money_master.png",
+ "pieces": "mr_money_parts/mr_money_face/mr_money_face_%02d.png",
+ "layers": {},
+ "regions": {}
+}

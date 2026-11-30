@@ -76,7 +76,8 @@ green, Medusa's snakes). "felt_green": n, the felt is only where its green is n 
 coat in dark green and the felt drawn yellower on one sheet: Money Bags). "line_warm": in
 frames, below the table line, warm brown and orange go (the drawn rail, and a waistcoat in the
 rail's colours hanging below the line, which the table hides; the Card Shark), and the
-dark there that outlines nothing: only the forearms and hands lie there. "white_ring": the
+dark there that outlines nothing: only the forearms and hands lie there (with "rail_blue", only colours less blue than that are warm: orange
+skin stays; Mr. Money). "white_ring": the
 sheet's white caught inside him counts as paper only where the outline's dark rings it: a
 white highlight drawn among light colours stays (Dr. Diamonds' crystal facets). "felt_teal": the felt counts in its bluer shades too (the teal a sheet drew
 in shadow between two hands). "rail_band": [above, below] drops only rail-coloured shapes lying wholly
@@ -169,16 +170,19 @@ WOOD_BLUE = None
 WHITE_RING = False
 
 
-def drop_line_warm(keep, rgb, row, props):
+def drop_line_warm(keep, rgb, row, props, blue=None):
     """"line_warm": below `row`, warm brown and orange go (the drawn rail, and a
-    waistcoat its colour that the table hides there), and the dark left there
-    unless it outlines a sleeve or hand lying on the felt (the rail's outline,
-    the darkest of a stripe)."""
+    waistcoat its colour that the table hides there; with "rail_blue", only
+    colours less blue than that, so orange skin stays), the felt's dark green
+    shadow, and the dark left there unless it outlines a sleeve or hand lying on
+    the felt (the rail's outline, the darkest of a stripe)."""
     below = np.zeros(keep.shape, bool)
     below[max(0, row):] = True
     warm = (rgb[..., 0] > 45) & (rgb[..., 0] > 1.3 * rgb[..., 1]) & (rgb[..., 1] > 1.5 * rgb[..., 2]) & ~props & below
-    keep = keep & ~warm
+    if blue is not None:
+        warm &= rgb[..., 2] < blue
     dark = rgb.max(-1) < 60
+    keep = keep & ~warm & ~(below & dark & (rgb[..., 1] > rgb[..., 0] + 12) & ~props)
     return keep & ~(below & dark & ~ndimage.binary_dilation(keep & ~dark & below, iterations=7))
 
 
@@ -588,7 +592,7 @@ def main(spec_path):
                 m &= ~ndimage.binary_dilation(rail & band, iterations=1)
                 m = biggest(m) | (m & props)
             if spec.get('line_warm'):                      # (as in the frames) below the line, the sleeve and hand only
-                m = drop_line_warm(m, src[..., :3].astype(int), ty - 2, props)
+                m = drop_line_warm(m, src[..., :3].astype(int), ty - 2, props, spec.get('rail_blue'))
                 m = biggest(m) | (m & props)
             rgba = src.copy()
             rgba[..., 3] = np.where(m, src[..., 3], 0)
@@ -834,7 +838,7 @@ def main(spec_path):
                                        and ty + FM - 25 <= (sl[l - 1][0].start + sl[l - 1][0].stop) / 2 <= ty + FM + 70]
                 fm &= ~ndimage.binary_dilation(np.isin(lab, low), iterations=1)
         if spec.get('line_warm'):                          # below the table line: only forearms and hands
-            fm = drop_line_warm(fm, F[..., :3].astype(int), ty + FM - 2, props)
+            fm = drop_line_warm(fm, F[..., :3].astype(int), ty + FM - 2, props, spec.get('rail_blue'))
         if spec.get('felt_lines'):                         # the drawn rail's outline lying on the felt
             t = spec['felt_lines']
             below = np.zeros(fshape, bool)

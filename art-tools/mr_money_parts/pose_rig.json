@@ -1,0 +1,546 @@
+{
+ "id": "mr_money",
+ "name": "Mr. Money",
+ "note": "Polygons in the rest pose (A1) pixels. A Fortune skin (online avatar, 500,000 chips), drawn over the Stranger's own poses: a dapper gentleman in a banknote-patterned green suit and bowler, a gold monocle on a chain, a waxed moustache, a gold watch chain. The Stranger's rig, measured again on this drawing. No face layers (the master is the rest pose's own head; it nods); NO tells (rule 3): it acts out only what the player did. Sheet C (cosmetic loops) is not drawn yet: lost_pot and one fidget stand in from the head. Fixed colours: no accent masks.",
+ "sheets": {
+  "A": "sources/poses_a.png",
+  "B": "sources/poses_b.png"
+ },
+ "poses": {
+  "A1": {
+   "sheet": "A",
+   "box": [
+    14,
+    10,
+    493,
+    490
+   ],
+   "what": "Rest: forearms on the table's edge, hands apart"
+  },
+  "A2": {
+   "sheet": "A",
+   "box": [
+    522,
+    32,
+    492,
+    468
+   ],
+   "reg": [
+    1.0,
+    21,
+    31
+   ],
+   "what": "Peeking at the cards (right hand)"
+  },
+  "A3": {
+   "sheet": "A",
+   "box": [
+    1029,
+    15,
+    494,
+    485
+   ],
+   "reg": [
+    1.0,
+    9,
+    6
+   ],
+   "what": "Check: two fingers tap the felt"
+  },
+  "A4": {
+   "sheet": "A",
+   "box": [
+    14,
+    517,
+    493,
+    493
+   ],
+   "reg": [
+    1.0,
+    -4,
+    7
+   ],
+   "what": "Call: right hand pushes forward along the felt"
+  },
+  "A5": {
+   "sheet": "A",
+   "box": [
+    522,
+    526,
+    492,
+    484
+   ],
+   "reg": [
+    1.0,
+    -1,
+    25
+   ],
+   "what": "Bet: leans in, right hand pushed well forward"
+  },
+  "A6": {
+   "sheet": "A",
+   "box": [
+    1029,
+    516,
+    494,
+    495
+   ],
+   "reg": [
+    1.0,
+    0,
+    5
+   ],
+   "what": "Fold: a small push of the hand"
+  },
+  "B1": {
+   "sheet": "B",
+   "box": [
+    14,
+    16,
+    493,
+    484
+   ],
+   "reg": [
+    1.0,
+    0,
+    17
+   ],
+   "what": "All in: both hands push forward together"
+  },
+  "B2": {
+   "sheet": "B",
+   "box": [
+    522,
+    11,
+    493,
+    490
+   ],
+   "reg": [
+    1.0,
+    3,
+    3
+   ],
+   "what": "Show: right hand turns palm up"
+  },
+  "B3": {
+   "sheet": "B",
+   "box": [
+    1031,
+    10,
+    496,
+    491
+   ],
+   "reg": [
+    1.0,
+    -15,
+    1
+   ],
+   "what": "Big win: both fists raised, the monocle flying (`win_big`)"
+  },
+  "B4": {
+   "sheet": "B",
+   "box": [
+    14,
+    516,
+    493,
+    473
+   ],
+   "reg": [
+    1.0,
+    -2,
+    20
+   ],
+   "what": "Crushing loss: a hand at his brow, head bowed (`lose_big`)"
+  },
+  "B5": {
+   "sheet": "B",
+   "box": [
+    522,
+    516,
+    493,
+    475
+   ],
+   "reg": [
+    1.0,
+    0,
+    18
+   ],
+   "what": "Heads up: leaning in on both forearms"
+  },
+  "B6": {
+   "sheet": "B",
+   "box": [
+    1030,
+    509,
+    494,
+    480
+   ],
+   "reg": [
+    1.0,
+    -5,
+    15
+   ],
+   "what": "Talking: a hand raised, palm open"
+  }
+ },
+ "rest": "A1",
+ "table_y": 382,
+ "scale": 1.0,
+ "origin_x": 300,
+ "register_box": [
+  150,
+  200,
+  350,
+  330
+ ],
+ "register_span": 40,
+ "collar_y": 198,
+ "neck": [
+  250,
+  195
+ ],
+ "frame_margin": 60,
+ "stock_box": [
+  200,
+  190,
+  300,
+  260
+ ],
+ "master": {
+  "piece": "mr_money_parts/mr_money_face/mr_money_master.png",
+  "cut_below": 198,
+  "face": "mr_money_parts/face.json",
+  "file": "mr_money_parts/mr_money_rig/master.png",
+  "layers": "mr_money_parts/mr_money_rig/face",
+  "head_box": [
+   0,
+   0,
+   495,
+   320
+  ],
+  "place": [
+   0,
+   0,
+   1.0
+  ],
+  "replace_head": false,
+  "keep_poly": [
+   [
+    130,
+    0
+   ],
+   [
+    340,
+    0
+   ],
+   [
+    340,
+    160
+   ],
+   [
+    325,
+    185
+   ],
+   [
+    300,
+    197
+   ],
+   [
+    255,
+    200
+   ],
+   [
+    215,
+    198
+   ],
+   [
+    185,
+    185
+   ],
+   [
+    160,
+    160
+   ],
+   [
+    130,
+    125
+   ]
+  ],
+  "shoulder_y": 198
+ },
+ "arms": {
+  "near": {
+   "elbow": [
+    40,
+    350
+   ],
+   "extend": 0,
+   "rest": "rest",
+   "upper": [
+    [
+     10,
+     280
+    ],
+    [
+     120,
+     280
+    ],
+    [
+     120,
+     340
+    ],
+    [
+     10,
+     350
+    ]
+   ],
+   "assets": {
+    "rest": {
+     "pose": "A1",
+     "what": "the right forearm in its banknote sleeve, the white cuff and the hand",
+     "poly": [
+      [
+       5,
+       320
+      ],
+      [
+       60,
+       330
+      ],
+      [
+       110,
+       345
+      ],
+      [
+       160,
+       360
+      ],
+      [
+       210,
+       378
+      ],
+      [
+       245,
+       395
+      ],
+      [
+       262,
+       430
+      ],
+      [
+       262,
+       464
+      ],
+      [
+       230,
+       470
+      ],
+      [
+       180,
+       457
+      ],
+      [
+       130,
+       432
+      ],
+      [
+       90,
+       422
+      ],
+      [
+       40,
+       414
+      ],
+      [
+       5,
+       407
+      ]
+     ]
+    }
+   }
+  },
+  "far": {
+   "elbow": [
+    465,
+    345
+   ],
+   "extend": 0,
+   "rest": "rest",
+   "upper": [
+    [
+     400,
+     280
+    ],
+    [
+     492,
+     280
+    ],
+    [
+     492,
+     335
+    ],
+    [
+     400,
+     335
+    ]
+   ],
+   "assets": {
+    "rest": {
+     "pose": "A1",
+     "what": "the left forearm in its banknote sleeve, the white cuff and the hand",
+     "poly": [
+      [
+       316,
+       420
+      ],
+      [
+       324,
+       395
+      ],
+      [
+       350,
+       385
+      ],
+      [
+       390,
+       378
+      ],
+      [
+       420,
+       365
+      ],
+      [
+       455,
+       345
+      ],
+      [
+       490,
+       330
+      ],
+      [
+       492,
+       412
+      ],
+      [
+       470,
+       427
+      ],
+      [
+       442,
+       432
+      ],
+      [
+       432,
+       452
+      ],
+      [
+       380,
+       465
+      ],
+      [
+       328,
+       465
+      ]
+     ]
+    }
+   }
+  }
+ },
+ "frames": {
+  "peek": {
+   "pose": "A2",
+   "head": "own",
+   "below": 110,
+   "biggest": true
+  },
+  "check": {
+   "pose": "A3",
+   "head": "own",
+   "below": 110,
+   "biggest": true
+  },
+  "call": {
+   "pose": "A4",
+   "head": "own",
+   "below": 110,
+   "biggest": true
+  },
+  "bet": {
+   "pose": "A5",
+   "head": "own",
+   "below": 110,
+   "biggest": true
+  },
+  "fold": {
+   "pose": "A6",
+   "head": "own",
+   "below": 110,
+   "biggest": true
+  },
+  "all_in": {
+   "pose": "B1",
+   "head": "own",
+   "below": 110,
+   "biggest": true,
+   "except": [
+    [
+     [
+      -20,
+      384
+     ],
+     [
+      85,
+      384
+     ],
+     [
+      85,
+      425
+     ],
+     [
+      -20,
+      425
+     ]
+    ]
+   ]
+  },
+  "show": {
+   "pose": "B2",
+   "head": "own",
+   "below": 110,
+   "biggest": true
+  },
+  "win_big": {
+   "pose": "B3",
+   "head": "own",
+   "below": 110,
+   "biggest": true
+  },
+  "lose_big": {
+   "pose": "B4",
+   "head": "own",
+   "below": 110,
+   "biggest": true
+  },
+  "heads_up": {
+   "pose": "B5",
+   "head": "own",
+   "below": 110,
+   "biggest": true
+  },
+  "talk": {
+   "pose": "B6",
+   "head": "own",
+   "below": 110,
+   "biggest": true
+  }
+ },
+ "runtime": "../web/art/mr_money",
+ "felt_lines": 3,
+ "no_peel": true,
+ "felt_holes": true,
+ "back_strip": 6,
+ "no_wood": true,
+ "felt_green": 40,
+ "rail_blue": 22,
+ "line_warm": true
+}
