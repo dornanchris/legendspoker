@@ -46,6 +46,26 @@ is done, and say so in the commit.
   a white streak between Lincoln's fingers in `win_big`. Fix those by hand
   (or with a tool that looks only for a 1-2 px white rim on the silhouette)
   if they show at the table.
+- **Heads, what is left** (checked frame by frame on the bench, December
+  2026; the rest heads of both Green Knights, Lincoln's mouths and the
+  millisecond a head jumped off its frame are fixed):
+  - **Lincoln:** on five frames that carry his moving head (`all_in`, `bet`,
+    `collect`, `lean_back`, `peek`) the frame's own drawn beard reaches lower
+    than the master's, so it shows below a thin seam (two beards, a pixel or
+    two at table size). The frame needs its leftover beard painted out down to
+    the collar, or the master's beard cut longer. His `look_at_you` head's
+    beard ends in a slightly square edge, and a dotted white rim of paper runs
+    along the back of his hair in the master and most frames.
+  - **The Green Knight:** a faint seam still crosses his shoulders at rest
+    (helmed: the master carries the face sheet's shoulder plates), and both
+    looks' talk frames show a square hole at the far shoulder where the drawn
+    head was cut away; paper still sits between the holly's twigs. Two older
+    fixes were never merged, each on its own branch from before the talk
+    frames were rebuilt (7368069): `claude/confident-hamilton-vcy8hr`
+    (298142d: the helm cut by its outline, no seam at the collar, the holly's
+    foot along the plate) and `claude/cool-curie-2nbhme` (fef744d: the same
+    seam another way, no paper in the holly, and a rail hairline in
+    stage.ts). Port one, then rebuild the talk frames over the new master.
 - **More drawn poses, less rigging** (the owner: "lean into the stop motion
   stuff a bit more"). When a gesture looks stiff as a tweened arm, the fix is
   another whole-figure drawing, not another bone.
