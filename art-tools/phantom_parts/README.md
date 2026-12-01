@@ -3,9 +3,11 @@
 The Steam launch bonus figure (`server/src/catalog.ts`: `steam_bonus`, worn on
 the Steam build only; who gets it waits on `PHANTOM_WINDOW`, ONLINE-PLAN.md open
 decision 5): an online avatar, never at the campaign's tables. Leroux's Phantom
-(1910, public domain): a plain white full mask, not the musical's half mask; a
-wide black hat, a black coat and cape lined in dark red with a gold chain clasp,
-a cream cravat and pale waistcoat, cream gloves. Sheets in `sources/` from
+(1910, public domain), in the look the owner chose from ChatGPT's first character
+sheet: an ivory full-face mask (not the musical's half mask) with amber eyes, long
+dark wavy hair, a flat-crowned wide-brimmed black hat, a black cloak lined in red
+with a gold chain between two clasps, a black frock coat, a pale gold brocade
+waistcoat, a white cravat and white gloves, no ring. Sheets in `sources/` from
 `POSES.md` (the owner's four images): the character sheet, poses A (actions), B
 (beats) and C (cosmetic loops). Puppet `phantom` (`web/art/phantom/`,
 `#/puppet/phantom`, 19 clips).

@@ -1,7 +1,7 @@
 {
  "id": "phantom",
  "name": "The Phantom of the Opera",
- "note": "Polygons in the rest pose (A1) pixels. The Steam launch bonus figure (worn on Steam only; online avatar), drawn over the Stranger's own poses: Leroux's Phantom, a plain white full mask, a wide black hat, a black coat and cape lined in dark red with a gold chain clasp, a cream cravat and pale waistcoat, cream gloves. The Stranger's rig, measured again on this drawing. No face layers (the mask never moves; it nods); NO tells (rule 3): it acts out only what the player did, and sheet C's loops are its fidgets. Fixed colours: no accent masks.",
+ "note": "Polygons in the rest pose (A1) pixels. The Steam launch bonus figure (worn on Steam only; online avatar), drawn over the Stranger's own poses: Leroux's Phantom in the owner's chosen look: an ivory full mask, a flat-crowned wide black hat, a black cloak lined in red with a gold chain, a pale gold brocade waistcoat, a white cravat and gloves. The Stranger's rig, measured again on this drawing. No face layers (the mask never moves; it nods); NO tells (rule 3): it acts out only what the player did, and sheet C's loops are its fidgets. Fixed colours: no accent masks.",
  "sheets": {
   "A": "sources/poses_a.png",
   "B": "sources/poses_b.png",
