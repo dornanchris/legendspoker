@@ -241,6 +241,104 @@
    "bone": "torso"
   },
   {
+   "name": "frame.moustache",
+   "img": "frame_moustache.png",
+   "cx": 547.0,
+   "cy": 743.5,
+   "rot": 0,
+   "scale": 1.0,
+   "flip": false,
+   "z": 10,
+   "slot": "frame",
+   "visible": false,
+   "onTable": true,
+   "bone": "torso"
+  },
+  {
+   "name": "frame.pince_nez",
+   "img": "frame_pince_nez.png",
+   "cx": 547.0,
+   "cy": 743.5,
+   "rot": 0,
+   "scale": 1.0,
+   "flip": false,
+   "z": 10,
+   "slot": "frame",
+   "visible": false,
+   "onTable": true,
+   "bone": "torso"
+  },
+  {
+   "name": "frame.ruby",
+   "img": "frame_ruby.png",
+   "cx": 547.0,
+   "cy": 743.5,
+   "rot": 0,
+   "scale": 1.0,
+   "flip": false,
+   "z": 10,
+   "slot": "frame",
+   "visible": false,
+   "onTable": true,
+   "bone": "torso"
+  },
+  {
+   "name": "frame.lapel",
+   "img": "frame_lapel.png",
+   "cx": 547.0,
+   "cy": 743.5,
+   "rot": 0,
+   "scale": 1.0,
+   "flip": false,
+   "z": 10,
+   "slot": "frame",
+   "visible": false,
+   "onTable": true,
+   "bone": "torso"
+  },
+  {
+   "name": "frame.tip",
+   "img": "frame_tip.png",
+   "cx": 547.0,
+   "cy": 743.5,
+   "rot": 0,
+   "scale": 1.0,
+   "flip": false,
+   "z": 10,
+   "slot": "frame",
+   "visible": false,
+   "onTable": true,
+   "bone": "torso"
+  },
+  {
+   "name": "frame.settle",
+   "img": "frame_settle.png",
+   "cx": 547.0,
+   "cy": 743.5,
+   "rot": 0,
+   "scale": 1.0,
+   "flip": false,
+   "z": 10,
+   "slot": "frame",
+   "visible": false,
+   "onTable": true,
+   "bone": "torso"
+  },
+  {
+   "name": "frame.lost_pot",
+   "img": "frame_lost_pot.png",
+   "cx": 547.0,
+   "cy": 743.5,
+   "rot": 0,
+   "scale": 1.0,
+   "flip": false,
+   "z": 10,
+   "slot": "frame",
+   "visible": false,
+   "onTable": true,
+   "bone": "torso"
+  },
+  {
    "name": "arm_near.rest",
    "img": "arm_near_rest.png",
    "cx": 547.0,
@@ -359,6 +457,36 @@
     1.0,
     1,
     6
+   ],
+   "C1": [
+    1.0,
+    8,
+    -8
+   ],
+   "C2": [
+    1.0,
+    9,
+    -15
+   ],
+   "C3": [
+    1.0,
+    -2,
+    5
+   ],
+   "C4": [
+    1.0,
+    21,
+    0
+   ],
+   "C5": [
+    1.0,
+    20,
+    -5
+   ],
+   "C6": [
+    1.0,
+    -9,
+    7
    ]
   }
  },
@@ -373,6 +501,13 @@
   "win_big": null,
   "lose_big": null,
   "heads_up": null,
-  "talk": null
+  "talk": null,
+  "moustache": null,
+  "pince_nez": null,
+  "ruby": null,
+  "lapel": null,
+  "tip": null,
+  "settle": null,
+  "lost_pot": null
  }
 }

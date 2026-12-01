@@ -1,10 +1,11 @@
 {
  "id": "gold_gentleman",
  "name": "The Gold Gentleman",
- "note": "Polygons in the rest pose (A1) pixels. A Fortune skin (online avatar, 2,500,000 chips), drawn over the Stranger's own poses: an old gentleman all in gold, top hat to gloves, white hair and moustache, pince-nez, a ruby at his cravat. The Stranger's rig, measured again on this drawing. No face layers (the master is the rest pose's own head; it nods); NO tells (rule 3): it acts out only what the player did. Sheet C (cosmetic loops) is not drawn yet: lost_pot and one fidget stand in from the head. Fixed colours: no accent masks.",
+ "note": "Polygons in the rest pose (A1) pixels. A Fortune skin (online avatar, 2,500,000 chips), drawn over the Stranger's own poses: an old gentleman all in gold, top hat to gloves, white hair and moustache, pince-nez, a ruby at his cravat. The Stranger's rig, measured again on this drawing. No face layers (the master is the rest pose's own head; it nods); NO tells (rule 3): it acts out only what the player did. Sheet C's loops are its fidgets. Fixed colours: no accent masks.",
  "sheets": {
   "A": "sources/poses_a.png",
-  "B": "sources/poses_b.png"
+  "B": "sources/poses_b.png",
+  "C": "sources/poses_c.png"
  },
  "poses": {
   "A1": {
@@ -181,6 +182,96 @@
     6
    ],
    "what": "Talking: a hand raised, palm open"
+  },
+  "C1": {
+   "sheet": "C",
+   "box": [
+    13,
+    3,
+    492,
+    498
+   ],
+   "reg": [
+    1.0,
+    8,
+    -8
+   ],
+   "what": "LOOP: twirls the moustache"
+  },
+  "C2": {
+   "sheet": "C",
+   "box": [
+    523,
+    4,
+    492,
+    497
+   ],
+   "reg": [
+    1.0,
+    9,
+    -15
+   ],
+   "what": "LOOP: adjusts the pince-nez"
+  },
+  "C3": {
+   "sheet": "C",
+   "box": [
+    1034,
+    7,
+    493,
+    494
+   ],
+   "reg": [
+    1.0,
+    -2,
+    5
+   ],
+   "what": "LOOP: straightens the ruby pin"
+  },
+  "C4": {
+   "sheet": "C",
+   "box": [
+    13,
+    511,
+    492,
+    503
+   ],
+   "reg": [
+    1.0,
+    21,
+    0
+   ],
+   "what": "LOOP: brushes a speck off the gold lapel"
+  },
+  "C5": {
+   "sheet": "C",
+   "box": [
+    523,
+    509,
+    493,
+    505
+   ],
+   "reg": [
+    1.0,
+    20,
+    -5
+   ],
+   "what": "LOOP: tips the gold top hat"
+  },
+  "C6": {
+   "sheet": "C",
+   "box": [
+    1033,
+    516,
+    494,
+    498
+   ],
+   "reg": [
+    1.0,
+    -9,
+    7
+   ],
+   "what": "LOOP: leans back, settling in"
   }
  },
  "rest": "A1",
@@ -677,6 +768,530 @@
      [
       1,
       438
+     ]
+    ]
+   ]
+  },
+  "moustache": {
+   "pose": "C1",
+   "head": "own",
+   "below": 110,
+   "biggest": true,
+   "except": [
+    [
+     [
+      186,
+      386
+     ],
+     [
+      505,
+      386
+     ],
+     [
+      505,
+      432
+     ],
+     [
+      440,
+      426
+     ],
+     [
+      400,
+      418
+     ],
+     [
+      350,
+      414
+     ],
+     [
+      290,
+      413
+     ],
+     [
+      268,
+      412
+     ],
+     [
+      258,
+      405
+     ],
+     [
+      200,
+      404
+     ],
+     [
+      188,
+      400
+     ]
+    ],
+    [
+     [
+      8,
+      431
+     ],
+     [
+      27,
+      431
+     ],
+     [
+      27,
+      445
+     ],
+     [
+      8,
+      445
+     ]
+    ]
+   ]
+  },
+  "pince_nez": {
+   "pose": "C2",
+   "head": "own",
+   "below": 110,
+   "biggest": true,
+   "except": [
+    [
+     [
+      182,
+      386
+     ],
+     [
+      505,
+      386
+     ],
+     [
+      505,
+      430
+     ],
+     [
+      440,
+      422
+     ],
+     [
+      400,
+      416
+     ],
+     [
+      350,
+      410
+     ],
+     [
+      290,
+      410
+     ],
+     [
+      268,
+      408
+     ],
+     [
+      256,
+      402
+     ],
+     [
+      200,
+      401
+     ],
+     [
+      184,
+      397
+     ]
+    ],
+    [
+     [
+      10,
+      423
+     ],
+     [
+      31,
+      423
+     ],
+     [
+      31,
+      436
+     ],
+     [
+      10,
+      436
+     ]
+    ]
+   ]
+  },
+  "ruby": {
+   "pose": "C3",
+   "head": "own",
+   "below": 110,
+   "biggest": true,
+   "except": [
+    [
+     [
+      180,
+      386
+     ],
+     [
+      505,
+      386
+     ],
+     [
+      505,
+      440
+     ],
+     [
+      470,
+      436
+     ],
+     [
+      420,
+      428
+     ],
+     [
+      370,
+      432
+     ],
+     [
+      300,
+      432
+     ],
+     [
+      262,
+      425
+     ],
+     [
+      255,
+      412
+     ],
+     [
+      200,
+      410
+     ],
+     [
+      182,
+      405
+     ]
+    ],
+    [
+     [
+      2,
+      440
+     ],
+     [
+      20,
+      440
+     ],
+     [
+      20,
+      453
+     ],
+     [
+      2,
+      453
+     ]
+    ]
+   ]
+  },
+  "lapel": {
+   "pose": "C4",
+   "head": "own",
+   "below": 110,
+   "biggest": true,
+   "except": [
+    [
+     [
+      -20,
+      386
+     ],
+     [
+      352,
+      386
+     ],
+     [
+      344,
+      418
+     ],
+     [
+      326,
+      434
+     ],
+     [
+      306,
+      450
+     ],
+     [
+      298,
+      480
+     ],
+     [
+      -20,
+      480
+     ]
+    ],
+    [
+     [
+      462,
+      420
+     ],
+     [
+      505,
+      420
+     ],
+     [
+      505,
+      450
+     ],
+     [
+      462,
+      450
+     ]
+    ]
+   ]
+  },
+  "tip": {
+   "pose": "C5",
+   "head": "own",
+   "below": 110,
+   "biggest": true,
+   "except": [
+    [
+     [
+      200,
+      386
+     ],
+     [
+      505,
+      386
+     ],
+     [
+      505,
+      455
+     ],
+     [
+      440,
+      440
+     ],
+     [
+      380,
+      430
+     ],
+     [
+      320,
+      428
+     ],
+     [
+      285,
+      428
+     ],
+     [
+      272,
+      424
+     ],
+     [
+      262,
+      418
+     ],
+     [
+      210,
+      416
+     ],
+     [
+      201,
+      410
+     ]
+    ],
+    [
+     [
+      21,
+      441
+     ],
+     [
+      42,
+      441
+     ],
+     [
+      42,
+      454
+     ],
+     [
+      21,
+      454
+     ]
+    ]
+   ]
+  },
+  "settle": {
+   "pose": "C6",
+   "head": "own",
+   "below": 110,
+   "biggest": true,
+   "except": [
+    [
+     [
+      150,
+      386
+     ],
+     [
+      372,
+      386
+     ],
+     [
+      366,
+      400
+     ],
+     [
+      354,
+      416
+     ],
+     [
+      346,
+      424
+     ],
+     [
+      343,
+      434
+     ],
+     [
+      300,
+      434
+     ],
+     [
+      210,
+      434
+     ],
+     [
+      200,
+      422
+     ],
+     [
+      160,
+      416
+     ],
+     [
+      150,
+      406
+     ]
+    ],
+    [
+     [
+      462,
+      415
+     ],
+     [
+      505,
+      415
+     ],
+     [
+      505,
+      450
+     ],
+     [
+      462,
+      450
+     ]
+    ],
+    [
+     [
+      -5,
+      443
+     ],
+     [
+      23,
+      443
+     ],
+     [
+      23,
+      458
+     ],
+     [
+      -5,
+      458
+     ]
+    ]
+   ]
+  },
+  "lost_pot": {
+   "pose": "C6",
+   "head": "own",
+   "below": 110,
+   "biggest": true,
+   "except": [
+    [
+     [
+      150,
+      386
+     ],
+     [
+      372,
+      386
+     ],
+     [
+      366,
+      400
+     ],
+     [
+      354,
+      416
+     ],
+     [
+      346,
+      424
+     ],
+     [
+      343,
+      434
+     ],
+     [
+      300,
+      434
+     ],
+     [
+      210,
+      434
+     ],
+     [
+      200,
+      422
+     ],
+     [
+      160,
+      416
+     ],
+     [
+      150,
+      406
+     ]
+    ],
+    [
+     [
+      462,
+      415
+     ],
+     [
+      505,
+      415
+     ],
+     [
+      505,
+      450
+     ],
+     [
+      462,
+      450
+     ]
+    ],
+    [
+     [
+      -5,
+      443
+     ],
+     [
+      23,
+      443
+     ],
+     [
+      23,
+      458
+     ],
+     [
+      -5,
+      458
      ]
     ]
    ]
