@@ -78,7 +78,8 @@ frames, below the table line, warm brown and orange go (the drawn rail, and a wa
 rail's colours hanging below the line, which the table hides; the Card Shark), and the
 dark there that outlines nothing: only the forearms and hands lie there (with "rail_blue", only colours less blue than that are warm: orange
 skin stays; Mr. Money; "line_warm": "rail" takes only the rail's own red test, for a figure
-all in gold: the Gold Gentleman). "white_ring": the
+all in gold: the Gold Gentleman; "line_warm": "skin" spares warm colour near bright skin, so a
+hand's shading stays while the rail's pale highlight and an apron go: the Leprechaun). "white_ring": the
 sheet's white caught inside him counts as paper only where the outline's dark rings it: a
 white highlight drawn among light colours stays (Dr. Diamonds' crystal facets). "felt_teal": the felt counts in its bluer shades too (the teal a sheet drew
 in shadow between two hands). "rail_band": [above, below] drops only rail-coloured shapes lying wholly
@@ -178,15 +179,20 @@ def drop_line_warm(keep, rgb, row, props, blue=None, mode=True):
     shadow, and the dark left there unless it outlines a sleeve or hand lying on
     the felt (the rail's outline, the darkest of a stripe). "line_warm": "rail"
     takes only what passes the rail's own red test (the Gold Gentleman, gold
-    from hat to gloves)."""
+    from hat to gloves); "skin" spares warm colour within 8 px of bright skin
+    (the Leprechaun: his shaded fingers are the rail's pale highlight)."""
     below = np.zeros(keep.shape, bool)
     below[max(0, row):] = True
     if mode == 'rail':                                 # only the rail's own red test: a figure all in gold
         warm = (rgb[..., 0] > 1.6 * rgb[..., 1] + 10) & (rgb[..., 0] > 60) & ~props & below
     else:
-        warm = (rgb[..., 0] > 45) & (rgb[..., 0] > 1.3 * rgb[..., 1]) & (rgb[..., 1] > 1.5 * rgb[..., 2]) & ~props & below
+        gb = 1.4 if mode == 'skin' else 1.5             # (the Leprechaun's rail highlight is paler)
+        warm = (rgb[..., 0] > 45) & (rgb[..., 0] > 1.3 * rgb[..., 1]) & (rgb[..., 1] > gb * rgb[..., 2]) & ~props & below
     if blue is not None:
         warm &= rgb[..., 2] < blue
+    if mode == 'skin':                                 # but not the shading in a hand: warm near bright skin stays
+        skin = keep & below & (rgb[..., 0] > 228) & (rgb[..., 1] > 140) & (rgb[..., 2] > 85)   # lit skin (the rail's highlight is darker)
+        warm &= ~ndimage.binary_dilation(skin, iterations=8)
     dark = rgb.max(-1) < 60
     keep = keep & ~warm & ~(below & dark & (rgb[..., 1] > rgb[..., 0] + 12) & ~props)
     return keep & ~(below & dark & ~ndimage.binary_dilation(keep & ~dark & below, iterations=7))
@@ -900,6 +906,18 @@ def main(spec_path):
                 fm = biggest(fm) | (fm & props)
         for ex in fr.get('except', []):                    # again: filling holes refills one he encloses
             fm &= ~pm(ex)
+        if spec.get('line_warm') == 'skin':                # again: filling holes refilled the rail its outline encloses
+            fm2 = drop_line_warm(fm, F[..., :3].astype(int), ty + FM - 2, props, spec.get('rail_blue'), 'skin')
+            holes = ndimage.binary_fill_holes(fm2) & ~fm2          # (small holes back: a button on a sleeve)
+            lab_, n_ = ndimage.label(holes)
+            if n_:
+                sz_ = ndimage.sum(holes, lab_, range(1, n_ + 1))
+                fm2 |= np.isin(lab_, 1 + np.nonzero(sz_ < 400)[0]) & (F[..., 3] > 128)
+            lab_, n_ = ndimage.label(fm2)
+            if n_:
+                sz_ = ndimage.sum(fm2, lab_, range(1, n_ + 1))
+                fm2 = np.isin(lab_, 1 + np.nonzero(sz_ >= 150)[0]) | (fm2 & props)
+            fm = fm2
         own = fr.get('head') == 'own'
         fm_before = fm.copy()                      # its own head kept: a hand at the face, the hat moving
         if own:

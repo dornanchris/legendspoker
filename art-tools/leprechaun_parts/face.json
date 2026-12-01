@@ -1,0 +1,7 @@
+{
+ "note": "The master is the rest pose's own head: the cocked hat with its shamrock, the pointed ear, the white beard. The character sheet's four heads and the hat are unused. It talks with a nod.",
+ "master": "leprechaun_parts/leprechaun_face/leprechaun_master.png",
+ "pieces": "leprechaun_parts/leprechaun_face/leprechaun_face_%02d.png",
+ "layers": {},
+ "regions": {}
+}
