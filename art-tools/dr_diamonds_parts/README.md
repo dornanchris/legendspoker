@@ -5,7 +5,8 @@ never at the campaign's tables. As drawn (the owner's four images): a cut-diamon
 head with glowing eyes and a doctor's head mirror, a pale doctor's coat, a
 stethoscope, a dark tie and waistcoat, a diamond lapel pin, crystal hands.
 (POSES.md asked for a tailcoat and a white bow tie; the generator drew a
-doctor, the same in all four sheets, so it is built as drawn.) Sheets in
+doctor, the same in all four sheets, and the owner kept him as drawn, 1
+December.) Sheets in
 `sources/`: the character sheet, poses A (actions), B (beats), C (cosmetic
 loops). Puppet `dr_diamonds` (`web/art/dr_diamonds/`, `#/puppet/dr_diamonds`,
 19 clips).
