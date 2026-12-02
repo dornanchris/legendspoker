@@ -13,8 +13,10 @@ import { freshSave, migrate, characterRecord, type Save } from '../src/save.js'
 import type { HandSummary } from '../src/director.js'
 import { CHARACTERS, ledgerId } from '../src/content.js'
 import * as sound from './sound.js'
+import { UNLOCK_ALL, unlockEverything } from './unlock.js'
 
-const KEY = 'legends-poker/save'
+// The unlocked test build keeps its own save, so a real campaign on the same device is never touched.
+const KEY = UNLOCK_ALL ? 'legends-poker/save-unlocked' : 'legends-poker/save'
 
 let save: Save = freshSave()
 let durable = true
@@ -29,6 +31,7 @@ export function load(): Save {
     durable = false
     save = freshSave()
   }
+  if (UNLOCK_ALL) unlockEverything(save)
   return save
 }
 
