@@ -81,7 +81,7 @@ skin stays; Mr. Money; "line_warm": "rail" takes only the rail's own red test, f
 all in gold: the Gold Gentleman; "line_warm": "skin" spares warm colour near bright skin, so a
 hand's shading stays while the rail's pale highlight and an apron go: the Leprechaun; "line_warm": "any"
 takes anything clearly warmer than green, for a figure in cream, white and black there: the
-Phantom). "white_ring": the
+Phantom; "line_warm": "red" only the rail's red-orange, so tan claws stay: the Miser). "white_ring": the
 sheet's white caught inside him counts as paper only where the outline's dark rings it: a
 white highlight drawn among light colours stays (Dr. Diamonds' crystal facets). "felt_teal": the felt counts in its bluer shades too (the teal a sheet drew
 in shadow between two hands). "rail_band": [above, below] drops only rail-coloured shapes lying wholly
@@ -184,11 +184,14 @@ def drop_line_warm(keep, rgb, row, props, blue=None, mode=True):
     from hat to gloves); "skin" spares warm colour within 8 px of bright skin
     (the Leprechaun: his shaded fingers are the rail's pale highlight); "any"
     takes anything clearly warmer than green, for a figure in cream, white and
-    black there (the Phantom)."""
+    black there (the Phantom); "red" only the rail's red-orange, red at least
+    1.5 times green, so tan claws stay (the Miser)."""
     below = np.zeros(keep.shape, bool)
     below[max(0, row):] = True
     if mode == 'rail':                                 # only the rail's own red test: a figure all in gold
         warm = (rgb[..., 0] > 1.6 * rgb[..., 1] + 10) & (rgb[..., 0] > 60) & ~props & below
+    elif mode == 'red':                                # only the rail's red-orange: tan claws stay (the Miser's are
+        warm = (rgb[..., 0] > 60) & (rgb[..., 0] > 1.5 * rgb[..., 1]) & ~props & below   # (131, 107, 66), the rail (217, 128, 46))
     elif mode == 'any':                                # anything clearly warm: nothing he wears there is (the Phantom)
         warm = (rgb[..., 0] > rgb[..., 1] + 40) & (rgb[..., 0] > 60) & ~props & below
     else:

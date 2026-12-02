@@ -237,10 +237,9 @@ off it; the new functions; the rules). **Money Bags, Dr. Diamonds and the Card S
 are built** (27-29 November 2026): `money_bags`, `dr_diamonds` and `card_shark`
 in `PUPPETS`, 19 clips each, sheet C's loops as fidgets, no tells (each kit's
 README); the table draws them through `puppetOf`. **Mr. Money, the Gold
-Gentleman, the Leprechaun and the Phantom are built** (`mr_money`,
-`gold_gentleman`, `leprechaun`, `phantom`, 19 clips each). **Left in E:** the
-Miser's puppet (the owner's images, then a
-build each); Steamworks in the Electron build;
+Gentleman, the Miser (redrawn as a full dragon), the Leprechaun and the Phantom
+are built** (`mr_money`, `gold_gentleman`, `the_miser`, `leprechaun`,
+`phantom`, 19 clips each): all eight puppets. **Left in E:** Steamworks in the Electron build;
 Apple's rules on showing content bought elsewhere (verify before iOS
 release); Release 2's chip packs.
 

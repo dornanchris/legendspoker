@@ -1,0 +1,1241 @@
+{
+ "id": "the_miser",
+ "name": "The Miser",
+ "note": "Polygons in the rest pose (A1) pixels. The top Fortune skin (online avatar, 5,000,000 chips), drawn over the Stranger's own poses: a full dragon (the owner's redesign; the half dragon was dropped), olive-scaled with long curved horns, a grey beard, a patched brown coat over a gold-scaled waistcoat, a ring of old keys on a cord, scaled gloves with the claws out. The Stranger's rig, measured again on this drawing. No face layers (the master is the rest pose's own head; it nods); NO tells (rule 3): it acts out only what the player did, and sheet C's loops are its fidgets. Fixed colours: no accent masks.",
+ "sheets": {
+  "A": "sources/poses_a.png",
+  "B": "sources/poses_b.png",
+  "C": "sources/poses_c.png"
+ },
+ "poses": {
+  "A1": {
+   "sheet": "A",
+   "box": [
+    12,
+    11,
+    491,
+    489
+   ],
+   "what": "Rest: forearms on the table's edge, claws apart"
+  },
+  "A2": {
+   "sheet": "A",
+   "box": [
+    520,
+    19,
+    495,
+    481
+   ],
+   "reg": [
+    1.0,
+    6,
+    5
+   ],
+   "what": "Peeking at the cards (right hand)"
+  },
+  "A3": {
+   "sheet": "A",
+   "box": [
+    1032,
+    13,
+    494,
+    487
+   ],
+   "reg": [
+    1.0,
+    -4,
+    2
+   ],
+   "what": "Check: a claw taps the felt"
+  },
+  "A4": {
+   "sheet": "A",
+   "box": [
+    11,
+    517,
+    493,
+    496
+   ],
+   "reg": [
+    1.0,
+    -10,
+    -3
+   ],
+   "what": "Call: right hand pushes forward along the felt"
+  },
+  "A5": {
+   "sheet": "A",
+   "box": [
+    520,
+    520,
+    495,
+    493
+   ],
+   "reg": [
+    1.0,
+    -8,
+    2
+   ],
+   "what": "Bet: leans in, right hand pushed well forward"
+  },
+  "A6": {
+   "sheet": "A",
+   "box": [
+    1033,
+    518,
+    492,
+    494
+   ],
+   "reg": [
+    1.0,
+    -6,
+    -2
+   ],
+   "what": "Fold: a small push of the hand"
+  },
+  "B1": {
+   "sheet": "B",
+   "box": [
+    12,
+    28,
+    493,
+    472
+   ],
+   "reg": [
+    1.0,
+    0,
+    6
+   ],
+   "what": "All in: both hands push forward together"
+  },
+  "B2": {
+   "sheet": "B",
+   "box": [
+    521,
+    25,
+    492,
+    475
+   ],
+   "reg": [
+    1.0,
+    -6,
+    4
+   ],
+   "what": "Show: right hand turns palm up"
+  },
+  "B3": {
+   "sheet": "B",
+   "box": [
+    1029,
+    13,
+    494,
+    487
+   ],
+   "reg": [
+    1.0,
+    0,
+    -10
+   ],
+   "what": "Big win: both claws raised, smoke from the nostrils (`win_big`)"
+  },
+  "B4": {
+   "sheet": "B",
+   "box": [
+    12,
+    546,
+    493,
+    464
+   ],
+   "reg": [
+    1.0,
+    0,
+    9
+   ],
+   "what": "Crushing loss: head sunk below his shoulders, teeth bared (`lose_big`)"
+  },
+  "B5": {
+   "sheet": "B",
+   "box": [
+    521,
+    532,
+    492,
+    478
+   ],
+   "reg": [
+    1.0,
+    -9,
+    0
+   ],
+   "what": "Heads up: leaning in on both forearms"
+  },
+  "B6": {
+   "sheet": "B",
+   "box": [
+    1030,
+    523,
+    493,
+    487
+   ],
+   "reg": [
+    1.0,
+    -4,
+    -14
+   ],
+   "what": "Talking: a hand raised, palm open"
+  },
+  "C1": {
+   "sheet": "C",
+   "box": [
+    14,
+    13,
+    490,
+    488
+   ],
+   "reg": [
+    1.0,
+    0,
+    -4
+   ],
+   "what": "LOOP: steeples his claws"
+  },
+  "C2": {
+   "sheet": "C",
+   "box": [
+    522,
+    11,
+    491,
+    490
+   ],
+   "reg": [
+    1.0,
+    0,
+    -19
+   ],
+   "what": "LOOP: counts on his claws"
+  },
+  "C3": {
+   "sheet": "C",
+   "box": [
+    1032,
+    11,
+    491,
+    490
+   ],
+   "reg": [
+    1.0,
+    -8,
+    -13
+   ],
+   "what": "LOOP: a curl of smoke from his nostrils, eyes closed"
+  },
+  "C4": {
+   "sheet": "C",
+   "box": [
+    14,
+    516,
+    490,
+    493
+   ],
+   "reg": [
+    1.0,
+    -11,
+    -15
+   ],
+   "what": "LOOP: dangles the ring of keys"
+  },
+  "C5": {
+   "sheet": "C",
+   "box": [
+    522,
+    550,
+    491,
+    459
+   ],
+   "reg": [
+    1.0,
+    0,
+    32
+   ],
+   "what": "LOOP: hunches over his hands, brooding"
+  },
+  "C6": {
+   "sheet": "C",
+   "box": [
+    1032,
+    518,
+    491,
+    491
+   ],
+   "reg": [
+    1.0,
+    -17,
+    -13
+   ],
+   "what": "LOOP: a sneer"
+  }
+ },
+ "rest": "A1",
+ "table_y": 382,
+ "scale": 1.0,
+ "origin_x": 300,
+ "register_box": [
+  150,
+  230,
+  350,
+  370
+ ],
+ "register_span": 40,
+ "collar_y": 190,
+ "neck": [
+  225,
+  185
+ ],
+ "frame_margin": 60,
+ "stock_box": [
+  160,
+  180,
+  290,
+  260
+ ],
+ "master": {
+  "piece": "the_miser_parts/the_miser_face/the_miser_master.png",
+  "cut_below": 190,
+  "face": "the_miser_parts/face.json",
+  "file": "the_miser_parts/the_miser_rig/master.png",
+  "layers": "the_miser_parts/the_miser_rig/face",
+  "head_box": [
+   0,
+   0,
+   495,
+   320
+  ],
+  "place": [
+   0,
+   0,
+   1.0
+  ],
+  "replace_head": false,
+  "keep_poly": [
+   [
+    50,
+    0
+   ],
+   [
+    380,
+    0
+   ],
+   [
+    380,
+    250
+   ],
+   [
+    330,
+    250
+   ],
+   [
+    300,
+    180
+   ],
+   [
+    260,
+    180
+   ],
+   [
+    240,
+    192
+   ],
+   [
+    190,
+    192
+   ],
+   [
+    150,
+    175
+   ],
+   [
+    120,
+    175
+   ],
+   [
+    80,
+    140
+   ],
+   [
+    50,
+    100
+   ]
+  ],
+  "shoulder_y": 190
+ },
+ "arms": {
+  "near": {
+   "elbow": [
+    40,
+    365
+   ],
+   "extend": 0,
+   "rest": "rest",
+   "upper": [
+    [
+     10,
+     300
+    ],
+    [
+     120,
+     300
+    ],
+    [
+     120,
+     355
+    ],
+    [
+     10,
+     365
+    ]
+   ],
+   "assets": {
+    "rest": {
+     "pose": "A1",
+     "what": "the right forearm in its patched sleeve, the scaled glove and the claws",
+     "poly": [
+      [
+       5,
+       335
+      ],
+      [
+       60,
+       335
+      ],
+      [
+       110,
+       345
+      ],
+      [
+       160,
+       365
+      ],
+      [
+       200,
+       385
+      ],
+      [
+       232,
+       410
+      ],
+      [
+       242,
+       450
+      ],
+      [
+       236,
+       474
+      ],
+      [
+       200,
+       478
+      ],
+      [
+       150,
+       455
+      ],
+      [
+       100,
+       440
+      ],
+      [
+       50,
+       430
+      ],
+      [
+       5,
+       425
+      ]
+     ]
+    }
+   }
+  },
+  "far": {
+   "elbow": [
+    462,
+    360
+   ],
+   "extend": 0,
+   "rest": "rest",
+   "upper": [
+    [
+     400,
+     300
+    ],
+    [
+     492,
+     300
+    ],
+    [
+     492,
+     352
+    ],
+    [
+     400,
+     352
+    ]
+   ],
+   "assets": {
+    "rest": {
+     "pose": "A1",
+     "what": "the left forearm in its patched sleeve, the scaled glove and the claws",
+     "poly": [
+      [
+       300,
+       470
+      ],
+      [
+       306,
+       430
+      ],
+      [
+       325,
+       400
+      ],
+      [
+       360,
+       380
+      ],
+      [
+       400,
+       365
+      ],
+      [
+       440,
+       352
+      ],
+      [
+       475,
+       352
+      ],
+      [
+       492,
+       395
+      ],
+      [
+       492,
+       445
+      ],
+      [
+       468,
+       460
+      ],
+      [
+       440,
+       466
+      ],
+      [
+       400,
+       474
+      ],
+      [
+       340,
+       474
+      ]
+     ]
+    }
+   }
+  }
+ },
+ "frames": {
+  "peek": {
+   "pose": "A2",
+   "head": "own",
+   "below": 110,
+   "biggest": true,
+   "except": [
+    [
+     [
+      450,
+      384
+     ],
+     [
+      500,
+      384
+     ],
+     [
+      500,
+      420
+     ],
+     [
+      450,
+      420
+     ]
+    ]
+   ]
+  },
+  "check": {
+   "pose": "A3",
+   "head": "own",
+   "below": 110,
+   "biggest": true,
+   "except": [
+    [
+     [
+      -20,
+      384
+     ],
+     [
+      72,
+      384
+     ],
+     [
+      72,
+      420
+     ],
+     [
+      -20,
+      420
+     ]
+    ],
+    [
+     [
+      445,
+      384
+     ],
+     [
+      500,
+      384
+     ],
+     [
+      500,
+      420
+     ],
+     [
+      445,
+      420
+     ]
+    ]
+   ]
+  },
+  "call": {
+   "pose": "A4",
+   "head": "own",
+   "below": 110,
+   "biggest": true,
+   "except": [
+    [
+     [
+      -20,
+      384
+     ],
+     [
+      40,
+      384
+     ],
+     [
+      40,
+      400
+     ],
+     [
+      -20,
+      400
+     ]
+    ],
+    [
+     [
+      435,
+      384
+     ],
+     [
+      500,
+      384
+     ],
+     [
+      500,
+      420
+     ],
+     [
+      435,
+      420
+     ]
+    ]
+   ]
+  },
+  "bet": {
+   "pose": "A5",
+   "head": "own",
+   "below": 110,
+   "biggest": true,
+   "except": [
+    [
+     [
+      -20,
+      384
+     ],
+     [
+      50,
+      384
+     ],
+     [
+      50,
+      425
+     ],
+     [
+      -20,
+      425
+     ]
+    ]
+   ]
+  },
+  "fold": {
+   "pose": "A6",
+   "head": "own",
+   "below": 110,
+   "biggest": true,
+   "except": [
+    [
+     [
+      -20,
+      384
+     ],
+     [
+      35,
+      384
+     ],
+     [
+      35,
+      410
+     ],
+     [
+      -20,
+      410
+     ]
+    ],
+    [
+     [
+      440,
+      384
+     ],
+     [
+      500,
+      384
+     ],
+     [
+      500,
+      420
+     ],
+     [
+      440,
+      420
+     ]
+    ]
+   ]
+  },
+  "all_in": {
+   "pose": "B1",
+   "head": "own",
+   "below": 110,
+   "biggest": true,
+   "except": [
+    [
+     [
+      -20,
+      384
+     ],
+     [
+      85,
+      384
+     ],
+     [
+      85,
+      420
+     ],
+     [
+      -20,
+      420
+     ]
+    ]
+   ]
+  },
+  "show": {
+   "pose": "B2",
+   "head": "own",
+   "below": 110,
+   "biggest": true,
+   "except": [
+    [
+     [
+      -20,
+      384
+     ],
+     [
+      35,
+      384
+     ],
+     [
+      35,
+      430
+     ],
+     [
+      -20,
+      430
+     ]
+    ],
+    [
+     [
+      440,
+      384
+     ],
+     [
+      500,
+      384
+     ],
+     [
+      500,
+      425
+     ],
+     [
+      440,
+      425
+     ]
+    ]
+   ]
+  },
+  "win_big": {
+   "pose": "B3",
+   "head": "own",
+   "below": 110,
+   "biggest": true,
+   "marks": [
+    [
+     [
+      290,
+      -60
+     ],
+     [
+      440,
+      -60
+     ],
+     [
+      440,
+      60
+     ],
+     [
+      290,
+      60
+     ]
+    ]
+   ],
+   "except": [
+    [
+     [
+      -20,
+      384
+     ],
+     [
+      505,
+      384
+     ],
+     [
+      505,
+      480
+     ],
+     [
+      -20,
+      480
+     ]
+    ]
+   ]
+  },
+  "lose_big": {
+   "pose": "B4",
+   "head": "own",
+   "below": 110,
+   "biggest": true,
+   "except": [
+    [
+     [
+      -20,
+      384
+     ],
+     [
+      75,
+      384
+     ],
+     [
+      75,
+      420
+     ],
+     [
+      -20,
+      420
+     ]
+    ]
+   ]
+  },
+  "heads_up": {
+   "pose": "B5",
+   "head": "own",
+   "below": 110,
+   "biggest": true,
+   "except": [
+    [
+     [
+      -20,
+      384
+     ],
+     [
+      40,
+      384
+     ],
+     [
+      40,
+      420
+     ],
+     [
+      -20,
+      420
+     ]
+    ],
+    [
+     [
+      440,
+      384
+     ],
+     [
+      500,
+      384
+     ],
+     [
+      500,
+      420
+     ],
+     [
+      440,
+      420
+     ]
+    ]
+   ]
+  },
+  "talk": {
+   "pose": "B6",
+   "head": "own",
+   "below": 110,
+   "biggest": true,
+   "except": [
+    [
+     [
+      -20,
+      384
+     ],
+     [
+      55,
+      384
+     ],
+     [
+      55,
+      425
+     ],
+     [
+      -20,
+      425
+     ]
+    ],
+    [
+     [
+      250,
+      384
+     ],
+     [
+      505,
+      384
+     ],
+     [
+      505,
+      480
+     ],
+     [
+      250,
+      480
+     ]
+    ]
+   ]
+  },
+  "steeple": {
+   "pose": "C1",
+   "head": "own",
+   "below": 110,
+   "biggest": true,
+   "except": [
+    [
+     [
+      -20,
+      384
+     ],
+     [
+      505,
+      384
+     ],
+     [
+      505,
+      480
+     ],
+     [
+      -20,
+      480
+     ]
+    ]
+   ]
+  },
+  "count": {
+   "pose": "C2",
+   "head": "own",
+   "below": 110,
+   "biggest": true,
+   "except": [
+    [
+     [
+      -20,
+      384
+     ],
+     [
+      505,
+      384
+     ],
+     [
+      505,
+      480
+     ],
+     [
+      -20,
+      480
+     ]
+    ]
+   ]
+  },
+  "smoke": {
+   "pose": "C3",
+   "head": "own",
+   "below": 110,
+   "biggest": true,
+   "marks": [
+    [
+     [
+      330,
+      -40
+     ],
+     [
+      470,
+      -40
+     ],
+     [
+      470,
+      120
+     ],
+     [
+      330,
+      120
+     ]
+    ]
+   ],
+   "except": [
+    [
+     [
+      445,
+      384
+     ],
+     [
+      505,
+      384
+     ],
+     [
+      505,
+      420
+     ],
+     [
+      445,
+      420
+     ]
+    ]
+   ]
+  },
+  "keys": {
+   "pose": "C4",
+   "head": "own",
+   "below": 110,
+   "biggest": true,
+   "except": [
+    [
+     [
+      -20,
+      384
+     ],
+     [
+      70,
+      384
+     ],
+     [
+      70,
+      430
+     ],
+     [
+      -20,
+      430
+     ]
+    ],
+    [
+     [
+      240,
+      384
+     ],
+     [
+      505,
+      384
+     ],
+     [
+      505,
+      480
+     ],
+     [
+      240,
+      480
+     ]
+    ]
+   ]
+  },
+  "brood": {
+   "pose": "C5",
+   "head": "own",
+   "below": 110,
+   "biggest": true,
+   "except": [
+    [
+     [
+      -20,
+      384
+     ],
+     [
+      82,
+      384
+     ],
+     [
+      82,
+      430
+     ],
+     [
+      -20,
+      430
+     ]
+    ],
+    [
+     [
+      450,
+      384
+     ],
+     [
+      505,
+      384
+     ],
+     [
+      505,
+      470
+     ],
+     [
+      450,
+      470
+     ]
+    ]
+   ]
+  },
+  "sneer": {
+   "pose": "C6",
+   "head": "own",
+   "below": 110,
+   "biggest": true,
+   "except": [
+    [
+     [
+      -20,
+      384
+     ],
+     [
+      72,
+      384
+     ],
+     [
+      72,
+      430
+     ],
+     [
+      -20,
+      430
+     ]
+    ],
+    [
+     [
+      440,
+      384
+     ],
+     [
+      505,
+      384
+     ],
+     [
+      505,
+      440
+     ],
+     [
+      440,
+      440
+     ]
+    ]
+   ]
+  },
+  "lost_pot": {
+   "pose": "C5",
+   "head": "own",
+   "below": 110,
+   "biggest": true,
+   "except": [
+    [
+     [
+      -20,
+      384
+     ],
+     [
+      82,
+      384
+     ],
+     [
+      82,
+      430
+     ],
+     [
+      -20,
+      430
+     ]
+    ],
+    [
+     [
+      450,
+      384
+     ],
+     [
+      505,
+      384
+     ],
+     [
+      505,
+      470
+     ],
+     [
+      450,
+      470
+     ]
+    ]
+   ]
+  }
+ },
+ "runtime": "../web/art/the_miser",
+ "felt_lines": 3,
+ "no_peel": true,
+ "felt_holes": true,
+ "back_strip": 6,
+ "no_wood": true,
+ "line_warm": "red"
+}
