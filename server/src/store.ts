@@ -9,6 +9,12 @@
  * id, so a single purchase cannot dress every anonymous account a player makes.
  * A family-shared (borrowed) copy grants nothing.
  *
+ * The claim is also the account's LINK to Steam (Phase B: platform
+ * identities linked explicitly, never merged): on another computer, the same
+ * Steam account finds its game account taken by that link, and the player
+ * may switch to it (`switchTo`), signing in with a custom token for the
+ * linked account. Nothing is merged; the account they leave stays as it is.
+ *
  * Chip purchases live in ledger.ts (`purchase`), where the chips move.
  */
 import type { Firestore } from 'firebase-admin/firestore'
@@ -27,8 +33,12 @@ export const PHANTOM_WINDOW: readonly [number, number] | null = null
 
 /** What Steam says about the player who sent a ticket. */
 export type SteamOwnership = { steamId: string; ownerSteamId: string; owns: boolean; purchasedAt: number | null }
-/** Checks a Steamworks session ticket with Steam; null when it is not valid. */
-export type SteamVerifier = (ticket: string) => Promise<SteamOwnership | null>
+/** Checks a Steamworks ticket with Steam; null when it is not valid. */
+export type SteamVerifier = (ticket: string, kind: TicketKind) => Promise<SteamOwnership | null>
+/** 'webapi': GetAuthTicketForWebApi(STEAM_IDENTITY), what desktop/steam.cjs sends; 'session': an older session ticket. */
+export type TicketKind = 'webapi' | 'session'
+/** The identity the Steam build asks its Web API ticket for (desktop/steam.cjs IDENTITY). */
+export const STEAM_IDENTITY = 'legendspoker'
 
 /** The items a verified Steam owner is granted. */
 export function steamItems(o: SteamOwnership): Item[] {
@@ -37,22 +47,36 @@ export function steamItems(o: SteamOwnership): Item[] {
   return CATALOG.filter((i) => i.source === 'steam' || (i.source === 'steam_bonus' && inWindow))
 }
 
-export type ClaimReply = { granted?: string[]; error?: string }
+export type ClaimReply = { granted?: string[]; error?: string; token?: string }
+export type ClaimOptions = {
+  /** Switch this device to the game account the Steam account is linked to. */
+  switchTo?: boolean
+  /** A custom sign-in token for an account (Firebase Auth, in index.ts). */
+  mint?: (uid: string) => Promise<string>
+}
 
 /**
  * Grant the Steam items this ticket proves. Idempotent: items already owned
  * are left as they are, and a claim repeated from the same account grants
  * nothing new. Each grant writes an audit record beside the entitlement.
  */
-export async function claimSteam(db: Firestore, uid: string, ticket: unknown, verify: SteamVerifier | null, now = Date.now()): Promise<ClaimReply> {
+export async function claimSteam(db: Firestore, uid: string, ticket: unknown, verify: SteamVerifier | null, now = Date.now(), kindRaw: unknown = 'webapi', opts: ClaimOptions = {}): Promise<ClaimReply> {
   if (!verify) return { error: 'steam-not-configured' }
-  if (typeof ticket !== 'string' || !/^[0-9A-Fa-f]{16,2048}$/.test(ticket)) return { error: 'bad-request' }
-  const o = await verify(ticket)
+  if (typeof ticket !== 'string' || !/^[0-9A-Fa-f]{16,4096}$/.test(ticket)) return { error: 'bad-request' }
+  const o = await verify(ticket, kindRaw === 'session' ? 'session' : 'webapi')
   if (!o) return { error: 'steam-invalid' }
   if (!o.owns) return { error: 'steam-not-owned' }
   if (o.ownerSteamId !== o.steamId) return { error: 'steam-borrowed' }
   if (!/^\d{1,20}$/.test(o.steamId)) return { error: 'steam-invalid' }
   const items = steamItems(o)
+  if (opts.switchTo) {
+    const claim = await db.collection(STEAM_CLAIMS).doc(o.steamId).get()
+    const other = claim.exists ? (claim.data()!.uid as string) : null
+    if (!other || other === uid) return { error: 'nothing-to-switch' }
+    const theirs = (await db.collection(ACCOUNTS).doc(other).get()).data() as Account | undefined
+    if (!theirs || theirs.closedAt || !opts.mint) return { error: 'nothing-to-switch' }
+    return { token: await opts.mint(other) }
+  }
   const accountRef = db.collection(ACCOUNTS).doc(uid)
   const claimRef = db.collection(STEAM_CLAIMS).doc(o.steamId)
   return db.runTransaction(async (tx) => {
@@ -83,8 +107,9 @@ export async function claimSteam(db: Firestore, uid: string, ticket: unknown, ve
  */
 export function steamWebApi(appId: string, key: string, get: (url: string) => Promise<any> = (u) => fetch(u).then((r) => r.json())): SteamVerifier {
   const base = 'https://partner.steam-api.com'
-  return async (ticket) => {
-    const auth = await get(`${base}/ISteamUserAuth/AuthenticateUserTicket/v1/?key=${encodeURIComponent(key)}&appid=${encodeURIComponent(appId)}&ticket=${ticket}`)
+  return async (ticket, kind) => {
+    const identity = kind === 'webapi' ? `&identity=${STEAM_IDENTITY}` : ''
+    const auth = await get(`${base}/ISteamUserAuth/AuthenticateUserTicket/v1/?key=${encodeURIComponent(key)}&appid=${encodeURIComponent(appId)}&ticket=${ticket}${identity}`)
     const p = auth?.response?.params
     if (!p || p.result !== 'OK' || typeof p.steamid !== 'string') return null
     const own = await get(`${base}/ISteamUser/CheckAppOwnership/v3/?key=${encodeURIComponent(key)}&steamid=${p.steamid}&appid=${encodeURIComponent(appId)}`)

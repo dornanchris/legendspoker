@@ -1,0 +1,60 @@
+{
+  "appId": "com.cddevs.legendspoker",
+  "productName": "Legends Poker",
+  "copyright": "Legends Poker",
+  "extraMetadata": {
+    "main": "desktop/main.cjs"
+  },
+  "directories": {
+    "output": "desktop/out",
+    "buildResources": "desktop/build"
+  },
+  "files": [
+    "desktop/main.cjs",
+    "desktop/preload.cjs",
+    "desktop/steam.cjs",
+    "desktop/steam.json",
+    "dist/**/*",
+    "!node_modules/**/*",
+    "node_modules/steamworks.js/**/*"
+  ],
+  "asarUnpack": [
+    "node_modules/steamworks.js/**/*"
+  ],
+  "npmRebuild": false,
+  "win": {
+    "target": [
+      {
+        "target": "dir",
+        "arch": [
+          "x64"
+        ]
+      }
+    ],
+    "signExecutable": false
+  },
+  "mac": {
+    "target": [
+      {
+        "target": "dir",
+        "arch": [
+          "arm64",
+          "x64"
+        ]
+      }
+    ],
+    "identity": null,
+    "category": "public.app-category.card-games"
+  },
+  "linux": {
+    "target": [
+      {
+        "target": "dir",
+        "arch": [
+          "x64"
+        ]
+      }
+    ],
+    "category": "Game"
+  }
+}

@@ -28,7 +28,7 @@ import { USE_EMULATORS } from '../online/config.js'
 import { guestName } from '../online/names.js'
 import { platform } from '../online/platform.js'
 import * as telemetry from '../online/telemetry.js'
-import { type Net, type PrivateCards, type TableDoc, connect } from '../online/net.js'
+import { type Net, type PrivateCards, type TableDoc, connect, switchAccount } from '../online/net.js'
 import { PUPPETS, ROOMS } from '../puppet/cast.js'
 import { DEALER, PRIO, type Prio, type SeatSpot, Stage } from '../puppet/stage.js'
 import * as sound from '../sound.js'
@@ -60,6 +60,8 @@ const { Hand } = solverPkg as any
 
 /** server/src/hand.ts TURN_MS: only for drawing the clock. The server keeps time. */
 const TURN_MS = 30_000
+/** The Steam figures are claimed once a run (claimSteam in the lobby). */
+let steamClaimed = false
 /** How long a broken-up table's message stays before looking for another. */
 const REQUEUE_MS = 2_500
 const SUITS: Record<string, 'clubs' | 'diamonds' | 'hearts' | 'spades'> = { c: 'clubs', d: 'diamonds', h: 'hearts', s: 'spades' }
@@ -191,8 +193,9 @@ export function onlineScreen(root: HTMLElement): () => void {
         : w.toppedUp
           ? `Topped up to 2,000. Next top-up ${clockTime(w.nextTopUp)}.`
           : `Below 2,000? You are topped up to 2,000 at ${clockTime(w.nextTopUp)}.`
-      who.textContent = `At the table you are ${guestName(net.uid)}.`
+      who.replaceChildren(`At the table you are ${guestName(net.uid)}. `, h('span', { class: 'online-id' }, `Account ID ${net.uid}`))
       shop(figures, w.wallet, w.owned, w.figure, status)
+      void claimSteam(status)
       find.disabled = start.disabled = join.disabled = false
       if (w.atTables > 0) {
         // Seated somewhere already: one table at a time.
@@ -264,6 +267,46 @@ export function onlineScreen(root: HTMLElement): () => void {
       h('p', { class: 'online-note small' }, 'How the others see you at the table. Bought with chips won at the tables; kept for good.'),
       h('ul', { class: 'online-figure-list' }, ...CATALOG.map(row)))
     void status
+  }
+
+  /**
+   * On the Steam build, once a run: prove the copy with a Steam ticket from
+   * the desktop shell (desktop/steam.cjs), and the server grants the Steam
+   * edition's figures if Steam says this account owns the game. Quiet when
+   * Steam is not running or nothing is new.
+   */
+  async function claimSteam(status: HTMLElement) {
+    const desk = (window as any).legendsDesktop as { steamTicket?: () => Promise<{ ticket: string; kind: string } | null> } | undefined
+    if (steamClaimed || platform() !== 'steam' || !desk?.steamTicket || !net) return
+    steamClaimed = true
+    try {
+      const t = await desk.steamTicket()
+      if (!t) return
+      const r = await net.claimSteamItems(t.ticket, t.kind)
+      if (alive && r.granted?.length) lobby(`From the Steam edition: ${r.granted.map((id) => itemOf(id)?.name ?? id).join(', ')}. Wear them below.`)
+      if (alive && r.error === 'steam-claimed-elsewhere') offerSwitch(status, desk.steamTicket)
+    } catch (e) { console.warn('Steam figures not claimed', e) }
+  }
+
+  /**
+   * This Steam account is already linked to another game account (played on
+   * another computer, say): offer to switch to it. The account on this
+   * device is left as it is.
+   */
+  function offerSwitch(status: HTMLElement, steamTicket: () => Promise<{ ticket: string; kind: string } | null>) {
+    const go = h('button', { type: 'button', class: 'ghost' }, 'Switch to it') as HTMLButtonElement
+    status.replaceChildren('Your Steam account already plays as another account here, with its own chips and figures. ', go)
+    go.onclick = async () => {
+      go.disabled = true
+      try {
+        const t = await steamTicket()
+        const r = t && net ? await net.claimSteamItems(t.ticket, t.kind, true) : null
+        if (!r?.token) { status.textContent = 'Could not switch accounts just now.'; return }
+        await switchAccount(r.token)
+        net = null
+        lobby('Switched to the account your Steam account plays as.')
+      } catch { status.textContent = 'Could not switch accounts just now.' }
+    }
   }
 
   async function seat(status: HTMLElement, button: HTMLButtonElement | null, how: 'quick' | 'start' | 'join' = 'quick', code = '') {

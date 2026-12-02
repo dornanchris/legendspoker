@@ -97,7 +97,10 @@ export const chooseFigure = onCall(async (req) => {
 export const claimSteamItems = onCall(async (req) => {
   const uid = who(req)
   const appId = process.env.STEAM_APP_ID ?? '', key = process.env.STEAM_WEB_API_KEY ?? ''
-  return claimSteam(db, uid, req.data?.ticket, appId && key ? steamWebApi(appId, key) : null)
+  // Switching needs a custom token: in production the functions' service
+  // account must hold "Service Account Token Creator" (LAUNCH.md).
+  return claimSteam(db, uid, req.data?.ticket, appId && key ? steamWebApi(appId, key) : null, Date.now(), req.data?.kind,
+    { switchTo: req.data?.switch === true, mint: (other) => getAuth().createCustomToken(other) })
 })
 
 export const quickSeat = onCall(async (req) => {

@@ -2,8 +2,10 @@
 // The game already runs from file:// (hash routes, bundled data, synthesised
 // sound), so this file only makes the window: landscape, no menu bar, F11
 // for full screen, nothing that navigates away. Online play will talk to the
-// backend from the page itself; this process stays a window.
-const { app, BrowserWindow, shell } = require('electron')
+// backend from the page itself; this process stays a window, plus one
+// bridge (preload.cjs): a Steam ticket for the Steam figures (steam.cjs).
+const { app, BrowserWindow, ipcMain, shell } = require('electron')
+const steam = require('./steam.cjs')
 const { join } = require('node:path')
 const { existsSync } = require('node:fs')
 
@@ -28,6 +30,7 @@ function open() {
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
+      preload: join(__dirname, 'preload.cjs'),
       devTools: !app.isPackaged,
     },
   })
@@ -55,5 +58,7 @@ function open() {
   win.loadFile(INDEX)
 }
 
+ipcMain.handle('steam-ticket', () => steam.ticket())
+steam.start() // before the window: the Steam overlay hooks in at start-up
 app.whenReady().then(open)
 app.on('window-all-closed', () => app.quit())

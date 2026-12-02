@@ -1481,3 +1481,4 @@ blockquote cite { display: block; font-style: normal; font-family: var(--sans); 
 .online-figure > span { display: flex; flex-direction: column; min-width: 0; }
 .online-figure small { opacity: .7; font-size: .8em; }
 .online-figure button { white-space: nowrap; flex: none; }
+.online-id { display: block; opacity: .55; font-size: .85em; word-break: break-all; user-select: all; }

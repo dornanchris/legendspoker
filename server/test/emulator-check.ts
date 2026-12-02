@@ -14,6 +14,7 @@
  */
 import { readFileSync } from 'node:fs'
 import { initializeApp } from 'firebase-admin/app'
+import { getAuth } from 'firebase-admin/auth'
 import { getFirestore } from 'firebase-admin/firestore'
 import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing'
 import { collection, doc, getDoc, getDocs, query, setDoc, updateDoc, where } from 'firebase/firestore'
@@ -118,6 +119,18 @@ console.log('store')
   check(JSON.stringify(audit) === '["shopper:card_shark","shopper:leprechaun"]', 'each grant has its audit record')
   await perform(db, 'second', { kind: 'wallet' }, T0)
   check((await claimSteam(db, 'second', ticket, steam(), T0)).error === 'steam-claimed-elsewhere', 'the same Steam account on a second game account: refused')
+  // On that second computer the player may switch to the linked account: a custom token for it.
+  const mint = (u: string) => getAuth().createCustomToken(u)
+  check((await claimSteam(db, 'shopper', ticket, steam(), T0, 'webapi', { switchTo: true, mint })).error === 'nothing-to-switch', 'already the linked account: nothing to switch to')
+  const sw = await claimSteam(db, 'second', ticket, steam(), T0, 'webapi', { switchTo: true, mint })
+  const authHost = process.env.FIREBASE_AUTH_EMULATOR_HOST ?? '127.0.0.1:9099'
+  const signedIn = sw.token ? await fetch(`http://${authHost}/identitytoolkit.googleapis.com/v1/accounts:signInWithCustomToken?key=demo-key`, {
+    method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ token: sw.token, returnSecureToken: true }),
+  }).then((r) => r.json() as Promise<{ idToken?: string; error?: unknown }>) : {}
+  // The reply carries no account id of its own: it is the signed-in token's subject.
+  const who = signedIn.idToken ? JSON.parse(Buffer.from(signedIn.idToken.split('.')[1], 'base64url').toString()).sub : null
+  check(who === 'shopper', `switching signs the second computer in as the linked account (${who ?? JSON.stringify(signedIn).slice(0, 200)})`)
+  check((await account('second')).wallet === 2000, 'the account left behind is untouched')
   check((await perform(db, 'shopper', { kind: 'figure', figure: 'card_shark', platform: 'android' }, T0)).error === 'steam-only', 'a Steam figure is not chosen off Steam')
 }
 
