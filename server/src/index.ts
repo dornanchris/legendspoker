@@ -17,6 +17,7 @@
  *   admin*     the admin page: admin claim + second factor, every call logged
  *   daily, reconcileWeekly, summaryWeekly   the scheduled jobs (daily.ts)
  *   mailAlert  an alert that should be mailed becomes a `mail` document
+ *   deleteAccount  the player deletes their online account (account.ts)
  */
 import { initializeApp } from 'firebase-admin/app'
 import { getFirestore } from 'firebase-admin/firestore'
@@ -24,7 +25,9 @@ import { setGlobalOptions } from 'firebase-functions/v2'
 import { HttpsError, onCall, type CallableRequest } from 'firebase-functions/v2/https'
 import { onSchedule } from 'firebase-functions/v2/scheduler'
 import { onDocumentCreated } from 'firebase-functions/v2/firestore'
+import { getAuth } from 'firebase-admin/auth'
 import * as admin from './admin'
+import { deleteAccount as closeAccount } from './account'
 import { type AlertDoc, MAIL, mailFor, raise } from './alerts'
 import { runDaily, runReconcile, weeklySummary } from './daily'
 import { dayBefore, dayOf } from './metrics'
@@ -156,6 +159,18 @@ async function failing<T>(tableId: unknown, fn: () => Promise<T>): Promise<T> {
     throw e
   }
 }
+
+// ---- The player's own account ------------------------------------------------------
+
+/** Delete this online account: chips and figures gone, the sign-in deleted. */
+export const deleteAccount = onCall(async (req) => {
+  const uid = who(req)
+  if (req.data?.confirm !== 'DELETE') throw new HttpsError('invalid-argument', 'confirm')
+  const r = await closeAccount(db, uid)
+  if (r.error) return r
+  await getAuth().deleteUser(uid).catch((e) => { if (e?.code !== 'auth/user-not-found') throw e })
+  return { deleted: true }
+})
 
 // ---- Analytics ------------------------------------------------------------------
 

@@ -163,7 +163,8 @@ web/
   sound.ts        card/chip sounds SYNTHESISED with Web Audio (no files)
   index.html      markup; style.css is landscape-only by design
   shims/          browser stand-ins for the node builtins poker-ts needs
-  build.mjs       esbuild -> web/bundle.js (gitignored, regenerate it)
+  build.mjs       esbuild -> web/bundle.js (gitignored, regenerate it);
+                  --minify for the apps (build:app): 2.4 MB, not 5.8
   serve.mjs       dependency-free static server; Phase 4 replaces it with Vite
   dist.mjs        assembles dist/ for the app: bundle, rooms, each puppet's
                   half/ and portrait (~120 MB of web/'s ~800; no bench)
@@ -172,8 +173,13 @@ ios/              the Capacitor iOS project (Xcode, Swift Package Manager);
 android/          the Capacitor Android project (Android Studio); landscape
                   only. `npm run android` builds dist/, syncs and opens it
 desktop/          the Electron shell for Steam: loads dist/index.html from
-                  disk, landscape window. `npm run desktop` runs it
+                  disk, landscape window. `npm run desktop` runs it;
+                  `npm run desktop:win|mac` packs it (electron-builder.json,
+                  out/). steam.cjs + preload.cjs: a Steam Web API ticket for
+                  the Steam figures, once steam.json names the app id
 ONLINE-PLAN.md    online play: build order, card-security rules, open decisions
+OWNER-TODO.md     the running list of what only the owner can do or decide
+                  (images, accounts, devices, decisions): keep it current
 server/           the online backend, its own npm package (cd server; npm install)
   src/ledger.ts   the chip ledger's rules, PURE: wallet / escrow / debt, the
                   opening grant, the twice-daily top-up, reconcile()
@@ -191,8 +197,11 @@ server/           the online backend, its own npm package (cd server; npm instal
                   milestones), the weekly reconcile, the weekly summary
   src/alerts.ts   alerts raised once by id; mailed ones become `mail` docs
   src/admin.ts    the admin calls: admin claim + second factor, all logged
-  admin/          the admin page (Firebase Hosting): dashboard, review
-                  queue, player lookup, chip adjustments
+  src/account.ts  deleting an account: the ledger's close (a tombstone),
+                  the player's data, then the sign-in
+  site/           Firebase Hosting: the public pages (privacy, terms,
+                  support, account deletion; DRAFTS) and site/admin/, the
+                  admin page (its script built from admin/src/)
   scripts/make-admin.ts  give an account the admin claim
   src/hand.ts     one online hand, PURE: the record (setup + secure deck +
                   moves) rebuilds poker-ts on every request, as a save
@@ -221,6 +230,7 @@ server/           the online backend, its own npm package (cd server; npm instal
 ROSTER.md         GENERATED casting book: never edit by hand
 ART-PIPELINE.md   the art workflow, step by step, and the queue of characters
 FIX-LATER.md      what we go back to: redraws, layout bugs, owed decisions
+LAUNCH.md         the store pages, disclosures, forms and the staged playtest
 ONLINE-CHARACTER-PROMPTS.md  GENERATED (art-tools/prompts/online_cast.py): the
                   eight online figures' prompts, drawn over the Stranger's poses
 art-tools/
@@ -280,7 +290,8 @@ art-tools/
                   layers on a master head
   build/          the build helpers: pose_boxes, corner_regs, fit_master,
                   frames_sheet (python), bench_shots, room_shot, table_shot
-                  (playwright)
+                  (playwright), store_shots.cjs (Electron: the store's
+                  1920x1080 screenshots), app_icon.py (iOS AND Android)
   pose_rig.py     builds a puppet from complete pose drawings: one-piece
                   forearm+hand assets on elbow pivots (the White House
                   table's and Death's game rigs)

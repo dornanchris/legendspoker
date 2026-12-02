@@ -28,7 +28,7 @@ console.log('server/lib/index.js built')
 await build({
   absWorkingDir: dirname(fileURLToPath(import.meta.url)),
   entryPoints: ['admin/src/admin.ts'],
-  outfile: 'admin/public/admin.js',
+  outfile: 'site/admin/admin.js',
   bundle: true,
   platform: 'browser',
   target: 'es2022',
@@ -36,4 +36,4 @@ await build({
   minify: true,
   logLevel: 'warning',
 })
-console.log('server/admin/public/admin.js built')
+console.log('server/site/admin/admin.js built')

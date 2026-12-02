@@ -6,8 +6,8 @@
  */
 import { initializeApp } from 'firebase/app'
 import {
-  GoogleAuthProvider, TotpMultiFactorGenerator, type TotpSecret, connectAuthEmulator, getAuth, getMultiFactorResolver,
-  multiFactor, onAuthStateChanged, signInWithPopup, signOut,
+  GoogleAuthProvider, type MultiFactorError, TotpMultiFactorGenerator, type TotpSecret, connectAuthEmulator, getAuth,
+  getMultiFactorResolver, getRedirectResult, multiFactor, onAuthStateChanged, signInWithPopup, signInWithRedirect, signOut,
 } from 'firebase/auth'
 import { connectFunctionsEmulator, getFunctions, httpsCallable } from 'firebase/functions'
 import { DEMO_PROJECT, EMULATOR_PORTS, REAL_PROJECT, REGION, USE_EMULATORS } from '../../../web/online/config'
@@ -46,19 +46,30 @@ function failed(e: any) {
 
 // ---- Sign-in, with the second factor ------------------------------------------
 
+/** The second step of a sign-in: the code from the authenticator app. */
+async function secondFactor(e: MultiFactorError) {
+  const resolver = getMultiFactorResolver(auth, e)
+  const hint = resolver.hints.find((h) => h.factorId === TotpMultiFactorGenerator.FACTOR_ID)
+  if (!hint) return failed('no authenticator app enrolled')
+  const code = prompt('The six-digit code from your authenticator app')
+  if (!code) return
+  await resolver.resolveSignIn(TotpMultiFactorGenerator.assertionForSignIn(hint.uid, code.trim())).catch(failed)
+}
+
 $('signin').onclick = async () => {
   try {
     await signInWithPopup(auth, new GoogleAuthProvider())
   } catch (e: any) {
-    if (e?.code !== 'auth/multi-factor-auth-required') return failed(e)
-    const resolver = getMultiFactorResolver(auth, e)
-    const hint = resolver.hints.find((h) => h.factorId === TotpMultiFactorGenerator.FACTOR_ID)
-    if (!hint) return failed('no authenticator app enrolled')
-    const code = prompt('The six-digit code from your authenticator app')
-    if (!code) return
-    await resolver.resolveSignIn(TotpMultiFactorGenerator.assertionForSignIn(hint.uid, code.trim())).catch(failed)
+    if (e?.code === 'auth/multi-factor-auth-required') return secondFactor(e)
+    // A browser that blocks or cannot show the pop-up: the same sign-in by redirect.
+    if (['auth/popup-blocked', 'auth/operation-not-supported-in-this-environment', 'auth/cancelled-popup-request'].includes(e?.code)) {
+      return signInWithRedirect(auth, new GoogleAuthProvider())
+    }
+    failed(e)
   }
 }
+// Back from a redirect sign-in (the second step, if one is asked for, comes here too).
+getRedirectResult(auth).catch((e) => (e?.code === 'auth/multi-factor-auth-required' ? secondFactor(e) : failed(e)))
 $('signout').onclick = () => signOut(auth)
 
 /** Set up an authenticator app (TOTP) as the second factor. */

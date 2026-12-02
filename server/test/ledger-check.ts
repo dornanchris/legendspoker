@@ -18,7 +18,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
   type Account, type Entry, type Request, MIN_BUY_IN, TOP_UP_TO,
-  keyOf, nextReset, reconcile, step, topUp, windowOf,
+  keyOf, nextReset, openAccount, reconcile, step, topUp, windowOf,
 } from '../src/ledger'
 import { FORTUNE, itemOf } from '../src/catalog'
 
@@ -132,6 +132,23 @@ eq(new Date(nextReset(Date.UTC(2026, 11, 31, 18))).toISOString(), '2027-01-01T00
   const r = step(a, 'p', { kind: 'figure', figure: 'card_shark', platform: 'steam' }, T0)
   eq([r.error, r.account.figure, r.entries.length, r.account.version], [undefined, 'card_shark', 0, 2], 'chosen on Steam')
   eq(step(r.account, 'p', { kind: 'figure', figure: 'stranger', platform: 'web' }, T0).account.figure, 'stranger', 'back to the Stranger, anywhere')
+}
+
+// Deleting an account: chips burned, figures gone, a tombstone that refuses everything.
+{
+  const a = acct({ wallet: 5000, topUpWindow: windowOf(T0), owned: { money_bags: { source: 'chips', at: T0, catalog: 1, ref: 'purchase:p:money_bags' } }, figure: 'money_bags' })
+  eq(step(acct({ wallet: 0, escrow: { t1: 2000 } }), 'p', { kind: 'close' }, T0).error, 'seated', 'not from a table')
+  const r = step(a, 'p', { kind: 'close' }, T0)
+  eq([r.error, r.account.wallet, r.account.owned, r.account.figure, !!r.account.closedAt, r.entries.map((e) => [e.kind, e.amount, e.from, e.to])],
+    [undefined, 0, undefined, undefined, true, [['closure', 5000, 'wallet', 'burn']]], 'closed: the chips burned, nothing owned')
+  eq(keyOf('p', { kind: 'close' }), 'closure:p', 'one closure per account')
+  const later = step(r.account, 'p', { kind: 'buyin', table: 't1', amount: MIN_BUY_IN, requestId: 'r9' }, T0 + 24 * H)
+  eq([later.error, later.entries.length], ['closed', 0], 'a deleted account cannot sit down, and is not topped up')
+  eq(step(r.account, 'p', { kind: 'wallet' }, T0 + 24 * H).entries.length, 0, 'not even on a plain read')
+  const book = [{ ...r.account }]
+  const log = [...openAccount('p', T0 - H).entries, { id: 'purchase:p:money_bags', account: 'p', kind: 'purchase' as const, amount: 250_000, from: 'wallet' as const, to: 'burn' as const, ref: 'money_bags', at: T0, walletAfter: 0 },
+    { id: 'grant:p:g', account: 'p', kind: 'grant' as const, amount: 253_000, from: 'mint' as const, to: 'wallet' as const, ref: 'g', at: T0, walletAfter: 0 }, ...r.entries]
+  eq(reconcile(book, log), [], 'the tombstone reconciles: bought, then deleted')
 }
 
 // ---- 2. A random run --------------------------------------------------------

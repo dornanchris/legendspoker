@@ -11,10 +11,10 @@
 import { type FirebaseApp, getApps, initializeApp } from 'firebase/app'
 import {
   type Auth, browserLocalPersistence, connectAuthEmulator, indexedDBLocalPersistence,
-  inMemoryPersistence, initializeAuth, onAuthStateChanged, signInAnonymously,
+  inMemoryPersistence, initializeAuth, onAuthStateChanged, signInAnonymously, signInWithCustomToken, signOut,
 } from 'firebase/auth'
-import { connectFirestoreEmulator, doc, getFirestore, onSnapshot } from 'firebase/firestore'
-import { connectFunctionsEmulator, getFunctions, httpsCallable } from 'firebase/functions'
+import { type Firestore, connectFirestoreEmulator, doc, getFirestore, onSnapshot } from 'firebase/firestore'
+import { type Functions, connectFunctionsEmulator, getFunctions, httpsCallable } from 'firebase/functions'
 import type { Intent } from '../../server/src/hand'
 import type { PrivateCards, Reply, TableDoc } from '../../server/src/tables'
 import { DEMO_PROJECT, EMULATOR_PORTS, REAL_PROJECT, REGION, USE_EMULATORS, emulatorHost, playerSlot } from './config'
@@ -40,6 +40,8 @@ export type Net = {
   buy(item: string): Promise<BuyReply>
   /** Sit down as this figure from now on (owned and wearable here). */
   chooseFigure(figure: string): Promise<{ error?: string; figure: string }>
+  /** The Steam edition's figures, from a Steam ticket the desktop shell gets (server/src/store.ts). */
+  claimSteamItems(ticket: string, kind: string, switchTo?: boolean): Promise<{ granted?: string[]; error?: string; token?: string }>
   /** Anonymous play statistics (web/online/telemetry.ts). */
   track(events: { name: string; props: Record<string, string | number> }[]): Promise<{ counted: number }>
   act(tableId: string, intent: Omit<Intent, 'requestId'>): Promise<Reply>
@@ -64,7 +66,12 @@ export function connect(): Promise<Net> {
   return (connecting ??= open().catch((e) => { connecting = null; throw e }))
 }
 
-async function open(): Promise<Net> {
+type Firebase = { app: FirebaseApp; auth: Auth; db: Firestore; fns: Functions }
+let firebase: Firebase | null = null
+
+/** Firebase for this window, once: no sign-in yet. */
+function init(): Firebase {
+  if (firebase) return firebase
   const slot = playerSlot()
   const name = slot === '1' ? '[DEFAULT]' : `player-${slot}`
   const app: FirebaseApp = getApps().find((a) => a.name === name) ?? initializeApp(REAL_PROJECT ?? DEMO_PROJECT, name)
@@ -77,11 +84,48 @@ async function open(): Promise<Net> {
     connectFirestoreEmulator(db, host, EMULATOR_PORTS.firestore)
     connectFunctionsEmulator(fns, host, EMULATOR_PORTS.functions)
   }
-  // An account kept from an earlier launch, or a new anonymous one.
-  const known = await new Promise<string | null>((resolve) => {
+  return (firebase = { app, auth, db, fns })
+}
+
+/** The account kept on this device from an earlier launch, if any. */
+function known(auth: Auth): Promise<string | null> {
+  return new Promise((resolve) => {
     const stop = onAuthStateChanged(auth, (u) => { stop(); resolve(u?.uid ?? null) })
   })
-  const uid = known ?? (await signInAnonymously(auth)).user.uid
+}
+
+/** The online account this device has, WITHOUT making one (Settings asks before offering deletion). */
+export async function existingAccount(): Promise<string | null> {
+  return known(init().auth)
+}
+
+/**
+ * Delete this device's online account (server/src/account.ts): its chips
+ * and figures are gone for good and the sign-in is deleted. Refused while
+ * seated at a table. Signs this device out after.
+ */
+export async function deleteAccount(): Promise<{ error?: string; deleted?: boolean }> {
+  const { auth, fns } = init()
+  if (!(await known(auth))) return { error: 'no-account' }
+  const r = (await httpsCallable(fns, 'deleteAccount')({ confirm: 'DELETE' })).data as { error?: string; deleted?: boolean }
+  if (r.deleted) { await signOut(auth); connecting = null }
+  return r
+}
+
+/**
+ * Sign this device in as another account, by a token the server minted for
+ * it (a Steam link found the player's own account). The account left behind
+ * stays as it is; nothing is merged.
+ */
+export async function switchAccount(token: string): Promise<void> {
+  await signInWithCustomToken(init().auth, token)
+  connecting = null
+}
+
+async function open(): Promise<Net> {
+  const { auth, db, fns } = init()
+  // An account kept from an earlier launch, or a new anonymous one.
+  const uid = (await known(auth)) ?? (await signInAnonymously(auth)).user.uid
 
   const call = <T>(fn: string) => async (data: unknown): Promise<T> => (await httpsCallable(fns, fn)(data)).data as T
   return {
@@ -93,6 +137,7 @@ async function open(): Promise<Net> {
     buy: (item) => call<BuyReply>('buy')({ item }),
     chooseFigure: (figure) => call<{ error?: string; figure: string }>('chooseFigure')({ figure, platform: platform() }),
     track: (events) => call<{ counted: number }>('track')({ events, platform: platform() }),
+    claimSteamItems: (ticket, kind, switchTo) => call<{ granted?: string[]; error?: string; token?: string }>('claimSteamItems')({ ticket, kind, switch: !!switchTo }),
     act: (tableId, intent) => call<Reply>('act')({ tableId, ...intent, requestId: requestId() }),
     tick: (tableId) => call<Reply>('tick')({ tableId }),
     leave: (tableId) => call<Reply>('leave')({ tableId, requestId: requestId() }),

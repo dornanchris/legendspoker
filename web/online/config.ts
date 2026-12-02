@@ -26,6 +26,13 @@ export const REAL_PROJECT = null as null | {
 
 export const USE_EMULATORS = REAL_PROJECT === null
 
+/**
+ * The game's public pages (privacy policy, terms, support, deleting an
+ * account): server/site/ on Firebase Hosting. Null until the real project
+ * exists; the About screen then leaves the links out.
+ */
+export const SITE_URL: string | null = REAL_PROJECT ? `https://${(REAL_PROJECT as { projectId: string }).projectId}.web.app` : null
+
 export const DEMO_PROJECT = {
   apiKey: 'demo-key',
   authDomain: 'demo-legendspoker.firebaseapp.com',

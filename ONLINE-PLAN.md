@@ -61,7 +61,18 @@ still gets that window's top-up); a window opens exactly on its hour.
 Left in B: the real Firebase project (the owner: Blaze plan, a budget
 alert); platform sign-in and linking (Game Center, Play Games, a Steam
 ticket exchanged for a custom token), which needs that project and each
-store's setup; the client showing its chips and next top-up.
+store's setup. (The client shows its chips and next top-up since Phase C.)
+*Steam linking is built (29 November 2026):* the Steam claim that guards
+the Steam figures (`steam_claims/<steamId>`) is the account's link; on a
+second computer the same Steam account finds its game account and may
+switch to it (`claimSteamItems` with `switch`: a custom token for the
+linked account; the lobby offers it; nothing is merged, the account left
+behind stays). Tested in the emulators (the token signs in as the linked
+account). In production the functions' service account needs the "Service
+Account Token Creator" role to mint tokens. **Game Center and Play Games
+are not built:** both need a native sign-in plugin in the Capacitor apps
+(for example @capacitor-firebase/authentication) and each store's setup,
+and are only testable on devices.
 
 **C. The server-run heads-up table.** The hand logic split from the AI so the
 server can import it. Clients send intents (hand ID, action, amount, expected
@@ -312,6 +323,32 @@ scans raw events.
 
 **G. Launch operations.** Steam page, privacy policy, account deletion,
 support path, a staged playtest.
+
+*Status (29 November 2026): what code can do is built; the rest is
+`LAUNCH.md`.* **Account deletion** in the game (Settings, Online
+account, asked twice): `deleteAccount` (`server/src/account.ts`) is
+refused while seated; the ledger's `close` burns the chips and drops the
+figures, leaving a tombstone (`closedAt`, nothing held) that refuses every
+later request and still reconciles; the player's counters, active days,
+Steam link and grant records are deleted, then the sign-in itself. The
+ledger, hand summaries, flags and alerts stay as pseudonymous records (the
+privacy policy says so). The account ID shows in Settings and the lobby,
+for support. **The public site** (`server/site/`, Firebase Hosting):
+home, privacy policy, terms of play, support, and deletion without the
+game (Google Play's required URL); the admin page moved to `/admin/`. All
+drafts with highlighted placeholders. The About screen links to them once
+the real project exists (`SITE_URL`). **`LAUNCH.md`**: the Steam page copy,
+content survey and AI disclosure, store art sizes; Apple's age rating,
+privacy label and export answers; Google Play's closed-test rule (12
+testers, 14 days, for new personal accounts), rating and data safety form;
+the staged playtest (the room, internal, closed, launch) with its pass
+tests. Tests: check:ledger (closing), check:emu (deleting end to end:
+refused while seated and without the confirmation word, chips burned,
+counters and sign-in gone, the tombstone refusing). Checked in the
+browser: the Settings section shows the ID, deletes, and is gone after;
+every page and `/admin/` served by the hosting emulator.
+**Left in G (the owner's):** filling and reviewing the pages, the store
+listings and art, the age ratings and forms, the playtest itself.
 
 **After launch:** Victory Collection, Father Time, Hall of Fame (manual),
 extra chip sinks.

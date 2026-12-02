@@ -5,6 +5,8 @@ import { h, go } from '../dom.js'
 import { header } from './shared.js'
 import * as sound from '../sound.js'
 import { ACCENTS, type AccentName } from '../puppet/accent.js'
+import { SITE_URL } from '../online/config.js'
+import { deleteAccount, existingAccount } from '../online/net.js'
 
 type Flag = 'reduceMotion' | 'fastForward' | 'largeText' | 'sound' | 'log' | 'shareStats'
 
@@ -106,6 +108,7 @@ export function settingsScreen(root: HTMLElement): void {
       toggle('Larger text', 'Everything a size bigger.', 'largeText'),
       toggle('Reduce motion', 'No sliding, fading or glowing.', 'reduceMotion'),
       canLog() ? toggle('Log', LOG_HINT, 'log') : null,
+      onlineAccount(),
       toggle('Share play statistics', 'Anonymous counts of how the game is played (tables tried, time played), so it can be balanced. Never your cards or anything personal.', 'shareStats'),
       save.player ? h('div', { class: 'setting stacked danger-zone' }, h('b', null, 'Start over'),
         h('small', null, 'Tear up the invitation and begin again from the first table.'), erase) : null)))
@@ -126,7 +129,42 @@ export function aboutScreen(root: HTMLElement): void {
       h('ul', { class: 'plain-list' },
         h('li', null, h('b', null, 'poker-ts'), ' — the rules of the table. © 2021 Claudijo Borovic, MIT licence.'),
         h('li', null, h('b', null, 'pokersolver'), ' — hand evaluation. © 2016 James Simpson and GoldFire Studios, Inc., MIT licence.')),
-      h('p', { class: 'dim small' }, 'Full licence texts ship in node_modules/poker-ts/LICENSE and node_modules/pokersolver/LICENSE.md.'))))
+      h('p', { class: 'dim small' }, 'Full licence texts ship in node_modules/poker-ts/LICENSE and node_modules/pokersolver/LICENSE.md.'),
+      SITE_URL ? h('h3', null, 'Privacy and support') : null,
+      SITE_URL ? h('ul', { class: 'plain-list' },
+        ...[['Privacy policy', 'privacy.html'], ['Terms of play', 'terms.html'], ['Support', 'support.html'], ['Deleting your online account', 'delete-account.html']]
+          .map(([label, path]) => h('li', null, h('a', { href: `${SITE_URL}/${path}`, target: '_blank', rel: 'noopener' }, label)))) : null)))
+}
+
+/**
+ * The online account on this device, if there is one: its id (what support
+ * asks for) and a way to delete it, asked twice. Filled in once the device
+ * has looked; nothing shows (and no account is made) when there is none.
+ */
+function onlineAccount(): HTMLElement {
+  const slot = h('div', { class: 'setting stacked', style: 'display:none' })
+  void existingAccount().then((uid) => {
+    if (!uid) return
+    const status = h('small', { 'aria-live': 'polite' })
+    const del = h('button', { type: 'button', class: 'danger' }, 'Delete my online account') as HTMLButtonElement
+    del.addEventListener('click', async () => {
+      if (!confirm('Delete your online account? Your chips and every figure you own are gone for good. Your campaign on this device is not touched.')) return
+      if (prompt('Type DELETE to delete your online account.') !== 'DELETE') return
+      del.disabled = true
+      status.textContent = 'Deleting…'
+      const r = await deleteAccount().catch(() => ({ error: 'offline' }))
+      if (r.error) {
+        status.textContent = r.error === 'seated' ? 'Leave your table first, then delete.' : 'Could not reach the online server. Try again later.'
+        del.disabled = false
+        return
+      }
+      slot.replaceChildren(h('b', null, 'Online account'), h('small', null, 'Deleted. Playing online again starts a new account.'))
+    })
+    slot.replaceChildren(h('b', null, 'Online account'),
+      h('small', null, 'Your account ID, if support asks: ', h('code', null, uid)), del, status)
+    slot.removeAttribute('style')
+  }).catch(() => {})
+  return slot
 }
 
 /** The player's colour: free to choose, so their own figure is a little their own (Settings, and Your Account beside the figure). */

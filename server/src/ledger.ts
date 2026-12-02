@@ -49,10 +49,16 @@ export type Account = {
   figure?: string
   /** When the last Fortune skin was bought: the completion alert went out. */
   fortuneDone?: number | null
+  /**
+   * When the player deleted their account. What stays is this tombstone:
+   * no chips, nothing owned, so the ledger (kept, pseudonymous) still
+   * reconciles. Every later request is refused.
+   */
+  closedAt?: number
 }
 
 export type Bucket = 'mint' | 'burn' | 'wallet' | 'debt' | `escrow:${string}` | `pot:${string}`
-export type Kind = 'opening' | 'topup' | 'grant' | 'buyin' | 'cashout' | 'correction' | 'settle' | 'purchase'
+export type Kind = 'opening' | 'topup' | 'grant' | 'buyin' | 'cashout' | 'correction' | 'settle' | 'purchase' | 'closure'
 
 export type Entry = {
   /** The idempotency key, and the ledger document's id. */
@@ -82,6 +88,8 @@ export type Request =
   | { kind: 'purchase'; item: string }
   /** Choose the figure to sit down as (no chips move). */
   | { kind: 'figure'; figure: string; platform: Platform | string }
+  /** Delete the account: its chips are burned, what it owned is gone. */
+  | { kind: 'close' }
 
 /** Something an admin must look at, written once (its id dedups it). */
 export type Alert = { id: string; kind: 'fortune-complete'; account: string; at: number }
@@ -129,6 +137,7 @@ export function keyOf(uid: string, r: Request): string | null {
     case 'correction': return `correction:${uid}:${r.ref}`
     case 'purchase': return `purchase:${uid}:${r.item}`
     case 'figure': return null
+    case 'close': return `closure:${uid}`
   }
 }
 
@@ -218,6 +227,12 @@ function act(a: Account, r: Request, now: number): Outcome {
       if (done) out.alert = { id: `fortune-complete:${a.uid}`, kind: 'fortune-complete', account: a.uid, at: now }
       return out
     }
+    case 'close': {
+      // Not from a table: leave it first, so no hand is left holding chips.
+      if (seated(a)) return refuse(a, 'seated')
+      const b: Account = { uid: a.uid, wallet: 0, escrow: {}, debt: a.debt, topUpWindow: a.topUpWindow, version: a.version, closedAt: now }
+      return { account: b, entries: a.wallet > 0 ? [entry(b, key, 'closure', a.wallet, 'wallet', 'burn', null, now)] : [] }
+    }
     case 'figure': {
       const item = itemOf(r.figure)
       if (!item) return refuse(a, 'bad-request')
@@ -235,6 +250,8 @@ function act(a: Account, r: Request, now: number): Outcome {
  * in the ledger (a replay changes nothing and never reaches here).
  */
 export function step(prior: Account | null, uid: string, r: Request, now: number): Outcome {
+  // A deleted account stays deleted: no top-up, no seat, nothing.
+  if (prior?.closedAt) return r.kind === 'wallet' ? { account: prior, entries: [] } : { account: prior, entries: [], error: 'closed' }
   const opened = prior ? { account: prior, entries: [] as Entry[] } : openAccount(uid, now)
   const t = topUp(opened.account, now)
   const done = act(t.account, r, now)
@@ -364,7 +381,10 @@ export function reconcile(accounts: Account[], entries: Entry[]): string[] {
   }
   for (const e of bought.values()) {
     const a = accounts.find((x) => x.uid === e.account)
-    if (!a?.owned?.[e.ref ?? '']) problems.push(`${e.id}: paid for, not owned`)
+    if (!a?.closedAt && !a?.owned?.[e.ref ?? '']) problems.push(`${e.id}: paid for, not owned`)
+  }
+  for (const a of accounts) {
+    if (a.closedAt && (a.wallet || escrowTotal(a) || Object.keys(a.owned ?? {}).length)) problems.push(`${a.uid}: deleted, yet holds chips or figures`)
   }
   return problems
 }

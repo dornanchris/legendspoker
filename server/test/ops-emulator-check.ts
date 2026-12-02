@@ -172,6 +172,38 @@ console.log('ops: rules')
   await env.cleanup()
 }
 
+// ---- 7. Deleting an account ------------------------------------------------------------
+
+console.log('ops: deleting an account')
+{
+  const authHost = process.env.FIREBASE_AUTH_EMULATOR_HOST ?? '127.0.0.1:9099'
+  const anon = await fetch(`http://${authHost}/identitytoolkit.googleapis.com/v1/accounts:signUp?key=demo-key`, {
+    method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ returnSecureToken: true }),
+  }).then((r) => r.json() as Promise<{ idToken: string; localId: string }>)
+  const call = async (name: string, data: unknown = {}) => ((await (await fetch(`http://127.0.0.1:5001/${PROJECT}/us-central1/${name}`, {
+    method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${anon.idToken}` }, body: JSON.stringify({ data }),
+  })).json()) as { result?: any; error?: any })
+  const uid = anon.localId
+  await call('wallet')
+  await perform(db, uid, { kind: 'grant', amount: 300_000, ref: 'ops-delete' })
+  await call('buy', { item: 'money_bags' })
+  await call('track', { events: [{ name: 'session_start' }], platform: 'ios' })
+  const seat = await call('createPrivate', { requestId: 'ops-delete-seat' }) // alone: leaving cashes out at once
+  check((await call('deleteAccount', { confirm: 'DELETE' })).result?.error === 'seated', 'refused while seated at a table')
+  await call('leave', { tableId: seat.result.tableId, requestId: 'ops-delete-leave' })
+  check(!!(await call('deleteAccount', {})).error, 'refused without the confirmation word')
+  const del = await call('deleteAccount', { confirm: 'DELETE' })
+  const a = (await db.collection(ACCOUNTS).doc(uid).get()).data() as Account
+  const closure = (await db.collection(LEDGER).doc(`closure:${uid}`).get()).data() as Entry | undefined
+  check(del.result?.deleted === true && a.wallet === 0 && !a.owned && !!a.closedAt && closure?.amount === 52_000 && closure.to === 'burn',
+    `deleted: the 52,000 chips burned, the figure gone, a tombstone left (${JSON.stringify(del.result)})`)
+  check(!(await db.collection(STATS).doc(uid).get()).exists && (await db.collection('active_days').where('uid', '==', uid).get()).empty, 'their counters and days are gone')
+  let gone = false
+  try { await getAuth().getUser(uid) } catch { gone = true }
+  check(gone, 'the sign-in is deleted')
+  check((await perform(db, uid, { kind: 'buyin', table: 'x', amount: 2000, requestId: 'late' })).error === 'closed', 'the tombstone refuses everything after')
+}
+
 // The book, last of all.
 {
   const accounts = (await db.collection(ACCOUNTS).get()).docs.map((d) => d.data() as Account)
