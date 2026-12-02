@@ -19,7 +19,13 @@ if (!patchesApplied()) {
 }
 
 const watch = process.argv.includes('--watch')
+// The apps' build (npm run build:app) minifies: a third of the size for a
+// phone to read before the title. Names are kept, so stack traces and
+// anything that reads a function's name still make sense.
+const minify = process.argv.includes('--minify')
 const opts = {
+  minify,
+  keepNames: minify,
   entryPoints: [here('app.ts')],
   bundle: true,
   format: 'iife',

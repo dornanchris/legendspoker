@@ -14,6 +14,15 @@ Writes, into the Capacitor iOS project:
                                           (iOS rounds them itself)
   Splash.imageset/splash-2732x2732*.png   the launch screen: the same picture
                                           small in the middle of the felt
+
+And, when the Capacitor Android project is there, into android/:
+  mipmap-*/ic_launcher.png, ic_launcher_round.png   the legacy icons (a rounded
+                                          square, a circle), 48 to 192 px
+  mipmap-*/ic_launcher_foreground.png     the adaptive icon's picture, inside
+                                          the safe zone; its background is the
+                                          felt colour (values/ic_launcher_background.xml)
+  drawable*/splash.png                    the launch screen, each at the size
+                                          Capacitor made it
 """
 import sys
 from pathlib import Path
@@ -147,6 +156,51 @@ def splash(name: str, size: int = 2732) -> Image.Image:
     return out
 
 
+ANDROID = ROOT / 'android/app/src/main/res'
+DENSITIES = {'mdpi': 1, 'hdpi': 1.5, 'xhdpi': 2, 'xxhdpi': 3, 'xxxhdpi': 4}
+
+
+def masked(icon: Image.Image, round_: bool) -> Image.Image:
+    """The icon cut to a rounded square or a circle, transparent outside."""
+    m = Image.new('L', icon.size, 0)
+    d = ImageDraw.Draw(m)
+    if round_:
+        d.ellipse([0, 0, icon.width - 1, icon.height - 1], fill=255)
+    else:
+        d.rounded_rectangle([0, 0, icon.width - 1, icon.height - 1], radius=icon.width * 0.18, fill=255)
+    out = icon.convert('RGBA')
+    out.putalpha(m)
+    return out
+
+
+def splash_wh(name: str, w: int, h: int) -> Image.Image:
+    """The launch screen at any size: the felt, the icon small in the middle."""
+    side = max(w, h)
+    return splash(name, side).crop(((side - w) // 2, (side - h) // 2, (side - w) // 2 + w, (side - h) // 2 + h))
+
+
+def android(name: str) -> None:
+    big = compose(name, 1024)
+    for dens, k in DENSITIES.items():
+        folder = ANDROID / f'mipmap-{dens}'
+        legacy = round(48 * k)
+        masked(big.resize((legacy, legacy), Image.LANCZOS), False).save(folder / 'ic_launcher.png')
+        masked(big.resize((legacy, legacy), Image.LANCZOS), True).save(folder / 'ic_launcher_round.png')
+        # Adaptive: a 108dp layer of which the launcher shows the middle 72dp
+        # (cut to the device's shape); the picture fills a little more than that.
+        layer = round(108 * k)
+        inner = round(layer * 0.72)
+        fg = Image.new('RGBA', (layer, layer), (0, 0, 0, 0))
+        fg.alpha_composite(big.resize((inner, inner), Image.LANCZOS).convert('RGBA'), ((layer - inner) // 2, (layer - inner) // 2))
+        fg.save(folder / 'ic_launcher_foreground.png')
+    (ANDROID / 'values/ic_launcher_background.xml').write_text(
+        '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#%02X%02X%02X</color>\n</resources>\n' % FELT_EDGE)
+    for f in sorted(ANDROID.glob('drawable*/splash.png')):
+        w, h = Image.open(f).size
+        splash_wh(name, w, h).save(f)
+    print(f'{name}: Android icons and launch screens written to', ANDROID.relative_to(ROOT))
+
+
 def preview(path: str) -> None:
     tiles = []
     for name in DESIGNS:
@@ -176,6 +230,8 @@ def main() -> None:
     for name in ('splash-2732x2732.png', 'splash-2732x2732-1.png', 'splash-2732x2732-2.png'):
         s.save(ASSETS / 'Splash.imageset' / name)
     print(f'{CHOSEN}: icon and launch screen written to', ASSETS.relative_to(ROOT))
+    if ANDROID.exists():
+        android(CHOSEN)
 
 
 if __name__ == '__main__':
