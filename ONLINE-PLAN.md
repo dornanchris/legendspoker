@@ -236,11 +236,9 @@ claim's refusals and grants; a Steam figure worn on Steam and the Stranger
 off it; the new functions; the rules). **Money Bags, Dr. Diamonds and the Card Shark
 are built** (27-29 November 2026): `money_bags`, `dr_diamonds` and `card_shark`
 in `PUPPETS`, 19 clips each, sheet C's loops as fidgets, no tells (each kit's
-README); the table draws them through `puppetOf`. **The Gold Gentleman, the
-Leprechaun and the Phantom are built** (`gold_gentleman`, `leprechaun`,
-`phantom`, 19 clips each) **and Mr. Money from sheets A and B**
-(`mr_money`, 14 clips; his loops wait for a sheet C that matches him, a sigh and
-a glance from the head standing in). **Left in E:** Mr. Money's sheet C and the
+README); the table draws them through `puppetOf`. **Mr. Money, the Gold
+Gentleman, the Leprechaun and the Phantom are built** (`mr_money`,
+`gold_gentleman`, `leprechaun`, `phantom`, 19 clips each). **Left in E:** the
 Miser's puppet (the owner's images, then a
 build each); Steamworks in the Electron build;
 Apple's rules on showing content bought elsewhere (verify before iOS
