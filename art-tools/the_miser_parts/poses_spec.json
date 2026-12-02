@@ -8,12 +8,12 @@
  "title": "The Miser (Fortune, 5,000,000 chips)",
  "name": "the Miser",
  "him": "him",
- "extremity": "the tips of his small horns",
- "same": "thin grey hair with two small horns, yellow slit eyes, green-gold scales up the neck, cheek and backs of the hands, the threadbare brown coat, frayed scarf and fingerless gloves, the ring of keys",
- "recap": "a gaunt old miser, hunched and grasping, in a threadbare dark coat and fingerless gloves, half turned into a dragon: green-gold scales spreading up his neck, cheek and the backs of his hands, yellow slit-pupilled eyes, two small horns budding through thin grey hair, long dark nails",
- "keep": " COPY EACH POSE FROM THE LAST ATTACHED IMAGE, THE STRANGER'S POSE SHEET, EXACTLY: the same body position, the same arm and hand placement, the same head angle, at the same size and in the same place in its cell, with the table edge at the same height. Only the character is changed.",
- "no": "No wings, no tail, no fire, no coins or gold drawn, no chair, no cards, no chips.",
- "intro": "The collections spec: \"wealth hoarder developing dragon scales\", the scale overlay it asks to test. The old story of the hoard that turns its keeper into a dragon (Fafnir, in the Eddas); nothing of any modern dragon. An ONLINE avatar (Fortune), never at the campaign's tables: three-quarter, facing the viewer's right, mirrored as the seat needs, drawn over the Stranger's poses so its rig is reused.\n\n**Rule 3 governs everything it does:** an online avatar's movements have ZERO correlation with the player's cards, so it has NO tells. Sheet A is the poker actions and sheet B the public beats (what everyone at the table already saw); sheet C is a COSMETIC loop played at random. Its hands are empty in every pose: the game moves the cards and chips.",
+ "extremity": "the tips of his horns",
+ "same": "long greyish-green dragon head with swept-back horns, yellow slit eyes and straggly grey chin-beard, bronze throat, no wings, the threadbare brown coat with patched elbows, frayed grey scarf, fingerless gloves with the claws through them, the ring of keys on its cord",
+ "recap": "a whole dragon, old and miserly, built like a man from the waist up: a long scaly dragon's head with long swept-back horns, yellow slit-pupilled eyes and a straggly grey chin-beard, dull greyish-green scales with a bronze throat, no wings, in a threadbare brown coat, a frayed grey scarf and fingerless gloves with his claws poking through, a ring of iron keys on a cord round his neck",
+ "keep": " He is a WHOLE dragon in every pose, head and hands: never a human face, never human skin. Wingless: nothing rises behind his shoulders. COPY EACH POSE FROM THE LAST ATTACHED IMAGE, THE STRANGER'S POSE SHEET, EXACTLY: the same body position, the same arm and hand placement, the same head angle, at the same size and in the same place in its cell, with the table edge at the same height. Only the character is changed.",
+ "no": "No wings, no tail, no fire, no human face, no coins or gold drawn, no heap of treasure, no chair, no cards, no chips.",
+ "intro": "The collections spec: \"wealth hoarder developing dragon scales\". The owner's call (1 December 2026): the WHOLE dragon, not a man half turned. Fafnir of the Eddas, who became a dragon to lie on his hoard: a wingless wyrm of the old Norse kind, sitting at the table like any player, in a miser's threadbare coat; nothing of any modern dragon (no winged red-gold dragon on a heap of gold). An ONLINE avatar (Fortune), never at the campaign's tables: three-quarter, facing the viewer's right, mirrored as the seat needs, drawn over the Stranger's poses so its rig is reused.\n\n**Rule 3 governs everything it does:** an online avatar's movements have ZERO correlation with the player's cards, so it has NO tells. Sheet A is the poker actions and sheet B the public beats (what everyone at the table already saw); sheet C is a COSMETIC loop played at random. Its hands are empty in every pose: the game moves the cards and chips.",
  "table": [
   [
    "A1",
@@ -82,17 +82,17 @@
   ],
   [
    "C2",
-   "Counts on his fingers",
+   "Counts on his claws",
    "LOOP"
   ],
   [
    "C3",
-   "Scratches the scales at his neck",
+   "Breathes out a curl of smoke",
    "LOOP"
   ],
   [
    "C4",
-   "Jingles the ring of keys",
+   "Checks the ring of keys",
    "LOOP"
   ],
   [
@@ -107,10 +107,10 @@
   ]
  ],
  "howto": "One fresh ChatGPT chat for all four prompts. The character sheet prompt attaches TWO images, in this order: the Stranger's character sheet (`art-tools/avatar_parts/sources/stranger_sheet.png`) and its pose sheet A (`art-tools/avatar_parts/sources/poses_a.png`). Each pose sheet prompt attaches THIS character's own character sheet, its own pose sheet A once it exists (for B and C), and LAST the Stranger's pose sheet WITH THE SAME LETTER (`art-tools/avatar_parts/sources/poses_a.png`, `poses_b.png`, `poses_c.png`), so every pose lands where the Stranger's did and its rig fits. Save the four results in `art-tools/the_miser_parts/sources/` as `the_miser_sheet.png`, `poses_a.png`, `poses_b.png`, `poses_c.png`.",
- "character": "Character sheet for 2D animation rigging: the Miser, a player at an online poker table. Copy the LAYOUT of the FIRST attached sheet (the Stranger's character sheet: what goes where, and the size of every piece) and its STYLE: take NOTHING of the Stranger's look.\n\nThe Miser: a gaunt old man, hunched and grasping, a long nose, a thin mouth, a few strands of thin grey hair. He wears a threadbare dark brown coat with patched elbows, a frayed grey scarf, fingerless woollen gloves; a ring of old iron keys at his belt. He is turning into a dragon from hoarding: green-gold scales spread up one side of his neck onto his cheek and over the backs of his hands, his eyes are yellow with slit pupils, two small curved horns bud through his hair, his nails are long and dark. Scales are drawn as big flat overlapping shapes in two or three tones, never fine texture. Greedy and sly, never horrifying.\n\nPure white background (#FFFFFF). Every piece separate, with a closed dark outline and a wide gap all round it; nothing touches or overlaps. No text, no labels, no frames, no cast shadows.\n\nThe angle: a gentle three-quarter view, turned about 25 degrees from front-on, facing the viewer's right, EXACTLY the Stranger's angle. Both shoulders clearly visible. NOT profile.\n\nDraw, all facing the viewer's right, at the same size as the Stranger's pieces:\n- Finished heads, with the collar: level; tilted down toward the table; tilted up; turned toward the viewer\n- The torso: no head, cut off straight below the waist, the upper arms down to the elbows; NO forearms, NO hands\n- Two forearms in the sleeves with the scaled hands in fingerless gloves, lying on a table, pointing toward its centre, open at the elbow end\n- The ring of keys on its own\n- A round portrait for a nameplate: the head and shoulders inside a circle, facing the viewer's right\n- Four seated reference poses, waist up behind the curved edge of a round green poker table, forearms resting on its edge, hands apart, in the SAME four poses as the Stranger's: level; looking down at the felt; rubbing his hands; leaning back, settled",
+ "character": "Character sheet for 2D animation rigging: the Miser, a player at an online poker table. Copy the LAYOUT of the FIRST attached sheet (the Stranger's character sheet: what goes where, and the size of every piece) and its STYLE: take NOTHING of the Stranger's look.\n\nThe Miser: a WHOLE dragon, old and miserly, built like a man from the waist up and sitting at the table like any player: Fafnir, who became a dragon to guard his hoard. A long dragon's head on a short scaly neck: a long snout with flared nostrils, a thin, tight-lipped mouth with a few teeth showing at the corner, heavy brows, yellow eyes with slit pupils, two long horns swept back from the brow, a low crest of short spines down the back of the neck, and a thin, straggly grey beard of whiskers at the chin, like an old man's. Dull greyish-green scales, a bronze-gold throat and chest. Thin and a little stooped, bony shoulders. Wingless, like the old Norse dragons, and no tail is seen. He wears a threadbare dark brown coat with patched elbows, a frayed grey scarf, fingerless woollen gloves with his long dark claws poking through; a ring of old iron keys hangs on a cord round his neck. Scales are drawn as big flat overlapping shapes in two or three tones, never fine texture. Greedy and sly, never horrifying, never cute. NOT a man with scales: no human face, no human skin anywhere.\n\nPure white background (#FFFFFF). Every piece separate, with a closed dark outline and a wide gap all round it; nothing touches or overlaps. No text, no labels, no frames, no cast shadows.\n\nThe angle: a gentle three-quarter view, turned about 25 degrees from front-on, facing the viewer's right, EXACTLY the Stranger's angle. Both shoulders clearly visible. NOT profile.\n\nDraw, all facing the viewer's right, at the same size as the Stranger's pieces:\n- Finished heads, with the collar: level; tilted down toward the table; tilted up; turned toward the viewer\n- The torso: no head, cut off straight below the waist, the upper arms down to the elbows; NO forearms, NO hands\n- Two forearms in the sleeves with the clawed, scaled hands in fingerless gloves, lying on a table, pointing toward its centre, open at the elbow end\n- The ring of keys on its cord, on its own\n- A round portrait for a nameplate: the head and shoulders inside a circle, facing the viewer's right\n- Four seated reference poses, waist up behind the curved edge of a round green poker table, forearms resting on its edge, hands apart, in the SAME four poses as the Stranger's: level; looking down at the felt; rubbing his clawed hands; leaning back, settled",
  "sheets": {
   "A": [
-   "At rest: both forearms lying along the table's edge, the scaled hands in fingerless gloves resting on the felt in front, a hand's width apart, relaxed and NOT touching, NOT laced, NOT overlapping; head level",
+   "At rest: both forearms lying along the table's edge, the clawed, scaled hands in fingerless gloves resting on the felt in front, a hand's width apart, relaxed and NOT touching, NOT laced, NOT overlapping; head level",
    "Peeking at the cards: the right hand cupped low over the felt in front, thumb lifted a little, as if shielding something small; head tilted down",
    "Checking: two fingers of the right hand tapping the felt",
    "Calling: the right hand flat, fingertips leading, pushing forward along the felt",
@@ -120,16 +120,16 @@
   "B": [
    "All in: both hands pushing forward along the felt together, leaning in",
    "Showing: the right hand turning palm up from the felt, as if turning something over",
-   "A big win: both scaled hands raised and clawed, gloating, the eyes blazing yellow, the scales flaring",
-   "A crushing loss: hunched over, both scaled hands clutching the table edge, head bowed, teeth bared",
+   "A big win: both clawed hands raised, gloating, the yellow eyes blazing, the crest of spines raised, two puffs of smoke from the nostrils",
+   "A crushing loss: hunched over, both clawed hands clutching the table edge, head bowed low, teeth bared",
    "Down to two players: leaning in on both forearms, head level, the face toward the viewer",
    "Talking: the right hand raised a little, palm open"
   ],
   "C": [
-   "Rubbing his scaled hands together in front of him, greedy",
-   "Counting on the fingers of the left hand with a finger of the right, muttering",
-   "Scratching at the scales on his neck with the right hand",
-   "Lifting the ring of keys at his belt with the right hand, checking them",
+   "Rubbing his clawed hands together in front of him, greedy",
+   "Counting on the claws of the left hand with a claw of the right, muttering",
+   "Breathing out a thin curl of smoke from his nostrils, eyes half closed, content; arms as at rest",
+   "Lifting the ring of keys on its cord at his chest with the right hand, checking them",
    "Hunching lower over the table, both forearms drawn in close, guarding",
    "Glancing sideways, suspicious: head turned toward the left of the picture, eyes narrowed; arms as at rest"
   ]
