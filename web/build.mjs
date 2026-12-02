@@ -38,7 +38,10 @@ const opts = {
     crypto: here('shims/crypto.ts'),
     assert: here('shims/assert.ts'),
   },
+  // UNLOCK_ALL=1: a test build with everything open (web/unlock.ts); off in every other build.
+  define: { __UNLOCK_ALL__: process.env.UNLOCK_ALL ? 'true' : 'false' },
 }
+if (process.env.UNLOCK_ALL) console.log('UNLOCK_ALL: a test build, everything open (web/unlock.ts)')
 
 if (watch) {
   const ctx = await esbuild.context(opts)

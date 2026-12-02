@@ -1,0 +1,7 @@
+{
+ "note": "The master is the rest pose's own head: the wide black hat, the white mask, the dark hair. The character sheet's four heads, hat and mask are unused (the mask does not move). It talks with a nod.",
+ "master": "phantom_parts/phantom_face/phantom_master.png",
+ "pieces": "phantom_parts/phantom_face/phantom_face_%02d.png",
+ "layers": {},
+ "regions": {}
+}

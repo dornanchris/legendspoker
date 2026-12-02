@@ -72,7 +72,18 @@ thin (the Robot's whirr and twitch). A frame with "halo": [r, g, b] turns a glow
 (the Horseman's candle) into that colour, see-through as it fades to white.
 "felt_holes": felt below the rail that hole-filling enclosed (between two
 hands) is dropped again. "felt_blue": the felt is only its bluer shades (a character in the felt's
-green, Medusa's snakes). "felt_teal": the felt counts in its bluer shades too (the teal a sheet drew
+green, Medusa's snakes). "felt_green": n, the felt is only where its green is n over its red (a
+coat in dark green and the felt drawn yellower on one sheet: Money Bags). "line_warm": in
+frames, below the table line, warm brown and orange go (the drawn rail, and a waistcoat in the
+rail's colours hanging below the line, which the table hides; the Card Shark), and the
+dark there that outlines nothing: only the forearms and hands lie there (with "rail_blue", only colours less blue than that are warm: orange
+skin stays; Mr. Money; "line_warm": "rail" takes only the rail's own red test, for a figure
+all in gold: the Gold Gentleman; "line_warm": "skin" spares warm colour near bright skin, so a
+hand's shading stays while the rail's pale highlight and an apron go: the Leprechaun; "line_warm": "any"
+takes anything clearly warmer than green, for a figure in cream, white and black there: the
+Phantom; "line_warm": "red" only the rail's red-orange, so tan claws stay: the Miser). "white_ring": the
+sheet's white caught inside him counts as paper only where the outline's dark rings it: a
+white highlight drawn among light colours stays (Dr. Diamonds' crystal facets). "felt_teal": the felt counts in its bluer shades too (the teal a sheet drew
 in shadow between two hands). "rail_band": [above, below] drops only rail-coloured shapes lying wholly
 within those rows round the table line: the drawn rail is a thin band, and
 skin shading as orange as it reaches up the arm. "head_match": "face" places a
@@ -145,6 +156,8 @@ FELT_TEAL = False
 # "felt_blue" (spec): the felt is only the bluer green (her snakes are the felt's green otherwise)
 FELT_BLUE = False
 FELT_DARK_TEAL = False
+# "felt_green" (spec): the felt only where green is that far over red (a dark green coat is not)
+FELT_GREEN = None
 # "felt_bg" (spec): the felt's blue is at least this share of its green; green
 # cloth or armour in shadow is far less blue (the Green Knight: felt 0.85, plate 0.45)
 FELT_BG = None
@@ -158,6 +171,56 @@ def poly_mask(shape, pts):
 
 NO_WOOD = False
 WOOD_BLUE = None
+WHITE_RING = False
+
+
+def drop_line_warm(keep, rgb, row, props, blue=None, mode=True):
+    """"line_warm": below `row`, warm brown and orange go (the drawn rail, and a
+    waistcoat its colour that the table hides there; with "rail_blue", only
+    colours less blue than that, so orange skin stays), the felt's dark green
+    shadow, and the dark left there unless it outlines a sleeve or hand lying on
+    the felt (the rail's outline, the darkest of a stripe). "line_warm": "rail"
+    takes only what passes the rail's own red test (the Gold Gentleman, gold
+    from hat to gloves); "skin" spares warm colour within 8 px of bright skin
+    (the Leprechaun: his shaded fingers are the rail's pale highlight); "any"
+    takes anything clearly warmer than green, for a figure in cream, white and
+    black there (the Phantom); "red" only the rail's red-orange, red at least
+    1.5 times green, so tan claws stay (the Miser)."""
+    below = np.zeros(keep.shape, bool)
+    below[max(0, row):] = True
+    if mode == 'rail':                                 # only the rail's own red test: a figure all in gold
+        warm = (rgb[..., 0] > 1.6 * rgb[..., 1] + 10) & (rgb[..., 0] > 60) & ~props & below
+    elif mode == 'red':                                # only the rail's red-orange: tan claws stay (the Miser's are
+        warm = (rgb[..., 0] > 60) & (rgb[..., 0] > 1.5 * rgb[..., 1]) & ~props & below   # (131, 107, 66), the rail (217, 128, 46))
+    elif mode == 'any':                                # anything clearly warm: nothing he wears there is (the Phantom)
+        warm = (rgb[..., 0] > rgb[..., 1] + 40) & (rgb[..., 0] > 60) & ~props & below
+    else:
+        gb = 1.4 if mode == 'skin' else 1.5             # (the Leprechaun's rail highlight is paler)
+        warm = (rgb[..., 0] > 45) & (rgb[..., 0] > 1.3 * rgb[..., 1]) & (rgb[..., 1] > gb * rgb[..., 2]) & ~props & below
+    if blue is not None:
+        warm &= rgb[..., 2] < blue
+    if mode == 'skin':                                 # but not the shading in a hand: warm near bright skin stays
+        skin = keep & below & (rgb[..., 0] > 228) & (rgb[..., 1] > 140) & (rgb[..., 2] > 85)   # lit skin (the rail's highlight is darker)
+        warm &= ~ndimage.binary_dilation(skin, iterations=8)
+    dark = rgb.max(-1) < 60
+    keep = keep & ~warm & ~(below & dark & (rgb[..., 1] > rgb[..., 0] + 12) & ~props)
+    return keep & ~(below & dark & ~ndimage.binary_dilation(keep & ~dark & below, iterations=7))
+
+
+def paper_only(white, rgb):
+    """With "white_ring": only the white pieces ringed mostly by dark outline
+    (the sheet's paper); a highlight ringed by light colour is drawn."""
+    if not WHITE_RING:
+        return white
+    lab, n = ndimage.label(white)
+    keep = np.zeros(n + 1, bool)
+    dark = rgb.max(-1) < 90
+    for i, sl in enumerate(ndimage.find_objects(lab), 1):
+        ys, xs = slice(max(0, sl[0].start - 3), sl[0].stop + 3), slice(max(0, sl[1].start - 3), sl[1].stop + 3)
+        comp = lab[ys, xs] == i
+        ring = ndimage.binary_dilation(comp, iterations=2) & ~comp
+        keep[i] = ring.any() and dark[ys, xs][ring].mean() >= 0.5
+    return keep[lab] & white
 
 
 def table_colour(a, ty, with_wood=True):
@@ -171,6 +234,8 @@ def table_colour(a, ty, with_wood=True):
         felt |= (g > r + 40) & (b > r + 30) & (g > b - 12) & (g > 85)   # not a dark teal cloth
     if FELT_BLUE:
         felt &= b > r + 25
+    if FELT_GREEN:
+        felt &= g > r + FELT_GREEN
     if FELT_BG:
         felt &= b > FELT_BG * g
         shade = (r < 30) & (b > g + 10) & (b > 30)      # and the felt's navy shadow under the rail
@@ -399,8 +464,10 @@ def main(spec_path):
     NO_WOOD = bool(spec.get('no_wood'))
     global FELT_TEAL
     FELT_TEAL = bool(spec.get('felt_teal'))
-    global FELT_BLUE, FELT_DARK_TEAL
+    global FELT_BLUE, FELT_DARK_TEAL, FELT_GREEN, WHITE_RING
+    WHITE_RING = bool(spec.get('white_ring'))
     FELT_BLUE = bool(spec.get('felt_blue'))
+    FELT_GREEN = spec.get('felt_green')
     FELT_DARK_TEAL = bool(spec.get('felt_dark_teal'))
     global FELT_BG
     FELT_BG = spec.get('felt_bg')
@@ -515,6 +582,7 @@ def main(spec_path):
                 m &= ~ndimage.binary_dilation(blue, iterations=1) & ~(near & (c.min(-1) > 170) & (np.ptp(c, axis=-1) < 45))
             c = src[..., :3].astype(int)                   # the sheet's white caught between a hand and him
             white = (c.min(-1) > 236) & (np.ptp(c, axis=-1) < 12) & (src[..., 3] > 128)
+            white = paper_only(white, c)
             for kw in spec.get('keep_white', []):          # a white highlight that is his (Nemo's pearl)
                 white &= ~poly_mask(src.shape[:2], kw)
             lab, n = ndimage.label(white)
@@ -544,6 +612,14 @@ def main(spec_path):
                 rail = (c[..., 0] > 1.6 * c[..., 1] + 10) & (c[..., 0] > 60) & (c[..., 2] < spec.get('rail_blue', 256)) & ~props
                 m &= ~ndimage.binary_dilation(rail & band, iterations=1)
                 m = biggest(m) | (m & props)
+            if spec.get('line_warm'):                      # (as in the frames) below the line, the sleeve and hand only
+                m = drop_line_warm(m, src[..., :3].astype(int), ty - 2, props, spec.get('rail_blue'), spec['line_warm'])
+                m = biggest(m) | (m & props)
+                holes = ndimage.binary_fill_holes(m) & ~m      # what line_warm took inside a hand: back (a glove's shading, a cuff button)
+                lab_, n_ = ndimage.label(holes)
+                if n_:
+                    sz_ = ndimage.sum(holes, lab_, range(1, n_ + 1))
+                    m |= np.isin(lab_, 1 + np.nonzero(sz_ < 400)[0]) & (src[..., 3] > 128)
             rgba = src.copy()
             rgba[..., 3] = np.where(m, src[..., 3], 0)
             if not a.get('props'):                         # (peeling would eat the chips' red)
@@ -747,6 +823,7 @@ def main(spec_path):
                 fm &= ~ndimage.binary_dilation(np.isin(lab, 1 + np.nonzero(sz >= 40)[0]), iterations=1)
         c = F[..., :3].astype(int)                         # the sheet's white caught between an arm and him
         white = (c.min(-1) > 236) & (np.ptp(c, axis=-1) < 12) & (F[..., 3] > 128)
+        white = paper_only(white, c)
         for kw in spec.get('keep_white', []):
             white &= ~pm(kw)
         lab, n = ndimage.label(white)
@@ -786,6 +863,8 @@ def main(spec_path):
                                        and sl[l - 1][1].stop - sl[l - 1][1].start >= 40
                                        and ty + FM - 25 <= (sl[l - 1][0].start + sl[l - 1][0].stop) / 2 <= ty + FM + 70]
                 fm &= ~ndimage.binary_dilation(np.isin(lab, low), iterations=1)
+        if spec.get('line_warm'):                          # below the table line: only forearms and hands
+            fm = drop_line_warm(fm, F[..., :3].astype(int), ty + FM - 2, props, spec.get('rail_blue'), spec['line_warm'])
         if spec.get('felt_lines'):                         # the drawn rail's outline lying on the felt
             t = spec['felt_lines']
             below = np.zeros(fshape, bool)
@@ -836,6 +915,18 @@ def main(spec_path):
                 fm = biggest(fm) | (fm & props)
         for ex in fr.get('except', []):                    # again: filling holes refills one he encloses
             fm &= ~pm(ex)
+        if spec.get('line_warm') == 'skin':                # again: filling holes refilled the rail its outline encloses
+            fm2 = drop_line_warm(fm, F[..., :3].astype(int), ty + FM - 2, props, spec.get('rail_blue'), 'skin')
+            holes = ndimage.binary_fill_holes(fm2) & ~fm2          # (small holes back: a button on a sleeve)
+            lab_, n_ = ndimage.label(holes)
+            if n_:
+                sz_ = ndimage.sum(holes, lab_, range(1, n_ + 1))
+                fm2 |= np.isin(lab_, 1 + np.nonzero(sz_ < 400)[0]) & (F[..., 3] > 128)
+            lab_, n_ = ndimage.label(fm2)
+            if n_:
+                sz_ = ndimage.sum(fm2, lab_, range(1, n_ + 1))
+                fm2 = np.isin(lab_, 1 + np.nonzero(sz_ >= 150)[0]) | (fm2 & props)
+            fm = fm2
         own = fr.get('head') == 'own'
         fm_before = fm.copy()                      # its own head kept: a hand at the face, the hat moving
         if own:

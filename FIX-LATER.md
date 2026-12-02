@@ -96,6 +96,18 @@ is done, and say so in the commit.
 
 ## Room and puppet leftovers (the last build)
 
+- **The Card Shark never blinks:** it has eyes (Money Bags and Dr. Diamonds
+  have none to blink), but its character sheet's eye pieces are front-on and
+  the head is three-quarter. A blink made from its own head (the Grey's way,
+  `grey_alien_parts/eyes.py`) would bring it to life at rest.
+- **Money Bags:** sheet C cell 2 (patting the bag) was cropped by its cell, so
+  the coat's back is cut straight down at the left in the drawing itself; a
+  redraw of that one pose, or a coat edge painted in. In bet, all in and the
+  big win its coat's tails reach a little below the table line at the sides
+  (frames are drawn over the table).
+- **The Stranger:** its big win (and, less, its bet and all in) keeps an arc of
+  the drawn rail's brown below the table line, drawn over the table.
+
 - **The Phoenix:** a sliver of the drawn rail by its near wing at rest; its
   knocked-out flame is cut straight a little below the table line; its open
   beak is clipped by the head's outline (it reads as a little open).

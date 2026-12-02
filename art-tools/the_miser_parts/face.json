@@ -1,0 +1,7 @@
+{
+ "note": "The master is the rest pose's own head: the dragon's head and horns, the beard, cut above the scarf. The character sheet's four heads are unused. It talks with a nod.",
+ "master": "the_miser_parts/the_miser_face/the_miser_master.png",
+ "pieces": "the_miser_parts/the_miser_face/the_miser_face_%02d.png",
+ "layers": {},
+ "regions": {}
+}

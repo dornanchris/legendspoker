@@ -1,0 +1,7 @@
+{
+ "note": "The master is the rest pose's own head: the gold top hat, the white hair and moustache, the pince-nez. It talks with a nod.",
+ "master": "gold_gentleman_parts/gold_gentleman_face/gold_gentleman_master.png",
+ "pieces": "gold_gentleman_parts/gold_gentleman_face/gold_gentleman_face_%02d.png",
+ "layers": {},
+ "regions": {}
+}

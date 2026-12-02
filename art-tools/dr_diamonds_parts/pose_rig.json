@@ -1,0 +1,675 @@
+{
+ "id": "dr_diamonds",
+ "name": "Dr. Diamonds",
+ "note": "Polygons in the rest pose (A1) pixels. A Fortune skin (online avatar, 1,000,000 chips), drawn over the Stranger's own poses: a cut-diamond head with glowing eyes and a doctor's head mirror, a pale doctor's coat, a stethoscope, a dark tie and waistcoat, crystal hands. The Stranger's rig, measured again on this drawing. No face layers (the crystal never moves; it nods); NO tells (rule 3): it acts out only what the player did, and sheet C's loops are fidgets. Fixed colours: no accent masks.",
+ "sheets": {
+  "A": "sources/poses_a.png",
+  "B": "sources/poses_b.png",
+  "C": "sources/poses_c.png"
+ },
+ "poses": {
+  "A1": {
+   "sheet": "A",
+   "box": [
+    14,
+    7,
+    494,
+    494
+   ],
+   "what": "Rest: forearms on the table's edge, crystal hands apart"
+  },
+  "A2": {
+   "sheet": "A",
+   "box": [
+    524,
+    50,
+    491,
+    451
+   ],
+   "reg": [
+    1.0,
+    1,
+    42
+   ],
+   "what": "Peeking at the cards (right hand)"
+  },
+  "A3": {
+   "sheet": "A",
+   "box": [
+    1030,
+    7,
+    494,
+    494
+   ],
+   "reg": [
+    1.0,
+    0,
+    1
+   ],
+   "what": "Check: two fingers tap the felt"
+  },
+  "A4": {
+   "sheet": "A",
+   "box": [
+    14,
+    523,
+    494,
+    480
+   ],
+   "reg": [
+    1.0,
+    0,
+    18
+   ],
+   "what": "Call: right hand pushes forward along the felt"
+  },
+  "A5": {
+   "sheet": "A",
+   "box": [
+    524,
+    532,
+    491,
+    471
+   ],
+   "reg": [
+    1.0,
+    1,
+    26
+   ],
+   "what": "Bet: leans in, right hand pushed well forward"
+  },
+  "A6": {
+   "sheet": "A",
+   "box": [
+    1030,
+    515,
+    494,
+    488
+   ],
+   "reg": [
+    1.0,
+    0,
+    10
+   ],
+   "what": "Fold: a small push of the hand"
+  },
+  "B1": {
+   "sheet": "B",
+   "box": [
+    15,
+    17,
+    492,
+    483
+   ],
+   "reg": [
+    1.0,
+    0,
+    8
+   ],
+   "what": "All in: both hands push forward together"
+  },
+  "B2": {
+   "sheet": "B",
+   "box": [
+    525,
+    12,
+    485,
+    488
+   ],
+   "reg": [
+    1.0,
+    0,
+    3
+   ],
+   "what": "Show: right hand turns palm up"
+  },
+  "B3": {
+   "sheet": "B",
+   "box": [
+    1021,
+    0,
+    503,
+    500
+   ],
+   "reg": [
+    1.0,
+    -6,
+    -11
+   ],
+   "what": "Big win: both fists raised (`win_big`)"
+  },
+  "B4": {
+   "sheet": "B",
+   "box": [
+    14,
+    544,
+    493,
+    465
+   ],
+   "reg": [
+    1.0,
+    0,
+    28
+   ],
+   "what": "Crushing loss: a hand over the face, head bowed (`lose_big`)"
+  },
+  "B5": {
+   "sheet": "B",
+   "box": [
+    525,
+    528,
+    485,
+    481
+   ],
+   "reg": [
+    1.0,
+    0,
+    22
+   ],
+   "what": "Heads up: leaning in on both forearms"
+  },
+  "B6": {
+   "sheet": "B",
+   "box": [
+    1025,
+    515,
+    495,
+    495
+   ],
+   "reg": [
+    1.0,
+    -3,
+    3
+   ],
+   "what": "Talking: a hand raised, palm open"
+  },
+  "C1": {
+   "sheet": "C",
+   "box": [
+    15,
+    7,
+    492,
+    493
+   ],
+   "reg": [
+    1.0,
+    1,
+    -2
+   ],
+   "what": "LOOP: turns his head, the facets catching the light"
+  },
+  "C2": {
+   "sheet": "C",
+   "box": [
+    526,
+    8,
+    485,
+    492
+   ],
+   "reg": [
+    1.0,
+    0,
+    -2
+   ],
+   "what": "LOOP: taps the diamond lapel pin"
+  },
+  "C3": {
+   "sheet": "C",
+   "box": [
+    1030,
+    6,
+    492,
+    494
+   ],
+   "reg": [
+    1.0,
+    1,
+    -4
+   ],
+   "what": "LOOP: straightens the tie with both hands"
+  },
+  "C4": {
+   "sheet": "C",
+   "box": [
+    15,
+    515,
+    492,
+    494
+   ],
+   "reg": [
+    1.0,
+    1,
+    3
+   ],
+   "what": "LOOP: flexes the crystal fingers"
+  },
+  "C5": {
+   "sheet": "C",
+   "box": [
+    526,
+    513,
+    485,
+    496
+   ],
+   "reg": [
+    1.0,
+    0,
+    6
+   ],
+   "what": "LOOP: tugs the coat cuff"
+  },
+  "C6": {
+   "sheet": "C",
+   "box": [
+    1029,
+    511,
+    493,
+    498
+   ],
+   "reg": [
+    1.0,
+    0,
+    -1
+   ],
+   "what": "LOOP: leans back, settling in"
+  }
+ },
+ "rest": "A1",
+ "table_y": 383,
+ "scale": 1.0,
+ "origin_x": 300,
+ "register_box": [
+  150,
+  200,
+  350,
+  330
+ ],
+ "register_span": 40,
+ "collar_y": 172,
+ "neck": [
+  255,
+  170
+ ],
+ "frame_margin": 60,
+ "stock_box": [
+  215,
+  165,
+  300,
+  225
+ ],
+ "master": {
+  "piece": "dr_diamonds_parts/dr_diamonds_face/dr_diamonds_master.png",
+  "cut_below": 176,
+  "face": "dr_diamonds_parts/face.json",
+  "file": "dr_diamonds_parts/dr_diamonds_rig/master.png",
+  "layers": "dr_diamonds_parts/dr_diamonds_rig/face",
+  "head_box": [
+   0,
+   0,
+   495,
+   320
+  ],
+  "place": [
+   0,
+   0,
+   1.0
+  ],
+  "replace_head": false,
+  "keep_poly": [
+   [
+    122,
+    0
+   ],
+   [
+    346,
+    0
+   ],
+   [
+    346,
+    64
+   ],
+   [
+    264,
+    174
+   ],
+   [
+    248,
+    174
+   ],
+   [
+    122,
+    72
+   ]
+  ],
+  "shoulder_y": 176
+ },
+ "arms": {
+  "near": {
+   "elbow": [
+    35,
+    360
+   ],
+   "extend": 0,
+   "rest": "rest",
+   "upper": [
+    [
+     10,
+     290
+    ],
+    [
+     120,
+     290
+    ],
+    [
+     120,
+     345
+    ],
+    [
+     10,
+     355
+    ]
+   ],
+   "assets": {
+    "rest": {
+     "pose": "A1",
+     "what": "the right forearm in its coat sleeve and the crystal hand",
+     "poly": [
+      [
+       8,
+       335
+      ],
+      [
+       60,
+       320
+      ],
+      [
+       120,
+       334
+      ],
+      [
+       175,
+       344
+      ],
+      [
+       206,
+       368
+      ],
+      [
+       226,
+       384
+      ],
+      [
+       256,
+       400
+      ],
+      [
+       264,
+       440
+      ],
+      [
+       258,
+       474
+      ],
+      [
+       215,
+       478
+      ],
+      [
+       150,
+       458
+      ],
+      [
+       100,
+       442
+      ],
+      [
+       50,
+       428
+      ],
+      [
+       8,
+       418
+      ]
+     ]
+    }
+   }
+  },
+  "far": {
+   "elbow": [
+    458,
+    350
+   ],
+   "extend": 0,
+   "rest": "rest",
+   "upper": [
+    [
+     410,
+     290
+    ],
+    [
+     490,
+     290
+    ],
+    [
+     490,
+     352
+    ],
+    [
+     410,
+     352
+    ]
+   ],
+   "assets": {
+    "rest": {
+     "pose": "A1",
+     "what": "the left forearm in its coat sleeve and the crystal hand",
+     "poly": [
+      [
+       298,
+       402
+      ],
+      [
+       318,
+       380
+      ],
+      [
+       344,
+       360
+      ],
+      [
+       380,
+       344
+      ],
+      [
+       430,
+       334
+      ],
+      [
+       462,
+       326
+      ],
+      [
+       482,
+       360
+      ],
+      [
+       484,
+       402
+      ],
+      [
+       468,
+       422
+      ],
+      [
+       442,
+       432
+      ],
+      [
+       434,
+       462
+      ],
+      [
+       400,
+       474
+      ],
+      [
+       328,
+       470
+      ],
+      [
+       298,
+       442
+      ]
+     ]
+    }
+   }
+  }
+ },
+ "frames": {
+  "peek": {
+   "pose": "A2",
+   "head": "own",
+   "below": 110,
+   "biggest": true
+  },
+  "check": {
+   "pose": "A3",
+   "head": "own",
+   "below": 110,
+   "biggest": true
+  },
+  "call": {
+   "pose": "A4",
+   "head": "own",
+   "below": 110,
+   "biggest": true
+  },
+  "bet": {
+   "pose": "A5",
+   "head": "own",
+   "below": 110,
+   "biggest": true
+  },
+  "fold": {
+   "pose": "A6",
+   "head": "own",
+   "below": 110,
+   "biggest": true
+  },
+  "all_in": {
+   "pose": "B1",
+   "head": "own",
+   "below": 110,
+   "biggest": true
+  },
+  "show": {
+   "pose": "B2",
+   "head": "own",
+   "below": 110,
+   "biggest": true
+  },
+  "win_big": {
+   "pose": "B3",
+   "head": "own",
+   "below": 110,
+   "biggest": true
+  },
+  "lose_big": {
+   "pose": "B4",
+   "head": "own",
+   "below": 110,
+   "biggest": true
+  },
+  "heads_up": {
+   "pose": "B5",
+   "head": "own",
+   "below": 110,
+   "biggest": true
+  },
+  "talk": {
+   "pose": "B6",
+   "head": "own",
+   "below": 110,
+   "biggest": true
+  },
+  "facets": {
+   "pose": "C1",
+   "head": "own",
+   "below": 110,
+   "biggest": true
+  },
+  "pin": {
+   "pose": "C2",
+   "head": "own",
+   "below": 110,
+   "biggest": true
+  },
+  "tie": {
+   "pose": "C3",
+   "head": "own",
+   "below": 110,
+   "biggest": true
+  },
+  "flex": {
+   "pose": "C4",
+   "head": "own",
+   "below": 110,
+   "biggest": true
+  },
+  "cuff": {
+   "pose": "C5",
+   "head": "own",
+   "below": 110,
+   "biggest": true
+  },
+  "settle": {
+   "pose": "C6",
+   "head": "own",
+   "below": 110,
+   "biggest": true
+  },
+  "lost_pot": {
+   "pose": "C6",
+   "head": "own",
+   "below": 110,
+   "biggest": true
+  }
+ },
+ "runtime": "../web/art/dr_diamonds",
+ "felt_lines": 3,
+ "no_peel": true,
+ "drop_rail": 30,
+ "rail_band": [
+  45,
+  90
+ ],
+ "rail_blue": 40,
+ "felt_holes": true,
+ "back_strip": 6,
+ "wood_rows_only": true,
+ "rail_holes": [
+  30,
+  20
+ ],
+ "keep_white": [
+  [
+   [
+    90,
+    -60
+   ],
+   [
+    430,
+    -60
+   ],
+   [
+    430,
+    178
+   ],
+   [
+    90,
+    178
+   ]
+  ]
+ ],
+ "white_ring": true
+}
