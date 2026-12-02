@@ -241,6 +241,104 @@
    "bone": "torso"
   },
   {
+   "name": "frame.lapel",
+   "img": "frame_lapel.png",
+   "cx": 546.5,
+   "cy": 743.0,
+   "rot": 0,
+   "scale": 1.0,
+   "flip": false,
+   "z": 10,
+   "slot": "frame",
+   "visible": false,
+   "onTable": true,
+   "bone": "torso"
+  },
+  {
+   "name": "frame.finger",
+   "img": "frame_finger.png",
+   "cx": 546.5,
+   "cy": 743.0,
+   "rot": 0,
+   "scale": 1.0,
+   "flip": false,
+   "z": 10,
+   "slot": "frame",
+   "visible": false,
+   "onTable": true,
+   "bone": "torso"
+  },
+  {
+   "name": "frame.bow_tie",
+   "img": "frame_bow_tie.png",
+   "cx": 546.5,
+   "cy": 743.0,
+   "rot": 0,
+   "scale": 1.0,
+   "flip": false,
+   "z": 10,
+   "slot": "frame",
+   "visible": false,
+   "onTable": true,
+   "bone": "torso"
+  },
+  {
+   "name": "frame.nod",
+   "img": "frame_nod.png",
+   "cx": 546.5,
+   "cy": 743.0,
+   "rot": 0,
+   "scale": 1.0,
+   "flip": false,
+   "z": 10,
+   "slot": "frame",
+   "visible": false,
+   "onTable": true,
+   "bone": "torso"
+  },
+  {
+   "name": "frame.glance",
+   "img": "frame_glance.png",
+   "cx": 546.5,
+   "cy": 743.0,
+   "rot": 0,
+   "scale": 1.0,
+   "flip": false,
+   "z": 10,
+   "slot": "frame",
+   "visible": false,
+   "onTable": true,
+   "bone": "torso"
+  },
+  {
+   "name": "frame.lost_pot",
+   "img": "frame_lost_pot.png",
+   "cx": 546.5,
+   "cy": 743.0,
+   "rot": 0,
+   "scale": 1.0,
+   "flip": false,
+   "z": 10,
+   "slot": "frame",
+   "visible": false,
+   "onTable": true,
+   "bone": "torso"
+  },
+  {
+   "name": "frame.monocle",
+   "img": "frame_monocle.png",
+   "cx": 546.5,
+   "cy": 743.0,
+   "rot": 0,
+   "scale": 1.0,
+   "flip": false,
+   "z": 10,
+   "slot": "frame",
+   "visible": false,
+   "onTable": true,
+   "bone": "torso"
+  },
+  {
    "name": "arm_near.rest",
    "img": "arm_near_rest.png",
    "cx": 546.5,
@@ -359,6 +457,36 @@
     1.0,
     -5,
     15
+   ],
+   "C1": [
+    1.0,
+    0,
+    -1
+   ],
+   "C2": [
+    1.0,
+    0,
+    3
+   ],
+   "C3": [
+    1.0,
+    0,
+    2
+   ],
+   "C4": [
+    1.0,
+    0,
+    1
+   ],
+   "C5": [
+    1.0,
+    0,
+    8
+   ],
+   "C6": [
+    1.0,
+    0,
+    -6
    ]
   }
  },
@@ -373,6 +501,13 @@
   "win_big": null,
   "lose_big": null,
   "heads_up": null,
-  "talk": null
+  "talk": null,
+  "lapel": null,
+  "finger": null,
+  "bow_tie": null,
+  "nod": null,
+  "glance": null,
+  "lost_pot": null,
+  "monocle": null
  }
 }

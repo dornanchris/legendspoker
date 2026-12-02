@@ -2,7 +2,7 @@
  "kit": "mr_money_parts",
  "id": "mr_money",
  "name": "Mr. Money",
- "note": "Polygons in the rest pose (A1) pixels. A Fortune skin (online avatar, 500,000 chips), drawn over the Stranger's own poses: a dapper gentleman in a banknote-patterned green suit and bowler, a gold monocle on a chain, a waxed moustache, a gold watch chain. The Stranger's rig, measured again on this drawing. No face layers (the master is the rest pose's own head; it nods); NO tells (rule 3): it acts out only what the player did. Sheet C (cosmetic loops) is not drawn yet: lost_pot and one fidget stand in from the head. Fixed colours: no accent masks.",
+ "note": "Polygons in the rest pose (A1) pixels. A Fortune skin (online avatar, 500,000 chips), drawn over the Stranger's own poses: a dapper gentleman in a banknote-patterned green suit and bowler, a gold monocle on a chain, a waxed moustache, a gold watch chain. The Stranger's rig, measured again on this drawing. No face layers (the master is the rest pose's own head; it nods); NO tells (rule 3): it acts out only what the player did. Sheet C's loops are its fidgets. Fixed colours: no accent masks.",
  "what": {
   "A1": "Rest: forearms on the table's edge, hands apart",
   "A2": "Peeking at the cards (right hand)",
@@ -15,7 +15,13 @@
   "B3": "Big win: both fists raised, the monocle flying (`win_big`)",
   "B4": "Crushing loss: a hand at his brow, head bowed (`lose_big`)",
   "B5": "Heads up: leaning in on both forearms",
-  "B6": "Talking: a hand raised, palm open"
+  "B6": "Talking: a hand raised, palm open",
+  "C1": "LOOP: tugs his coat lapel straight",
+  "C2": "LOOP: touches the monocle",
+  "C3": "LOOP: raises a finger, making a point",
+  "C4": "LOOP: straightens the bow tie",
+  "C5": "LOOP: bows his head, a nod",
+  "C6": "LOOP: glances up round the room"
  },
  "prop": null,
  "frames": {
@@ -29,7 +35,14 @@
   "win_big": "B3",
   "lose_big": "B4",
   "heads_up": "B5",
-  "talk": "B6"
+  "talk": "B6",
+  "lapel": "C1",
+  "finger": "C3",
+  "bow_tie": "C4",
+  "nod": "C5",
+  "glance": "C6",
+  "lost_pot": "C5",
+  "monocle": "C2"
  },
  "common": {
   "table_y": 382,
@@ -340,6 +353,329 @@
   },
   "talk": {
    "biggest": true
+  },
+  "lapel": {
+   "biggest": true,
+   "except": [
+    [
+     [
+      -20,
+      382
+     ],
+     [
+      340,
+      382
+     ],
+     [
+      332,
+      392
+     ],
+     [
+      320,
+      404
+     ],
+     [
+      308,
+      418
+     ],
+     [
+      300,
+      440
+     ],
+     [
+      -20,
+      440
+     ]
+    ]
+   ]
+  },
+  "finger": {
+   "biggest": true,
+   "except": [
+    [
+     [
+      -20,
+      382
+     ],
+     [
+      340,
+      382
+     ],
+     [
+      332,
+      392
+     ],
+     [
+      320,
+      404
+     ],
+     [
+      308,
+      418
+     ],
+     [
+      300,
+      440
+     ],
+     [
+      -20,
+      440
+     ]
+    ]
+   ]
+  },
+  "bow_tie": {
+   "biggest": true,
+   "except": [
+    [
+     [
+      -20,
+      382
+     ],
+     [
+      340,
+      382
+     ],
+     [
+      332,
+      392
+     ],
+     [
+      320,
+      404
+     ],
+     [
+      308,
+      418
+     ],
+     [
+      300,
+      440
+     ],
+     [
+      -20,
+      440
+     ]
+    ]
+   ]
+  },
+  "nod": {
+   "biggest": true,
+   "except": [
+    [
+     [
+      -20,
+      382
+     ],
+     [
+      98,
+      382
+     ],
+     [
+      92,
+      400
+     ],
+     [
+      88,
+      440
+     ],
+     [
+      -20,
+      440
+     ]
+    ],
+    [
+     [
+      262,
+      382
+     ],
+     [
+      340,
+      382
+     ],
+     [
+      332,
+      392
+     ],
+     [
+      320,
+      404
+     ],
+     [
+      308,
+      418
+     ],
+     [
+      300,
+      440
+     ],
+     [
+      268,
+      440
+     ],
+     [
+      268,
+      398
+     ]
+    ]
+   ]
+  },
+  "glance": {
+   "biggest": true,
+   "except": [
+    [
+     [
+      -20,
+      382
+     ],
+     [
+      98,
+      382
+     ],
+     [
+      92,
+      400
+     ],
+     [
+      88,
+      440
+     ],
+     [
+      -20,
+      440
+     ]
+    ],
+    [
+     [
+      262,
+      382
+     ],
+     [
+      340,
+      382
+     ],
+     [
+      332,
+      392
+     ],
+     [
+      320,
+      404
+     ],
+     [
+      308,
+      418
+     ],
+     [
+      300,
+      440
+     ],
+     [
+      268,
+      440
+     ],
+     [
+      268,
+      398
+     ]
+    ]
+   ]
+  },
+  "lost_pot": {
+   "biggest": true,
+   "except": [
+    [
+     [
+      -20,
+      382
+     ],
+     [
+      98,
+      382
+     ],
+     [
+      92,
+      400
+     ],
+     [
+      88,
+      440
+     ],
+     [
+      -20,
+      440
+     ]
+    ],
+    [
+     [
+      262,
+      382
+     ],
+     [
+      340,
+      382
+     ],
+     [
+      332,
+      392
+     ],
+     [
+      320,
+      404
+     ],
+     [
+      308,
+      418
+     ],
+     [
+      300,
+      440
+     ],
+     [
+      268,
+      440
+     ],
+     [
+      268,
+      398
+     ]
+    ]
+   ]
+  },
+  "monocle": {
+   "biggest": true,
+   "except": [
+    [
+     [
+      -20,
+      382
+     ],
+     [
+      340,
+      382
+     ],
+     [
+      332,
+      392
+     ],
+     [
+      320,
+      404
+     ],
+     [
+      308,
+      418
+     ],
+     [
+      300,
+      440
+     ],
+     [
+      -20,
+      440
+     ]
+    ]
+   ]
   }
  },
  "no_prop": []
