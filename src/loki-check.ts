@@ -23,6 +23,14 @@
  * draws nothing and stays armed for later, the ROSTER and the marks treat the
  * guest correctly.
  *
+ * And the empty chair: a six-seven won while a chair stands empty shows
+ * nobody out. Loki is simply in the chair and the player is asked; both
+ * answers are forced at tables with a champion to come, a champion coming
+ * back and a visitor, and at an open table. Checked: never while anyone is
+ * due a chair, the chair and the chips either way (an average stack if he
+ * stays, empty again if not), what the room says, the mark for the answer,
+ * once a sitting, and the answer replayed from the save.
+ *
  *   npm run check:loki
  */
 import { Game, type HandEvent, type TurnView, type Arrival, type Banishment } from './game.js'
@@ -97,6 +105,12 @@ type Run = {
   eliminated: string[]
   hands: number
   won: boolean
+  /** The player's answers when Loki appeared in an empty chair. */
+  answers: boolean[]
+  /** decisions.length when he appeared in an empty chair, or -1. */
+  cutAtSummon: number
+  /** For each six-seven win: whether a chair stood empty once that hand's busts were swept. */
+  emptyAtTrigger: Map<number, boolean>
 }
 
 async function play(
@@ -106,11 +120,16 @@ async function play(
   seed: number,
   banishment: Banishment | undefined,
   replay: Decision[] | null = null,
+  answer = true,
+  replayAnswers: boolean[] | null = null,
 ): Promise<Run> {
   const out: Run = {
     transcript: [], events: [], beats: new Map(), decisions: [], cutAtEvent: -1, triggerWins: [],
     knockoutsAtEvent: null, chipsAtEvent: true, chipsOk: true, eliminated: [], hands: 0, won: false,
+    answers: [], cutAtSummon: -1, emptyAtTrigger: new Map(),
   }
+  const empty = new Set<number>()
+  let snapFor = -1
   const arrivals: Arrival[] = mode === 'tour' && table.arrival
     ? [{
         personality: personality(table.arrival.character),
@@ -138,11 +157,18 @@ async function play(
   let eventHand = -1
   const onEvent = (e: HandEvent) => {
     if (e.type === 'deal') hole = e.hole
-    if (e.type === 'result' && e.seat === 0 && e.delta > 0 && is67(hole)) out.triggerWins.push(run.handNo)
+    if (e.type === 'result' && e.seat === 0 && e.delta > 0 && is67(hole)) { out.triggerWins.push(run.handNo); snapFor = run.handNo }
+    if (snapFor >= 0 && (e.type === 'banished' || e.type === 'summoned' || e.type === 'arrival' || e.type === 'handEnd')) {
+      out.emptyAtTrigger.set(snapFor, empty.size > 0)
+      snapFor = -1
+    }
     if (e.type === 'eliminated') {
       out.eliminated.push(e.id)
       if (e.seat === 0) humanOut = true
+      else empty.add(e.seat)
     }
+    if (e.type === 'arrival') empty.delete(e.seat)
+    if (e.type === 'summoned' && out.cutAtSummon < 0) out.cutAtSummon = out.decisions.length
     if (e.type === 'banished' && out.cutAtEvent < 0) {
       out.cutAtEvent = out.decisions.length
       eventHand = run.handNo
@@ -164,6 +190,12 @@ async function play(
     out.decisions.push({ ...d })
     return d
   }
+  const onGuestOffer = async (): Promise<boolean> => {
+    const i = out.answers.length
+    const yes = replayAnswers && i < replayAnswers.length ? replayAnswers[i] : answer
+    out.answers.push(yes)
+    return yes
+  }
   game = new Game([HUMAN, ...cast.map(personality)], {
     mode: 'tournament',
     buyIn: table.buyIn,
@@ -172,6 +204,7 @@ async function play(
     handsPerLevel: table.handsPerLevel,
     humanSeat: 0,
     onHumanTurn,
+    onGuestOffer,
     onEvent,
     arrivals,
     banishment,
@@ -222,7 +255,13 @@ function verify(label: string, table: TableData, cast: string[], a: Run, expecte
 
   // Why: the player won chips holding the trigger ranks, in that very hand.
   if (!a.triggerWins.includes(handEv.hand)) fail(`${label}: fired in hand ${handEv.hand} without a six-seven win`)
-  if (a.triggerWins[0] !== handEv.hand) fail(`${label}: an earlier six-seven win (hand ${a.triggerWins[0]}) did not fire it`)
+  // An earlier six-seven may pass only with a chair empty: then the guest is
+  // summoned instead, or kept out while someone is due that chair.
+  for (const h of a.triggerWins.filter((x) => x < handEv.hand)) {
+    if (!a.emptyAtTrigger.get(h)) fail(`${label}: an earlier six-seven win (hand ${h}) at a full table did not fire it`)
+  }
+  if (a.emptyAtTrigger.get(handEv.hand)) fail(`${label}: someone was shown out with a chair standing empty`)
+  if (a.events.some((e) => e.type === 'summoned')) fail(`${label}: summoned as well as banished`)
 
   // The chair: same seat, exact stack, the guest from then on.
   const arr = a.events[bi + 1]
@@ -344,7 +383,7 @@ for (const id of ['white_house', 'station']) {
     const seed = (20261111 + k * 911) >>> 0
     for (const rule of [banishmentFor(finale), forced]) {
       const a = await play(finale, 'tour', finale.seats, seed, rule)
-      if (a.events.some((e) => e.type === 'banished' || (e.type === 'arrival' && e.cause === 'banishment'))) fail(`finale seed ${seed}: the dealer's table had a banishment`)
+      if (a.events.some((e) => e.type === 'banished' || e.type === 'summoned' || (e.type === 'arrival' && e.cause))) fail(`finale seed ${seed}: the dealer's table had a guest`)
       if (rule) wins += a.triggerWins.length
     }
   }
@@ -363,7 +402,8 @@ for (const id of ['white_house', 'station']) {
   for (let k = 0; k < SEARCH && !checked; k++) {
     const seed = (20261205 + k * 577) >>> 0
     const a = await play(table, 'tour', table.seats, seed, all)
-    if (!a.triggerWins.length) continue
+    // (an empty chair lets him in whoever is protected: that is the summon, below)
+    if (!a.triggerWins.length || a.events.some((e) => e.type === 'summoned')) continue
     checked = true
     const b = await play(table, 'tour', table.seats, seed, undefined)
     if (a.cutAtEvent >= 0) fail('white_house: banished someone protected')
@@ -426,6 +466,122 @@ for (const id of ['white_house', 'station']) {
   }
 }
 
+// ---------------------------------------------------------------- the empty chair: summoned, and the player decides
+
+/** Everything that must hold about one run in which he appeared in an empty chair. */
+function verifySummon(label: string, table: TableData, mode: 'tour' | 'open', a: Run, stay: boolean) {
+  const sums = a.events.flatMap((e, i) => (e.type === 'summoned' ? [{ e, i }] : []))
+  if (sums.length !== 1) return fail(`${label}: ${sums.length} summons, expected exactly 1`)
+  const { e: sum, i: si } = sums[0] as { e: Extract<HandEvent, { type: 'summoned' }>; i: number }
+  if (a.events.some((e) => e.type === 'banished')) fail(`${label}: someone was shown out as well`)
+  if (sum.id !== GUEST || sum.seat === 0) fail(`${label}: summoned ${sum.id} into chair ${sum.seat}`)
+
+  // Why: a six-seven won in that very hand, with a chair empty.
+  const handEv = [...a.events.slice(0, si)].reverse().find((e) => e.type === 'hand') as Extract<HandEvent, { type: 'hand' }>
+  if (!a.triggerWins.includes(handEv.hand)) fail(`${label}: summoned in hand ${handEv.hand} without a six-seven win`)
+  if (!a.emptyAtTrigger.get(handEv.hand)) fail(`${label}: summoned with no chair empty`)
+  for (const h of a.triggerWins.filter((x) => x < handEv.hand)) {
+    if (!a.emptyAtTrigger.get(h)) fail(`${label}: an earlier six-seven (hand ${h}) at a full table showed nobody out`)
+  }
+  if (a.answers.length !== 1 || a.answers[0] !== stay) fail(`${label}: asked ${a.answers.length} times`)
+
+  // Nobody was due that chair: the champion had come, and nobody was coming back.
+  const before = a.events.slice(0, si)
+  const champ = mode === 'tour' ? table.arrival?.character : undefined
+  if (champ && !before.some((e) => e.type === 'arrival' && e.id === champ)) fail(`${label}: summoned before ${champ} sat down`)
+  for (const e of before) {
+    if (e.type !== 'eliminated' || !CHARACTERS[e.id]?.returns) continue
+    if (!before.slice(before.indexOf(e)).some((x) => x.type === 'arrival' && x.replaces === e.id)) fail(`${label}: summoned while ${e.id} was due back`)
+  }
+
+  // The chair and the chips.
+  const next = a.events[si + 1]
+  const end = a.events.slice(si).find((e) => e.type === 'handEnd') as Extract<HandEvent, { type: 'handEnd' }> | undefined
+  const nextHand = a.events.slice(si).find((e) => e.type === 'hand') as Extract<HandEvent, { type: 'hand' }> | undefined
+  if (stay) {
+    if (!next || next.type !== 'arrival' || next.cause !== 'summoned' || next.seat !== sum.seat || next.id !== GUEST) return fail(`${label}: no arrival straight after he was let stay`)
+    if (end) {
+      const others = end.stacks.filter((s, i) => i !== sum.seat && s > 0)
+      const avg = Math.round(others.reduce((x, y) => x + y, 0) / others.length)
+      if (Math.abs(end.stacks[sum.seat] - next.stack) > 0 || Math.abs(next.stack - avg) > 1) fail(`${label}: stack ${next.stack}, the others average ${avg}`)
+    }
+    if (nextHand && nextHand.seats[sum.seat] !== GUEST) fail(`${label}: next hand seats ${nextHand.seats[sum.seat]} in his chair`)
+    if (nextHand && !a.events.slice(a.events.indexOf(nextHand)).some((e) => e.type === 'action' && e.seat === sum.seat)) fail(`${label}: he never acted`)
+  } else {
+    if (!next || next.type !== 'dismissed' || next.seat !== sum.seat) return fail(`${label}: no dismissal straight after he was shown out`)
+    if (nextHand && nextHand.seats[sum.seat]) fail(`${label}: next hand seats ${nextHand.seats[sum.seat]} in the emptied chair`)
+    if (a.events.some((e) => e.type === 'arrival' && e.id === GUEST)) fail(`${label}: shown out, and sat down anyway`)
+  }
+  if (!a.chipsOk) fail(`${label}: chips not conserved`)
+
+  // What the room said, and the mark.
+  const said = lines(a.beats.get(si))
+  if (!UNINVITED.summon.every((l) => said.some((b) => b.id === l.id))) fail(`${label}: the summon scene was not played whole`)
+  const sd = [...before].reverse().find((e) => e.type === 'showdown' || e.type === 'hand')
+  const seen = sd?.type === 'showdown' && sd.revealed.length > 1 && sd.revealed.some((r) => r.seat === 0)
+  const revealed = said.some((l) => UNINVITED.reveal.some((r) => r.id === l.id))
+  if (revealed === seen) fail(`${label}: cards ${seen ? 'were shown down but turned up again' : 'never shown to the table'}`)
+  const pool = (stay ? UNINVITED.stays : UNINVITED.refused).flat()
+  if (!lines(a.beats.get(si + 1)).some((l) => pool.some((p) => p.id === l.id))) fail(`${label}: nothing said after the answer`)
+  const markId = stay ? 'your_table' : 'not_tonight'
+  const endAt = a.events.indexOf(end!)
+  if (!(a.beats.get(endAt) ?? []).some((b) => b.kind === 'mark' && b.id === markId)) fail(`${label}: no "${markId}" mark`)
+  return { sum, seen, hand: handEv.hand }
+}
+
+{
+  // A table with a champion to come (Transylvania: and an other half), one
+  // with a champion coming back (Camelot), one with a visitor (the White
+  // House), and an open table.
+  const cases: [string, 'tour' | 'open'][] = [['white_house', 'tour'], ['camelot', 'tour'], ['transylvania', 'tour'], ['athens', 'tour'], ['station', 'open']]
+  // Six-sevens won with a chair empty that let nobody in: someone was due it.
+  let blocked = 0
+  for (const [id, mode] of cases) {
+    const table = TABLE_BY_ID[id]
+    const rule = banishmentFor(table)!
+    let found = false
+    // A table with a champion still to come keeps dealing until it has also
+    // seen a blocked six-seven (or runs out of seeds).
+    const waits = mode === 'tour' && !!table.arrival?.character
+    for (let k = 0; k < SEARCH * 3 && !(found && (blocked || !waits)); k++) {
+      const seed = (20261203 + k * 4253 + table.position * 61) >>> 0
+      let x = seed
+      const cast = mode === 'open' ? openTableCast(table, freshSave(), () => ((x = (x * 1664525 + 1013904223) >>> 0) / 2 ** 32)) : table.seats
+      const a = await play(table, mode, cast, seed, rule, null, true)
+      const si = a.events.findIndex((x) => x.type === 'summoned')
+      const summonHand = si < 0 ? Infinity : (a.events.slice(0, si).reverse().find((e) => e.type === 'hand') as Extract<HandEvent, { type: 'hand' }>).hand
+      for (const h of a.triggerWins) {
+        if (!a.emptyAtTrigger.get(h) || (a.cutAtSummon >= 0 && h >= summonHand)) continue
+        // Due: a champion still to come at a tour table (the visitor and the other half are not).
+        const champ = mode === 'tour' ? table.arrival?.character : undefined
+        const handAt = a.events.findIndex((e) => e.type === 'hand' && e.hand === h)
+        if (champ && !a.events.slice(0, handAt).some((e) => e.type === 'arrival' && e.id === champ)) blocked++
+      }
+      if (a.cutAtSummon < 0 || found) continue
+      found = true
+      const v = verifySummon(`${mode} ${id} (stays)`, table, mode, a, true)
+      // The same deal, shown out instead: identical up to the answer.
+      const o = await play(table, mode, cast, seed, rule, a.decisions.slice(0, a.cutAtSummon), false)
+      const vo = verifySummon(`${mode} ${id} (shown out)`, table, mode, o, false)
+      const upTo = a.transcript.findIndex((l) => l.includes('"summoned"'))
+      if (!same(a.transcript.slice(0, upTo + 1), o.transcript.slice(0, upTo + 1))) fail(`${id}: the two answers differ before the question`)
+      // Replayed from the save, whole and resumed mid-hand after the answer.
+      for (const [r, stay] of [[a, true], [o, false]] as const) {
+        const b = await play(table, mode, cast, seed, rule, r.decisions, !stay, r.answers)
+        if (!same(r.transcript, b.transcript)) fail(`${id} (${stay ? 'stays' : 'shown out'}): replay diverged at line ${firstDiff(r.transcript, b.transcript)}`)
+        const rest = r.decisions.length - r.cutAtSummon
+        const cut = r.cutAtSummon + Math.floor(rest * 0.5)
+        const c = await play(table, mode, cast, seed, rule, r.decisions.slice(0, cut), !stay, r.answers)
+        if (!same(r.transcript, c.transcript)) fail(`${id} (${stay ? 'stays' : 'shown out'}): resume diverged at line ${firstDiff(r.transcript, c.transcript)}`)
+      }
+      if (v && vo) console.log(`ok   ${(mode + ' ' + id).padEnd(19)} seed ${seed}  hand ${v.hand}: ${GUEST} in empty chair ${v.sum.seat} (${v.seen ? 'showdown' : 'cards turned up'}); stays and shown out both replay`)
+    }
+    if (!found) fail(`${mode} ${id}: no seed in ${SEARCH * 3} summoned him`)
+  }
+  if (!blocked) fail('never saw a six-seven with a chair empty while a champion was still to come')
+  else console.log(`ok   blocked: ${blocked} six-seven win${blocked === 1 ? '' : 's'} with a chair empty and a champion still to come; nobody appeared`)
+}
+
 // ---------------------------------------------------------------- the guest in the ledger and the marks
 
 {
@@ -461,8 +617,8 @@ for (const table of TABLES.filter((t) => t.kind === 'tour')) {
     if (a.cutAtEvent < 0) continue
     const later = a.triggerWins.filter((h) => h > a.triggerWins[0])
     if (!later.length) continue
-    const bans = a.events.filter((e) => e.type === 'banished').length
-    if (bans !== 1) fail(`${table.id} seed ${seed}: ${bans} banishments after ${later.length} more six-seven wins`)
+    const bans = a.events.filter((e) => e.type === 'banished' || e.type === 'summoned').length
+    if (bans !== 1) fail(`${table.id} seed ${seed}: ${bans} guest events after ${later.length} more six-seven wins`)
     postEventTriggerWins += later.length
     console.log(`ok   ${table.id.padEnd(14)} seed ${seed}  ${later.length} later six-seven win${later.length === 1 ? '' : 's'} after the event, no second banishment`)
   }

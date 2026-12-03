@@ -504,6 +504,17 @@ plus a first pass of Phase 7 and 9 *content*, all still without art:
   anyone a late arrival waits on, once per sitting, never when Loki is
   already seated. Once met, he can be dealt in at open tables. He is the
   sequel's teaser (design doc, SEQUEL SLOT): he foreshadows, never explains.
+  **With a chair EMPTY (ENGINE_VERSION 17; the owner's design)** nobody says
+  it: Loki appears in the empty chair ("Someone called?"), Death asks the
+  player "He was not invited. It is your table. Does he stay?", and the
+  player answers (Let him stay / Show him out; `onGuestOffer` in Game, the
+  answer kept in the save's `active.answers` so a resume replays it). Stay:
+  he sits with the average stack (an arrival, `cause: 'summoned'`), one of
+  the `stays` exchanges; out: one of `refused`, the chair stays empty. Both
+  pools hint at the sequel (Odin, "my brother", other gods). Blocked while
+  anyone is due a chair (`arrivalDue()`: a champion still to come, a
+  triggered return), which keeps him rare. Secret marks "Your Table" and
+  "Not Tonight" (`guest_answer`). check:loki forces both answers.
 - **Save/resume:** `npm run check:replay` is the exit test the plan asked
   for — save mid-hand, restore, play on, identical — and it passes on every
   table. Saved seats carry `ENGINE_VERSION`; see gotchas.

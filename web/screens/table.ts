@@ -1139,9 +1139,12 @@ export function tableScreen(root: HTMLElement): () => void {
     sound.chips(16, 2.75)
   }
 
-  let replaying = active.decisions.length > 0
+  let replaying = active.decisions.length > 0 || (active.answers?.length ?? 0) > 0
   let replayBuffer: HandEvent[] = []
   let humanPlace = 0
+
+  /** Who sat in a chair before the uninvited guest appeared in it (to put back if he is shown out). */
+  const summonedOver = new Map<number, string | null>()
 
   /** `live`: happening in front of the player (the room's turn plays); `going`: the clips a seat leaves on. */
   function applyStructural(e: HandEvent, live = false, going: string[] = []) {
@@ -1155,11 +1158,28 @@ export function tableScreen(root: HTMLElement): () => void {
       syncStage()
       // A chair that changed hands without emptying says nothing about a
       // champion who is still to come.
-      if (e.cause !== 'banishment') els.presence.textContent = ''
+      if (!e.cause) els.presence.textContent = ''
       if (table.arrival && e.id === table.arrival.character && active!.mode === 'tour') {
         stage?.setPresence('after', live)
         if (live && stage?.room.data.turn?.float) weightless()
       }
+    } else if (e.type === 'summoned') {
+      // The uninvited guest is suddenly in an empty chair, chips not yet his:
+      // the player is about to decide whether he stays.
+      // (a resume's catch-up can show the same event twice: keep the first)
+      if (seatIds[e.seat] !== e.id) summonedOver.set(e.seat, seatIds[e.seat])
+      seatIds[e.seat] = e.id
+      changed.delete(e.seat)
+      out.delete(e.seat)
+      buildSeat(e.seat).purse.style.visibility = 'hidden' // display: flex beats [hidden]
+      syncStage()
+    } else if (e.type === 'dismissed') {
+      // Shown out: the chair is empty again, as the one who left it left it.
+      out.add(e.seat)
+      stage?.leave(e.seat)
+      const before = summonedOver.get(e.seat)
+      if (before) { seatIds[e.seat] = before; buildSeat(e.seat) }
+      seatUI.get(e.seat)?.root.classList.add('out')
     } else if (e.type === 'eliminated') {
       out.add(e.seat)
       stage?.leave(e.seat, going)
@@ -1220,7 +1240,8 @@ export function tableScreen(root: HTMLElement): () => void {
     // written, before the queue gets round to showing him. Meeting someone
     // twice changes nothing, so a replay cannot double-count it.
     if (e.type === 'arrival' && (e.cause === 'banishment' || CHARACTERS[e.id]?.role === 'guest')) store.meet(e.id)
-    if (e.type === 'arrival' || e.type === 'eliminated' || e.type === 'level') {
+    if (e.type === 'summoned') store.meet(e.id)
+    if (e.type === 'arrival' || e.type === 'eliminated' || e.type === 'level' || e.type === 'summoned' || e.type === 'dismissed') {
       if (replaying) applyStructural(e)
     }
     if (replaying) {
@@ -1244,8 +1265,14 @@ export function tableScreen(root: HTMLElement): () => void {
         if (own) { exitActs.set(e.seat, own); actedLines.add(b.id) }
       }
     }
+    // The uninvited guest: the cards are turned up BEFORE he is in the chair,
+    // and shown out he has his say before he goes.
+    const first = e.type === 'summoned' ? heard.filter((b) => b.kind === 'line' && UNINVITED.reveal.some((r) => r.id === b.id))
+      : e.type === 'dismissed' ? heard.slice(0, 1)
+      : []
+    for (const b of first) presentBeat(b)
     present(e, false)
-    for (const b of heard) presentBeat(b)
+    for (const b of heard) if (!first.includes(b)) presentBeat(b)
     if (e.type === 'handEnd') recordLive()
   }
 
@@ -1653,8 +1680,33 @@ export function tableScreen(root: HTMLElement): () => void {
         }, t(BASE.result))
         break
       }
+      case 'summoned': {
+        step(() => {
+          applyStructural(e)
+          cue(e.seat, 'arrive', PRIO.tell)
+          log(`${CHARACTERS[e.id]?.short ?? e.id} is sitting in the empty chair. Nobody saw him sit down.`, 'big')
+        }, t(BASE.level))
+        break
+      }
+      case 'dismissed': {
+        step(() => {
+          if (!instant) cue(DEATH, 'way_out')
+          applyStructural(e)
+          log(`${CHARACTERS[e.id]?.short ?? e.id} is shown the door.`, 'big')
+        }, t(BASE.result))
+        break
+      }
       case 'arrival': {
         if (e.cause === 'banishment') { presentGuestArrival(e, instant); break }
+        if (e.cause === 'summoned') {
+          step(() => {
+            applyStructural(e)
+            const ui = seatUI.get(e.seat)
+            if (ui) drawStack(e.seat, e.stack)
+            log(`${CHARACTERS[e.id]?.short ?? e.id} stays, with ${formatChips(e.stack)} chips.`, 'big')
+          }, t(BASE.level))
+          break
+        }
         step(() => {
           applyStructural(e, !instant && !!stage && stageReady && !ff)
           const ui = seatUI.get(e.seat)
@@ -1923,6 +1975,38 @@ export function tableScreen(root: HTMLElement): () => void {
   }
 
   /**
+   * The uninvited guest is in an empty chair and Death asks the player. Like
+   * a turn: asked only once everything before it has been seen, written to the
+   * save before the engine hears it, and replayed from the save on a resume.
+   */
+  let answerIndex = 0
+  async function onGuestOffer(): Promise<boolean> {
+    const saved = active!.answers ?? []
+    if (replaying && answerIndex < saved.length) return saved[answerIndex++]
+    if (replaying) finishReplay()
+    setFF(false)
+    await settled()
+    await landed()
+    if (!alive) return new Promise<boolean>(() => {})
+    sound.yourTurn()
+    // Said here too: with Dialogue off, Death's question is not shown.
+    els.prompt.textContent = 'He was not invited. Does he stay?'
+    return new Promise<boolean>((resolve) => {
+      const answer = (stay: boolean) => {
+        els.buttons.replaceChildren()
+        els.prompt.textContent = ''
+        store.update((s) => { if (s.active) (s.active.answers ??= []).push(stay) })
+        answerIndex++
+        resolve(stay)
+      }
+      els.buttons.replaceChildren(
+        button('Let him stay', 'act-stay', 's', () => answer(true)),
+        button('Show him out', 'act-fold', 'o', () => answer(false)),
+      )
+    })
+  }
+
+  /**
    * The sizing row takes the buttons' place while it is open, rather than
    * sitting under them: on a phone held sideways there is not the height for
    * both, and the extra row pushed the player's cards over the board.
@@ -2158,6 +2242,7 @@ export function tableScreen(root: HTMLElement): () => void {
     handsPerLevel: table.handsPerLevel,
     humanSeat: HUMAN_SEAT,
     onHumanTurn,
+    onGuestOffer,
     onEvent,
     arrivals,
     banishment,

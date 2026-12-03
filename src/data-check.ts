@@ -399,12 +399,23 @@ for (const c of PEOPLE) {
   }
   all(u?.banishment, 'banishment', only('death'))
   all(u?.entrance, 'entrance', scene)
+  // The empty chair: he is simply in it, and Death asks the player.
+  all(u?.summon, 'summon', scene)
+  if (u?.summon?.length && !u.summon.some((l) => l.speaker === u.guest)) err(w, 'the guest never speaks when he appears')
+  if (u?.summon?.length && u.summon[u.summon.length - 1].speaker !== 'death') err(w, 'summon must end with Death asking the player whether he stays')
+  for (const sub of ['stays', 'refused'] as const) {
+    if (!u?.[sub]?.length) err(w, `${sub} is empty`)
+    ;(u?.[sub] ?? []).forEach((x, i) => {
+      all(x, `${sub}[${i}]`, scene)
+      if (x[0]?.speaker !== u.guest) err(w, `${sub}[${i}] must open with the guest`)
+    })
+  }
   if (u?.entrance?.length && !u.entrance.some((l) => l.speaker === u.guest)) err(w, 'the guest never speaks in his own entrance')
   ;(u?.sitting ?? []).forEach((x, i) => all(x, `sitting[${i}]`, scene))
   all(u?.busted, 'busted', only(u?.guest))
   all(u?.farewell_won, 'farewell_won', scene)
   all(u?.farewell_lost, 'farewell_lost', only(u?.guest))
-  for (const l of [...(u?.entrance ?? []), ...(u?.sitting ?? []).flat(), ...(u?.busted ?? []), ...(u?.farewell_won ?? []), ...(u?.farewell_lost ?? [])]) {
+  for (const l of [...(u?.entrance ?? []), ...(u?.summon ?? []), ...(u?.stays ?? []).flat(), ...(u?.refused ?? []).flat(), ...(u?.sitting ?? []).flat(), ...(u?.busted ?? []), ...(u?.farewell_won ?? []), ...(u?.farewell_lost ?? [])]) {
     if (l.trigger) err(w, `line ${l.id}: scene lines take no trigger`)
     if (PLACEHOLDER.test(l.text)) err(w, `line ${l.id}: the guest's scenes do not use the table's names`)
     PLACEHOLDER.lastIndex = 0
