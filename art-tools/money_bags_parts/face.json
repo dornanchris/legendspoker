@@ -1,0 +1,7 @@
+{
+ "note": "The master is the rest pose's own head: the money-green hat over a faceless shadow with two gold glints. No face sheet and no face layers: it has no face to move. It talks with its hands (the talk frame) and a nod.",
+ "master": "money_bags_parts/money_bags_face/money_bags_master.png",
+ "pieces": "money_bags_parts/money_bags_face/money_bags_face_%02d.png",
+ "layers": {},
+ "regions": {}
+}

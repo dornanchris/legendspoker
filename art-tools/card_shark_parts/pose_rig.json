@@ -1,0 +1,730 @@
+{
+ "id": "card_shark",
+ "name": "The Card Shark",
+ "note": "Polygons in the rest pose (A1) pixels. A Steam figure (owned with the Steam game, worn on Steam only; online avatar), drawn over the Stranger's own poses: a grey-blue shark gambler, a riverboat cardsharp: a green eyeshade, a cream shirt with red sleeve garters, a striped waistcoat, a red tie. The Stranger's rig, measured again on this drawing. No face layers (the master is the rest pose's own head; it nods); NO tells (rule 3): it acts out only what the player did, and sheet C's loops are fidgets. Fixed colours: no accent masks.",
+ "sheets": {
+  "A": "sources/poses_a.png",
+  "B": "sources/poses_b.png",
+  "C": "sources/poses_c.png"
+ },
+ "poses": {
+  "A1": {
+   "sheet": "A",
+   "box": [
+    15,
+    14,
+    492,
+    487
+   ],
+   "what": "Rest: forearms on the table's edge, hands apart"
+  },
+  "A2": {
+   "sheet": "A",
+   "box": [
+    524,
+    50,
+    489,
+    451
+   ],
+   "reg": [
+    1.0,
+    6,
+    36
+   ],
+   "what": "Peeking at the cards (right hand)"
+  },
+  "A3": {
+   "sheet": "A",
+   "box": [
+    1030,
+    14,
+    493,
+    487
+   ],
+   "reg": [
+    1.0,
+    -10,
+    0
+   ],
+   "what": "Check: two fingers tap the felt"
+  },
+  "A4": {
+   "sheet": "A",
+   "box": [
+    15,
+    511,
+    492,
+    497
+   ],
+   "reg": [
+    1.0,
+    -10,
+    5
+   ],
+   "what": "Call: right hand pushes forward along the felt"
+  },
+  "A5": {
+   "sheet": "A",
+   "box": [
+    524,
+    528,
+    489,
+    480
+   ],
+   "reg": [
+    1.0,
+    -4,
+    28
+   ],
+   "what": "Bet: leans in, right hand pushed well forward"
+  },
+  "A6": {
+   "sheet": "A",
+   "box": [
+    1030,
+    511,
+    493,
+    497
+   ],
+   "reg": [
+    1.0,
+    -9,
+    4
+   ],
+   "what": "Fold: a small push of the hand"
+  },
+  "B1": {
+   "sheet": "B",
+   "box": [
+    15,
+    24,
+    492,
+    476
+   ],
+   "reg": [
+    1.0,
+    34,
+    -3
+   ],
+   "what": "All in: both hands push forward together"
+  },
+  "B2": {
+   "sheet": "B",
+   "box": [
+    525,
+    28,
+    485,
+    472
+   ],
+   "reg": [
+    1.0,
+    21,
+    7
+   ],
+   "what": "Show: right hand turns palm up"
+  },
+  "B3": {
+   "sheet": "B",
+   "box": [
+    1009,
+    8,
+    512,
+    492
+   ],
+   "reg": [
+    1.0,
+    -28,
+    -1
+   ],
+   "what": "Big win: both fists raised, jaws wide (`win_big`)"
+  },
+  "B4": {
+   "sheet": "B",
+   "box": [
+    15,
+    532,
+    492,
+    477
+   ],
+   "reg": [
+    1.0,
+    25,
+    21
+   ],
+   "what": "Crushing loss: the eyeshade pulled down over his eyes (`lose_big`)"
+  },
+  "B5": {
+   "sheet": "B",
+   "box": [
+    516,
+    557,
+    494,
+    453
+   ],
+   "reg": [
+    1.0,
+    8,
+    32
+   ],
+   "what": "Heads up: leaning in on both forearms"
+  },
+  "B6": {
+   "sheet": "B",
+   "box": [
+    1020,
+    540,
+    501,
+    470
+   ],
+   "reg": [
+    1.0,
+    12,
+    30
+   ],
+   "what": "Talking: a hand raised, palm open"
+  },
+  "C1": {
+   "sheet": "C",
+   "box": [
+    15,
+    10,
+    492,
+    490
+   ],
+   "reg": [
+    1.0,
+    16,
+    6
+   ],
+   "what": "LOOP: tilts the green eyeshade"
+  },
+  "C2": {
+   "sheet": "C",
+   "box": [
+    527,
+    8,
+    485,
+    492
+   ],
+   "reg": [
+    1.0,
+    19,
+    8
+   ],
+   "what": "LOOP: snaps a sleeve garter"
+  },
+  "C3": {
+   "sheet": "C",
+   "box": [
+    1031,
+    8,
+    492,
+    492
+   ],
+   "reg": [
+    1.0,
+    10,
+    7
+   ],
+   "what": "LOOP: loosens the red tie"
+  },
+  "C4": {
+   "sheet": "C",
+   "box": [
+    15,
+    516,
+    492,
+    494
+   ],
+   "reg": [
+    1.0,
+    11,
+    -1
+   ],
+   "what": "LOOP: grins wide, showing every tooth"
+  },
+  "C5": {
+   "sheet": "C",
+   "box": [
+    518,
+    514,
+    494,
+    496
+   ],
+   "reg": [
+    1.0,
+    -25,
+    32
+   ],
+   "what": "LOOP: rolls his shoulders"
+  },
+  "C6": {
+   "sheet": "C",
+   "box": [
+    1031,
+    515,
+    492,
+    495
+   ],
+   "reg": [
+    1.0,
+    -7,
+    -6
+   ],
+   "what": "LOOP: glances round the room"
+  }
+ },
+ "rest": "A1",
+ "table_y": 362,
+ "scale": 1.0,
+ "origin_x": 300,
+ "register_box": [
+  150,
+  200,
+  350,
+  330
+ ],
+ "register_span": 40,
+ "collar_y": 200,
+ "neck": [
+  255,
+  195
+ ],
+ "frame_margin": 60,
+ "stock_box": [
+  215,
+  195,
+  310,
+  260
+ ],
+ "master": {
+  "piece": "card_shark_parts/card_shark_face/card_shark_master.png",
+  "cut_below": 200,
+  "face": "card_shark_parts/face.json",
+  "file": "card_shark_parts/card_shark_rig/master.png",
+  "layers": "card_shark_parts/card_shark_rig/face",
+  "head_box": [
+   0,
+   0,
+   495,
+   320
+  ],
+  "place": [
+   0,
+   0,
+   1.0
+  ],
+  "replace_head": false,
+  "keep_poly": [
+   [
+    95,
+    25
+   ],
+   [
+    240,
+    0
+   ],
+   [
+    380,
+    0
+   ],
+   [
+    385,
+    180
+   ],
+   [
+    330,
+    192
+   ],
+   [
+    295,
+    196
+   ],
+   [
+    255,
+    200
+   ],
+   [
+    215,
+    200
+   ],
+   [
+    175,
+    182
+   ],
+   [
+    140,
+    165
+   ],
+   [
+    95,
+    80
+   ]
+  ],
+  "shoulder_y": 200
+ },
+ "arms": {
+  "near": {
+   "elbow": [
+    40,
+    350
+   ],
+   "extend": 0,
+   "rest": "rest",
+   "upper": [
+    [
+     10,
+     270
+    ],
+    [
+     120,
+     270
+    ],
+    [
+     120,
+     330
+    ],
+    [
+     10,
+     340
+    ]
+   ],
+   "assets": {
+    "rest": {
+     "pose": "A1",
+     "what": "the right forearm in its shirt sleeve and the grey hand",
+     "poly": [
+      [
+       5,
+       330
+      ],
+      [
+       60,
+       318
+      ],
+      [
+       130,
+       330
+      ],
+      [
+       175,
+       350
+      ],
+      [
+       215,
+       368
+      ],
+      [
+       240,
+       395
+      ],
+      [
+       246,
+       440
+      ],
+      [
+       240,
+       474
+      ],
+      [
+       190,
+       478
+      ],
+      [
+       130,
+       452
+      ],
+      [
+       80,
+       432
+      ],
+      [
+       30,
+       422
+      ],
+      [
+       5,
+       410
+      ]
+     ]
+    }
+   }
+  },
+  "far": {
+   "elbow": [
+    458,
+    345
+   ],
+   "extend": 0,
+   "rest": "rest",
+   "upper": [
+    [
+     410,
+     270
+    ],
+    [
+     490,
+     270
+    ],
+    [
+     490,
+     340
+    ],
+    [
+     410,
+     340
+    ]
+   ],
+   "assets": {
+    "rest": {
+     "pose": "A1",
+     "what": "the left forearm in its shirt sleeve and the grey hand",
+     "poly": [
+      [
+       290,
+       400
+      ],
+      [
+       300,
+       375
+      ],
+      [
+       330,
+       355
+      ],
+      [
+       370,
+       345
+      ],
+      [
+       420,
+       335
+      ],
+      [
+       460,
+       326
+      ],
+      [
+       486,
+       360
+      ],
+      [
+       490,
+       410
+      ],
+      [
+       472,
+       432
+      ],
+      [
+       442,
+       442
+      ],
+      [
+       426,
+       458
+      ],
+      [
+       390,
+       464
+      ],
+      [
+       328,
+       458
+      ],
+      [
+       292,
+       436
+      ]
+     ]
+    }
+   }
+  }
+ },
+ "frames": {
+  "peek": {
+   "pose": "A2",
+   "head": "own",
+   "below": 110,
+   "biggest": true
+  },
+  "check": {
+   "pose": "A3",
+   "head": "own",
+   "below": 110,
+   "biggest": true
+  },
+  "call": {
+   "pose": "A4",
+   "head": "own",
+   "below": 110,
+   "biggest": true
+  },
+  "bet": {
+   "pose": "A5",
+   "head": "own",
+   "below": 110,
+   "biggest": true
+  },
+  "fold": {
+   "pose": "A6",
+   "head": "own",
+   "below": 110,
+   "biggest": true
+  },
+  "all_in": {
+   "pose": "B1",
+   "head": "own",
+   "below": 110,
+   "biggest": true,
+   "except": [
+    [
+     [
+      20,
+      366
+     ],
+     [
+      106,
+      366
+     ],
+     [
+      106,
+      378
+     ],
+     [
+      60,
+      398
+     ],
+     [
+      40,
+      406
+     ],
+     [
+      20,
+      412
+     ]
+    ]
+   ]
+  },
+  "show": {
+   "pose": "B2",
+   "head": "own",
+   "below": 110,
+   "biggest": true
+  },
+  "win_big": {
+   "pose": "B3",
+   "head": "own",
+   "below": 110,
+   "biggest": true,
+   "except": [
+    [
+     [
+      103,
+      364
+     ],
+     [
+      140,
+      364
+     ],
+     [
+      140,
+      402
+     ],
+     [
+      103,
+      402
+     ]
+    ]
+   ]
+  },
+  "lose_big": {
+   "pose": "B4",
+   "head": "own",
+   "below": 110,
+   "biggest": true
+  },
+  "heads_up": {
+   "pose": "B5",
+   "head": "own",
+   "below": 110,
+   "biggest": true
+  },
+  "talk": {
+   "pose": "B6",
+   "head": "own",
+   "below": 110,
+   "biggest": true,
+   "except": [
+    [
+     [
+      16,
+      419
+     ],
+     [
+      52,
+      419
+     ],
+     [
+      52,
+      436
+     ],
+     [
+      16,
+      436
+     ]
+    ]
+   ]
+  },
+  "visor": {
+   "pose": "C1",
+   "head": "own",
+   "below": 110,
+   "biggest": true
+  },
+  "garter": {
+   "pose": "C2",
+   "head": "own",
+   "below": 110,
+   "biggest": true
+  },
+  "tie": {
+   "pose": "C3",
+   "head": "own",
+   "below": 110,
+   "biggest": true
+  },
+  "grin": {
+   "pose": "C4",
+   "head": "own",
+   "below": 110,
+   "biggest": true
+  },
+  "shoulders": {
+   "pose": "C5",
+   "head": "own",
+   "below": 110,
+   "biggest": true
+  },
+  "glance": {
+   "pose": "C6",
+   "head": "own",
+   "below": 110,
+   "biggest": true
+  },
+  "lost_pot": {
+   "pose": "C5",
+   "head": "own",
+   "below": 110,
+   "biggest": true
+  }
+ },
+ "runtime": "../web/art/card_shark",
+ "felt_lines": 4,
+ "no_peel": true,
+ "felt_holes": true,
+ "back_strip": 6,
+ "no_wood": true,
+ "line_warm": true,
+ "felt_green": 50
+}

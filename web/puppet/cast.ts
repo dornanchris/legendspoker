@@ -93,6 +93,22 @@ import deathPlayerRig from '../art/death_player/rig.json'
 import deathPlayerAnim from '../art/death_player/anim.json'
 import strangerRig from '../art/stranger/rig.json'
 import strangerAnim from '../art/stranger/anim.json'
+import moneyBagsRig from '../art/money_bags/rig.json'
+import moneyBagsAnim from '../art/money_bags/anim.json'
+import drDiamondsRig from '../art/dr_diamonds/rig.json'
+import drDiamondsAnim from '../art/dr_diamonds/anim.json'
+import cardSharkRig from '../art/card_shark/rig.json'
+import cardSharkAnim from '../art/card_shark/anim.json'
+import mrMoneyRig from '../art/mr_money/rig.json'
+import mrMoneyAnim from '../art/mr_money/anim.json'
+import goldGentlemanRig from '../art/gold_gentleman/rig.json'
+import goldGentlemanAnim from '../art/gold_gentleman/anim.json'
+import leprechaunRig from '../art/leprechaun/rig.json'
+import leprechaunAnim from '../art/leprechaun/anim.json'
+import phantomRig from '../art/phantom/rig.json'
+import phantomAnim from '../art/phantom/anim.json'
+import theMiserRig from '../art/the_miser/rig.json'
+import theMiserAnim from '../art/the_miser/anim.json'
 import pravuilRig from '../art/pravuil/rig.json'
 import pravuilAnim from '../art/pravuil/anim.json'
 import whiteHouse from '../art/rooms/white_house/room.json'
@@ -219,6 +235,15 @@ export const PUPPETS: Record<string, CastEntry> = {
   death_player: { rig: deathPlayerRig as unknown as RigData, anim: deathPlayerAnim as unknown as AnimData, base: 'art/death_player/' },
   // the player, seen once (the finale's left-hand chair), in their own colour; later the online avatar
   stranger: { rig: strangerRig as unknown as RigData, anim: strangerAnim as unknown as AnimData, base: 'art/stranger/' },
+  // the store's figures (server/src/catalog.ts `puppet`): online avatars, cosmetic loops only, no tells (rule 3)
+  money_bags: { rig: moneyBagsRig as unknown as RigData, anim: moneyBagsAnim as unknown as AnimData, base: 'art/money_bags/' },
+  dr_diamonds: { rig: drDiamondsRig as unknown as RigData, anim: drDiamondsAnim as unknown as AnimData, base: 'art/dr_diamonds/' },
+  card_shark: { rig: cardSharkRig as unknown as RigData, anim: cardSharkAnim as unknown as AnimData, base: 'art/card_shark/' },
+  mr_money: { rig: mrMoneyRig as unknown as RigData, anim: mrMoneyAnim as unknown as AnimData, base: 'art/mr_money/' },
+  gold_gentleman: { rig: goldGentlemanRig as unknown as RigData, anim: goldGentlemanAnim as unknown as AnimData, base: 'art/gold_gentleman/' },
+  leprechaun: { rig: leprechaunRig as unknown as RigData, anim: leprechaunAnim as unknown as AnimData, base: 'art/leprechaun/' },
+  phantom: { rig: phantomRig as unknown as RigData, anim: phantomAnim as unknown as AnimData, base: 'art/phantom/' },
+  the_miser: { rig: theMiserRig as unknown as RigData, anim: theMiserAnim as unknown as AnimData, base: 'art/the_miser/' },
   // the Recording Angel, who deals the finale while Death plays (front-on, like Death's dealer kit)
   pravuil: { rig: pravuilRig as unknown as RigData, anim: pravuilAnim as unknown as AnimData, base: 'art/pravuil/' },
 }

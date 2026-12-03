@@ -9,8 +9,10 @@ import { endingScreen } from './screens/ending.js'
 import { puppetScreen } from './screens/puppet.js'
 import { ikTestScreen } from './screens/iktest.js'
 import { curtainPreview } from './screens/results.js'
+import { onlineScreen } from './screens/online.js'
 import * as sound from './sound.js'
 import { assertPatchedEngine } from '../src/engine-guard.js'
+import * as telemetry from './online/telemetry.js'
 
 /**
  * The shell: one hash router over plain screens.
@@ -50,6 +52,7 @@ const ROUTES: Record<string, Screen> = {
   puppet: puppetScreen,
   iktest: ikTestScreen,
   curtain: curtainPreview,
+  online: onlineScreen,
 }
 
 let cleanup: (() => void) | void = undefined
@@ -95,6 +98,7 @@ function boot() {
   }
   route()
   lift()
+  telemetry.track('session_start')
 }
 
 /** How long the launch screen stays at least: one shuffle of Death's, from the first paint. */

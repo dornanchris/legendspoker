@@ -1,0 +1,682 @@
+{
+ "kit": "mr_money_parts",
+ "id": "mr_money",
+ "name": "Mr. Money",
+ "note": "Polygons in the rest pose (A1) pixels. A Fortune skin (online avatar, 500,000 chips), drawn over the Stranger's own poses: a dapper gentleman in a banknote-patterned green suit and bowler, a gold monocle on a chain, a waxed moustache, a gold watch chain. The Stranger's rig, measured again on this drawing. No face layers (the master is the rest pose's own head; it nods); NO tells (rule 3): it acts out only what the player did. Sheet C's loops are its fidgets. Fixed colours: no accent masks.",
+ "what": {
+  "A1": "Rest: forearms on the table's edge, hands apart",
+  "A2": "Peeking at the cards (right hand)",
+  "A3": "Check: two fingers tap the felt",
+  "A4": "Call: right hand pushes forward along the felt",
+  "A5": "Bet: leans in, right hand pushed well forward",
+  "A6": "Fold: a small push of the hand",
+  "B1": "All in: both hands push forward together",
+  "B2": "Show: right hand turns palm up",
+  "B3": "Big win: both fists raised, the monocle flying (`win_big`)",
+  "B4": "Crushing loss: a hand at his brow, head bowed (`lose_big`)",
+  "B5": "Heads up: leaning in on both forearms",
+  "B6": "Talking: a hand raised, palm open",
+  "C1": "LOOP: tugs his coat lapel straight",
+  "C2": "LOOP: touches the monocle",
+  "C3": "LOOP: raises a finger, making a point",
+  "C4": "LOOP: straightens the bow tie",
+  "C5": "LOOP: bows his head, a nod",
+  "C6": "LOOP: glances up round the room"
+ },
+ "prop": null,
+ "frames": {
+  "peek": "A2",
+  "check": "A3",
+  "call": "A4",
+  "bet": "A5",
+  "fold": "A6",
+  "all_in": "B1",
+  "show": "B2",
+  "win_big": "B3",
+  "lose_big": "B4",
+  "heads_up": "B5",
+  "talk": "B6",
+  "lapel": "C1",
+  "finger": "C3",
+  "bow_tie": "C4",
+  "nod": "C5",
+  "glance": "C6",
+  "lost_pot": "C5",
+  "monocle": "C2"
+ },
+ "common": {
+  "table_y": 382,
+  "scale": 1.0,
+  "origin_x": 300,
+  "register_box": [
+   150,
+   200,
+   350,
+   330
+  ],
+  "register_span": 40,
+  "collar_y": 198,
+  "neck": [
+   250,
+   195
+  ],
+  "frame_margin": 60,
+  "stock_box": [
+   200,
+   190,
+   300,
+   260
+  ]
+ },
+ "cut_below": 198,
+ "keep_poly": [
+  [
+   130,
+   0
+  ],
+  [
+   340,
+   0
+  ],
+  [
+   340,
+   160
+  ],
+  [
+   325,
+   185
+  ],
+  [
+   300,
+   197
+  ],
+  [
+   255,
+   200
+  ],
+  [
+   215,
+   198
+  ],
+  [
+   185,
+   185
+  ],
+  [
+   160,
+   160
+  ],
+  [
+   130,
+   125
+  ]
+ ],
+ "shoulder_y": 198,
+ "arms": {
+  "near": {
+   "elbow": [
+    40,
+    350
+   ],
+   "extend": 0,
+   "rest": "rest",
+   "upper": [
+    [
+     10,
+     280
+    ],
+    [
+     120,
+     280
+    ],
+    [
+     120,
+     340
+    ],
+    [
+     10,
+     350
+    ]
+   ],
+   "assets": {
+    "rest": {
+     "pose": "A1",
+     "what": "the right forearm in its banknote sleeve, the white cuff and the hand",
+     "poly": [
+      [
+       5,
+       320
+      ],
+      [
+       60,
+       330
+      ],
+      [
+       110,
+       345
+      ],
+      [
+       160,
+       360
+      ],
+      [
+       210,
+       378
+      ],
+      [
+       245,
+       395
+      ],
+      [
+       262,
+       430
+      ],
+      [
+       262,
+       464
+      ],
+      [
+       230,
+       470
+      ],
+      [
+       180,
+       457
+      ],
+      [
+       130,
+       432
+      ],
+      [
+       90,
+       422
+      ],
+      [
+       40,
+       414
+      ],
+      [
+       5,
+       407
+      ]
+     ]
+    }
+   }
+  },
+  "far": {
+   "elbow": [
+    465,
+    345
+   ],
+   "extend": 0,
+   "rest": "rest",
+   "upper": [
+    [
+     400,
+     280
+    ],
+    [
+     492,
+     280
+    ],
+    [
+     492,
+     335
+    ],
+    [
+     400,
+     335
+    ]
+   ],
+   "assets": {
+    "rest": {
+     "pose": "A1",
+     "what": "the left forearm in its banknote sleeve, the white cuff and the hand",
+     "poly": [
+      [
+       316,
+       420
+      ],
+      [
+       324,
+       395
+      ],
+      [
+       350,
+       385
+      ],
+      [
+       390,
+       378
+      ],
+      [
+       420,
+       365
+      ],
+      [
+       455,
+       345
+      ],
+      [
+       490,
+       330
+      ],
+      [
+       492,
+       412
+      ],
+      [
+       470,
+       427
+      ],
+      [
+       442,
+       432
+      ],
+      [
+       432,
+       452
+      ],
+      [
+       380,
+       465
+      ],
+      [
+       328,
+       465
+      ]
+     ]
+    }
+   }
+  }
+ },
+ "filters": {
+  "felt_lines": 3,
+  "no_peel": true,
+  "felt_holes": true,
+  "back_strip": 6,
+  "no_wood": true,
+  "felt_green": 40,
+  "rail_blue": 22,
+  "line_warm": true
+ },
+ "frame_extra": {
+  "peek": {
+   "biggest": true
+  },
+  "check": {
+   "biggest": true
+  },
+  "call": {
+   "biggest": true
+  },
+  "bet": {
+   "biggest": true
+  },
+  "fold": {
+   "biggest": true
+  },
+  "all_in": {
+   "biggest": true,
+   "except": [
+    [
+     [
+      -20,
+      384
+     ],
+     [
+      85,
+      384
+     ],
+     [
+      85,
+      425
+     ],
+     [
+      -20,
+      425
+     ]
+    ]
+   ]
+  },
+  "show": {
+   "biggest": true
+  },
+  "win_big": {
+   "biggest": true
+  },
+  "lose_big": {
+   "biggest": true
+  },
+  "heads_up": {
+   "biggest": true
+  },
+  "talk": {
+   "biggest": true
+  },
+  "lapel": {
+   "biggest": true,
+   "except": [
+    [
+     [
+      -20,
+      382
+     ],
+     [
+      340,
+      382
+     ],
+     [
+      332,
+      392
+     ],
+     [
+      320,
+      404
+     ],
+     [
+      308,
+      418
+     ],
+     [
+      300,
+      440
+     ],
+     [
+      -20,
+      440
+     ]
+    ]
+   ]
+  },
+  "finger": {
+   "biggest": true,
+   "except": [
+    [
+     [
+      -20,
+      382
+     ],
+     [
+      340,
+      382
+     ],
+     [
+      332,
+      392
+     ],
+     [
+      320,
+      404
+     ],
+     [
+      308,
+      418
+     ],
+     [
+      300,
+      440
+     ],
+     [
+      -20,
+      440
+     ]
+    ]
+   ]
+  },
+  "bow_tie": {
+   "biggest": true,
+   "except": [
+    [
+     [
+      -20,
+      382
+     ],
+     [
+      340,
+      382
+     ],
+     [
+      332,
+      392
+     ],
+     [
+      320,
+      404
+     ],
+     [
+      308,
+      418
+     ],
+     [
+      300,
+      440
+     ],
+     [
+      -20,
+      440
+     ]
+    ]
+   ]
+  },
+  "nod": {
+   "biggest": true,
+   "except": [
+    [
+     [
+      -20,
+      382
+     ],
+     [
+      98,
+      382
+     ],
+     [
+      92,
+      400
+     ],
+     [
+      88,
+      440
+     ],
+     [
+      -20,
+      440
+     ]
+    ],
+    [
+     [
+      262,
+      382
+     ],
+     [
+      340,
+      382
+     ],
+     [
+      332,
+      392
+     ],
+     [
+      320,
+      404
+     ],
+     [
+      308,
+      418
+     ],
+     [
+      300,
+      440
+     ],
+     [
+      268,
+      440
+     ],
+     [
+      268,
+      398
+     ]
+    ]
+   ]
+  },
+  "glance": {
+   "biggest": true,
+   "except": [
+    [
+     [
+      -20,
+      382
+     ],
+     [
+      98,
+      382
+     ],
+     [
+      92,
+      400
+     ],
+     [
+      88,
+      440
+     ],
+     [
+      -20,
+      440
+     ]
+    ],
+    [
+     [
+      262,
+      382
+     ],
+     [
+      340,
+      382
+     ],
+     [
+      332,
+      392
+     ],
+     [
+      320,
+      404
+     ],
+     [
+      308,
+      418
+     ],
+     [
+      300,
+      440
+     ],
+     [
+      268,
+      440
+     ],
+     [
+      268,
+      398
+     ]
+    ]
+   ]
+  },
+  "lost_pot": {
+   "biggest": true,
+   "except": [
+    [
+     [
+      -20,
+      382
+     ],
+     [
+      98,
+      382
+     ],
+     [
+      92,
+      400
+     ],
+     [
+      88,
+      440
+     ],
+     [
+      -20,
+      440
+     ]
+    ],
+    [
+     [
+      262,
+      382
+     ],
+     [
+      340,
+      382
+     ],
+     [
+      332,
+      392
+     ],
+     [
+      320,
+      404
+     ],
+     [
+      308,
+      418
+     ],
+     [
+      300,
+      440
+     ],
+     [
+      268,
+      440
+     ],
+     [
+      268,
+      398
+     ]
+    ]
+   ]
+  },
+  "monocle": {
+   "biggest": true,
+   "except": [
+    [
+     [
+      -20,
+      382
+     ],
+     [
+      340,
+      382
+     ],
+     [
+      332,
+      392
+     ],
+     [
+      320,
+      404
+     ],
+     [
+      308,
+      418
+     ],
+     [
+      300,
+      440
+     ],
+     [
+      -20,
+      440
+     ]
+    ]
+   ]
+  }
+ },
+ "no_prop": []
+}

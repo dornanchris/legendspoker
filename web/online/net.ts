@@ -1,0 +1,149 @@
+/**
+ * The game's side of online play: sign-in, the server's calls, and live
+ * reads of the table and the player's own cards. Nothing here decides
+ * anything. The client states intents and draws what the server writes
+ * (ONLINE-PLAN.md: the server decides; clients send intents only).
+ *
+ * Sign-in is anonymous for now: a Firebase account per device, kept across
+ * launches. Linking it to Game Center, Play Games or Steam (Phase B, left)
+ * keeps the same account and its chips.
+ */
+import { type FirebaseApp, getApps, initializeApp } from 'firebase/app'
+import {
+  type Auth, browserLocalPersistence, connectAuthEmulator, indexedDBLocalPersistence,
+  inMemoryPersistence, initializeAuth, onAuthStateChanged, signInAnonymously, signInWithCustomToken, signOut,
+} from 'firebase/auth'
+import { type Firestore, connectFirestoreEmulator, doc, getFirestore, onSnapshot } from 'firebase/firestore'
+import { type Functions, connectFunctionsEmulator, getFunctions, httpsCallable } from 'firebase/functions'
+import type { Intent } from '../../server/src/hand'
+import type { PrivateCards, Reply, TableDoc } from '../../server/src/tables'
+import { EMULATOR_PORTS, PROJECT, REGION, USE_EMULATORS, emulatorHost, playerSlot } from './config'
+import { platform } from './platform'
+
+export type { PrivateCards, TableDoc }
+
+export type WalletView = {
+  wallet: number; atTables: number; debt: number; toppedUp: number; nextTopUp: number
+  /** Catalogue ids owned beyond the Stranger, and the figure chosen. */
+  owned: string[]; figure: string; catalog: number
+}
+export type BuyReply = { error?: string; owned: string[]; wallet: number; replayed?: boolean }
+
+export type Net = {
+  uid: string
+  wallet(): Promise<WalletView>
+  /** `colour`: how the others draw this player (their Stranger's accent; cosmetic). */
+  quickSeat(colour?: string): Promise<Reply>
+  createPrivate(colour?: string): Promise<Reply>
+  joinPrivate(code: string, colour?: string): Promise<Reply>
+  /** Buy a figure with chips (the server checks the price and charges once). */
+  buy(item: string): Promise<BuyReply>
+  /** Sit down as this figure from now on (owned and wearable here). */
+  chooseFigure(figure: string): Promise<{ error?: string; figure: string }>
+  /** The Steam edition's figures, from a Steam ticket the desktop shell gets (server/src/store.ts). */
+  claimSteamItems(ticket: string, kind: string, switchTo?: boolean): Promise<{ granted?: string[]; error?: string; token?: string }>
+  /** Anonymous play statistics (web/online/telemetry.ts). */
+  track(events: { name: string; props: Record<string, string | number> }[]): Promise<{ counted: number }>
+  act(tableId: string, intent: Omit<Intent, 'requestId'>): Promise<Reply>
+  tick(tableId: string): Promise<Reply>
+  leave(tableId: string): Promise<Reply>
+  watchTable(tableId: string, on: (t: TableDoc | null) => void): () => void
+  watchCards(tableId: string, on: (c: PrivateCards | null) => void): () => void
+}
+
+/** A request id the server accepts ([A-Za-z0-9_-]). getRandomValues works
+ *  on plain http too, where a phone on the local network opens the game. */
+export function requestId(): string {
+  const b = new Uint8Array(16)
+  crypto.getRandomValues(b)
+  return Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('')
+}
+
+let connecting: Promise<Net> | null = null
+
+/** Sign in (once per window) and hand back the calls. */
+export function connect(): Promise<Net> {
+  return (connecting ??= open().catch((e) => { connecting = null; throw e }))
+}
+
+type Firebase = { app: FirebaseApp; auth: Auth; db: Firestore; fns: Functions }
+let firebase: Firebase | null = null
+
+/** Firebase for this window, once: no sign-in yet. */
+function init(): Firebase {
+  if (firebase) return firebase
+  const slot = playerSlot()
+  const name = slot === '1' ? '[DEFAULT]' : `player-${slot}`
+  const app: FirebaseApp = getApps().find((a) => a.name === name) ?? initializeApp(PROJECT, name)
+  const auth: Auth = initializeAuth(app, { persistence: [indexedDBLocalPersistence, browserLocalPersistence, inMemoryPersistence] })
+  const db = getFirestore(app)
+  const fns = getFunctions(app, REGION)
+  if (USE_EMULATORS) {
+    const host = emulatorHost()
+    connectAuthEmulator(auth, `http://${host}:${EMULATOR_PORTS.auth}`, { disableWarnings: true })
+    connectFirestoreEmulator(db, host, EMULATOR_PORTS.firestore)
+    connectFunctionsEmulator(fns, host, EMULATOR_PORTS.functions)
+  }
+  return (firebase = { app, auth, db, fns })
+}
+
+/** The account kept on this device from an earlier launch, if any. */
+function known(auth: Auth): Promise<string | null> {
+  return new Promise((resolve) => {
+    const stop = onAuthStateChanged(auth, (u) => { stop(); resolve(u?.uid ?? null) })
+  })
+}
+
+/** The online account this device has, WITHOUT making one (Settings asks before offering deletion). */
+export async function existingAccount(): Promise<string | null> {
+  return known(init().auth)
+}
+
+/**
+ * Delete this device's online account (server/src/account.ts): its chips
+ * and figures are gone for good and the sign-in is deleted. Refused while
+ * seated at a table. Signs this device out after.
+ */
+export async function deleteAccount(): Promise<{ error?: string; deleted?: boolean }> {
+  const { auth, fns } = init()
+  if (!(await known(auth))) return { error: 'no-account' }
+  const r = (await httpsCallable(fns, 'deleteAccount')({ confirm: 'DELETE' })).data as { error?: string; deleted?: boolean }
+  if (r.deleted) { await signOut(auth); connecting = null }
+  return r
+}
+
+/**
+ * Sign this device in as another account, by a token the server minted for
+ * it (a Steam link found the player's own account). The account left behind
+ * stays as it is; nothing is merged.
+ */
+export async function switchAccount(token: string): Promise<void> {
+  await signInWithCustomToken(init().auth, token)
+  connecting = null
+}
+
+async function open(): Promise<Net> {
+  const { auth, db, fns } = init()
+  // An account kept from an earlier launch, or a new anonymous one.
+  const uid = (await known(auth)) ?? (await signInAnonymously(auth)).user.uid
+
+  const call = <T>(fn: string) => async (data: unknown): Promise<T> => (await httpsCallable(fns, fn)(data)).data as T
+  return {
+    uid,
+    wallet: () => call<WalletView>('wallet')({}),
+    quickSeat: (colour) => call<Reply>('quickSeat')({ colour, platform: platform(), requestId: requestId() }),
+    createPrivate: (colour) => call<Reply>('createPrivate')({ colour, platform: platform(), requestId: requestId() }),
+    joinPrivate: (code, colour) => call<Reply>('joinPrivate')({ code, colour, platform: platform(), requestId: requestId() }),
+    buy: (item) => call<BuyReply>('buy')({ item }),
+    chooseFigure: (figure) => call<{ error?: string; figure: string }>('chooseFigure')({ figure, platform: platform() }),
+    track: (events) => call<{ counted: number }>('track')({ events, platform: platform() }),
+    claimSteamItems: (ticket, kind, switchTo) => call<{ granted?: string[]; error?: string; token?: string }>('claimSteamItems')({ ticket, kind, switch: !!switchTo }),
+    act: (tableId, intent) => call<Reply>('act')({ tableId, ...intent, requestId: requestId() }),
+    tick: (tableId) => call<Reply>('tick')({ tableId }),
+    leave: (tableId) => call<Reply>('leave')({ tableId, requestId: requestId() }),
+    watchTable: (tableId, on) =>
+      onSnapshot(doc(db, 'tables', tableId), (s) => on(s.exists() ? (s.data() as TableDoc) : null), () => on(null)),
+    watchCards: (tableId, on) =>
+      onSnapshot(doc(db, 'tables', tableId, 'private', uid), (s) => on(s.exists() ? (s.data() as PrivateCards) : null), () => on(null)),
+  }
+}

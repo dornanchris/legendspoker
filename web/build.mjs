@@ -19,7 +19,13 @@ if (!patchesApplied()) {
 }
 
 const watch = process.argv.includes('--watch')
+// The apps' build (npm run build:app) minifies: a third of the size for a
+// phone to read before the title. Names are kept, so stack traces and
+// anything that reads a function's name still make sense.
+const minify = process.argv.includes('--minify')
 const opts = {
+  minify,
+  keepNames: minify,
   entryPoints: [here('app.ts')],
   bundle: true,
   format: 'iife',
@@ -32,7 +38,10 @@ const opts = {
     crypto: here('shims/crypto.ts'),
     assert: here('shims/assert.ts'),
   },
+  // UNLOCK_ALL=1: a test build with everything open (web/unlock.ts); off in every other build.
+  define: { __UNLOCK_ALL__: process.env.UNLOCK_ALL ? 'true' : 'false' },
 }
+if (process.env.UNLOCK_ALL) console.log('UNLOCK_ALL: a test build, everything open (web/unlock.ts)')
 
 if (watch) {
   const ctx = await esbuild.context(opts)

@@ -1,0 +1,4 @@
+{
+  "appId": null,
+  "comment": "The Steam app id (a number) once the Steam app exists. Null: Steam is not started and the Steam figures cannot be claimed. 480 (Valve's Spacewar test app) works for trying it out with the Steam client running."
+}

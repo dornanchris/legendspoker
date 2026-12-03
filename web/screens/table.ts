@@ -18,6 +18,7 @@ import { ROOMS, PUPPETS, RETURNED, LOOKS } from '../puppet/cast.js'
 import { Stage, PRIO, DEALER as DEATH, type Prio, type SeatSpot } from '../puppet/stage.js'
 import { markTitle, avatarPuppet } from './shared.js'
 import { toggleSetting, choiceSetting, PACES, DIALOGUE_LEVELS, DIALOGUE_HINT, LOG_HINT, canLog } from './settings.js'
+import * as telemetry from '../online/telemetry.js'
 
 /**
  * THE TABLE.
@@ -2171,12 +2172,13 @@ export function tableScreen(root: HTMLElement): () => void {
   const flushTime = () => {
     const secs = Math.round((Date.now() - startedAt) / 1000)
     store.update((s) => { s.record.secondsPlayed += secs })
+    telemetry.playSeconds('campaign', secs)
   }
 
   async function main() {
     if (replaying) {
       els.prompt.textContent = 'Death reshuffles, exactly as before…'
-    }
+    } else telemetry.track('campaign_table_start', { table: table.id })
     while (!game.isComplete() && alive && !conceded) {
       await game.playHand()
       if (!replaying) await settled()
@@ -2223,6 +2225,8 @@ export function tableScreen(root: HTMLElement): () => void {
       s.active = null
     })
     flushTime()
+    telemetry.track('campaign_table_end', { table: table.id, result: won ? 'won' : quit ? 'quit' : 'lost', place: outcome.place, hands: outcome.hands })
+    if (won && table.kind === 'finale') telemetry.track('campaign_complete')
     const result = { outcome, effects: effects!, marks: newMarks, facts, name: run.earnedName(), sitting }
     setResult(result)
     sitting.quit = quit

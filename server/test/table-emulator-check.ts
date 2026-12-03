@@ -1,0 +1,364 @@
+/**
+ * Part of `npm run check:emu` (server/): online tables against real
+ * Firestore transactions in the emulators. The service functions take the
+ * clock as an argument, so turns run out without waiting 30 seconds; the
+ * last section calls the deployed-shape functions over HTTP with real time
+ * and emulator sign-ins.
+ *
+ * Phase C and D's exit tests, as far as a machine can run them: a modified
+ * client cannot see cards, change balances or act out of turn; players
+ * gather at the fullest table, join between hands, time out, leave and
+ * reconnect at tables of two to five; racing requests and a disconnect
+ * during an all-in neither make nor destroy chips; a hand settles once and
+ * pays the right players (check:online does that 10,000 times).
+ */
+import { readFileSync } from 'node:fs'
+import { initializeApp } from 'firebase-admin/app'
+import { getFirestore } from 'firebase-admin/firestore'
+import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing'
+import { doc, getDoc, setDoc } from 'firebase/firestore'
+import { type Account, type Entry, reconcile } from '../src/ledger'
+import type { Action, HandRecord, Intent, PublicHand } from '../src/hand'
+import {
+  type PrivateCards, type TableDoc, BETWEEN_HANDS_MS, HANDS, STATS, TABLES,
+  actAt, createPrivate, dueTables, joinPrivate, leaveAt, quickSeat, tickAt, validCode,
+} from '../src/tables'
+import { ACCOUNTS, LEDGER, perform } from '../src/wallet'
+
+const PROJECT = 'demo-legendspoker'
+let failures = 0
+const check = (ok: boolean, what: string) => {
+  console.log(`${ok ? '  ok  ' : '  FAIL'} ${what}`)
+  if (!ok) failures++
+}
+
+initializeApp({ projectId: PROJECT })
+const db = getFirestore()
+db.settings({ ignoreUndefinedProperties: true })
+
+let n = 0
+const rid = () => `req${n++}`
+let clock = Date.UTC(2026, 10, 25, 13)
+const table = async (id: string) => (await db.collection(TABLES).doc(id).get()).data() as TableDoc
+const cardsOf = async (t: string, uid: string) =>
+  (await db.collection(TABLES).doc(t).collection('private').doc(uid).get()).data() as PrivateCards | undefined
+const record = async (h: string) => (await db.collection(HANDS).doc(h).get()).data() as HandRecord
+const account = async (uid: string) => (await db.collection(ACCOUNTS).doc(uid).get()).data() as Account
+const entriesOf = async (uid: string) =>
+  (await db.collection(LEDGER).where('account', '==', uid).get()).docs.map((d) => d.data() as Entry)
+const intent = (h: PublicHand, action: Action, amount?: number): Intent =>
+  ({ handId: h.handId, action, expectedVersion: h.version, requestId: rid(), ...(amount !== undefined ? { amount } : {}) })
+const passive = (h: PublicHand): Action => (h.legal!.actions.includes('check') ? 'check' : 'call')
+const toActUid = (t: TableDoc) => t.seats[t.hand!.toAct!]!.uid
+const atTable = (t: TableDoc) => t.seats.reduce((a, s) => a + (s?.stack ?? 0), 0)
+const inHand = (t: TableDoc) => (t.hand?.seats ?? []).filter(Boolean).length
+
+/** Play the current hand out: `decide` picks each turn's action, or null to
+ *  let the turn time out (a tick at the deadline). */
+async function playOut(tid: string, decide: (t: TableDoc) => Action | null) {
+  for (let guard = 0; guard < 120; guard++) {
+    const t = await table(tid)
+    if (!t.hand || t.hand.result || t.closed) return t
+    clock += 1000
+    const a = decide(t)
+    if (a === null) {
+      clock = t.dueAt!
+      await tickAt(db, tid, clock)
+    } else {
+      const r = await actAt(db, toActUid(t), tid, intent(t.hand, a), clock)
+      if (r.error) { check(false, `a legal ${a} was refused: ${r.error}`); return t }
+    }
+  }
+  return table(tid)
+}
+/** Past the pause: the next hand is dealt (or the table closes). */
+async function nextHand(tid: string) {
+  clock += BETWEEN_HANDS_MS + 1
+  await tickAt(db, tid, clock)
+  return table(tid)
+}
+
+// ---- 1. Gathering at one table ------------------------------------------------
+
+console.log('tables: seating')
+const [A, B, C, D, E, F, G] = ['ana', 'ben', 'cal', 'dee', 'eli', 'fay', 'gus']
+const [ra, rb] = await Promise.all([quickSeat(db, A, rid(), clock), quickSeat(db, B, rid(), clock)])
+const T = ra.tableId!
+check(!!T && rb.tableId === T, 'two players asking at the same moment are seated at one table')
+{
+  const t = await table(T)
+  check(!!t.hand && inHand(t) === 2 && t.open && t.seated === 2, 'two seated: a hand is dealt, and the table still has room')
+  const ca = await cardsOf(T, A), cb = await cardsOf(T, B)
+  check(ca?.cards.length === 2 && cb?.cards.length === 2, 'each player has two private cards')
+  const pub = JSON.stringify(t)
+  check(![...ca!.cards, ...cb!.cards].some((c) => pub.includes(`"${c}"`)), 'no hole card in the public table')
+  check(pub.indexOf('deck') < 0, 'no deck in the public table')
+  const again = await quickSeat(db, A, rid(), clock)
+  check(again.tableId === T && !!again.reconnected, 'asking again sends a player back to their table')
+  check((await entriesOf(A)).filter((e) => e.kind === 'buyin').length === 1, 'reconnecting buys in nothing more')
+}
+{
+  const rc = await quickSeat(db, C, rid(), clock)
+  const t = await table(T)
+  const chair = t.seats.findIndex((s) => s?.uid === C)
+  check(rc.tableId === T && chair >= 0 && !t.hand!.seats[chair], 'a third player sits down mid-hand and waits for the next')
+  check(!(await cardsOf(T, C)), 'a player waiting for the next hand has no cards')
+  check((await account(C)).escrow[T] === 2000, 'their 2,000 is at the table already')
+  const [rd, re] = await Promise.all([quickSeat(db, D, rid(), clock), quickSeat(db, E, rid(), clock)])
+  const full = await table(T)
+  check(rd.tableId === T && re.tableId === T && full.seated === 5 && !full.open, 'two more at once: the table is full and taken off the list')
+  const rf = await quickSeat(db, F, rid(), clock)
+  check(!!rf.tableId && rf.tableId !== T, 'a sixth player opens a new table')
+}
+
+// ---- 2. A modified client ------------------------------------------------------
+
+console.log('tables: cheats')
+{
+  const t = await table(T)
+  const h = t.hand!
+  const mover = toActUid(t), other = mover === A ? B : A
+  const tries: [string, Promise<{ error?: string }>, string][] = [
+    ['acting out of turn', actAt(db, other, T, intent(h, 'call'), clock), 'not-your-turn'],
+    ['acting while waiting for the next hand', actAt(db, C, T, intent(h, 'call'), clock), 'not-your-turn'],
+    ['a version not yet seen', actAt(db, mover, T, { ...intent(h, 'call'), expectedVersion: h.version + 1 }, clock), 'stale'],
+    ['another hand', actAt(db, mover, T, { ...intent(h, 'call'), handId: 'nope' }, clock), 'wrong-hand'],
+    ['a raise past the stack', actAt(db, mover, T, intent(h, 'raise', h.legal!.max! + 1), clock), 'bad-amount'],
+    ['a player from another table', actAt(db, F, T, intent(h, 'call'), clock), 'not-your-turn'],
+  ]
+  for (const [what, p, want] of tries) {
+    const r = await p
+    check(r.error === want, `refused: ${what} (${r.error})`)
+  }
+  check((await table(T)).hand!.version === h.version, 'nothing refused changed the hand')
+  const dup = intent(h, 'call')
+  clock += 1000
+  await Promise.allSettled([1, 2, 3].map(() => actAt(db, mover, T, dup, clock)))
+  check((await record(h.handId)).moves.length === 1, 'one move sent three times at once: played once')
+}
+
+// ---- 3. A hand to the end; the next one deals everyone in ---------------------------
+
+console.log('tables: hands')
+{
+  const t = await playOut(T, (t) => passive(t.hand!))
+  const h = t.hand!
+  check(!!h.result, `hand 1 ended (${h.result?.shown.length ? 'showdown' : 'uncalled'})`)
+  check(atTable(t) === 10000, `10,000 at the table: the two in the hand settled, three waited (${t.seats.map((s) => s?.stack).join(' + ')})`)
+  const settles = (await db.collection(LEDGER).where('ref', '==', h.handId).get()).docs.map((d) => d.data() as Entry)
+  check(settles.length === h.result!.net.filter((x) => x !== 0).length && settles.every((e) => e.kind === 'settle'), `settled once: ${settles.length} entries`)
+  for (const s of t.seats) if (s) check((await account(s.uid)).escrow[T] === s.stack, `${s.uid}'s escrow is their stack (${s.stack})`)
+  const st = (await db.collection(STATS).doc(A).get()).data()
+  check(st?.handsPlayed === 1 && typeof st.activeSeconds === 'number', `counters kept: ${JSON.stringify(st)}`)
+  check(!(await db.collection(STATS).doc(C).get()).exists, 'a player who waited played no hand')
+}
+{
+  await tickAt(db, T, clock + 1000)
+  check((await table(T)).handNo === 1, 'no deal during the pause')
+  const t = await nextHand(T)
+  check(t.handNo === 2 && inHand(t) === 5, 'hand 2: all five dealt in')
+  const cards = await Promise.all([A, B, C, D, E].map((u) => cardsOf(T, u)))
+  check(cards.every((c) => c?.handId === t.handId && c.cards.length === 2), 'five players, five private pairs')
+  const all = cards.flatMap((c) => c!.cards)
+  check(new Set(all).size === 10, 'ten different hole cards')
+  const pub = JSON.stringify(t)
+  check(!all.some((c) => pub.includes(`"${c}"`)), 'none of them public')
+}
+
+// ---- 4. Security rules, at a full live table ------------------------------------------
+
+console.log('tables: rules')
+{
+  const env = await initializeTestEnvironment({
+    projectId: PROJECT,
+    firestore: { rules: readFileSync(new URL('../firestore.rules', import.meta.url), 'utf8') },
+  })
+  const t = await table(T)
+  const cal = env.authenticatedContext(C).firestore()
+  const rule = async (p: Promise<unknown>, what: string) => { try { await p; check(true, what) } catch { check(false, what) } }
+  await rule(assertSucceeds(getDoc(doc(cal, `tables/${T}`))), 'a player reads the table')
+  await rule(assertSucceeds(getDoc(doc(cal, `tables/${T}/private/${C}`))), 'and their own cards')
+  for (const other of [A, D]) await rule(assertFails(getDoc(doc(cal, `tables/${T}/private/${other}`))), `not ${other}'s cards`)
+  await rule(assertFails(getDoc(doc(cal, `hands_private/${t.handId}`))), 'not the hand record and its deck')
+  await rule(assertFails(getDoc(doc(cal, 'codes/ABCDEF'))), 'not the private tables\' codes')
+  await rule(assertFails(setDoc(doc(cal, `tables/${T}`), { seats: [] })), 'cannot write the table')
+  await rule(assertFails(setDoc(doc(cal, `tables/${T}/private/${C}`), { cards: ['As', 'Ah'] })), 'cannot write their own cards')
+  await rule(assertSucceeds(getDoc(doc(cal, `player_stats/${C}`))), 'reads their own counters')
+  await rule(assertFails(getDoc(doc(cal, `player_stats/${A}`))), "not another player's")
+  await rule(assertFails(getDoc(doc(env.unauthenticatedContext().firestore(), `tables/${T}`))), 'signed out: no table')
+  await env.cleanup()
+}
+
+// ---- 5. A disconnect during an all-in, five-handed ------------------------------------
+
+console.log('tables: disconnects')
+let gone = ''
+{
+  let t = await table(T)
+  const shover = toActUid(t)
+  clock += 1000
+  const r = await actAt(db, shover, T, intent(t.hand!, 'raise', t.hand!.legal!.max!), clock)
+  check(!r.error, `${shover} goes all in`)
+  t = await table(T)
+  gone = toActUid(t)
+  check((await dueTables(db, t.dueAt!)).includes(T), "the turn is on the sweep's list once due")
+  const early = await tickAt(db, T, t.dueAt! - 5000)
+  check(!early.error && (await table(T)).hand!.version === t.hand!.version, `${gone} faces it and disconnects; a tick before the deadline does nothing`)
+  clock = t.dueAt!
+  await Promise.allSettled([1, 2, 3].map(() => tickAt(db, T, clock)))
+  const autos = (await record(t.handId!)).moves.filter((m) => m.auto)
+  check(autos.length === 1 && autos[0].action === 'fold', `three ticks at once: one timeout, a fold (${autos.map((m) => m.action)})`)
+  t = await playOut(T, () => 'fold')
+  check(!!t.hand!.result && atTable(t) === 10000, 'everyone else folds; the shove takes the blinds; 10,000 at the table')
+  check(t.seats.find((s) => s?.uid === gone)!.timeouts === 1, `${gone} has timed out once`)
+}
+{
+  // Times out again in the next hand: taken off the table, which plays on.
+  await nextHand(T)
+  const t = await playOut(T, (t) => (toActUid(t) === gone ? null : passive(t.hand!)))
+  const g = await account(gone)
+  check(!t.closed && t.seated === 4 && !t.seats.some((s) => s?.uid === gone), 'timed out twice: taken off; the table plays on with four')
+  check(Object.keys(g.escrow).length === 0 && atTable(t) + g.wallet === 10000, `${gone}'s ${g.wallet} went back to the wallet; nothing lost`)
+  const short = await quickSeat(db, gone, rid(), clock)
+  check(g.wallet >= 2000 || short.error === 'insufficient', `short of a buy-in with this window's top-up used: no seat (${short.error ?? 'seated'})`)
+  if (!short.error) await leaveAt(db, gone, short.tableId!, rid(), clock)
+}
+
+// ---- 6. The pool fills the fullest table ---------------------------------------------
+
+console.log('tables: the pool')
+{
+  const rg = await quickSeat(db, G, rid(), clock)
+  const t = await table(T)
+  check(rg.tableId === T && t.seated === 5, `a newcomer joins the four, not ${F} waiting alone`)
+}
+
+// ---- 7. Leaving, one by one, until the table breaks up -------------------------------
+
+console.log('tables: leaving')
+{
+  let t = await table(T)
+  if (!t.hand || t.hand.result) t = await nextHand(T)
+  const order = t.seats.flatMap((s) => (s ? [s.uid] : []))
+  for (const [k, uid] of order.entries()) {
+    if (k === order.length - 1) break
+    clock += 1000
+    const l = await leaveAt(db, uid, T, rid(), clock)
+    if (l.error) check(false, `${uid} could not leave: ${l.error}`)
+    t = await playOut(T, (t) => passive(t.hand!))
+    if (!t.closed && (!t.hand || t.hand.result) && t.seated >= 2) t = await nextHand(T)
+  }
+  t = await table(T)
+  check(t.closed && t.seated === 0, 'down to one player, the table closes and they are cashed out too')
+  const players = [...new Set([A, B, C, D, E, G, gone])]
+  const accts = await Promise.all(players.map(account))
+  check(accts.every((a) => !(T in a.escrow)), 'nobody has chips left at the table')
+  const held = accts.reduce((s, a) => s + a.wallet + Object.values(a.escrow).reduce((x, y) => x + y, 0), 0)
+  check(held === players.length * 2000, `the ${players.length} players who sat there hold the ${players.length * 2000} they brought, between them (${held})`)
+}
+
+// ---- 8. The one waiting alone leaves ---------------------------------------------------
+
+{
+  const tf = (await account(F)) && (await db.collection(TABLES).where('seated', '==', 1).get()).docs.map((d) => d.data() as TableDoc).find((x) => x.seats.some((s) => s?.uid === F))
+  const l = tf ? await leaveAt(db, F, tf.id, rid(), clock) : { error: 'no-table' }
+  check(!l.error && (await account(F)).wallet === 2000, `${F}, who never played, leaves with the 2,000 untouched`)
+}
+
+// ---- 9. Private tables -------------------------------------------------------------------
+
+console.log('tables: private')
+{
+  const [H, I, J] = ['hal', 'ivy', 'jo']
+  const made = await createPrivate(db, H, rid(), clock, 'crimson')
+  const P = made.tableId!
+  check(!!P && validCode(made.code), `a private table and its code (${made.code})`)
+  let t = await table(P)
+  check(t.kind === 'private' && !t.open && t.seated === 1 && !t.hand, 'not in the quick-play pool; waiting for friends')
+  check((await account(H)).escrow[P] === 2000, 'real chips: the 2,000 buy-in came out of the wallet')
+  const again = await createPrivate(db, H, rid(), clock)
+  check(again.tableId === P && !!again.reconnected, 'starting another while seated sends them back to this one')
+  const q = await quickSeat(db, J, rid(), clock)
+  check(!!q.tableId && q.tableId !== P, 'quick play never seats a stranger at a private table')
+  await leaveAt(db, J, q.tableId!, rid(), clock)
+  check((await joinPrivate(db, I, 'ZZZZZZ', rid(), clock)).error === 'no-table', 'a code nobody made finds nothing')
+  check((await joinPrivate(db, I, 'O0I1L!', rid(), clock)).error === 'no-table', 'a code that cannot exist finds nothing')
+  const j = await joinPrivate(db, I, ` ${made.code!.toLowerCase()} `, rid(), clock, 'chartreuse')
+  t = await table(P)
+  check(t.seats.find((s) => s?.uid === H)?.colour === 'crimson' && t.seats.find((s) => s?.uid === I)?.colour === 'teal',
+    'each seat keeps the colour its player chose; a colour that is not offered is teal')
+  check(j.tableId === P && !!t.hand && inHand(t) === 2, 'the code, in any case, seats a friend; a hand is dealt')
+  t = await playOut(P, (t) => passive(t.hand!))
+  check(!!t.hand!.result && atTable(t) === 4000, 'a hand between friends settles like any other')
+  clock += 1000
+  await leaveAt(db, I, P, rid(), clock)
+  t = await table(P)
+  check(!t.closed && t.seated === 1 && !t.seats.some((s) => s?.uid === I), 'a friend leaves: the table waits with its code for others')
+  await leaveAt(db, H, P, rid(), clock)
+  t = await table(P)
+  check(t.closed && t.seated === 0, 'the last one leaves: the table closes')
+  check((await joinPrivate(db, I, made.code!, rid(), clock)).error === 'no-table', 'and its code no longer opens anything')
+  // The figure a seat is drawn as: owned, chosen, and wearable from where they play.
+  const [K, L] = ['kit', 'lou']
+  for (const uid of [K, L]) {
+    await perform(db, uid, { kind: 'wallet' }, clock)
+    await db.collection(ACCOUNTS).doc(uid).update({ owned: { card_shark: { source: 'steam', at: clock, catalog: 1, ref: 'steam:test' } }, figure: 'card_shark' })
+  }
+  const k = await createPrivate(db, K, rid(), clock, 'gold', 'steam')
+  await joinPrivate(db, L, k.code!, rid(), clock, 'gold', 'ios')
+  t = await table(k.tableId!)
+  check(t.seats.find((s) => s?.uid === K)?.figure === 'card_shark' && t.seats.find((s) => s?.uid === L)?.figure === 'stranger',
+    'a Steam figure is worn from Steam; off Steam the same player sits as the Stranger')
+  for (const uid of [L, K]) await leaveAt(db, uid, k.tableId!, rid(), clock)
+  const h = await account(H), i = await account(I)
+  check(h.wallet + i.wallet === 4000 && !(P in h.escrow) && !(P in i.escrow), `both cashed out, 4,000 between them (${h.wallet} + ${i.wallet})`)
+}
+
+// ---- 10. End to end through the functions emulator ------------------------------------
+
+console.log('tables: functions')
+{
+  const authHost = process.env.FIREBASE_AUTH_EMULATOR_HOST ?? '127.0.0.1:9099'
+  const signUp = () => fetch(`http://${authHost}/identitytoolkit.googleapis.com/v1/accounts:signUp?key=demo-key`, {
+    method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ returnSecureToken: true }),
+  }).then((r) => r.json() as Promise<{ idToken: string; localId: string }>)
+  const call = async (fn: string, token: string, data: unknown) => {
+    const r = await fetch(`http://127.0.0.1:5001/${PROJECT}/us-central1/${fn}`, {
+      method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` }, body: JSON.stringify({ data }),
+    })
+    return { status: r.status, body: (await r.json()) as { result?: any; error?: { status: string } } }
+  }
+  const u1 = await signUp(), u2 = await signUp()
+  const s1 = await call('quickSeat', u1.idToken, { requestId: 'e2e-1' })
+  const s2 = await call('quickSeat', u2.idToken, { requestId: 'e2e-2' })
+  const tid = s1.body.result?.tableId
+  check(!!tid && s2.body.result?.tableId === tid, 'two signed-in players: quickSeat seats them together')
+  const t = await table(tid)
+  const h = t.hand!
+  const mover = toActUid(t) === u1.localId ? u1 : u2, other = mover === u1 ? u2 : u1
+  const wrong = await call('act', other.idToken, { tableId: tid, ...intent(h, 'call') })
+  check(wrong.body.result?.error === 'not-your-turn', 'act out of turn: refused')
+  const junk = await call('act', mover.idToken, { tableId: tid, ...intent(h, 'call'), action: 'shove' })
+  check(junk.status === 400, `an action that does not exist: HTTP ${junk.status}`)
+  const ok = await call('act', mover.idToken, { tableId: tid, ...intent(h, 'call') })
+  check(!ok.body.result?.error && (await table(tid)).hand!.version === h.version + 1, 'act in turn: played')
+  const left = await call('leave', mover.idToken, { tableId: tid, requestId: 'e2e-leave' })
+  check(!left.body.result?.error, 'leave: accepted')
+}
+
+// ---- 11. The book reconciles ---------------------------------------------------------
+
+console.log('tables: reconcile')
+{
+  const accounts = (await db.collection(ACCOUNTS).get()).docs.map((d) => d.data() as Account)
+  const log = (await db.collection(LEDGER).get()).docs.map((d) => d.data() as Entry)
+  const problems = reconcile(accounts, log)
+  check(problems.length === 0, `${accounts.length} accounts, ${log.length} entries: ${problems.length ? problems.join('; ') : 'clean'}`)
+}
+
+if (failures) {
+  console.error(`table checks FAILED (${failures})`)
+  process.exit(1)
+}
+console.log('table checks passed')
+process.exit(0)

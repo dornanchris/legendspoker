@@ -3,6 +3,7 @@ import { applyOutcome, openTableCast, isOpenCast } from '../../src/tour.js'
 import { tableRecord, ENGINE_VERSION } from '../../src/save.js'
 import * as store from '../store.js'
 import { PUPPETS, LOOKS } from '../puppet/cast.js'
+import { UNLOCK_ALL, storeFigures } from '../unlock.js'
 import { h, go, ask } from '../dom.js'
 
 export function markTitle(id: string): string {
@@ -51,7 +52,8 @@ export function portraitUrl(id: string, worn = true): string | null {
  */
 export function avatarChoices(save = store.get()): string[] {
   const beaten = Object.keys(CHARACTERS).filter((id) => save.characters[id]?.beaten && PUPPETS[avatarPuppetOf(id)])
-  return ['stranger', ...beaten]
+  // (the unlocked test build also offers the online store's figures)
+  return ['stranger', ...beaten, ...(UNLOCK_ALL ? storeFigures().map((f) => f.id) : [])]
 }
 
 /** The puppet a choice is drawn as (Death sits as a player, not as the dealer). */

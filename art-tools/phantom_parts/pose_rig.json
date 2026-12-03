@@ -1,0 +1,670 @@
+{
+ "id": "phantom",
+ "name": "The Phantom of the Opera",
+ "note": "Polygons in the rest pose (A1) pixels. The Steam launch bonus figure (worn on Steam only; online avatar), drawn over the Stranger's own poses: Leroux's Phantom in the owner's chosen look: an ivory full mask, a flat-crowned wide black hat, a black cloak lined in red with a gold chain, a pale gold brocade waistcoat, a white cravat and gloves. The Stranger's rig, measured again on this drawing. No face layers (the mask never moves; it nods); NO tells (rule 3): it acts out only what the player did, and sheet C's loops are its fidgets. Fixed colours: no accent masks.",
+ "sheets": {
+  "A": "sources/poses_a.png",
+  "B": "sources/poses_b.png",
+  "C": "sources/poses_c.png"
+ },
+ "poses": {
+  "A1": {
+   "sheet": "A",
+   "box": [
+    14,
+    16,
+    492,
+    484
+   ],
+   "what": "Rest: forearms on the table's edge, gloved hands apart"
+  },
+  "A2": {
+   "sheet": "A",
+   "box": [
+    524,
+    44,
+    486,
+    456
+   ],
+   "reg": [
+    1.0,
+    24,
+    28
+   ],
+   "what": "Peeking at the cards (right hand)"
+  },
+  "A3": {
+   "sheet": "A",
+   "box": [
+    1030,
+    22,
+    493,
+    478
+   ],
+   "reg": [
+    1.0,
+    6,
+    6
+   ],
+   "what": "Check: two fingers tap the felt"
+  },
+  "A4": {
+   "sheet": "A",
+   "box": [
+    15,
+    541,
+    491,
+    469
+   ],
+   "reg": [
+    1.0,
+    2,
+    19
+   ],
+   "what": "Call: right hand pushes forward along the felt"
+  },
+  "A5": {
+   "sheet": "A",
+   "box": [
+    525,
+    553,
+    485,
+    458
+   ],
+   "reg": [
+    1.0,
+    2,
+    29
+   ],
+   "what": "Bet: leans in, right hand pushed well forward"
+  },
+  "A6": {
+   "sheet": "A",
+   "box": [
+    1030,
+    541,
+    493,
+    469
+   ],
+   "reg": [
+    1.0,
+    -1,
+    16
+   ],
+   "what": "Fold: a small push of the hand"
+  },
+  "B1": {
+   "sheet": "B",
+   "box": [
+    15,
+    42,
+    491,
+    458
+   ],
+   "reg": [
+    1.0,
+    0,
+    36
+   ],
+   "what": "All in: both hands push forward together"
+  },
+  "B2": {
+   "sheet": "B",
+   "box": [
+    525,
+    38,
+    485,
+    462
+   ],
+   "reg": [
+    1.0,
+    4,
+    22
+   ],
+   "what": "Show: right hand turns palm up"
+  },
+  "B3": {
+   "sheet": "B",
+   "box": [
+    1021,
+    34,
+    505,
+    466
+   ],
+   "reg": [
+    1.0,
+    0,
+    14
+   ],
+   "what": "Big win: both arms flung up, head thrown back (`win_big`)"
+  },
+  "B4": {
+   "sheet": "B",
+   "box": [
+    14,
+    574,
+    492,
+    435
+   ],
+   "reg": [
+    1.0,
+    0,
+    40
+   ],
+   "what": "Crushing loss: the cape drawn across his face (`lose_big`)"
+  },
+  "B5": {
+   "sheet": "B",
+   "box": [
+    522,
+    575,
+    488,
+    434
+   ],
+   "reg": [
+    1.0,
+    0,
+    46
+   ],
+   "what": "Heads up: leaning in on both forearms"
+  },
+  "B6": {
+   "sheet": "B",
+   "box": [
+    1029,
+    567,
+    493,
+    442
+   ],
+   "reg": [
+    1.0,
+    2,
+    29
+   ],
+   "what": "Talking: a hand raised, palm open"
+  },
+  "C1": {
+   "sheet": "C",
+   "box": [
+    14,
+    17,
+    491,
+    482
+   ],
+   "reg": [
+    1.0,
+    0,
+    -1
+   ],
+   "what": "LOOP: sweeps the cloak back over a shoulder"
+  },
+  "C2": {
+   "sheet": "C",
+   "box": [
+    522,
+    24,
+    492,
+    475
+   ],
+   "reg": [
+    1.0,
+    -5,
+    7
+   ],
+   "what": "LOOP: touches the edge of the mask"
+  },
+  "C3": {
+   "sheet": "C",
+   "box": [
+    1031,
+    11,
+    494,
+    488
+   ],
+   "reg": [
+    1.0,
+    -19,
+    -7
+   ],
+   "what": "LOOP: conducts a phrase of music"
+  },
+  "C4": {
+   "sheet": "C",
+   "box": [
+    14,
+    526,
+    491,
+    484
+   ],
+   "reg": [
+    1.0,
+    -21,
+    -3
+   ],
+   "what": "LOOP: straightens the cravat"
+  },
+  "C5": {
+   "sheet": "C",
+   "box": [
+    522,
+    537,
+    492,
+    473
+   ],
+   "reg": [
+    1.0,
+    0,
+    9
+   ],
+   "what": "LOOP: bows his head, courtly"
+  },
+  "C6": {
+   "sheet": "C",
+   "box": [
+    1031,
+    521,
+    494,
+    489
+   ],
+   "reg": [
+    1.0,
+    -19,
+    -9
+   ],
+   "what": "LOOP: glances up toward the boxes"
+  }
+ },
+ "rest": "A1",
+ "table_y": 386,
+ "scale": 1.0,
+ "origin_x": 300,
+ "register_box": [
+  150,
+  230,
+  350,
+  370
+ ],
+ "register_span": 40,
+ "collar_y": 212,
+ "neck": [
+  255,
+  205
+ ],
+ "frame_margin": 60,
+ "stock_box": [
+  215,
+  205,
+  300,
+  280
+ ],
+ "master": {
+  "piece": "phantom_parts/phantom_face/phantom_master.png",
+  "cut_below": 212,
+  "face": "phantom_parts/face.json",
+  "file": "phantom_parts/phantom_rig/master.png",
+  "layers": "phantom_parts/phantom_rig/face",
+  "head_box": [
+   0,
+   0,
+   495,
+   320
+  ],
+  "place": [
+   0,
+   0,
+   1.0
+  ],
+  "replace_head": false,
+  "keep_poly": [
+   [
+    60,
+    0
+   ],
+   [
+    400,
+    0
+   ],
+   [
+    400,
+    150
+   ],
+   [
+    310,
+    165
+   ],
+   [
+    300,
+    205
+   ],
+   [
+    270,
+    212
+   ],
+   [
+    240,
+    205
+   ],
+   [
+    215,
+    190
+   ],
+   [
+    200,
+    180
+   ],
+   [
+    170,
+    170
+   ],
+   [
+    130,
+    160
+   ],
+   [
+    60,
+    140
+   ]
+  ],
+  "shoulder_y": 212
+ },
+ "arms": {
+  "near": {
+   "elbow": [
+    40,
+    370
+   ],
+   "extend": 0,
+   "rest": "rest",
+   "upper": [
+    [
+     10,
+     300
+    ],
+    [
+     120,
+     300
+    ],
+    [
+     120,
+     360
+    ],
+    [
+     10,
+     370
+    ]
+   ],
+   "assets": {
+    "rest": {
+     "pose": "A1",
+     "what": "the right forearm in its black sleeve, the cuff and the gloved hand",
+     "poly": [
+      [
+       5,
+       340
+      ],
+      [
+       60,
+       340
+      ],
+      [
+       110,
+       355
+      ],
+      [
+       150,
+       370
+      ],
+      [
+       190,
+       385
+      ],
+      [
+       230,
+       395
+      ],
+      [
+       248,
+       420
+      ],
+      [
+       248,
+       460
+      ],
+      [
+       210,
+       465
+      ],
+      [
+       160,
+       445
+      ],
+      [
+       100,
+       435
+      ],
+      [
+       50,
+       425
+      ],
+      [
+       5,
+       420
+      ]
+     ]
+    }
+   }
+  },
+  "far": {
+   "elbow": [
+    458,
+    360
+   ],
+   "extend": 0,
+   "rest": "rest",
+   "upper": [
+    [
+     400,
+     300
+    ],
+    [
+     492,
+     300
+    ],
+    [
+     492,
+     355
+    ],
+    [
+     400,
+     355
+    ]
+   ],
+   "assets": {
+    "rest": {
+     "pose": "A1",
+     "what": "the left forearm in its black sleeve, the cuff and the gloved hand",
+     "poly": [
+      [
+       312,
+       450
+      ],
+      [
+       320,
+       410
+      ],
+      [
+       345,
+       385
+      ],
+      [
+       380,
+       372
+      ],
+      [
+       420,
+       360
+      ],
+      [
+       455,
+       340
+      ],
+      [
+       485,
+       345
+      ],
+      [
+       492,
+       390
+      ],
+      [
+       492,
+       425
+      ],
+      [
+       470,
+       432
+      ],
+      [
+       440,
+       438
+      ],
+      [
+       420,
+       455
+      ],
+      [
+       380,
+       465
+      ],
+      [
+       330,
+       462
+      ]
+     ]
+    }
+   }
+  }
+ },
+ "frames": {
+  "peek": {
+   "pose": "A2",
+   "head": "own",
+   "below": 110,
+   "biggest": true
+  },
+  "check": {
+   "pose": "A3",
+   "head": "own",
+   "below": 110,
+   "biggest": true
+  },
+  "call": {
+   "pose": "A4",
+   "head": "own",
+   "below": 110,
+   "biggest": true
+  },
+  "bet": {
+   "pose": "A5",
+   "head": "own",
+   "below": 110,
+   "biggest": true
+  },
+  "fold": {
+   "pose": "A6",
+   "head": "own",
+   "below": 110,
+   "biggest": true
+  },
+  "all_in": {
+   "pose": "B1",
+   "head": "own",
+   "below": 110,
+   "biggest": true
+  },
+  "show": {
+   "pose": "B2",
+   "head": "own",
+   "below": 110,
+   "biggest": true
+  },
+  "win_big": {
+   "pose": "B3",
+   "head": "own",
+   "below": 110,
+   "biggest": true
+  },
+  "lose_big": {
+   "pose": "B4",
+   "head": "own",
+   "below": 110,
+   "biggest": true
+  },
+  "heads_up": {
+   "pose": "B5",
+   "head": "own",
+   "below": 110,
+   "biggest": true
+  },
+  "talk": {
+   "pose": "B6",
+   "head": "own",
+   "below": 110,
+   "biggest": true
+  },
+  "cloak": {
+   "pose": "C1",
+   "head": "own",
+   "below": 110,
+   "biggest": true
+  },
+  "mask": {
+   "pose": "C2",
+   "head": "own",
+   "below": 110,
+   "biggest": true
+  },
+  "conduct": {
+   "pose": "C3",
+   "head": "own",
+   "below": 110,
+   "biggest": true
+  },
+  "cravat": {
+   "pose": "C4",
+   "head": "own",
+   "below": 110,
+   "biggest": true
+  },
+  "bow": {
+   "pose": "C5",
+   "head": "own",
+   "below": 110,
+   "biggest": true
+  },
+  "glance": {
+   "pose": "C6",
+   "head": "own",
+   "below": 110,
+   "biggest": true
+  },
+  "lost_pot": {
+   "pose": "C5",
+   "head": "own",
+   "below": 110,
+   "biggest": true
+  }
+ },
+ "runtime": "../web/art/phantom",
+ "felt_lines": 3,
+ "no_peel": true,
+ "drop_rail": 30,
+ "rail_band": [
+  45,
+  90
+ ],
+ "felt_holes": true,
+ "back_strip": 6,
+ "no_wood": true,
+ "line_warm": "any"
+}

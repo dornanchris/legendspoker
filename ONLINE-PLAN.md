@@ -1,0 +1,430 @@
+# ONLINE-PLAN — play-money multiplayer, the economy and the store
+
+The owner's six specs (November 2026: Multiplayer Requirements, Analytics
+Framework, Cheating & Fraud Prevention, Character Collections, Chip Economy &
+Monetization, Launch & Post-Launch Roadmap) mapped onto this codebase. The
+specs are the source of truth for WHAT; this file is the build order and the
+decisions taken. Values the specs mark "proposed" stay unresolved until the
+owner settles them here.
+
+## Settled (the owner)
+
+- **Scope changed:** online play is in. Firebase pay-as-you-go (Blaze) for
+  the backend; Steam's $100 app fee; Apple and Google accounts already paid.
+- Steam $4.99, mobile free, shared play-money tables, cross-play, no ads, no
+  cash-out, no transfers outside a table.
+- **The campaign is untouched.** Its saves, unlocks and seeded RNG stay as
+  they are; nothing online reads a local save to grant chips or cosmetics.
+- Currency, chip packs and the twice-daily top-up exist **online only**
+  (CLAUDE.md, NOT BUILDING). Still not built: chat, an emote button,
+  leaderboards, XP.
+
+## Two releases
+
+- **Release 1:** the campaign on Steam, iOS and Android, plus free
+  multiplayer: 2,000-chip tables, the twice-daily top-up, Fortune skins bought
+  with chips won at the tables, Card Shark and Leprechaun from owning the
+  Steam game. No paid chips.
+- **Release 2:** chip packs (Apple, Google, Steam), refunds, refund debt,
+  the fraud review queue, after a gaming-law review (Washington State first).
+
+This takes purchase verification, refunds and most fraud work off the
+launch path; the roadmap spec allows it ("defer those features rather than
+compromise ... financial integrity").
+
+## Build order (each phase ends in a pass/fail test)
+
+**A. The campaign on every platform (no backend).** Capacitor Android beside
+iOS; an Electron desktop shell for Steam (`desktop/`). *Test:* the campaign
+plays through on a Steam build, an iPhone and an Android phone; saves
+survive a restart.
+
+**B. Backend foundation.** Firebase project with the local emulators
+(`server/`). One account per player, platform identities linked explicitly
+(Game Center, Play Games, Steam ticket via a custom token); never merged by
+matching email. Firestore rules refuse every client write to wallets,
+entitlements and game state. The ledger: integer chips, append-only
+`chip_transactions`, wallet / table escrow / refund debt kept apart, an
+idempotency key on every entry, `npm run check:ledger` in the style of
+`check:pots`. The top-up, applied lazily on wallet access. *Test:* concurrent
+buy-in, cash-out and top-up cannot overspend; two devices claiming one reset
+window get one top-up; circulation reconciles.
+
+*Deployed (2 December 2026):* the real project is `legends-poker` (Blaze,
+a $25 monthly budget; Identity Platform with authenticator-app two-step
+sign-in for the admin page; Firestore in nam5 with delete protection and
+14-day daily backups). The rules, indexes, all 22 functions and the hosting
+(https://legends-poker.web.app, `noindex` until launch) are live, and the
+game talks to it by default: `?emu` plays against the local emulators
+instead (`web/online/config.ts`). Deploys: `cd server && firebase deploy
+--project live`.
+
+*Status (25 November 2026):* the ledger, its Firestore transaction layer,
+the `wallet` function and the rules are built; `check:ledger` and
+`check:emu` pass (the races above, the function end to end with an emulator
+sign-in, every rule). Defaults taken, each one constant in
+`server/src/ledger.ts` and easy to change: a new account opens with 2,000,
+which counts as that window's top-up; a window counts as used only when
+chips are granted (busting later in a window, or standing up from a table,
+still gets that window's top-up); a window opens exactly on its hour.
+Left in B: the real Firebase project (the owner: Blaze plan, a budget
+alert); platform sign-in and linking (Game Center, Play Games, a Steam
+ticket exchanged for a custom token), which needs that project and each
+store's setup. (The client shows its chips and next top-up since Phase C.)
+*Steam linking is built (29 November 2026):* the Steam claim that guards
+the Steam figures (`steam_claims/<steamId>`) is the account's link; on a
+second computer the same Steam account finds its game account and may
+switch to it (`claimSteamItems` with `switch`: a custom token for the
+linked account; the lobby offers it; nothing is merged, the account left
+behind stays). Tested in the emulators (the token signs in as the linked
+account). In production the functions' service account needs the "Service
+Account Token Creator" role to mint tokens. **Game Center and Play Games
+are not built:** both need a native sign-in plugin in the Capacitor apps
+(for example @capacitor-firebase/authentication) and each store's setup,
+and are only testable on devices.
+
+**C. The server-run heads-up table.** The hand logic split from the AI so the
+server can import it. Clients send intents (hand ID, action, amount, expected
+version, request ID); the server checks seat, turn, deadline, legal size and
+stack. The deck and per-player cards as below. Server-side deadlines:
+auto-check when legal, else fold. One settlement per hand under a unique ID.
+Active-play seconds and contested showdown wins counted from here on (the
+Victory and Time rewards credit them later). *Test:* two real devices play
+heads up; a modified client cannot see cards, change balances or act out of
+turn; a disconnect during an all-in or a server restart neither makes nor
+destroys chips; 10,000 simulated server hands conserve chips AND pay the
+right player.
+
+*Status (25 November 2026): the server half is built.* `server/src/hand.ts`
+(the hand as a record rebuilt per request) and `server/src/tables.ts`
+(heads-up quick play, settlement through the ledger, timeouts, leaving,
+the sweep). `check:online` plays 10,000 hands (about 8,300 showdowns, 6,700
+with side pots, 9,000 cheats refused, 3,400 timeouts): no card leaked, chips
+conserved, paid as the textbook settlement says. `check:emu` runs 78 checks
+in the emulators: matchmaking and reconnecting, every cheat refused, a
+duplicated move played once, settlement once, a disconnect during an all-in
+with racing ticks, two timeouts taking a player off, leaving mid-hand, the
+rules, and the functions end to end. Defaults taken (constants in
+`hand.ts` / `tables.ts`): blinds 10/20 (100 big blinds deep); 30 s a turn
+plus 2 s grace for the player's own late click; a 5 s pause between hands;
+two timed-out hands in a row take a player off; every live hand is shown at
+a showdown (no mucking); a heads-up table that loses a player after play
+starts closes and cashes the other out, whose client looks for a new table.
+*The client is built too (25 November 2026):* "Play online" on the title
+menu opens `#/online` (`web/screens/online.ts`, `web/online/`). A lobby
+(chips, the next top-up in local time, Find a table / Return to your
+table) and the heads-up table: the campaign's plain table, banners, cards
+and colour-coded buttons, its raise slider (snaps to fives, ½ pot / pot /
+all in, "Raise to N"), a turn clock, the result named from the turned-over
+cards, the pause before the next hand, Leave (tap twice in a hand), and the
+end of a table. Sign-in is anonymous (one Firebase account per device,
+kept). Played through by two players in the browser pane against the
+emulators: seating, a raise and a call to the flop, a reload mid-hand
+returning to the same hand and cards, both turns timing out, leaving
+mid-hand, the table closing with the hand's result shown, chips right in
+the ledger, and the short-stack refusal worded for the player.
+
+To play it locally: `npm run web`, and in `server/` `npm run emulators`;
+open `http://localhost:5173/#/online` in two windows, the second with
+`?player=2` before the `#` (each window its own account). On phones on the
+same Wi-Fi: `npm run emulators:lan` instead, and open
+`http://<this Mac's address>:5173/#/online` in the phone's browser. The
+emulators are found on the host that served the page; `?emu=HOST` overrides.
+
+**Left in C:** the two-real-devices test in the apps (iOS, Android,
+Steam), which wants the real Firebase project (`web/online/config.ts`,
+REAL_PROJECT); the apps reaching the emulators over plain http would need
+App Transport Security and Android cleartext exceptions for a test build
+only. Not started: the bundle grew from 4 to 5.7 MB with Firebase (the web
+build is not minified); a figure for each player (Phase D, the Stranger as
+the default online avatar, rule 3).
+
+**D. Full multiplayer.** 2–5 seats, joins between hands, reconnect to the
+same seat, quick play (one shared pool at the 2,000 stake; the 50K table off),
+private tables by code, cosmetic-only avatar loops (rule 3). *Test:* a mixed
+Steam/iOS/Android table of five plays a session.
+
+*Status (25 November 2026): quick play for two to five is built.* Server:
+tables of five chairs, a hand dealt as soon as two are seated, newcomers
+seated (and bought in) mid-hand and dealt in from the next hand, one shared
+pool that seats each player at the FULLEST table with a free chair (a new
+table only when none has room; racing seatings serialize on the lobby
+document), a table plays on as players come and go and closes only when
+one is left, who is cashed out. `check:emu` (85 checks) runs a race to
+open the first table, a mid-hand join, two joins at once filling the
+table, a five-handed hand, a disconnect during an all-in at five, a player
+timed out twice and taken off while four play on, the pool choosing four
+over one, and leaving one by one until the table breaks up. Client: two
+to five seats round the table from the player, a guest name for each
+(`web/online/names.ts`, two plain words from the player's id, until display
+names exist), "Next hand" for a player waiting to be dealt in, every winner
+of a multi-way pot named with their hand ("a flush, Ace high"), and a table
+that breaks up sends its last player straight to another table. Played
+through by three players in the browser pane: waiting alone, a second
+player dealing hand 1, a third joining mid-hand, hand 2 dealt to all three
+with the button moved, a three-way showdown, leaving mid-hand, and the
+table breaking up with its last player re-seated at a new table.
+*Private tables are built (25 November 2026), on real wallet chips (the
+owner, decision 2).* "Start a private table" seats the player (the same
+2,000 buy-in) and gives a six-character code (no 0/O or 1/I/L) to share;
+"Have a code?" seats a friend, in any case. Same five chairs and rules as
+quick play; never in the quick-play pool; a private table waits with one
+player and closes only when empty, which retires its code (`codes/{code}`,
+server only). Tables carry `kind: 'private'`, so fraud review (Phase F) can
+look at private tables first. `check:emu` (101 checks) covers the code,
+the pool, wrong and impossible codes, a friend leaving, the last leaving
+and the code retired; played through in the browser pane too.
+*Player figures are built (25 November 2026).* The online table is staged
+in a room (the White House, the tour's first, so it spoils nothing:
+`ONLINE_ROOM` in `web/screens/online.ts`) with Death dealing. Every other
+player is the Stranger in the colour they chose in Settings ("Your
+colour"), which each seating sends and the server keeps on the seat
+(`colour`, one of the five offered, anything else teal), so every screen
+draws a player alike. The others sit in turn order in the room's chairs
+spread for how many there are (`CHAIRS`: one opponent takes the chair
+right of Death, as the campaign's heads-up table seats one); the room is
+laid out afresh when the count changes. Rule 3 holds by construction: the
+figures are driven only by the public table and chance, never a card. Each
+acts out its own move as everyone saw it (fold, check, call, bet or raise
+as `bet`, all in), peeks at the deal, turns its cards over at a showdown,
+and wins or loses by the pot's size; random fidgets as in the campaign.
+Death deals, lays the flop and turn, and pushes the pot to a winner. The
+plates sit in front of the figures by a trimmed port of the campaign's
+staged layout; the plain table remains if the art fails to load. The
+player is not drawn at a table of three or more (as at the campaign's
+tables of several); **heads up the player is SEEN**, as in the campaign:
+their own Stranger, in the colour their seat keeps, in the room's second
+chair, across Death from the other (`YOU_CHAIR`), acting out their own
+moves, peeks, showdowns and fidgets the same way (never a tell). Their
+cards and stack stay bottom left. Checked in
+the browser pane at 1280x720: two Strangers flanking Death, plates clear
+of Death's and of the board, the board clear of your cards and the
+controls, and a figure and Death playing their clips after a check.
+Heads up checked at 1280x720: you in the left chair, the other in the
+right, each acting out a check, Death laying the flop and pushing the pot.
+**Left in D:** the mixed Steam/iOS/Android test of five (the real
+project).
+
+**E. Store and entitlements.** Versioned catalog, stable IDs. A Fortune
+purchase is one transaction: debit, entitlement, burn record; all five owned
+fires one alert. Steam ownership grants Card Shark and Leprechaun, selectable
+on Steam only, seen by everyone (Apple's rules on content bought elsewhere:
+verify). New puppets through ART-PIPELINE.md; online avatars need cosmetic
+clips only, no tells. (Release 2: chip packs; RevenueCat for Apple and Google
+receipts and refunds, Steam's microtransaction API by hand.)
+
+*Status (27 November 2026): the store's server and lobby are built; the
+art is the owner's (the prompts below).* `server/src/catalog.ts` is the
+versioned catalogue (`CATALOG_VERSION` 1, stable ids, shared with the
+client): the Stranger (everyone's), the five Fortune skins at the spec's
+prices, and the Card Shark, the Leprechaun and the Phantom (Steam, worn
+only on the Steam build). **A Fortune purchase is one ledger step**
+(`purchase` in ledger.ts): price from the catalogue, chips wallet -> burn,
+the entitlement written with that entry's id as its proof. Keyed by the
+ITEM (`purchase:<uid>:<item>`), so a retried or doubled buy is a replay and
+can never charge twice; chips at a table are never spent; not while refund
+debt is owed. The fifth Fortune skin writes `alerts/fortune-complete:<uid>`
+in the same transaction (its id dedups it; Phase F reads and emails it).
+`reconcile` now also holds every chip-bought figure to its purchase at its
+price, and every purchase to its figure. **Choosing a figure** is a ledger
+request with no chips (`figure`): owned, and wearable from the platform the
+client names; each seating copies it onto the seat (`figure`), so everyone
+draws a player alike. The client says its platform (Electron = Steam,
+Capacitor's iOS or Android, else web); it is believed only for which
+figure is worn, nothing else. **Steam grants** (`server/src/store.ts`): a
+Steamworks session ticket checked with Steam's Web API by the server
+(publisher key), never a client claim; a family-shared copy grants nothing;
+one Steam account dresses one game account (`steam_claims/<steamId>`);
+each grant writes an audit record (`grants/<uid>:<item>`). The Phantom
+needs `PHANTOM_WINDOW` (open decision 5), null for now. The callable
+`claimSteamItems` refuses until `STEAM_APP_ID` and `STEAM_WEB_API_KEY`
+exist (the key bound as a secret); the Web API calls are written but
+UNVERIFIED until the Steam app exists. The Steam build still needs
+Steamworks in Electron to get a ticket (steamworks.js or similar) and a
+button that sends it. Functions: `buy`, `chooseFigure`, `claimSteamItems`;
+`wallet` returns `owned` and `figure`. Rules: alerts, grants and Steam
+claims are server-only. **The lobby** lists every figure under "Your
+figure": wear what you own, buy a Fortune skin (asked twice), the Steam
+ones marked as the Steam edition's. A figure with no puppet yet is drawn
+as the Stranger, and the lobby says so. **The art:** every prompt in
+`ONLINE-CHARACTER-PROMPTS.md` (generated by
+`art-tools/prompts/online_cast.py`), each character drawn over the
+Stranger's own 18 poses so its rig (`avatar_parts/pose_rig.json`) fits.
+Tests: check:ledger (purchases, figures, the alert, all in the random run);
+check:emu (ten racing buys charged once; all five, one alert; the Steam
+claim's refusals and grants; a Steam figure worn on Steam and the Stranger
+off it; the new functions; the rules). **Money Bags, Dr. Diamonds and the Card Shark
+are built** (27-29 November 2026): `money_bags`, `dr_diamonds` and `card_shark`
+in `PUPPETS`, 19 clips each, sheet C's loops as fidgets, no tells (each kit's
+README); the table draws them through `puppetOf`. **Mr. Money, the Gold
+Gentleman, the Miser (redrawn as a full dragon), the Leprechaun and the Phantom
+are built** (`mr_money`, `gold_gentleman`, `the_miser`, `leprechaun`,
+`phantom`, 19 clips each): all eight puppets. **Left in E:** Steamworks in the Electron build;
+Apple's rules on showing content bought elsewhere (verify before iOS
+release); Release 2's chip packs.
+
+**F. Analytics and admin.** Events through our own backend on every platform
+(Firebase Analytics does not cover a desktop Electron app). Daily summaries by
+a scheduled function, incrementally. A small admin page on Firebase Hosting:
+admin claim + MFA, every action logged. Email alerts for ledger mismatch,
+cost spikes and milestones.
+
+*Status (28 November 2026): built and tested on the emulators; the
+owner's setup is listed below.* Everything counts incrementally; no job
+scans raw events.
+- **Events** (`server/src/telemetry.ts`, `track`): the game sends a small
+  fixed set (session start, campaign table start/end and completion, play
+  time, online seating) from every platform through our own function.
+  Each is checked against a schema (no free text, nothing personal) and
+  only COUNTED: `daily_metrics/<day>` (active players once a day by
+  `active_days/<day>__<uid>`, by platform; new players; retention d1/d7/d30
+  on each first day; the campaign funnel per table; play seconds, an hour
+  at most per event) and `player_stats/<uid>`. Client events never decide
+  chips or rewards; online play time is also counted by the server from
+  real hands (`activeSeconds`, `totalSeconds`). In the game:
+  `web/online/telemetry.ts` queues them in localStorage and sends batches;
+  off against the emulators (`?emu`) unless `?telemetry` is added too
+  and whenever the player turns off **Share play statistics** in Settings
+  (on by default: open decision 9).
+- **Hands**: each settled hand writes `match_summaries/<hand>` (players,
+  net, showdown, timeouts) in its own transaction: one document per hand,
+  so tables never wait on a shared counter.
+- **The daily job** (`server/src/daily.ts`, 00:30 UTC): the day's ledger
+  entries by kind (issued: opening, top-up, grant; removed: purchase,
+  correction), hands, players, showdowns, timeouts; the bankroll bands,
+  median and top shares; and the SUPPLY CHECK: circulation held to minted
+  minus burned in one consistent snapshot, carried forward in
+  `metrics/supply`; a mismatch is an urgent alert. A day runs once
+  (`jobs/daily-<day>`). The one full read is the accounts collection:
+  cheap at launch, revisit at hundreds of thousands of accounts.
+- **Fraud flags** (decision 2's cost): every two-party transfer (one loser,
+  one winner) adds to `pair_flows/<a>__<b>`; ten or more hands, 20,000+
+  chips and 90%+ one way raises `fraud_flags/transfer:<pair>` (open, with
+  the evidence and how many hands were private) and a review alert.
+  PROPOSED thresholds (`FLAG_RULE` in metrics.ts); evidence, never a verdict.
+- **Alerts** (`server/src/alerts.ts`): one document each, its id the thing
+  it is about, so each fires once: ledger mismatch and a table that fails
+  (urgent, mailed), all five Fortune skins and 10M chips (mailed),
+  suspicious transfers (review queue), 100 hours (dashboard). A mailed
+  alert writes a `mail` document for the "Trigger Email from Firestore"
+  extension. Sundays a full `reconcile()` of the ledger; Mondays a weekly
+  summary mail.
+- **The admin page** (`server/admin/`, Firebase Hosting): dashboard (the
+  last 14 days, supply, reconcile, open counts), the review queue (close
+  with a note), a player lookup (account, stats, ledger, grants, flags) and
+  chip adjustments as ledger entries (grant or correction, a reason
+  required, the entry's ref the log entry). The functions require the
+  `admin` custom claim AND a second factor (an authenticator app, TOTP)
+  in production; every call, lookups included, goes to `admin_log`.
+- Tests: `npm run check:metrics` (pure rules), and `check:emu` now runs
+  `test/ops-emulator-check.ts` (events, the daily job, flags, milestones,
+  mail, the admin calls and their log, the weekly reconcile finding a
+  tampered wallet, the rules). The admin page's signed-in screens were not
+  driven in a browser (the pane cannot finish the sign-in popup); the
+  calls behind them are tested end to end.
+
+**The owner's setup for Phase F** (with the real project):
+1. Authentication: upgrade to Identity Platform (free to 50,000 monthly
+   users) and turn on multi-factor authentication with TOTP; turn on the
+   Google provider for the admin page.
+2. Sign in to the admin page once, then
+   `npx tsx scripts/make-admin.ts <your email>` (server/), sign out and in,
+   and set up the authenticator app the page offers.
+3. Install the "Trigger Email from Firestore" extension (collection
+   `mail`, an SMTP sender), and put `ADMIN_EMAIL=<you>` in `server/.env`.
+4. Cloud Billing: a budget with email alerts (the cost-spike alert is
+   Google's, not ours). Cloud Monitoring: an alert on function errors.
+
+**G. Launch operations.** Steam page, privacy policy, account deletion,
+support path, a staged playtest.
+
+*Status (29 November 2026): what code can do is built; the rest is
+`LAUNCH.md`.* **Account deletion** in the game (Settings, Online
+account, asked twice): `deleteAccount` (`server/src/account.ts`) is
+refused while seated; the ledger's `close` burns the chips and drops the
+figures, leaving a tombstone (`closedAt`, nothing held) that refuses every
+later request and still reconciles; the player's counters, active days,
+Steam link and grant records are deleted, then the sign-in itself. The
+ledger, hand summaries, flags and alerts stay as pseudonymous records (the
+privacy policy says so). The account ID shows in Settings and the lobby,
+for support. **The public site** (`server/site/`, Firebase Hosting):
+home, privacy policy, terms of play, support, and deletion without the
+game (Google Play's required URL); the admin page moved to `/admin/`. All
+drafts with highlighted placeholders. The About screen links to them once
+the real project exists (`SITE_URL`). **`LAUNCH.md`**: the Steam page copy,
+content survey and AI disclosure, store art sizes; Apple's age rating,
+privacy label and export answers; Google Play's closed-test rule (12
+testers, 14 days, for new personal accounts), rating and data safety form;
+the staged playtest (the room, internal, closed, launch) with its pass
+tests. Tests: check:ledger (closing), check:emu (deleting end to end:
+refused while seated and without the confirmation word, chips burned,
+counters and sign-in gone, the tombstone refusing). Checked in the
+browser: the Settings section shows the ID, deletes, and is gone after;
+every page and `/admin/` served by the hosting emulator.
+**Left in G (the owner's):** filling and reviewing the pages, the store
+listings and art, the age ratings and forms, the playtest itself.
+
+**After launch:** Victory Collection, Father Time, Hall of Fame (manual),
+extra chip sinks.
+
+## Online card security (non-negotiable)
+
+- **The online deck never comes from `src/rng.ts`.** mulberry32 has a 32-bit
+  seed and ships in the app: a player can search every seed against their two
+  cards and the flop in seconds to minutes and know the whole deck. The
+  server shuffles once per hand with `crypto.randomInt` and stores the order
+  in `hands_private/{handId}` (rules: no client read or write). Rebuilding the
+  hand passes that stored order to poker-ts through the same shuffle hook
+  `seededShuffle` uses. A check refuses any import of `rng.ts` under
+  `server/`.
+- Each player's cards go to `tables/{id}/private/{uid}`, readable by that
+  player only. Board cards reach the public table document only as they are
+  turned; showdown cards only when the rules show them.
+- **poker-ts never clears a folded player's cards** (CLAUDE.md gotchas):
+  the server tracks folds itself and a test proves a folded hand is never
+  written anywhere public.
+- The Firebase admin key lives only in Cloud Functions: never in the app,
+  never in git. MFA on the Firebase console.
+
+## Open decisions (the owner's)
+
+1. Reset times: 00:00 and 12:00 UTC proposed; what happens exactly on the
+   boundary.
+2. ~~Private tables' chips~~ SETTLED (the owner): real wallet chips, the
+   same buy-in as quick play. The cost: two accounts at a private table can
+   pass chips on purpose (chip dumping), which free-play chips would have
+   ruled out. Covered by the fraud spec's signals (one-way transfers between
+   the same accounts, repeated co-seating), reviewed in Phase F with
+   private tables first.
+3. Bots in public seats: none at launch (two-human minimum) unless the
+   population needs them; if ever, labelled legends with no tells and a
+   house bankroll.
+4. Fortune and Steam characters: online avatars only, or also playable in the
+   campaign (which needs dials, quirks and tells)?
+5. Phantom launch bonus: how a 14-day window is checked on Steam.
+6. Victory characters need new concepts: "Rocky", "The Babe" and a 1980
+   goalie break rule 5 (franchise, licensed name, a living player).
+7. Chip pack prices and sizes (Release 2), the 50K table, blinds.
+9. **Play statistics on by default?** The game sends anonymous counts
+   (no cards, names or typed text) unless "Share play statistics" is
+   turned off. Opt-out suits most regions; some (the EU's ePrivacy rules)
+   may want opt-in. The privacy policy (Phase G) must say which.
+8. **The short-stack gap** (found by check:emu). The minimum buy-in and the
+   top-up are both 2,000, so a player who cashes out with 1 to 1,999 chips
+   cannot sit down again until the next window, up to 12 hours. As built
+   (it is what the specs say). Options: let anyone below 2,000 buy in with
+   everything they have; top up whenever a player cannot afford the buy-in
+   (more chips enter the game); or keep it.
+
+## Risks
+
+- **Population.** Live tables need two humans at once. Heads up and private
+  invites first; labelled bots only if queues stay empty.
+- **Paid chips and the law.** Purchasable chips have been held a "thing of
+  value" in Washington State (the Big Fish Casino case). Lawyer before
+  Release 2; adult age ratings on the stores.
+- **Economy shape.** Chips enter only by top-ups and purchases (no rake).
+  9.25M of Fortune skins from free play means other players busting about
+  4,600 times; with few players the top tiers will in practice be bought.
+- **Workload.** Eight new puppets before launch (five Fortune, three Steam)
+  and three platforms of store code.

@@ -1,0 +1,431 @@
+{
+ "kit": "card_shark_parts",
+ "id": "card_shark",
+ "name": "The Card Shark",
+ "note": "Polygons in the rest pose (A1) pixels. A Steam figure (owned with the Steam game, worn on Steam only; online avatar), drawn over the Stranger's own poses: a grey-blue shark gambler, a riverboat cardsharp: a green eyeshade, a cream shirt with red sleeve garters, a striped waistcoat, a red tie. The Stranger's rig, measured again on this drawing. No face layers (the master is the rest pose's own head; it nods); NO tells (rule 3): it acts out only what the player did, and sheet C's loops are fidgets. Fixed colours: no accent masks.",
+ "what": {
+  "A1": "Rest: forearms on the table's edge, hands apart",
+  "A2": "Peeking at the cards (right hand)",
+  "A3": "Check: two fingers tap the felt",
+  "A4": "Call: right hand pushes forward along the felt",
+  "A5": "Bet: leans in, right hand pushed well forward",
+  "A6": "Fold: a small push of the hand",
+  "B1": "All in: both hands push forward together",
+  "B2": "Show: right hand turns palm up",
+  "B3": "Big win: both fists raised, jaws wide (`win_big`)",
+  "B4": "Crushing loss: the eyeshade pulled down over his eyes (`lose_big`)",
+  "B5": "Heads up: leaning in on both forearms",
+  "B6": "Talking: a hand raised, palm open",
+  "C1": "LOOP: tilts the green eyeshade",
+  "C2": "LOOP: snaps a sleeve garter",
+  "C3": "LOOP: loosens the red tie",
+  "C4": "LOOP: grins wide, showing every tooth",
+  "C5": "LOOP: rolls his shoulders",
+  "C6": "LOOP: glances round the room"
+ },
+ "prop": null,
+ "frames": {
+  "peek": "A2",
+  "check": "A3",
+  "call": "A4",
+  "bet": "A5",
+  "fold": "A6",
+  "all_in": "B1",
+  "show": "B2",
+  "win_big": "B3",
+  "lose_big": "B4",
+  "heads_up": "B5",
+  "talk": "B6",
+  "visor": "C1",
+  "garter": "C2",
+  "tie": "C3",
+  "grin": "C4",
+  "shoulders": "C5",
+  "glance": "C6",
+  "lost_pot": "C5"
+ },
+ "common": {
+  "table_y": 362,
+  "scale": 1.0,
+  "origin_x": 300,
+  "register_box": [
+   150,
+   200,
+   350,
+   330
+  ],
+  "register_span": 40,
+  "collar_y": 200,
+  "neck": [
+   255,
+   195
+  ],
+  "frame_margin": 60,
+  "stock_box": [
+   215,
+   195,
+   310,
+   260
+  ]
+ },
+ "cut_below": 200,
+ "keep_poly": [
+  [
+   95,
+   25
+  ],
+  [
+   240,
+   0
+  ],
+  [
+   380,
+   0
+  ],
+  [
+   385,
+   180
+  ],
+  [
+   330,
+   192
+  ],
+  [
+   295,
+   196
+  ],
+  [
+   255,
+   200
+  ],
+  [
+   215,
+   200
+  ],
+  [
+   175,
+   182
+  ],
+  [
+   140,
+   165
+  ],
+  [
+   95,
+   80
+  ]
+ ],
+ "shoulder_y": 200,
+ "arms": {
+  "near": {
+   "elbow": [
+    40,
+    350
+   ],
+   "extend": 0,
+   "rest": "rest",
+   "upper": [
+    [
+     10,
+     270
+    ],
+    [
+     120,
+     270
+    ],
+    [
+     120,
+     330
+    ],
+    [
+     10,
+     340
+    ]
+   ],
+   "assets": {
+    "rest": {
+     "pose": "A1",
+     "what": "the right forearm in its shirt sleeve and the grey hand",
+     "poly": [
+      [
+       5,
+       330
+      ],
+      [
+       60,
+       318
+      ],
+      [
+       130,
+       330
+      ],
+      [
+       175,
+       350
+      ],
+      [
+       215,
+       368
+      ],
+      [
+       240,
+       395
+      ],
+      [
+       246,
+       440
+      ],
+      [
+       240,
+       474
+      ],
+      [
+       190,
+       478
+      ],
+      [
+       130,
+       452
+      ],
+      [
+       80,
+       432
+      ],
+      [
+       30,
+       422
+      ],
+      [
+       5,
+       410
+      ]
+     ]
+    }
+   }
+  },
+  "far": {
+   "elbow": [
+    458,
+    345
+   ],
+   "extend": 0,
+   "rest": "rest",
+   "upper": [
+    [
+     410,
+     270
+    ],
+    [
+     490,
+     270
+    ],
+    [
+     490,
+     340
+    ],
+    [
+     410,
+     340
+    ]
+   ],
+   "assets": {
+    "rest": {
+     "pose": "A1",
+     "what": "the left forearm in its shirt sleeve and the grey hand",
+     "poly": [
+      [
+       290,
+       400
+      ],
+      [
+       300,
+       375
+      ],
+      [
+       330,
+       355
+      ],
+      [
+       370,
+       345
+      ],
+      [
+       420,
+       335
+      ],
+      [
+       460,
+       326
+      ],
+      [
+       486,
+       360
+      ],
+      [
+       490,
+       410
+      ],
+      [
+       472,
+       432
+      ],
+      [
+       442,
+       442
+      ],
+      [
+       426,
+       458
+      ],
+      [
+       390,
+       464
+      ],
+      [
+       328,
+       458
+      ],
+      [
+       292,
+       436
+      ]
+     ]
+    }
+   }
+  }
+ },
+ "filters": {
+  "felt_lines": 4,
+  "no_peel": true,
+  "felt_holes": true,
+  "back_strip": 6,
+  "no_wood": true,
+  "line_warm": true,
+  "felt_green": 50
+ },
+ "frame_extra": {
+  "peek": {
+   "biggest": true
+  },
+  "check": {
+   "biggest": true
+  },
+  "call": {
+   "biggest": true
+  },
+  "bet": {
+   "biggest": true
+  },
+  "fold": {
+   "biggest": true
+  },
+  "all_in": {
+   "biggest": true,
+   "except": [
+    [
+     [
+      20,
+      366
+     ],
+     [
+      106,
+      366
+     ],
+     [
+      106,
+      378
+     ],
+     [
+      60,
+      398
+     ],
+     [
+      40,
+      406
+     ],
+     [
+      20,
+      412
+     ]
+    ]
+   ]
+  },
+  "show": {
+   "biggest": true
+  },
+  "win_big": {
+   "biggest": true,
+   "except": [
+    [
+     [
+      103,
+      364
+     ],
+     [
+      140,
+      364
+     ],
+     [
+      140,
+      402
+     ],
+     [
+      103,
+      402
+     ]
+    ]
+   ]
+  },
+  "lose_big": {
+   "biggest": true
+  },
+  "heads_up": {
+   "biggest": true
+  },
+  "talk": {
+   "biggest": true,
+   "except": [
+    [
+     [
+      16,
+      419
+     ],
+     [
+      52,
+      419
+     ],
+     [
+      52,
+      436
+     ],
+     [
+      16,
+      436
+     ]
+    ]
+   ]
+  },
+  "visor": {
+   "biggest": true
+  },
+  "garter": {
+   "biggest": true
+  },
+  "tie": {
+   "biggest": true
+  },
+  "grin": {
+   "biggest": true
+  },
+  "shoulders": {
+   "biggest": true
+  },
+  "glance": {
+   "biggest": true
+  },
+  "lost_pot": {
+   "biggest": true
+  }
+ },
+ "no_prop": []
+}

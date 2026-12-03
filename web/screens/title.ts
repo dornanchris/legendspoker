@@ -3,9 +3,8 @@ import * as store from '../store.js'
 import { h, go } from '../dom.js'
 
 /**
- * Title / home (BUILD-PLAN screen 2). Continue, the tour, the ledger,
- * settings. No multiplayer entry: multiplayer is unscoped (Phase 10), and a
- * button that leads nowhere is noise.
+ * Title / home (BUILD-PLAN screen 2). Continue, the tour, the ledger, online
+ * play (ONLINE-PLAN.md), settings.
  */
 export function titleScreen(root: HTMLElement): void {
   const save = store.get()
@@ -24,6 +23,7 @@ export function titleScreen(root: HTMLElement): void {
     menu.append(item('Continue the tour', '/tour', 'primary', `as ${save.player.name}`))
   }
   if (save.player) menu.append(item('The Ledger', '/ledger'))
+  menu.append(item('Play online', '/online', '', 'Heads up against another player'))
   menu.append(item('Settings', '/settings'), item('About', '/about'))
 
   root.append(

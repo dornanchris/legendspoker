@@ -16,9 +16,13 @@ as the final opponent. Spiritual successor to *Imagine Poker* (Candywriter,
 2008). Full design rationale lives in `character-poker-design-doc.md` — read
 it before proposing anything about roster, story, or tone.
 
-**Context that governs scope:** $0 budget, solo dev, side project, not
-expected to make money. Prefer the cheap, boring, working solution. Do not
-add infrastructure for problems we don't have yet.
+**Context that governs scope:** solo dev, side project. Prefer the cheap,
+boring, working solution. Do not add infrastructure for problems we don't
+have yet. **Online play is now in scope (the owner, November 2026):** a
+shared play-money multiplayer on Steam ($4.99), iOS and Android (free),
+backed by Firebase pay-as-you-go. Its build order, rules and open decisions
+live in `ONLINE-PLAN.md`; read it before touching anything online. The
+campaign stays exactly as it is.
 
 ## NON-NEGOTIABLE RULES
 
@@ -75,6 +79,12 @@ Progression is **respect** (diegetic, per-table); unlocks come from beating
 characters. If a UI element doesn't serve reading opponents, the tour, or the
 story, it's noise on an already-busy landscape screen.
 
+**The one exception is ONLINE play (the owner, November 2026):** play-money
+chips, a twice-daily top-up to 2,000, chip packs (Release 2) and cosmetic
+characters bought with chips exist there and only there (`ONLINE-PLAN.md`).
+Everything else on this list stays out of online too: no chat, no emote
+button, no leaderboards, no XP. The campaign never sees chips or a store.
+
 ## REPO LAYOUT
 
 ```
@@ -123,6 +133,21 @@ data/
 web/
   app.ts          boot + hash router (#/tour, #/ledger/..., works from file://)
   store.ts        the Save in localStorage, guarded; live-only persistence
+  online/         online play's client: config.ts (the real project,
+                  legends-poker; ?emu or ?emu=HOST plays against the local
+                  emulators; ?player=2 is a second account in one browser),
+                  platform.ts (Steam/iOS/Android/web,
+                  only for which figure is worn), telemetry.ts (anonymous
+                  play statistics, queued; off against the emulators and
+                  when Settings says so), net.ts (anonymous sign-in, the calls,
+                  live reads of the table and your own cards), names.ts (a
+                  guest name per player from their id, until display names)
+  screens/online.ts  #/online: the lobby and a quick-play table of two to five.
+                  Draws what the server writes, sends intents, ticks when
+                  dueAt passes; never works out a hand itself (ONLINE-PLAN.md).
+                  Staged in a room: every other player the Stranger in their
+                  own colour, driven only by the public table and chance
+                  (rule 3), Death dealing; heads up, the player is seen too
   screens/        title, invitation, map+intro, open (the open table's
                   chairs), table, results, ledger, settings+about, ending.
                   table.ts keeps the 3b presentation queue
@@ -139,15 +164,76 @@ web/
   sound.ts        card/chip sounds SYNTHESISED with Web Audio (no files)
   index.html      markup; style.css is landscape-only by design
   shims/          browser stand-ins for the node builtins poker-ts needs
-  build.mjs       esbuild -> web/bundle.js (gitignored, regenerate it)
+  build.mjs       esbuild -> web/bundle.js (gitignored, regenerate it);
+                  --minify for the apps (build:app): 2.4 MB, not 5.8
   serve.mjs       dependency-free static server; Phase 4 replaces it with Vite
   dist.mjs        assembles dist/ for the app: bundle, rooms, each puppet's
                   half/ and portrait (~120 MB of web/'s ~800; no bench)
 ios/              the Capacitor iOS project (Xcode, Swift Package Manager);
                   landscape only. capacitor.config.json is at the root
+android/          the Capacitor Android project (Android Studio); landscape
+                  only. `npm run android` builds dist/, syncs and opens it
+desktop/          the Electron shell for Steam: loads dist/index.html from
+                  disk, landscape window. `npm run desktop` runs it;
+                  `npm run desktop:win|mac` packs it (electron-builder.json,
+                  out/). steam.cjs + preload.cjs: a Steam Web API ticket for
+                  the Steam figures, once steam.json names the app id
+ONLINE-PLAN.md    online play: build order, card-security rules, open decisions
+OWNER-TODO.md     the running list of what only the owner can do or decide
+                  (images, accounts, devices, decisions): keep it current
+server/           the online backend, its own npm package (cd server; npm install)
+  src/ledger.ts   the chip ledger's rules, PURE: wallet / escrow / debt, the
+                  opening grant, the twice-daily top-up, reconcile()
+  src/wallet.ts   runs a ledger request in one Firestore transaction,
+                  idempotent by the entry id; writes a purchase's alert
+  src/catalog.ts  the store's catalogue (versioned, stable ids, shared with
+                  the client): the Stranger, five Fortune skins, three Steam
+  src/store.ts    Steam grants from a ticket checked with Steam, one Steam
+                  account per game account, an audit record per grant
+  src/metrics.ts  analytics and fraud rules, PURE: the day's economy, who
+                  holds the chips, two-party transfers and the flag rule,
+                  the client event schema
+  src/telemetry.ts  `track`: events COUNTED into daily_metrics/player_stats
+  src/daily.ts    the daily job (economy, hands, supply check, fraud flags,
+                  milestones), the weekly reconcile, the weekly summary
+  src/alerts.ts   alerts raised once by id; mailed ones become `mail` docs
+  src/admin.ts    the admin calls: admin claim + second factor, all logged
+  src/account.ts  deleting an account: the ledger's close (a tombstone),
+                  the player's data, then the sign-in
+  site/           Firebase Hosting: the public pages (privacy, terms,
+                  support, account deletion; DRAFTS) and site/admin/, the
+                  admin page (its script built from admin/src/)
+  scripts/make-admin.ts  give an account the admin claim
+  src/hand.ts     one online hand, PURE: the record (setup + secure deck +
+                  moves) rebuilds poker-ts on every request, as a save
+                  resumes; intents checked, timeouts, view() / holeCards()
+  src/tables.ts   quick play, five chairs, a hand from two players, joins
+                  between hands, the fullest open table first; private tables
+                  by a six-character code (real chips): one transaction
+                  per request loads table + hand + accounts, applies hand.ts
+                  and ledger.ts (settle()), writes it all; tick moves time on
+  src/index.ts    the Cloud Functions: wallet, quickSeat, act, tick, leave,
+                  and a sweep every 5 minutes
+  build.mjs       bundles src/ AND the patched poker-ts from the repo root into
+                  lib/index.js (left external, a deploy loads it unpatched)
+  firestore.rules clients read their own account, entries, cards and
+                  counters, and the public table; they write nothing
+  test/ledger-check.ts  `npm run check:ledger` (root or server/): random
+                  requests and retries, the book must reconcile every step
+  test/online-hand-check.ts  `npm run check:online [hands]` (root): 10,000
+                  server hands with cheats, retries, timeouts and a JSON round
+                  trip per step; no card leaked, paid as the textbook says
+  test/metrics-check.ts  `npm run check:metrics` (root or server/)
+  test/emulator-check.ts, test/table-emulator-check.ts, test/ops-emulator-check.ts  `npm run check:emu`
+                  (server/): races, tables, disconnects, every rule and the
+                  functions end to end, in the local emulators (needs Java
+                  11+; the demo-legendspoker project needs no account)
 ROSTER.md         GENERATED casting book: never edit by hand
 ART-PIPELINE.md   the art workflow, step by step, and the queue of characters
 FIX-LATER.md      what we go back to: redraws, layout bugs, owed decisions
+LAUNCH.md         the store pages, disclosures, forms and the staged playtest
+ONLINE-CHARACTER-PROMPTS.md  GENERATED (art-tools/prompts/online_cast.py): the
+                  eight online figures' prompts, drawn over the Stranger's poses
 PLAYTEST.md       the October 2026 playthrough: what was fixed, what is next
 ACT-OUT.md        the shot list: every stage direction the game tells and could show
 art-tools/
@@ -207,7 +293,8 @@ art-tools/
                   layers on a master head
   build/          the build helpers: pose_boxes, corner_regs, fit_master,
                   frames_sheet (python), bench_shots, room_shot, table_shot
-                  (playwright)
+                  (playwright), store_shots.cjs (Electron: the store's
+                  1920x1080 screenshots), app_icon.py (iOS AND Android)
   pose_rig.py     builds a puppet from complete pose drawings: one-piece
                   forearm+hand assets on elbow pivots (the White House
                   table's and Death's game rigs)
@@ -1361,3 +1448,15 @@ $25 one-off and works from Windows.
   check:data's tripwires hold it.
 - If a decision contradicts the design doc, stop and flag it rather than
   silently overriding — the doc records *why*, and the why usually matters.
+
+## ONLINE GOTCHAS (before any server code: ONLINE-PLAN.md)
+
+- **The online deck never comes from `src/rng.ts`.** mulberry32's 32-bit
+  seed can be searched from two hole cards and a flop in minutes, and its
+  code ships in the app. The server shuffles with `crypto.randomInt`, stores
+  the order where no client can read it, and rebuilds hands from that order
+  through the shuffle hook. The campaign keeps mulberry32 unchanged.
+- **poker-ts keeps a folded player's cards** (`holeCards()` above): never
+  use it to fill anything public online.
+- The server decides cards, actions, outcomes, balances and entitlements.
+  Clients send intents only.

@@ -107,6 +107,12 @@ export type Settings = {
    * only: the figure acts out the player's own actions, never a tell.
    */
   avatar: string
+  /**
+   * Send anonymous play statistics (tables tried, time played, how online
+   * seating went) to the game's own server (server/src/telemetry.ts).
+   * Never cards, names or anything personal. Presentation only.
+   */
+  shareStats: boolean
 }
 
 export type TableRecord = {
@@ -216,6 +222,7 @@ export const defaultSettings = (): Settings => ({
   volume: 0.8,
   accent: 'teal',
   avatar: 'stranger',
+  shareStats: true,
 })
 
 export const newTableRecord = (): TableRecord => ({

@@ -7,6 +7,7 @@ import * as store from '../store.js'
 import { h, go, formatDate, formatChips, ordinal } from '../dom.js'
 import { header, pronoun, face, portraitUrl, avatarChoices, avatarPuppet, avatarPuppetOf } from './shared.js'
 import { colourPicker } from './settings.js'
+import { storeFigures } from '../unlock.js'
 import { cardEl } from './table.js'
 import { text } from './map.js'
 import { markArt } from './mark-art.js'
@@ -441,7 +442,8 @@ function account(book: HTMLElement) {
  */
 function figurePicker(): HTMLElement {
   const choices = avatarChoices()
-  const name = (id: string) => (id === 'stranger' ? 'The Stranger' : CHARACTERS[id]?.short ?? id)
+  const name = (id: string) => (id === 'stranger' ? 'The Stranger'
+    : CHARACTERS[id]?.short ?? storeFigures().find((f) => f.id === id)?.name ?? id)
   const colour = h('div', { class: 'figure-colour' },
     h('p', { class: 'dim' }, 'The Stranger’s scarf, hat band and cuffs:'), colourPicker())
   const row = h('ul', { class: 'figure-row', role: 'radiogroup', 'aria-label': 'Your figure' })
