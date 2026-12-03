@@ -25,7 +25,8 @@ owner settles them here.
   considered and dropped: they may not change the legal reading (the case
   turned on chips extending play, not on their price), they bring ad SDKs,
   tracking prompts and consent screens, and the rule above stays: no ads.
-  How far the block reaches is open decision 11.
+  The block covers **chip purchases only** (decision 11): single-player and
+  free online play stay open in Washington.
 - **Account linking before the beta** (the owner, 3 December 2026): sign-in
   stays anonymous and frictionless; a player can link Game Center, Play
   Games, Sign in with Apple, Google or Steam (already built) to the SAME
@@ -550,10 +551,12 @@ extra chip sinks.
     back. A fee would mostly punish dropped connections and phone calls,
     and would push people to keep a dead app open rather than leave.
 
-11. **How far the Washington block reaches** (Release 2; the lawyer's
-    call). Purchases only, so Washington players still play free with the
-    top-up, or online play entirely, since their tables hold chips others
-    bought. The campaign is never blocked. Build it as a per-region policy
+11. ~~How far the Washington block reaches~~ SETTLED (the owner, 3 December
+    2026): **chip purchases only.** Washington players keep the campaign and
+    free online play with the top-up; the store tells them plainly that chip
+    packs are not sold there. The lawyer confirms before Release 2 (the
+    alternative was blocking online play too, since their tables hold chips
+    others bought). Still build it as a per-region policy
     the server holds (`purchase` or `online`), so the lawyer's answer is a
     setting. The stores only report a country, so the state comes from the
     player's IP address, looked up on the server (a bundled database such
