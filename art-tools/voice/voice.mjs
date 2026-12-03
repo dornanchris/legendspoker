@@ -1,0 +1,441 @@
+#!/usr/bin/env node
+// Voice lines from ElevenLabs: design a voice per character, pick one, voice every line.
+// README.md beside this file is the walkthrough. Run from anywhere:
+//
+//   npm run voice -- design dracula        three previews of the design in voices.json
+//   npm run voice -- design all --go       every voice not yet picked (all alone is a dry run)
+//   npm run voice -- pick dracula 2        keep preview 2 as Dracula's voice (picked.json)
+//   npm run voice -- say dracula "Raise."  try any line in his voice, nothing kept in the game
+//   npm run voice -- lines dracula         what WOULD be voiced, and its cost (a dry run)
+//   npm run voice -- lines dracula --go    voice it: web/voice/dracula/*.mp3 + manifest.json
+//   npm run voice -- redo dracula/raise.1  a new take of one line (keys are in listen.html)
+//   npm run voice -- status                every character: designed, picked, lines voiced
+//   npm run voice -- page                  rebuild listen.html (done after every command)
+//
+// lines takes: a speaker id, several, or all; --callouts or --dialogue for one kind;
+// --limit N to stop after N characters of text. Nothing is spent without --go.
+// The key is ELEVENLABS_API_KEY, from the environment or the repo's .env (gitignored).
+//
+// What is voiced: every callout (data/characters/*.json) and every dialogue line
+// (data/dialogue/*.json) with a speaker. Not voiced: stage directions ([...]), lines
+// that fill in {name}/{nickname}/{title}/{tell} at play time, mute speakers.
+// Bracketed directions inside a line are cut from what is spoken. overrides.json can
+// give any line different SPOKEN text (v3 audio tags like [laughs] go there, never in
+// data/, where they would show in the bubble).
+//
+// Every clip is hashed from what makes it (text, voice, model, settings): unchanged
+// lines are skipped, edited ones redone. The raw clip is kept in raw/ (gitignored), so
+// changing a voice's fx re-runs ffmpeg and costs nothing.
+
+import fs from 'node:fs'
+import path from 'node:path'
+import crypto from 'node:crypto'
+import { spawnSync } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
+
+const HERE = path.dirname(fileURLToPath(import.meta.url))
+const ROOT = path.resolve(HERE, '..', '..')
+const DATA = path.join(ROOT, 'data')
+const OUT = path.join(ROOT, 'web', 'voice')
+const RAW = path.join(HERE, 'raw')
+const PREVIEWS = path.join(HERE, 'previews')
+const PICKED = path.join(HERE, 'picked.json')
+const OVERRIDES = path.join(HERE, 'overrides.json')
+const MANIFEST = path.join(OUT, 'manifest.json')
+const API = process.env.ELEVENLABS_API_BASE ?? 'https://api.elevenlabs.io' // the base can point at a mock for testing
+
+const readJson = (f, fallback) => (fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : fallback)
+const writeJson = (f, v) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify(v, null, 2) + '\n') }
+const hash = (v) => crypto.createHash('sha1').update(JSON.stringify(v)).digest('hex').slice(0, 10)
+const die = (msg) => { console.error(msg); process.exit(1) }
+
+const CONFIG = readJson(path.join(HERE, 'voices.json'))
+const DEF = CONFIG.defaults
+
+// ------------------------------------------------------------------ the lines
+
+const STAGE = /^\s*\[[^\]]*\]\s*$/
+const FILLED = /\{(name|nickname|title|tell)\}/
+
+/** What is said aloud: bracketed directions cut, whitespace tidied. '' if nothing. */
+function spoken(text) {
+  if (STAGE.test(text)) return ''
+  return text.replace(/\[[^\]]*\]/g, ' ').replace(/\s+/g, ' ').replace(/\s([,.;:!?])/g, '$1').trim()
+}
+
+/** Every line in the game a voice could say: { speaker, key, text, kind, skip? }. */
+function allLines() {
+  const lines = []
+  const characters = {}
+  for (const f of fs.readdirSync(path.join(DATA, 'characters')).sort()) {
+    const c = readJson(path.join(DATA, 'characters', f))
+    characters[c.id] = c
+    for (const [pool, list] of Object.entries(c.callouts ?? {})) {
+      list.forEach((text, i) => lines.push({ speaker: c.id, key: `${pool}.${i}`, text, kind: 'callouts' }))
+    }
+  }
+  const walk = (o) => {
+    if (Array.isArray(o)) return o.forEach(walk)
+    if (!o || typeof o !== 'object') return
+    if (typeof o.id === 'string' && typeof o.speaker === 'string' && typeof o.text === 'string') {
+      const stage = o.type === 'stage_direction'
+      if (o.speaker === 'banished') {
+        // Said by whoever is shown out: voiced in every voice that can speak.
+        for (const id of Object.keys(characters)) {
+          lines.push({ speaker: id, key: o.id, text: o.text, kind: 'dialogue', stage })
+        }
+      } else {
+        lines.push({ speaker: o.speaker, key: o.id, text: o.text, kind: 'dialogue', stage })
+      }
+    }
+    for (const v of Object.values(o)) walk(v)
+  }
+  for (const f of fs.readdirSync(path.join(DATA, 'dialogue')).sort()) walk(readJson(path.join(DATA, 'dialogue', f)))
+
+  const overrides = readJson(OVERRIDES, {})
+  for (const l of lines) {
+    const id = `${l.speaker}/${l.key}`
+    l.plain = spoken(l.text)
+    l.say = typeof overrides[id] === 'string' ? overrides[id] : l.plain
+    if (l.stage || !l.say) l.skip = 'stage direction'
+    else if (FILLED.test(l.say)) l.skip = 'filled in at play time'
+  }
+  return { lines, characters }
+}
+
+// ------------------------------------------------------------------ voices
+
+/** The design entry a speaker speaks with, following `use`. */
+function voiceOf(speaker) {
+  let v = CONFIG.voices[speaker]
+  let id = speaker
+  for (let n = 0; v?.use && n < 4; n++) { id = v.use; v = CONFIG.voices[id] }
+  return v ? { id, ...v } : null
+}
+
+function pickedId(speaker) {
+  const v = voiceOf(speaker)
+  return v ? readJson(PICKED, {})[v.id]?.voice_id : undefined
+}
+
+function describe(id) {
+  const v = CONFIG.voices[id]
+  const text = `${v.description} ${DEF.quality ?? ''}`.trim()
+  if (text.length > 1000) die(`${id}: description + quality is ${text.length} characters; the limit is 1000.`)
+  if (text.length < 20) die(`${id}: description is too short (20 characters at least).`)
+  return text
+}
+
+/** What the previews read: the voices.json sample, else the character's own callouts. */
+function sampleFor(id, lines) {
+  const v = CONFIG.voices[id]
+  if (v.sample) return v.sample
+  const mine = lines.filter((l) => l.speaker === id && !l.skip)
+  const order = ['raise', 'win', 'fold', 'lose', 'check', 'all_in', 'call', 'reraised', 'bet']
+  const picked = []
+  let len = 0
+  for (let round = 0; round < 6 && len < 280; round++) {
+    for (const pool of order) {
+      const l = mine.find((m) => m.kind === 'callouts' && m.key === `${pool}.${round}`)
+      if (l && len < 280) { picked.push(l.plain); len += l.plain.length + 1 }
+    }
+  }
+  for (const l of mine) { if (len >= 160) break; if (l.kind === 'dialogue') { picked.push(l.plain); len += l.plain.length + 1 } }
+  const text = picked.join(' ').slice(0, 1000)
+  if (text.length < 100) die(`${id}: not enough lines to build a 100-character sample; give it a "sample" in voices.json.`)
+  return text
+}
+
+// ------------------------------------------------------------------ the API
+
+function apiKey() {
+  if (process.env.ELEVENLABS_API_KEY) return process.env.ELEVENLABS_API_KEY
+  const env = path.join(ROOT, '.env')
+  if (fs.existsSync(env)) {
+    const m = fs.readFileSync(env, 'utf8').match(/^\s*ELEVENLABS_API_KEY\s*=\s*"?([^"\r\n]+)"?/m)
+    if (m) return m[1].trim()
+  }
+  die('No ElevenLabs key. Put ELEVENLABS_API_KEY=... in the repo\'s .env (gitignored) or the environment.')
+}
+
+async function call(route, body, { binary = false } = {}) {
+  for (let attempt = 0; ; attempt++) {
+    const res = await fetch(API + route, {
+      method: 'POST',
+      headers: { 'xi-api-key': apiKey(), 'Content-Type': 'application/json', Accept: binary ? 'audio/mpeg' : 'application/json' },
+      body: JSON.stringify(body),
+    })
+    if (res.ok) return binary ? Buffer.from(await res.arrayBuffer()) : res.json()
+    const detail = await res.text()
+    if ((res.status === 429 || res.status >= 500) && attempt < 4) {
+      const wait = 2000 * 2 ** attempt
+      console.warn(`  ${res.status}, retrying in ${wait / 1000}s`)
+      await new Promise((r) => setTimeout(r, wait))
+      continue
+    }
+    die(`ElevenLabs ${route} failed: ${res.status}\n${detail.slice(0, 800)}`)
+  }
+}
+
+function settingsFor(speaker) {
+  const v = voiceOf(speaker)
+  return { ...DEF.settings, ...(v?.settings ?? {}) }
+}
+
+async function tts(voiceId, text, speaker) {
+  return call(`/v1/text-to-speech/${voiceId}?output_format=${DEF.output_format}`, {
+    text,
+    model_id: DEF.tts_model,
+    voice_settings: settingsFor(speaker),
+  }, { binary: true })
+}
+
+// ------------------------------------------------------------------ fx
+
+let ffmpegChecked = null
+function hasFfmpeg() {
+  if (ffmpegChecked === null) ffmpegChecked = spawnSync('ffmpeg', ['-version'], { stdio: 'ignore' }).status === 0
+  return ffmpegChecked
+}
+
+/** Copy `src` to `dest`, through the voice's ffmpeg filter if it has one. */
+function finish(src, dest, fx) {
+  fs.mkdirSync(path.dirname(dest), { recursive: true })
+  if (!fx) { fs.copyFileSync(src, dest); return }
+  if (!hasFfmpeg()) {
+    console.warn(`  ffmpeg not found: ${path.basename(dest)} saved without its fx`)
+    fs.copyFileSync(src, dest)
+    return
+  }
+  const filter = fx.includes('[') ? ['-filter_complex', fx] : ['-af', fx]
+  const r = spawnSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-i', src, ...filter, '-ac', '1', '-b:a', '64k', dest], { encoding: 'utf8' })
+  if (r.status !== 0) die(`ffmpeg failed on ${dest}:\n${r.stderr}`)
+}
+
+// ------------------------------------------------------------------ commands
+
+async function design(id, { lines }) {
+  const v = CONFIG.voices[id]
+  if (!v) die(`No voice called ${id} in voices.json.`)
+  if (v.use) die(`${id} speaks with ${v.use}'s voice: design ${v.use} instead.`)
+  if (v.mute) die(`${id} is mute.`)
+  const text = sampleFor(id, lines)
+  console.log(`Designing ${id}...\n  ${describe(id)}\n  reading: "${text.slice(0, 120)}${text.length > 120 ? '...' : ''}"`)
+  const res = await call('/v1/text-to-voice/design', {
+    voice_description: describe(id),
+    model_id: DEF.design_model,
+    text,
+    ...(v.design ?? {}),
+  })
+  if (!Array.isArray(res.previews) || !res.previews.length) die(`No previews came back:\n${JSON.stringify(res).slice(0, 600)}`)
+  const dir = path.join(PREVIEWS, id)
+  fs.mkdirSync(dir, { recursive: true })
+  const round = readJson(path.join(dir, 'previews.json'), { rounds: [] })
+  const start = round.rounds.reduce((n, r) => n + r.previews.length, 0)
+  const kept = res.previews.map((p, i) => {
+    const n = start + i + 1
+    const file = path.join(dir, `${n}.mp3`)
+    fs.writeFileSync(file, Buffer.from(p.audio_base_64, 'base64'))
+    if (v.fx) finish(file, path.join(dir, `${n}.fx.mp3`), v.fx)
+    return { n, generated_voice_id: p.generated_voice_id }
+  })
+  round.rounds.push({ at: new Date().toISOString(), description: describe(id), text, previews: kept })
+  writeJson(path.join(dir, 'previews.json'), round)
+  console.log(`  previews ${kept.map((k) => k.n).join(', ')} in art-tools/voice/previews/${id}/ (listen.html plays them)`)
+  console.log(`  keep one: npm run voice -- pick ${id} <number>`)
+}
+
+async function pick(id, n) {
+  const v = CONFIG.voices[id]
+  if (!v) die(`No voice called ${id} in voices.json.`)
+  const all = readJson(path.join(PREVIEWS, id, 'previews.json'), { rounds: [] }).rounds
+  const round = all.find((r) => r.previews.some((p) => p.n === Number(n)))
+  if (!round) die(`${id} has no preview ${n}. Run: npm run voice -- design ${id}`)
+  const p = round.previews.find((q) => q.n === Number(n))
+  const res = await call('/v1/text-to-voice', {
+    voice_name: `${id} (LP)`,
+    voice_description: round.description,
+    generated_voice_id: p.generated_voice_id,
+  })
+  if (!res.voice_id) die(`No voice_id came back:\n${JSON.stringify(res).slice(0, 600)}`)
+  const picked = readJson(PICKED, {})
+  picked[id] = { voice_id: res.voice_id, preview: Number(n), at: new Date().toISOString() }
+  writeJson(PICKED, picked)
+  console.log(`${id} is preview ${n} (voice ${res.voice_id}). Next: npm run voice -- lines ${id}`)
+}
+
+async function say(id, text) {
+  const voiceId = pickedId(id) ?? die(`${id} has no picked voice yet.`)
+  const v = voiceOf(id)
+  const dir = path.join(PREVIEWS, id)
+  fs.mkdirSync(dir, { recursive: true })
+  const raw = path.join(dir, `say-${Date.now()}.raw.mp3`)
+  fs.writeFileSync(raw, await tts(voiceId, text, id))
+  const out = raw.replace('.raw.mp3', '.mp3')
+  finish(raw, out, v.fx)
+  fs.rmSync(raw)
+  console.log(`art-tools/voice/previews/${id}/${path.basename(out)}`)
+}
+
+async function voiceLines(args, { lines }, onlyKeys = null) {
+  const go = args.includes('--go')
+  const kind = args.includes('--callouts') ? 'callouts' : args.includes('--dialogue') ? 'dialogue' : null
+  const li = args.indexOf('--limit')
+  const limit = li >= 0 ? Number(args[li + 1]) : Infinity
+  const ids = args.filter((a, i) => !a.startsWith('--') && args[i - 1] !== '--limit')
+  if (!ids.length) die('Which speakers? e.g. npm run voice -- lines dracula   (or: all)')
+  const want = ids.includes('all') ? null : new Set(ids)
+
+  const manifest = readJson(MANIFEST, {})
+  const plan = []
+  const skipped = {}
+  const unpicked = new Set()
+  for (const l of lines) {
+    if (want && !want.has(l.speaker)) continue
+    if (kind && l.kind !== kind) continue
+    if (onlyKeys && !onlyKeys.has(`${l.speaker}/${l.key}`)) continue
+    const v = voiceOf(l.speaker)
+    if (!v) { skipped[`no design for "${l.speaker}"`] = (skipped[`no design for "${l.speaker}"`] ?? 0) + 1; continue }
+    if (v.mute) { skipped.mute = (skipped.mute ?? 0) + 1; continue }
+    if (l.skip) { skipped[l.skip] = (skipped[l.skip] ?? 0) + 1; continue }
+    const voiceId = pickedId(l.speaker)
+    if (!voiceId) { unpicked.add(v.id); continue }
+    const rawHash = hash([l.say, voiceId, DEF.tts_model, settingsFor(l.speaker), DEF.output_format])
+    const finalHash = hash([rawHash, v.fx ?? ''])
+    const have = manifest[l.speaker]?.[l.key]
+    if (have?.hash === finalHash && fs.existsSync(path.join(OUT, have.file))) continue
+    plan.push({ ...l, voiceId, fx: v.fx, rawHash, finalHash })
+  }
+
+  const needsApi = plan.filter((p) => !fs.existsSync(path.join(RAW, p.speaker, `${p.rawHash}.mp3`)))
+  let budget = 0
+  const spend = needsApi.filter((p) => (budget += p.say.length) <= limit)
+  const chars = spend.reduce((n, p) => n + p.say.length, 0)
+  const doing = plan.filter((p) => !needsApi.includes(p) || spend.includes(p))
+  console.log(`${doing.length} clips to make: ${spend.length} from ElevenLabs (~${chars.toLocaleString()} characters of credit), ${doing.length - spend.length} re-finished from raw/ for free.`)
+  if (needsApi.length > spend.length) console.log(`  --limit holds back ${needsApi.length - spend.length} more.`)
+  for (const [why, n] of Object.entries(skipped)) console.log(`  not voiced: ${n} (${why})`)
+  if (unpicked.size) console.log(`  waiting on a picked voice: ${[...unpicked].join(', ')}`)
+  if (!go) { if (doing.length) console.log('Dry run. Add --go to make them.'); return }
+
+  let done = 0
+  for (const p of doing) {
+    const raw = path.join(RAW, p.speaker, `${p.rawHash}.mp3`)
+    if (!fs.existsSync(raw)) {
+      fs.mkdirSync(path.dirname(raw), { recursive: true })
+      fs.writeFileSync(raw, await tts(p.voiceId, p.say, p.speaker))
+    }
+    const file = `${p.speaker}/${p.key}.mp3`
+    finish(raw, path.join(OUT, file), p.fx)
+    ;(manifest[p.speaker] ??= {})[p.key] = { file, hash: p.finalHash, raw: p.rawHash, text: p.text }
+    if (++done % 10 === 0 || done === doing.length) {
+      writeJson(MANIFEST, manifest) // saved as it goes: an interrupted run loses nothing
+      console.log(`  ${done}/${doing.length}`)
+    }
+  }
+  writeJson(MANIFEST, manifest)
+}
+
+/** A new take of each line named (speaker/key): ElevenLabs gives a different read each time. */
+async function redo(keys, ctx) {
+  const manifest = readJson(MANIFEST, {})
+  for (const k of keys) {
+    const [speaker, key] = k.split('/')
+    const have = manifest[speaker]?.[key]
+    if (!have) die(`${k} has not been voiced yet (keys look like dracula/raise.1; listen.html shows them).`)
+    if (have.raw) fs.rmSync(path.join(RAW, speaker, `${have.raw}.mp3`), { force: true })
+    delete manifest[speaker][key]
+  }
+  writeJson(MANIFEST, manifest)
+  await voiceLines([...new Set(keys.map((k) => k.split('/')[0])), '--go'], ctx, new Set(keys))
+}
+
+function status({ lines }) {
+  const picked = readJson(PICKED, {})
+  const manifest = readJson(MANIFEST, {})
+  const rows = []
+  for (const [id, v] of Object.entries(CONFIG.voices)) {
+    const mine = lines.filter((l) => l.speaker === id && !l.skip)
+    const previews = readJson(path.join(PREVIEWS, id, 'previews.json'), { rounds: [] }).rounds.reduce((n, r) => n + r.previews.length, 0)
+    const state = v.mute ? 'mute' : v.use ? `uses ${v.use}` : picked[id] ? `picked #${picked[id].preview}` : previews ? `${previews} previews` : '-'
+    const chars = mine.reduce((n, l) => n + l.say.length, 0)
+    rows.push([id, state, `${Object.keys(manifest[id] ?? {}).length}/${v.mute ? 0 : mine.length}`, chars.toLocaleString()])
+  }
+  const w = [18, 16, 10, 8]
+  console.log(['speaker', 'voice', 'voiced', 'chars'].map((h, i) => h.padEnd(w[i])).join(''))
+  for (const r of rows) console.log(r.map((c, i) => String(c).padEnd(w[i])).join(''))
+  const speakers = new Set(lines.map((l) => l.speaker))
+  const missing = [...speakers].filter((s) => !CONFIG.voices[s])
+  if (missing.length) console.log(`\nNo design yet for: ${missing.join(', ')}`)
+}
+
+// ------------------------------------------------------------------ listen.html
+
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
+
+function page({ lines }) {
+  const picked = readJson(PICKED, {})
+  const manifest = readJson(MANIFEST, {})
+  const parts = []
+  for (const [id, v] of Object.entries(CONFIG.voices)) {
+    if (v.mute || v.use) continue
+    const rounds = readJson(path.join(PREVIEWS, id, 'previews.json'), { rounds: [] }).rounds
+    const previews = rounds.flatMap((r) => r.previews.map((p) => {
+      const file = v.fx && fs.existsSync(path.join(PREVIEWS, id, `${p.n}.fx.mp3`)) ? `${p.n}.fx.mp3` : `${p.n}.mp3`
+      const mark = picked[id]?.preview === p.n ? ' <b>picked</b>' : ''
+      return `<div class="pv"><span>#${p.n}${mark}</span><audio controls preload="none" src="previews/${id}/${file}"></audio><code>npm run voice -- pick ${id} ${p.n}</code></div>`
+    })).join('')
+    const said = Object.entries(manifest[id] ?? {}).map(([key, m]) =>
+      `<div class="ln"><audio controls preload="none" src="../../web/voice/${esc(m.file)}"></audio><span><code>${esc(key)}</code> ${esc(m.text)}</span></div>`).join('')
+    const todo = lines.filter((l) => l.speaker === id && !l.skip).length
+    parts.push(`<section><h2>${esc(id)}</h2><p class="d">${esc(v.description)}</p>
+      ${previews || `<p class="none">No previews yet: <code>npm run voice -- design ${id}</code></p>`}
+      <details><summary>Lines voiced: ${Object.keys(manifest[id] ?? {}).length} of ${todo}</summary>${said}</details></section>`)
+  }
+  const html = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voice Casting</title>
+<style>
+:root{--bg:#14110f;--fg:#efe6d8;--dim:#a99c88;--line:#3a322b;--gold:#d9b25c}
+@media (prefers-color-scheme: light){:root:not([data-theme=dark]){--bg:#f7f2ea;--fg:#221c16;--dim:#6b5f50;--line:#ddd2c2;--gold:#8a6414}}
+body{background:var(--bg);color:var(--fg);font:15px/1.5 Georgia,serif;margin:0 auto;max-width:960px;padding:16px}
+h1{color:var(--gold);font-weight:normal}h2{margin:0 0 4px;color:var(--gold);font-weight:normal;text-transform:capitalize}
+section{border-top:1px solid var(--line);padding:16px 0}.d{color:var(--dim);margin:0 0 10px}
+.pv,.ln{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:4px 0}.pv span{min-width:70px}
+audio{height:32px;max-width:100%}code{font:12px ui-monospace,monospace;color:var(--dim)}.none{color:var(--dim)}
+summary{cursor:pointer;color:var(--dim);margin-top:8px}
+</style>
+<h1>Voice casting</h1>
+<p class="d">Previews from <code>npm run voice -- design &lt;id&gt;</code>; keep one with the pick command beside it. Rebuilt after every command.</p>
+${parts.join('\n')}`
+  fs.writeFileSync(path.join(HERE, 'listen.html'), html)
+}
+
+// ------------------------------------------------------------------ main
+
+const [cmd, ...args] = process.argv.slice(2)
+const ctx = allLines()
+switch (cmd) {
+  case 'design': {
+    // `design all` skips voices already picked; name one to design it again.
+    const picked = readJson(PICKED, {})
+    const ids = args.includes('all')
+      ? Object.entries(CONFIG.voices).filter(([id, v]) => !v.mute && !v.use && !picked[id]).map(([id]) => id)
+      : args
+    if (!ids.length) die('Which character? e.g. npm run voice -- design dracula')
+    if (args.includes('all') && !args.includes('--go')) {
+      console.log(`Would design ${ids.length} voices (three previews each): ${ids.join(', ')}.\nEach design spends some credit. Add --go to do it.`)
+      break
+    }
+    for (const id of ids) await design(id, ctx)
+    break
+  }
+  case 'pick': if (args.length < 2) die('npm run voice -- pick <id> <preview number>'); await pick(args[0], args[1]); break
+  case 'say': if (args.length < 2) die('npm run voice -- say <id> "text"'); await say(args[0], args.slice(1).join(' ')); break
+  case 'lines': await voiceLines(args, ctx); break
+  case 'redo': if (!args.length) die('npm run voice -- redo dracula/raise.1 [more...]'); await redo(args, ctx); break
+  case 'status': status(ctx); break
+  case 'page': break
+  default:
+    console.log(fs.readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(1, 16).map((l) => l.replace(/^\/\/ ?/, '')).join('\n'))
+}
+page(ctx)

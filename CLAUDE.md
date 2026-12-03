@@ -298,6 +298,10 @@ art-tools/
                   (the owner's call): built, front-on like Death's kit (two ferryman
                   draws rejected); death_avatar_parts/ is Death as a player
                   (built, three-quarter)
+  voice/          voice lines (README.md): voices.json, a written ElevenLabs
+                  Voice Design per speaker; voice.mjs (`npm run voice`) designs,
+                  picks and voices every callout and line into web/voice/ with a
+                  manifest. Not played by the game yet
   prompts/        generators for the two art-prompt files below
                   (characters.mjs + parts.mjs, rooms.mjs)
   rooms/          finished room art: table.webp (the one table every room

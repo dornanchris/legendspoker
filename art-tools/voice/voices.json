@@ -1,0 +1,153 @@
+{
+  "_note": [
+    "The voice designs: one per speaker in data/. Read by art-tools/voice/voice.mjs (README.md beside it).",
+    "description: what ElevenLabs Voice Design is asked for (20-1000 characters). Never name a real person or an actor: describe the voice (ASSETS.md, rule 5 for sound).",
+    "sample: what the previews read (100-1000 characters). Left out, it is built from the character's own callouts.",
+    "fx: an ffmpeg filter run over every clip after generation (raw clips are kept, so changing fx costs no credits).",
+    "use: speak with another speaker's voice. mute: never voiced (all their lines are stage directions).",
+    "settings: voice_settings for this speaker, over defaults.settings."
+  ],
+  "defaults": {
+    "tts_model": "eleven_v3",
+    "design_model": "eleven_ttv_v3",
+    "output_format": "mp3_44100_64",
+    "settings": { "stability": 0.5 },
+    "quality": "Studio-quality close-mic recording, clean and dry, no music, no background noise, no room echo."
+  },
+  "voices": {
+    "death": {
+      "description": "Death himself, dealing cards. A low, quiet, ageless male voice, very calm and completely unhurried. Precise, dry, courteous English diction, like an old family solicitor or a patient clerk who has seen everything. Never menacing, never theatrical, never whispery: plain and level, with the faintest warmth and an occasional bone-dry wit. Slow pace with deliberate small pauses.",
+      "sample": "Eight tables. I deal at every one of them, so you will see at least one familiar face. You take them in order. People have asked me to change the order. I never have. It is further than it looks. Most people say afterwards that it went quickly."
+    },
+    "narration": { "use": "death" },
+
+    "lincoln": {
+      "description": "A tall, lanky American frontier lawyer of the 1860s, in his fifties. A surprisingly high, reedy tenor voice with a soft rural Kentucky and Indiana twang. Dry, homespun humour with a storyteller's timing, warm but faintly melancholy underneath. Unhurried, plain words, a slight drawl."
+    },
+    "washington": {
+      "description": "A dignified eighteenth-century Virginia gentleman in his sixties, a general and planter. Deep, measured, formal and reserved, a man of very few words who weighs each one. A faint old Tidewater Virginia accent with English traces. Slightly stiff and careful in the mouth, grave, quietly commanding, never raises his voice."
+    },
+    "fdr": {
+      "description": "A buoyant American statesman of the 1930s in his fifties. A rich, confident baritone with a patrician Hudson Valley New York accent: elongated vowels, upper-class mid-Atlantic diction, a fireside radio orator's rolling cadence. Warm, reassuring and theatrical, with a showman's twinkle and a hint of mischief."
+    },
+    "roosevelt": {
+      "description": "An exuberant American adventurer and statesman of the 1900s in his forties. Bursting with energy: emphatic, clipped, punchy delivery, a slightly high and rasping voice with an upper-class old New York accent. You can hear the big toothy grin. Boisterous, loud, delighted with everything, bites off his consonants."
+    },
+    "jfk": {
+      "description": "A charismatic young American politician of the early 1960s in his forties. A distinct Boston Brahmin accent with dropped r's, quick, crisp and clipped, confident and wry, a little playful. A speechmaker's rhythm even in small talk, charming and easy, a smile in the voice."
+    },
+
+    "socrates": {
+      "description": "An elderly Athenian philosopher around seventy. Gentle, warm and endlessly curious, every sentence leaning toward a question. A slightly nasal, homely voice with a light Greek accent, amused and patient, playing innocent while leading you into a trap. Relaxed pace, kindly chuckle."
+    },
+    "leonidas": {
+      "description": "A Spartan king and warrior in his fifties. A very deep, gravelly, weathered bass voice. Laconic: short, clipped, blunt sentences, no wasted words, utterly unafraid. A light Greek accent. Commanding without shouting, grim, with the rarest dry humour."
+    },
+    "cyclops": {
+      "description": "A one-eyed giant shepherd from ancient myth. An enormous, booming, slow, rumbling bass voice, thick and a little dim, as though speaking from a huge chest in a cave. Blunt, grumbling, short-tempered and proud, simple words, heavy pauses. Light Greek accent.",
+      "fx": "asetrate=44100*0.92,aresample=44100,atempo=1.087,aecho=0.8:0.4:35:0.2"
+    },
+    "medusa": {
+      "description": "A cursed Gorgon from Greek myth, a woman in her thirties. A cold, smooth, low alto voice with a soft sibilant hiss on every s. Patient, measured and quietly menacing, with an undertone of old sadness. Light Greek accent. Speaks slowly, as if she has all the time in the world."
+    },
+    "odysseus": {
+      "description": "A clever, weathered sea-king of ancient Greece in his forties, home after twenty years of wandering. Warm, charming and sly, a born storyteller with a smile in every line. A light Greek accent, a resonant baritone, quick-witted and a little boastful, always seeming to know something you don't."
+    },
+
+    "kidd": {
+      "description": "A seventeenth-century Scottish sea captain and privateer in his fifties. A Lowland Scottish accent, respectable and stiff-necked, forever indignant at being called a pirate. Gruff, aggrieved and self-righteous, with a merchant's pride and a sailor's rasp."
+    },
+    "silver": {
+      "description": "A one-legged ship's cook and pirate quartermaster of the 1700s in his fifties. A warm, rolling English West Country accent with burred r's. Friendly, jovial and oily, every word a little too kind: a cunning, smiling schemer. A big hearty voice that can turn cold in an instant."
+    },
+    "davy_jones": {
+      "description": "The devil of the deep from old sailors' tales. A very deep, slow, cold and hollow old voice, wet and gurgling at the edges, as if speaking from the bottom of the sea. Quiet, patient and ominous, an old English sailor's accent, long pauses.",
+      "fx": "lowpass=f=3200,aecho=0.8:0.6:45|80:0.3|0.2"
+    },
+    "blackbeard": {
+      "description": "A fearsome English pirate captain of the early 1700s, from Bristol, in his thirties. A big, loud, roaring, gravelly voice with a West of England accent. Theatrical menace and gleeful bravado, laughing at his own terror, larger than life, booming."
+    },
+
+    "merlin": {
+      "description": "An ancient Welsh wizard, centuries old. A crackly, lilting old voice with a strong Welsh accent, wry and cryptic, amused by everything because he has already seen how it ends. Speaks in riddles with a twinkle, unhurried, softly mischievous."
+    },
+    "lancelot": {
+      "description": "A dashing young knight of the Round Table in his late twenties, from France. A polished, romantic baritone with a light French accent. Earnest, gallant and quite vain, sincerely believes he is the best knight in the world. Elegant, proud, a little dramatic."
+    },
+    "green_knight": {
+      "description": "A huge green giant knight from Arthurian legend. A booming, jovial and menacing bass voice with an old northern English burr. Hearty laughter, a challenger's swagger, enormous chest resonance, slow and confident, cheerful about terrible things."
+    },
+    "arthur": {
+      "description": "A good king of legend in his forties. A rich, warm, hearty English baritone, generous and fatherly, raising a toast. Noble without being pompous, kind, honest and a little weary of the burden of the crown. Clear, round, warm diction."
+    },
+
+    "cerberus": { "mute": true, "_why": "every callout and line of his is a bracketed growl or stage direction; give him a description and an fx (three pitch-shifted copies: [0:a]asplit=3[a][b][c];...) if he is ever given words" },
+    "scipio": {
+      "description": "A Roman general and aristocrat in his fifties, the victor over Carthage. Cool, composed and precise, a measured patrician voice with a light Italian accent. Thoughtful, quietly confident, a strategist who never hurries, faintly superior, dry."
+    },
+    "spartacus": {
+      "description": "A Thracian gladiator who led a slave revolt, in his thirties. A rough, earthy, low voice with a light Balkan accent. Defiant and passionate, proud and unbowed, plain blunt words, a fighter's intensity held in check, a hard laugh."
+    },
+    "pope": {
+      "description": "A worldly Renaissance pope in his sixties, Spanish-born and Rome-made. A silky, indulgent, velvety voice with a Spanish accent softened by Italian. Sly, amused, smooth, a born politician who blesses you while picking your pocket. Unhurried, pleased with himself."
+    },
+    "caesar": {
+      "description": "The dictator of Rome in his fifties. A commanding, polished orator's voice, supremely confident, smooth and ambitious, with a light Italian accent. Speaks as though history is listening, crisp and imperious, a conqueror's ease, never doubts himself."
+    },
+
+    "nemo": {
+      "description": "A brilliant, embittered submarine captain of the 1860s, an exiled Indian prince in his forties. A grave, deep, cultivated voice with refined Victorian Indian English. Proud, melancholy, quietly furious at the world above the waves, precise and formal, few words."
+    },
+    "javert": {
+      "description": "A rigid French police inspector of the 1830s in his fifties. A cold, stern, clipped voice with a French accent. Humourless, exacting, every sentence a rule; deep, controlled and relentless, never raises his voice and never relaxes."
+    },
+    "sherlock": {
+      "description": "A brilliant Victorian London consulting detective in his thirties. A crisp, precise English RP voice, quick and clipped, rattling off observations at speed. Cool, aloof and slightly arrogant, sardonic, then suddenly delighted when a puzzle interests him."
+    },
+    "cheshire_cat": {
+      "description": "A grinning cat from a Victorian children's fantasy, given a voice. Playful, purring, languid and sly, an English accent, drawling with a smile you can hear, rolling r's like a purr. Mischievous, teasing and faintly unsettling, light and amused."
+    },
+
+    "van_helsing": {
+      "description": "An elderly Dutch professor and doctor of the 1890s in his sixties. A warm, kindly, thoughtful voice with a strong Dutch accent and slightly unusual English word order. Doctorly, wise, gentle, grave when he must be, with a fond chuckle."
+    },
+    "dracula": {
+      "description": "An aristocratic Eastern European count, centuries old, a gracious host in his own castle. A slow, velvety, resonant baritone with a refined Transylvanian accent. Courteous, amused and quietly predatory, savouring every word as if tasting it. Elegant, unhurried, cold beneath the charm."
+    },
+    "jekyll": {
+      "description": "A respectable Victorian London doctor in his fifties. A gentle, refined English RP voice, soft-spoken, anxious and apologetic, kind and nervous, forever excusing himself. Educated, polite, a slight tremor of guilt."
+    },
+    "hyde": {
+      "description": "A small, vicious man from Victorian London's back streets. A harsh, rasping, grating voice with a rough London accent, snarling and gleeful, cruel and impatient, spitting his words, a nasty little laugh."
+    },
+    "wolf_man": {
+      "description": "A haunted man cursed to become a wolf, in his thirties. A gruff, husky, low voice with a growl running under every word and a rural northern English accent. Weary, tormented and short-tempered, a beast held barely in check."
+    },
+    "headless_horseman": { "mute": true },
+
+    "astronaut": {
+      "description": "A lonely American astronaut in his forties, long lost in space. A laid-back, friendly Midwestern American voice, wistful and a little sad, the calm professional cadence of a test pilot. Gentle, hopeful, tired, talking as if to someone far away."
+    },
+    "robot": {
+      "description": "A polite retro-futurist robot servant. A flat, even, mechanical male voice, very precise and literal, monotone with careful evenly spaced syllables, helpful and earnest, a little innocent.",
+      "fx": "afftfilt=real='hypot(re,im)*sin(0)':imag='hypot(re,im)*cos(0)':win_size=512:overlap=0.75,aecho=0.8:0.5:6:0.3"
+    },
+    "the_ai": {
+      "description": "A ship's artificial intelligence speaking through a robot it has taken over. A soft, smooth, androgynous voice, perfectly calm and pleasant, uncannily even and precise, never menacing, never emotional, quietly certain it has already won. Gentle mid-Atlantic diction.",
+      "fx": "chorus=0.7:0.9:25:0.25:0.4:2,aecho=0.8:0.5:12:0.2"
+    },
+    "martian": {
+      "description": "An alien invader from Mars, given a voice. A slow, deep, wet, gurgling voice, oddly formal and polite, as if English were learned from a manual. Cold, unhurried and alien, with strange pauses.",
+      "fx": "asetrate=44100*0.88,aresample=44100,atempo=1.136,flanger=delay=3:depth=4:speed=0.3,lowpass=f=3000"
+    },
+    "grey_alien": {
+      "description": "A small grey alien visitor who speaks without moving its mouth. A soft, breathy, whispering androgynous voice, calm and curious, childlike yet ancient, clinical and gentle, very even.",
+      "fx": "chorus=0.6:0.8:40|60:0.3|0.25:0.3|0.4:2|1.5,aecho=0.8:0.7:90:0.25"
+    },
+    "phoenix": { "mute": true },
+
+    "loki": {
+      "description": "A Norse trickster god among the gods, ageless, in his thirties. A silver-tongued, playful and sly voice with a faint Scandinavian lilt, quick and charming, laughing at his own jokes, mischievous and a little dangerous, never quite serious."
+    }
+  }
+}

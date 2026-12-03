@@ -1,0 +1,4 @@
+{
+  "_note": "Spoken text that differs from the line in data/, keyed speaker/key as in web/voice/manifest.json. Put ElevenLabs v3 audio tags here, e.g. [laughs], [whispers], [sighs]; never in data/, where they would show in the bubble.",
+  "dracula/win.0": "[softly] Listen to them. [pause] The children of the night are applauding."
+}
