@@ -28,6 +28,11 @@ A running list, kept while you sleep. The newest items are at the bottom of each
 
 ## Decisions (each is in `ONLINE-PLAN.md`, "Open decisions")
 
+- [x] **Chip packs stay; Washington is geo-blocked** (your call, 3 December 2026). No ads.
+- [x] **Account linking before the beta, asked only when there is something to lose** (your call, 3 December 2026). Game Center, Play Games, Apple, Google, Steam. Not built yet.
+- [x] **A beta tester figure**, granted on the server to anyone who plays online while testing is on, kept after launch (3 December 2026). Not built yet; its art is owed.
+- [ ] **11. The Washington block: purchases only, or online play too?** A question for the gaming lawyer before Release 2. Built either way as a server setting.
+
 - [ ] **8. The short-stack gap.** A player leaving a table with 1 to 1,999 chips can't sit again for up to 12 hours. I recommend letting anyone below 2,000 buy in with everything they have (no new chips enter the game).
 - [ ] **4. The Fortune and Steam figures:** online only (cheap: no dials or tells), or also playable in the campaign?
 - [ ] **9. Play statistics:** on by default with an off switch, or opt-in (some EU readings want opt-in)? The privacy policy has to say which.
