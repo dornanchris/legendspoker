@@ -19,11 +19,15 @@
  *   mailAlert  an alert that should be mailed becomes a `mail` document
  *   deleteAccount  the player deletes their online account (account.ts)
  *   addTestChips   while online play is tested (testing.ts): 2,000 chips
+ *   appCheckSteam  the Steam build's App Check token, from a Steam ticket
  *
  * The table calls (quickSeat, createPrivate, joinPrivate, act, tick) answer
  * `{ warm: true }` at once and do nothing else: the game sends one each as
  * the player chooses a figure, so the first real move does not wait for a
  * cold start.
+ *
+ * App Check (appcheck.ts): every player function takes PLAYER, so ONE line
+ * there turns enforcement on; the admin functions take ADMIN, never enforced.
  */
 import { initializeApp } from 'firebase-admin/app'
 import { getFirestore } from 'firebase-admin/firestore'
@@ -32,8 +36,10 @@ import { HttpsError, onCall, type CallableRequest } from 'firebase-functions/v2/
 import { onSchedule } from 'firebase-functions/v2/scheduler'
 import { onDocumentCreated } from 'firebase-functions/v2/firestore'
 import { getAuth } from 'firebase-admin/auth'
+import { getAppCheck } from 'firebase-admin/app-check'
 import * as admin from './admin'
 import { deleteAccount as closeAccount } from './account'
+import { ADMIN, OPEN, PLAYER, steamAppCheck } from './appcheck'
 import { type AlertDoc, MAIL, mailFor, raise } from './alerts'
 import { runDaily, runReconcile, weeklySummary } from './daily'
 import { dayBefore, dayOf } from './metrics'
@@ -65,7 +71,7 @@ function id(v: unknown, what: string): string {
   return v
 }
 
-export const wallet = onCall(async (req) => {
+export const wallet = onCall(PLAYER, async (req) => {
   const uid = who(req)
   const now = Date.now()
   const r = await perform(db, uid, { kind: 'wallet' }, now)
@@ -89,7 +95,7 @@ export const wallet = onCall(async (req) => {
 /** While online play is tested (testing.ts): 2,000 chips into the wallet, as
  *  a ledger grant with its own entry (keyed by the request, so a retry adds
  *  them once). Refused once testing is off. */
-export const addTestChips = onCall(async (req) => {
+export const addTestChips = onCall(PLAYER, async (req) => {
   const uid = who(req)
   if (!TESTING) throw new HttpsError('failed-precondition', 'Not while the game is live.')
   const r = await perform(db, uid, { kind: 'grant', amount: TEST_CHIPS, ref: `test-${id(req.data?.requestId, 'requestId')}` })
@@ -97,56 +103,71 @@ export const addTestChips = onCall(async (req) => {
 })
 
 /** Buy a figure with chips: one transaction, never charged twice (ledger.ts). */
-export const buy = onCall(async (req) => {
+export const buy = onCall(PLAYER, async (req) => {
   const uid = who(req)
   const r = await perform(db, uid, { kind: 'purchase', item: id(req.data?.item, 'item') })
   return { error: r.error, owned: Object.keys(r.account.owned ?? {}), wallet: r.account.wallet, replayed: r.replayed }
 })
 
 /** Choose the figure to sit down as, from those owned and wearable here. */
-export const chooseFigure = onCall(async (req) => {
+export const chooseFigure = onCall(PLAYER, async (req) => {
   const uid = who(req)
   const r = await perform(db, uid, { kind: 'figure', figure: id(req.data?.figure, 'figure'), platform: String(req.data?.platform ?? 'web'), open: TESTING })
   return { error: r.error, figure: r.account.figure ?? DEFAULT_FIGURE }
 })
 
 /**
- * The Steam characters, from a Steamworks session ticket. Refused until the
- * Steam app exists: STEAM_APP_ID and STEAM_WEB_API_KEY (the publisher key,
- * bound as a secret) must both be set.
+ * Steam's check of a ticket, or null until the Steam app exists:
+ * STEAM_APP_ID and STEAM_WEB_API_KEY (the publisher key, bound as a secret)
+ * must both be set.
  */
-export const claimSteamItems = onCall(async (req) => {
-  const uid = who(req)
+function steam() {
   const appId = process.env.STEAM_APP_ID ?? '', key = process.env.STEAM_WEB_API_KEY ?? ''
+  return appId && key ? steamWebApi(appId, key) : null
+}
+
+/** The Steam characters, from a Steamworks ticket. */
+export const claimSteamItems = onCall(PLAYER, async (req) => {
+  const uid = who(req)
   // Switching needs a custom token: in production the functions' service
   // account must hold "Service Account Token Creator" (LAUNCH.md).
-  return claimSteam(db, uid, req.data?.ticket, appId && key ? steamWebApi(appId, key) : null, Date.now(), req.data?.kind,
+  return claimSteam(db, uid, req.data?.ticket, steam(), Date.now(), req.data?.kind,
     { switchTo: req.data?.switch === true, mint: (other) => getAuth().createCustomToken(other) })
 })
 
 /** A call that only wakes the function up (see the top of this file). */
 const warming = (req: CallableRequest) => req.data?.warm === true
 
-export const quickSeat = onCall(async (req) => {
+/**
+ * The Steam build's App Check token (appcheck.ts): no attestation exists on
+ * a desktop, so owning the game on Steam is the proof. No sign-in needed
+ * (a token may be wanted before one), and never enforced: it is how a
+ * token is had. Minting needs the same "Service Account Token Creator" role.
+ */
+export const appCheckSteam = onCall(OPEN, async (req) =>
+  steamAppCheck(req.data?.ticket, req.data?.kind, steam(), process.env.DESKTOP_FIREBASE_APP_ID ?? '',
+    (appId, ttlMillis) => getAppCheck().createToken(appId, { ttlMillis })))
+
+export const quickSeat = onCall(PLAYER, async (req) => {
   const uid = who(req)
   if (warming(req)) return { warm: true }
   return seatAt(db, uid, id(req.data?.requestId, 'requestId'), Date.now(), req.data?.colour, req.data?.platform, req.data?.name)
 })
 
-export const createPrivate = onCall(async (req) => {
+export const createPrivate = onCall(PLAYER, async (req) => {
   const uid = who(req)
   if (warming(req)) return { warm: true }
   return startPrivate(db, uid, id(req.data?.requestId, 'requestId'), Date.now(), req.data?.colour, req.data?.platform, req.data?.name)
 })
 
-export const joinPrivate = onCall(async (req) => {
+export const joinPrivate = onCall(PLAYER, async (req) => {
   const uid = who(req)
   if (warming(req)) return { warm: true }
   if (typeof req.data?.code !== 'string' || req.data.code.length > 12) throw new HttpsError('invalid-argument', 'code')
   return joinByCode(db, uid, req.data.code, id(req.data?.requestId, 'requestId'), Date.now(), req.data?.colour, req.data?.platform, req.data?.name)
 })
 
-export const act = onCall(async (req) => {
+export const act = onCall(PLAYER, async (req) => {
   const uid = who(req)
   if (warming(req)) return { warm: true }
   const d = req.data ?? {}
@@ -159,9 +180,7 @@ export const act = onCall(async (req) => {
   return failing(d.tableId, () => actAt(db, uid, id(d.tableId, 'tableId'), intent))
 })
 
-/** Let time move on at a table. With `here: true`, also: this player's
- *  screen is open there (sent every 20 s; tables.ts ABSENT_MS). */
-export const tick = onCall(async (req) => {
+export const tick = onCall(PLAYER, async (req) => {
   const uid = who(req)
   if (warming(req)) return { warm: true }
   const tableId = id(req.data?.tableId, 'tableId')
@@ -169,7 +188,7 @@ export const tick = onCall(async (req) => {
   return failing(tableId, () => tickAt(db, tableId))
 })
 
-export const leave = onCall(async (req) => {
+export const leave = onCall(PLAYER, async (req) => {
   const uid = who(req)
   return leaveAt(db, uid, id(req.data?.tableId, 'tableId'), id(req.data?.requestId, 'requestId'))
 })
@@ -199,7 +218,7 @@ async function failing<T>(tableId: unknown, fn: () => Promise<T>): Promise<T> {
 // ---- The player's own account ------------------------------------------------------
 
 /** Delete this online account: chips and figures gone, the sign-in deleted. */
-export const deleteAccount = onCall(async (req) => {
+export const deleteAccount = onCall(PLAYER, async (req) => {
   const uid = who(req)
   if (req.data?.confirm !== 'DELETE') throw new HttpsError('invalid-argument', 'confirm')
   const r = await closeAccount(db, uid)
@@ -210,10 +229,14 @@ export const deleteAccount = onCall(async (req) => {
 
 // ---- Analytics ------------------------------------------------------------------
 
-/** The game's events: counted, never stored one by one, never trusted for chips. */
-export const track = onCall(async (req) => {
+/**
+ * The game's events: counted, never stored one by one, never trusted for
+ * chips. Also App Check's monitor: each day's players whose calls carried a
+ * valid token (`req.app`), by platform.
+ */
+export const track = onCall(PLAYER, async (req) => {
   const uid = who(req)
-  return countEvents(db, uid, req.data?.events, req.data?.platform)
+  return countEvents(db, uid, req.data?.events, req.data?.platform, Date.now(), !!req.app)
 })
 
 // ---- The admin page -------------------------------------------------------------
@@ -226,11 +249,11 @@ function adminWho(req: CallableRequest): admin.Admin {
   return a
 }
 
-export const adminDashboard = onCall(async (req) => admin.dashboard(db, adminWho(req)))
-export const adminPlayer = onCall(async (req) => admin.player(db, adminWho(req), req.data?.uid))
-export const adminQueue = onCall(async (req) => admin.queue(db, adminWho(req)))
-export const adminResolve = onCall(async (req) => admin.resolve(db, adminWho(req), req.data ?? {}))
-export const adminAdjust = onCall(async (req) => admin.adjust(db, adminWho(req), req.data ?? {}))
+export const adminDashboard = onCall(ADMIN, async (req) => admin.dashboard(db, adminWho(req)))
+export const adminPlayer = onCall(ADMIN, async (req) => admin.player(db, adminWho(req), req.data?.uid))
+export const adminQueue = onCall(ADMIN, async (req) => admin.queue(db, adminWho(req)))
+export const adminResolve = onCall(ADMIN, async (req) => admin.resolve(db, adminWho(req), req.data ?? {}))
+export const adminAdjust = onCall(ADMIN, async (req) => admin.adjust(db, adminWho(req), req.data ?? {}))
 
 // ---- Scheduled jobs and mail ------------------------------------------------------
 

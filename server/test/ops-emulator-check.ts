@@ -143,8 +143,29 @@ console.log('ops: admin')
   check(adj.body.result.wallet === 10_000_000 && entry?.to === 'burn' && /^admin-/.test(entry.ref ?? ''), 'a correction is a ledger entry, its ref the admin log entry')
   const logged = (await db.collection(ADMIN_LOG).where('admin', '==', plain.localId).get()).docs.map((d) => d.data().action)
   check(['dashboard', 'player', 'queue', 'resolve', 'adjust'].every((a) => logged.includes(a)), `every call logged (${[...new Set(logged)].join(', ')})`)
+  const today = dayOf(Date.now())
+  const before = await daily(today)
   const ev = await fn('track', plain.idToken, { events: [{ name: 'session_start' }], platform: 'android' })
   check(ev.body.result?.counted === 1, 'the track function counts a signed-in player\'s event')
+
+  // App Check, monitoring (server/src/appcheck.ts). The emulator decodes a
+  // token without checking its signature, so an unsigned one stands in.
+  const b64 = (o: unknown) => Buffer.from(JSON.stringify(o)).toString('base64url')
+  const appCheckToken = `${b64({ alg: 'none', typ: 'JWT' })}.${b64({ sub: '1:0:android:emulator' })}.`
+  const other = await idt('accounts:signUp', { returnSecureToken: true })
+  const checked = await fetch(`http://127.0.0.1:5001/${PROJECT}/us-central1/track`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: `Bearer ${other.idToken}`, 'x-firebase-appcheck': appCheckToken },
+    body: JSON.stringify({ data: { events: [{ name: 'session_start' }], platform: 'android' } }),
+  })
+  const after = await daily(today)
+  check(checked.status === 200 && after.active_android === (before.active_android ?? 0) + 2 && after.appcheck_android === (before.appcheck_android ?? 0) + 1,
+    `App Check monitored: two players today, only the one whose call carried a token counted as checked (${after.appcheck_android} of ${after.active_android})`)
+  const steam = await fetch(`http://127.0.0.1:5001/${PROJECT}/us-central1/appCheckSteam`, {
+    method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ data: { ticket: '14000000a1b2c3d4', kind: 'webapi' } }),
+  })
+  const minted = (await steam.json()) as { result?: { error?: string } }
+  check(steam.status === 200 && minted.result?.error === 'steam-not-configured', `appCheckSteam needs no sign-in, and refuses until Steam is set up (${minted.result?.error})`)
 }
 
 // ---- 5. The weekly reconcile ----------------------------------------------------------

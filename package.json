@@ -18,7 +18,7 @@
     "reads": "tsx src/reads.ts",
     "headsup": "tsx src/headsup.ts",
     "typecheck": "tsc --noEmit -p .",
-    "check": "npm run typecheck && npm run check:data && npm run check:pots && npm run check:hands && npm run check:replay && npm run check:loki && npm run check:ledger && npm run check:online && npm run check:metrics",
+    "check": "npm run typecheck && npm run check:data && npm run check:pots && npm run check:hands && npm run check:replay && npm run check:loki && npm run check:ledger && npm run check:online && npm run check:metrics && npm run check:appcheck",
     "build:web": "node web/build.mjs",
     "web": "node web/build.mjs && node web/serve.mjs",
     "build:app": "node web/build.mjs --minify && node web/dist.mjs",
@@ -37,7 +37,8 @@
     "check:metrics": "tsx server/test/metrics-check.ts",
     "desktop:build": "npm run build:app && electron-builder --config desktop/electron-builder.json",
     "desktop:win": "npm run build:app && electron-builder --config desktop/electron-builder.json --win",
-    "desktop:mac": "npm run build:app && electron-builder --config desktop/electron-builder.json --mac"
+    "desktop:mac": "npm run build:app && electron-builder --config desktop/electron-builder.json --mac",
+    "check:appcheck": "tsx server/test/appcheck-check.ts"
   },
   "keywords": [],
   "author": "",
@@ -47,6 +48,7 @@
     "@capacitor/core": "^8.5.3",
     "@capacitor/ios": "^8.5.3",
     "@capacitor/share": "^8.0.3",
+    "capacitor-firebase-app-check": "npm:@capacitor-firebase/app-check@^8.7.0",
     "firebase": "^13.4.0",
     "poker-ts": "^1.5.0",
     "pokersolver": "^2.1.4",
@@ -62,5 +64,10 @@
     "tsx": "^4.23.5",
     "typescript": "^7.0.2"
   },
-  "type": "module"
+  "type": "module",
+  "overrides": {
+    "capacitor-firebase-app-check": {
+      "firebase": "$firebase"
+    }
+  }
 }

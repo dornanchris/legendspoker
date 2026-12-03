@@ -141,7 +141,10 @@ web/
                   play statistics, queued; off against the emulators and
                   when Settings says so), net.ts (anonymous sign-in, the calls,
                   live reads of the table and your own cards), names.ts (a
-                  guest name per player from their id, until display names)
+                  guest name per player from their id, until display names),
+                  appcheck.ts (App Check: App Attest / Play Integrity through
+                  the native plugin, a Steam-ticket token on desktop,
+                  reCAPTCHA Enterprise in a browser; off under ?emu)
   screens/online.ts  #/online: a table of two to five (quick play or a
                   private code). Draws what the server writes, sends intents,
                   ticks when dueAt passes; never works out a hand itself
@@ -226,6 +229,9 @@ server/           the online backend, its own npm package (cd server; npm instal
                   and a sweep every 5 minutes
   src/testing.ts  ONLINE_TESTING=1 in .env.<project>: every figure open and
                   "Add 2,000 chips" (addTestChips). OFF before launch
+  src/appcheck.ts App Check's ONE switch (ENFORCE_APP_CHECK: monitoring, not
+                  enforcing, until OWNER-TODO.md says so) and the Steam
+                  build's token, minted from a Steam ticket
   build.mjs       bundles src/ AND the patched poker-ts from the repo root into
                   lib/index.js (left external, a deploy loads it unpatched)
   firestore.rules clients read their own account, entries, cards and
@@ -236,6 +242,8 @@ server/           the online backend, its own npm package (cd server; npm instal
                   server hands with cheats, retries, timeouts and a JSON round
                   trip per step; no card leaked, paid as the textbook says
   test/metrics-check.ts  `npm run check:metrics` (root or server/)
+  test/appcheck-check.ts  `npm run check:appcheck` (root): every callable
+                  takes the switch, the Steam token's rules, the client's gates
   test/emulator-check.ts, test/table-emulator-check.ts, test/ops-emulator-check.ts  `npm run check:emu`
                   (server/): races, tables, disconnects, every rule and the
                   functions end to end, in the local emulators (needs Java
@@ -1478,3 +1486,16 @@ $25 one-off and works from Windows.
   without one and the server plays their turns and cashes them out. Any
   new way to sit down must call `heard()` in the transaction, or the player
   counts as gone at once.
+- **App Check in the apps waits for their Firebase config file.** The
+  native plugin is installed under the alias `capacitor-firebase-app-check`
+  (Swift packages are named by folder, and `@capacitor-firebase/app-check`
+  would be `app-check`, which clashes with Google's package inside the
+  Firebase SDK). On iOS, asking for App Check with no
+  `GoogleService-Info.plist` in the app stops it, so `web/build.mjs` tells the
+  game which apps carry their config (`__NATIVE_FIREBASE__`) and App Check
+  stays off in the others. Every new callable takes `PLAYER` (or `ADMIN`)
+  from `server/src/appcheck.ts`; check:appcheck refuses one that does not.
+- **Opening any build without `?emu` talks to the LIVE project**, and the
+  title screen sends `session_start` (an anonymous sign-in) within seconds.
+  For a test run, open the page with `?emu`, or turn Share play statistics
+  off first. (The browser pane's preview opens the plain address.)

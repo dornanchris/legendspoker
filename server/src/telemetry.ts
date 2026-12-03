@@ -10,6 +10,10 @@
  *   platform) once.
  * - Retention: on that first event of a day, a player first seen 1, 7 or 30
  *   days earlier adds one to their first day's `retained.d1|d7|d30`.
+ * - App Check (appcheck.ts): on that first event of a day, a player whose
+ *   call carried a valid App Check token adds to `appcheck` and
+ *   `appcheck_<platform>`. Against `active_<platform>`, the share of the
+ *   day's players the server could still serve once it enforces.
  * - Play time: `play_seconds` events, each clamped to an hour. Online time
  *   is ALSO counted by the server from real hands (`activeSeconds`), which
  *   is the figure any reward must use.
@@ -29,7 +33,8 @@ export const MAX_EVENTS = 50
 
 const inc = (n = 1) => FieldValue.increment(n)
 
-export async function track(db: Firestore, uid: string, raw: unknown, platformRaw: unknown, now = Date.now()): Promise<{ counted: number }> {
+/** `appChecked`: the call carried a valid App Check token (index.ts, `req.app`). */
+export async function track(db: Firestore, uid: string, raw: unknown, platformRaw: unknown, now = Date.now(), appChecked = false): Promise<{ counted: number }> {
   const events = (Array.isArray(raw) ? raw : []).slice(0, MAX_EVENTS).map(cleanEvent).filter((e): e is ClientEvent => !!e)
   const platform = platformOf(platformRaw)
   const day = dayOf(now)
@@ -74,6 +79,7 @@ export async function track(db: Firestore, uid: string, raw: unknown, platformRa
   if (first) {
     add(daily, 'active')
     add(daily, `active_${platform}`)
+    if (appChecked) { add(daily, 'appcheck'); add(daily, `appcheck_${platform}`) }
     const stats = (await statsRef.get()).data() as { firstSeen?: string } | undefined
     if (!stats?.firstSeen) {
       mine.firstSeen = day

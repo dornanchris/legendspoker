@@ -1,6 +1,7 @@
 // Bundles the engine + UI into one classic script so web/index.html can be
 // opened straight from disk. IIFE, not ESM, precisely so file:// works.
 import * as esbuild from 'esbuild'
+import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { patchesApplied } from './patches.mjs'
 
@@ -16,6 +17,18 @@ if (!patchesApplied()) {
       'Run npm install (it puts poker-ts back and patches it), then build again.',
   )
   process.exit(1)
+}
+
+// App Check in the apps (web/online/appcheck.ts) asks the native Firebase SDK
+// for a token only when the app carries its Firebase config: on iOS,
+// GoogleService-Info.plist in the App target's resources (Firebase stops an
+// app that asks for App Check without it); on Android, google-services.json
+// (the plugin simply fails to load without it, but the same rule is kept).
+// Drop the files in (OWNER-TODO.md), build again, and App Check is on.
+const nativeFirebase = {
+  ios: existsSync(here('../ios/App/App/GoogleService-Info.plist')) &&
+    readFileSync(here('../ios/App/App.xcodeproj/project.pbxproj'), 'utf8').includes('GoogleService-Info.plist in Resources'),
+  android: existsSync(here('../android/app/google-services.json')),
 }
 
 const watch = process.argv.includes('--watch')
@@ -39,11 +52,20 @@ const opts = {
     crypto: here('shims/crypto.ts'),
     assert: here('shims/assert.ts'),
   },
-  // UNLOCK_ALL=1 (or --unlock, for Windows' cmd, which can't set it inline): a
-  // test build with everything open (web/unlock.ts); off in every other build.
-  define: { __UNLOCK_ALL__: unlock ? 'true' : 'false' },
+  define: {
+    // UNLOCK_ALL=1 (or --unlock, for Windows' cmd, which can't set it inline): a
+    // test build with everything open (web/unlock.ts); off in every other build.
+    __UNLOCK_ALL__: unlock ? 'true' : 'false',
+    // APPCHECK_DEBUG=1: a test build sending App Check debug tokens (web/online/appcheck.ts).
+    __APPCHECK_DEBUG__: process.env.APPCHECK_DEBUG ? 'true' : 'false',
+    __NATIVE_FIREBASE__: JSON.stringify(nativeFirebase),
+  },
 }
 if (unlock) console.log('UNLOCK_ALL: a test build, everything open (web/unlock.ts)')
+if (process.env.APPCHECK_DEBUG) console.log('APPCHECK_DEBUG: a test build, App Check debug tokens (web/online/appcheck.ts)')
+for (const [os, ready] of Object.entries(nativeFirebase)) {
+  if (!ready) console.log(`App Check: off in the ${os} app (no Firebase config file yet; OWNER-TODO.md)`)
+}
 
 if (watch) {
   const ctx = await esbuild.context(opts)

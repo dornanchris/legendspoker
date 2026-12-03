@@ -5,14 +5,21 @@
  * call and log it (server/src/admin.ts). Plain DOM, no framework.
  */
 import { initializeApp } from 'firebase/app'
+import { ReCaptchaEnterpriseProvider, initializeAppCheck } from 'firebase/app-check'
 import {
   GoogleAuthProvider, type MultiFactorError, TotpMultiFactorGenerator, type TotpSecret, connectAuthEmulator, getAuth,
   getMultiFactorResolver, getRedirectResult, multiFactor, onAuthStateChanged, signInWithPopup, signInWithRedirect, signOut,
 } from 'firebase/auth'
 import { connectFunctionsEmulator, getFunctions, httpsCallable } from 'firebase/functions'
-import { EMULATOR_PORTS, PROJECT, REGION, USE_EMULATORS, emulatorHost } from '../../../web/online/config'
+import { APP_CHECK_WEB_KEY, EMULATOR_PORTS, PROJECT, REGION, USE_EMULATORS, emulatorHost } from '../../../web/online/config'
 
 const app = initializeApp(PROJECT)
+// The admin functions never require App Check (server/src/appcheck.ts), but
+// signing in will once Authentication enforces it: reCAPTCHA Enterprise,
+// once its site key exists (it lists this page's domain).
+if (APP_CHECK_WEB_KEY && !USE_EMULATORS) {
+  initializeAppCheck(app, { provider: new ReCaptchaEnterpriseProvider(APP_CHECK_WEB_KEY), isTokenAutoRefreshEnabled: true })
+}
 const auth = getAuth(app)
 const fns = getFunctions(app, REGION)
 if (USE_EMULATORS) {
@@ -122,14 +129,20 @@ async function show(tab: string) {
 async function dashboard() {
   const d = await call('adminDashboard')
   const sum = (o: Record<string, number> | undefined) => Object.values(o ?? {}).reduce((a, b) => a + b, 0)
+  // App Check: of the day's players, how many called with a valid token (server/src/appcheck.ts).
+  const today = d.days[0] ?? {}
+  const checked = ['steam', 'ios', 'android', 'web'].filter((p) => today[`active_${p}`])
+    .map((p) => `${p} ${n(today[`appcheck_${p}`] ?? 0)} of ${n(today[`active_${p}`])}`).join(', ')
   main.replaceChildren(
     el('div', { class: 'card row' },
       el('b', {}, `Open alerts: ${d.openAlerts}`), el('b', {}, `Open fraud flags: ${d.openFlags}`),
       el('span', {}, `Supply through ${n(d.supply?.through)}: minted ${n(d.supply?.minted)}, burned ${n(d.supply?.burned)}`),
       el('span', { class: d.reconcile?.problems?.length ? 'bad' : 'ok' },
-        d.reconcile ? `Weekly reconcile ${when(d.reconcile.at)}: ${d.reconcile.problems.length ? `${d.reconcile.problems.length} problems` : 'clean'}` : 'No weekly reconcile yet')),
-    table(['Day', 'Active', 'New', 'Steam', 'iOS', 'Android', 'Web', 'Campaign done', 'Online hands', 'Players', 'Showdowns', 'Timeouts', 'Issued', 'Removed', 'Circulation', 'Balanced'],
-      d.days.map((r: any) => [r.day, n(r.active), n(r.new_players), n(r.active_steam), n(r.active_ios), n(r.active_android), n(r.active_web),
+        d.reconcile ? `Weekly reconcile ${when(d.reconcile.at)}: ${d.reconcile.problems.length ? `${d.reconcile.problems.length} problems` : 'clean'}` : 'No weekly reconcile yet'),
+      el('span', { class: d.appCheck === 'enforcing' ? 'ok' : '' },
+        `App Check ${d.appCheck}. Players with a valid token${today.day ? ` on ${today.day}` : ''}: ${checked || 'none counted yet'}`)),
+    table(['Day', 'Active', 'App Check', 'New', 'Steam', 'iOS', 'Android', 'Web', 'Campaign done', 'Online hands', 'Players', 'Showdowns', 'Timeouts', 'Issued', 'Removed', 'Circulation', 'Balanced'],
+      d.days.map((r: any) => [r.day, n(r.active), n(r.appcheck ?? 0), n(r.new_players), n(r.active_steam), n(r.active_ios), n(r.active_android), n(r.active_web),
         n(r.campaign_completions), n(r.online?.hands), n(r.online?.players), n(r.online?.showdowns), n(r.online?.timeouts),
         n(r.economy ? sum(r.economy.issued) : undefined), n(r.economy ? sum(r.economy.removed) : undefined), n(r.holdings?.circulation),
         r.supply ? el('span', { class: r.supply.balanced ? 'ok' : 'bad' }, r.supply.balanced ? 'yes' : 'NO') : '–'])),
