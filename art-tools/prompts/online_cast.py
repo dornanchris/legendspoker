@@ -1,9 +1,10 @@
-"""The online cast's prompts: the five Fortune skins and the three Steam characters.
+"""The online cast's prompts: the five Fortune skins, the three Steam characters
+and the Diver (the beta testers' figure).
 
     python3 art-tools/prompts/online_cast.py
 
 Writes each character's <id>_parts/poses_spec.json and POSES.md (through
-poses.py, like every other character) and all eight together in
+poses.py, like every other character) and all nine together in
 ONLINE-CHARACTER-PROMPTS.md at the repo root, to work through in one go.
 
 Every one of them is drawn OVER THE STRANGER'S OWN POSES (the collections
@@ -192,6 +193,25 @@ CAST = [
               ('Glances up toward the boxes', 'Glancing up and to the left of the picture, as if toward the opera boxes; arms as at rest')],
        prop='The hat on its own, and the mask on its own',
        greet='a courtly touch of the hat brim'),
+  dict(id='diver', title='The Diver (the beta testers\' figure)', name='the Diver', him='him', collection='given to the beta testers, never sold',
+       why='The beta testers\' figure (the owner, 3 December 2026): granted on the server to every account that plays online while testing is on, kept after launch, never sold. "Went down first." The first men down in brass: the standard diving dress of the 1840s, the Deane brothers\' helmet sealed to a suit (the Deanes found the Mary Rose in 1836; Victorian divers such as Alexander Lambert went down for sunken gold). He is nobody in particular: no face shows behind the glass, so he is a mystery and a likeness of no one. Historical dress, public domain; no maker\'s plate, no lettering.',
+       extremity='the top of his helmet',
+       recap='a Victorian deep-sea diver in a big round copper helmet with brass fittings, a round front window framed in brass and a small grilled window at each side, bolted to a copper breastplate; behind the glass NO face, only dark blue-green glass with a curved highlight and two small pale glints for eyes; a patched tan canvas diving suit with dark rubber cuffs, weathered bare hands, a loop of grey air hose over the left shoulder',
+       desc='The Diver: a Victorian deep-sea diver in the standard diving dress of the 1840s, the first men to go down in brass. A big round COPPER helmet, its dome warm reddish copper, its fittings brass: a round front window framed in a thick brass ring, and a smaller round window on each side behind a brass grille of three bars; a short hose fitting at the back of the helmet and a small brass valve on its side. The helmet sits on a copper breastplate that covers the shoulders and upper chest, fastened to the suit\'s collar by a ring of brass wing nuts. Behind the front window there is NO face: deep blue-green glass with one curved white highlight across it, and behind it only two small pale glints where the eyes would be. A heavy diving suit of tan rubberised canvas, creased and patched, with thick dark rubber cuffs at the wrists; weathered bare hands. A length of grey air hose loops over his left shoulder and down behind his back. Broad-shouldered, steady and calm. Copper and brass are flat bands of colour with a few hard highlights, NEVER shiny 3D metal. A mystery, never menacing: NOT a robot, NOT a monster.',
+       same='big round copper helmet with brass fittings, the round front window and the grilled side windows, the copper breastplate and its ring of wing nuts, the dark glass with two pale glints and NO face, the patched tan canvas suit with dark rubber cuffs, the loop of grey air hose over the left shoulder',
+       keep=' Behind the front window there is NO face in any pose: only the dark blue-green glass, its highlight and two small pale glints for eyes. The helmet turns and tilts a little with his head (a cartoon\'s licence: a real one was bolted down).',
+       no='No face behind the glass, no maker\'s plate or lettering, no knife, no fish, no water, no chair, no cards, no chips.',
+       hands='weathered bare hands with dark rubber cuffs at the wrists', face='the front window',
+       win='A big win: both fists raised above the shoulders, a burst of round bubbles rising from the valve on the side of the helmet, the two eye glints bright',
+       loss='A crushing loss: head bowed, the right palm flat against the front window, the glass fogged grey, the left hand flat on the felt',
+       loops=[('Wipes the fogged front window', 'Wiping the front window with the side of the right hand, the glass fogged white round its edges'),
+              ('Taps the valve, a few bubbles rise', 'Tapping the brass valve on the side of the helmet with two fingers of the right hand, three small round bubbles rising from it'),
+              ('Knocks on the helmet to clear an ear', 'Knocking twice on the side of the helmet with a knuckle of the right hand, the helmet tilted, as if clearing water from an ear'),
+              ('Gives a wing nut a turn', 'Giving a brass wing nut at the collar a turn with the right hand, checking the seal'),
+              ('Settles the air hose on his shoulder', 'Settling the loop of grey air hose on the left shoulder with the right hand'),
+              ('Glances round the room', 'Glancing round the room: helmet turned away toward the left of the picture; arms as at rest')],
+       prop='The front window\'s glass on its own, dark with its highlight and the two glints; the same glass fogged white; and the helmet on its own',
+       greet='touching two fingers to the brass rim of the front window, a diver\'s salute'),
 ]
 
 
@@ -265,19 +285,19 @@ def main() -> None:
     head = (
         "# The online cast: every prompt in one place\n\n"
         "GENERATED by `python3 art-tools/prompts/online_cast.py` (edit it there; each character's own copy is in `art-tools/<id>_parts/POSES.md`).\n\n"
-        "Eight characters for ONLINE play only: the five **Fortune** skins bought with chips (Money Bags 250K, Mr. Money 500K, Dr. Diamonds 1M, "
-        "the Gold Gentleman 2.5M, the Miser 5M) and the three **Steam** characters (the Card Shark and the Leprechaun with the Steam game, the "
-        "Phantom as its launch bonus). Four images each, 32 in all.\n\n"
+        "Nine characters for ONLINE play only: the five **Fortune** skins bought with chips (Money Bags 250K, Mr. Money 500K, Dr. Diamonds 1M, "
+        "the Gold Gentleman 2.5M, the Miser 5M), the three **Steam** characters (the Card Shark and the Leprechaun with the Steam game, the "
+        "Phantom as its launch bonus), and **the Diver**, given to the beta testers and never sold. Four images each, 36 in all.\n\n"
         "**How to work through them**\n\n"
         "1. Each character in its own fresh ChatGPT chat, the four prompts in order: the character sheet, then pose sheets A, B and C.\n"
         "2. **Every one is drawn over the Stranger's own poses** (the collections spec: \"reuse the Hero rig\"), so attach the Stranger's sheets as "
         "each character's \"How to\" says. A pose that lands somewhere else costs a hand-set placement later; a redraw is cheaper.\n"
         "3. Save each result in `art-tools/<id>_parts/sources/` under the name its section gives. The folders are made.\n"
         "4. Check before moving on: the hands empty, nothing cut off at a cell's edge, the table edge level across a sheet, no text on the image.\n\n"
-        "**Rights (rule 5):** all eight are original or public domain. The Phantom is Leroux's (1910) in a FULL-face ivory mask: never the musical's "
+        "**Rights (rule 5):** all nine are original or public domain. The Phantom is Leroux's (1910) in a FULL-face ivory mask: never the musical's "
         "half mask or its rose. The Leprechaun is the old tales' shoemaker, nothing of any cereal mascot or film. The Card Shark is a "
-        "gambler, nothing of any film shark. The Miser is the Eddas' Fafnir, a wingless Norse wyrm, nothing of any modern dragon. The banknotes are invented: "
-        "no real bills, portraits or numbers.\n\n"
+        "gambler, nothing of any film shark. The Miser is the Eddas' Fafnir, a wingless Norse wyrm, nothing of any modern dragon. The Diver is the 1840s diving "
+        "dress, nobody's likeness (no face shows) and no maker's plate. The banknotes are invented: no real bills, portraits or numbers.\n\n"
         "**Rule 3:** none of them has a tell. Sheet C in each is a cosmetic loop, played at random.\n")
     with open(os.path.join(ROOT, 'ONLINE-CHARACTER-PROMPTS.md'), 'w') as f:
         f.write(head + '\n' + '\n\n---\n\n'.join(parts))

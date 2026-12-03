@@ -43,9 +43,12 @@ owner settles them here.
   the server) is granted a `beta_tester` figure, kept after launch. Granted
   on the server only: test builds live on after launch (a TestFlight build
   for 90 days, an emailed exe forever), so nothing that matters may be
-  unlocked in the build itself. The cheap art is the Stranger with a mark of
-  the beta (a ribbon or its own colour), the way the AI was the Robot
-  recoloured. Cosmetic, no tells (rule 3). Testers on Steam: a Playtest or
+  unlocked in the build itself. The figure is **the Diver** (the owner's
+  pick): a Victorian deep-sea diver in the 1840s brass helmet, no face behind
+  the glass, "went down first"; a full figure of its own (a recoloured
+  Stranger was too easy to mistake), so other players ask how to get one.
+  Prompts: `art-tools/diver_parts/POSES.md` (from online_cast.py). Cosmetic,
+  no tells (rule 3). Testers on Steam: a Playtest or
   keys rather than an emailed exe (unsigned, it warns on Windows, and links
   travel).
 
