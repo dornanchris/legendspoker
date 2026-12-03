@@ -219,7 +219,9 @@ server/           the online backend, its own npm package (cd server; npm instal
                   between hands, the fullest open table first; private tables
                   by a six-character code (real chips): one transaction
                   per request loads table + hand + accounts, applies hand.ts
-                  and ledger.ts (settle()), writes it all; tick moves time on
+                  and ledger.ts (settle()), writes it all; tick moves time on.
+                  Screens check in every 20 s (presence/{uid}); 90 s quiet
+                  and the player is taken off (ABSENT_MS), at any table
   src/index.ts    the Cloud Functions: wallet, quickSeat, act, tick, leave,
                   and a sweep every 5 minutes
   src/testing.ts  ONLINE_TESTING=1 in .env.<project>: every figure open and
@@ -1470,3 +1472,9 @@ $25 one-off and works from Windows.
   use it to fill anything public online.
 - The server decides cards, actions, outcomes, balances and entitlements.
   Clients send intents only.
+- **A table never waits on someone who has gone.** Leaving the table screen
+  leaves the table; there is no "return to your table" (the owner). A seat
+  is kept only while its screen checks in (`here`, every 20 s); 90 s
+  without one and the server plays their turns and cashes them out. Any
+  new way to sit down must call `heard()` in the transaction, or the player
+  counts as gone at once.

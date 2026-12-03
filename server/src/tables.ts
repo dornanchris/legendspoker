@@ -28,6 +28,13 @@
  * due; `dueAt` on the table lets a scheduled sweep do it for tables nobody
  * is watching. All times are the server's.
  *
+ * Who is still there: every screen at a table says so every 20 seconds
+ * (`hereAt`, through `tick`), and acting says so too. A player not heard from
+ * for ABSENT_MS (the app closed, the phone locked, the connection gone) is
+ * taken off: their turns are played for them at once, and their chips go
+ * back to their wallet when the hand ends. `dueAt` includes that deadline,
+ * so the sweep clears a table nobody has open, even one waiting alone.
+ *
  * Chips: a seat's stack IS the player's escrow for this table (ledger.ts).
  * Buy-in moves wallet -> escrow, each hand settles escrow between players
  * through the hand's pot, and leaving moves escrow -> wallet, but only once
@@ -50,6 +57,9 @@ export const HANDS = 'hands_private'
 export const LOBBIES = 'lobbies'
 /** Private tables' join codes: codes/{code} -> table. Server only. */
 export const CODES = 'codes'
+/** presence/{uid}: { tableId, at }, when this player's screen last said it
+ *  was open (hereAt) or they last acted. Server only. */
+export const PRESENCE = 'presence'
 export const STATS = 'player_stats'
 /** One per settled hand, for analytics and the fraud review (metrics.ts). */
 export const SUMMARIES = 'match_summaries'
@@ -67,6 +77,13 @@ export const BETWEEN_HANDS_MS = 5_000
 export const QUIET_HAND_MS = 3_000
 /** Turns timed out in a row before a player is taken off the table. */
 export const MAX_TIMEOUTS = 2
+/** Not heard from for this long (the owner: no seat kept for someone whose
+ *  app is closed), a player is taken off the table. Long enough to switch to
+ *  Messages and send the table's code; screens say they are there every 20 s. */
+export const ABSENT_MS = 90_000
+/** Something due this long ago and still not done: no screen is ticking the
+ *  table (quick play passes it by; the sweep clears it). */
+const STALE_MS = 15_000
 export const LOBBY = 'quick-heads-up-2000'
 
 /** `colour`: the Stranger's accent every screen draws this player in; `figure`:
@@ -140,6 +157,10 @@ type Ctx = {
   summary: HandSummary | null
   /** The table closed in this request (a private table's code goes with it). */
   closedNow: boolean
+  /** When each seated player was last heard from (presence/), 0 if never. */
+  seen: Map<string, number>
+  /** Players heard from in this request: their presence is written with it. */
+  present: Set<string>
 }
 
 export function newTable(id: string, now: number, kind: TableDoc['kind'] = 'quick', code: string | null = null): TableDoc {
@@ -159,13 +180,22 @@ async function load(tx: Transaction, db: Firestore, table: TableDoc, extra: stri
   const uids = [...new Set([...table.seats.flatMap((s) => (s ? [s.uid] : [])), ...extra])]
   const [recSnap, snaps] = await Promise.all([
     table.handId ? tx.get(db.collection(HANDS).doc(table.handId)) : Promise.resolve(null),
-    uids.length ? tx.getAll(...uids.map((u) => db.collection(ACCOUNTS).doc(u))) : Promise.resolve([]),
+    uids.length
+      ? tx.getAll(...uids.map((u) => db.collection(ACCOUNTS).doc(u)), ...uids.map((u) => db.collection(PRESENCE).doc(u)))
+      : Promise.resolve([]),
   ])
   const accounts = new Map<string, Account>()
-  for (const s of snaps) if (s.exists) accounts.set(s.id, s.data() as Account)
+  const seen = new Map<string, number>()
+  snaps.forEach((s, i) => {
+    if (!s.exists) return
+    if (i < uids.length) accounts.set(s.id, s.data() as Account)
+    // only a check-in from THIS table counts (an old screen elsewhere says nothing)
+    else if (s.data()!.tableId === table.id) seen.set(s.id, Number(s.data()!.at) || 0)
+  })
   return {
     now, table: structuredClone(table), rec: recSnap?.exists ? (recSnap.data() as HandRecord) : null, recChanged: false,
     accounts, touched: new Set(), entries: [], privates: new Map(), stats: new Map(), summary: null, closedNow: false,
+    seen, present: new Set(),
   }
 }
 
@@ -180,6 +210,7 @@ function save(tx: Transaction, db: Firestore, ctx: Ctx) {
   if (ctx.closedNow && t.code) tx.delete(db.collection(CODES).doc(t.code))
   if (ctx.recChanged && ctx.rec) tx.set(db.collection(HANDS).doc(ctx.rec.handId), ctx.rec)
   for (const uid of ctx.touched) tx.set(db.collection(ACCOUNTS).doc(uid), ctx.accounts.get(uid)!)
+  for (const uid of ctx.present) tx.set(db.collection(PRESENCE).doc(uid), { tableId: t.id, at: ctx.now })
   for (const e of ctx.entries) tx.create(db.collection(LEDGER).doc(e.id), e)
   for (const [uid, p] of ctx.privates) {
     const ref = db.collection(TABLES).doc(t.id).collection('private').doc(uid)
@@ -218,10 +249,31 @@ function ledger(ctx: Ctx, uid: string, r: Request): string | undefined {
 function dueAt(ctx: Ctx): number | null {
   const t = ctx.table
   if (t.closed) return null
-  if (live(ctx)) return t.hand!.deadline! + GRACE_MS
-  if (t.seats.some((s) => s && (s.leaving || s.stack === 0))) return ctx.now
+  if (t.seats.some((s) => s && !live(ctx) && (s.leaving || s.stack === 0))) return ctx.now
+  // the first moment someone still seated has been gone too long
+  const away = Math.min(...t.seats.flatMap((s) => (s && !s.leaving ? [(ctx.seen.get(s.uid) ?? 0) + ABSENT_MS] : [])))
   const ready = t.seats.filter((s) => s && s.stack > 0 && !s.leaving).length
-  return ready >= 2 ? t.nextHandAt ?? ctx.now : null
+  const next = live(ctx) ? t.hand!.deadline! + GRACE_MS : ready >= 2 ? t.nextHandAt ?? ctx.now : null
+  const due = Math.min(next ?? Infinity, away)
+  return Number.isFinite(due) ? due : null
+}
+
+/** Whoever has not been heard from for ABSENT_MS is leaving: their turns are
+ *  played for them at once and they are cashed out when the hand settles. */
+function markAbsent(ctx: Ctx): boolean {
+  let any = false
+  for (const s of ctx.table.seats) {
+    if (!s || s.leaving || (ctx.seen.get(s.uid) ?? 0) + ABSENT_MS > ctx.now) continue
+    s.leaving = true
+    any = true
+  }
+  return any
+}
+
+/** This player is here: they sat down or acted. */
+function heard(ctx: Ctx, uid: string) {
+  ctx.seen.set(uid, ctx.now)
+  ctx.present.add(uid)
 }
 
 function sit(ctx: Ctx, uid: string, requestId: string, colour: unknown = 'teal', platform?: unknown, name?: unknown): string | undefined {
@@ -238,6 +290,7 @@ function sit(ctx: Ctx, uid: string, requestId: string, colour: unknown = 'teal',
     figure: figureFor(a.owned, a.figure, platformOf(platform), TESTING),
     ...(shown ? { name: shown } : {}),
   }
+  heard(ctx, uid)
 }
 
 function startIfReady(ctx: Ctx) {
@@ -292,8 +345,11 @@ function settleHand(ctx: Ctx, v: PublicHand) {
     const seat = t.seats[i]!
     seat.stack = s.stack + res.net[i]
     if (ctx.accounts.get(s.uid)!.escrow[t.id] !== seat.stack) throw new Error(`settling ${rec.handId}: ${s.uid}'s seat and escrow disagree`)
+    // Only acting clears the count (move()): a hand someone never had to act
+    // in leaves it as it was, or two players who are both gone would take
+    // turns timing out once each, for ever.
     const timedOut = rec.moves.some((m) => m.seat === i && m.auto)
-    seat.timeouts = timedOut && !seat.leaving ? seat.timeouts + 1 : 0
+    if (timedOut && !seat.leaving) seat.timeouts++
     if (seat.timeouts >= MAX_TIMEOUTS) seat.leaving = true
     ctx.stats.set(s.uid, { hands: 1, wins: res.showdownWins.includes(i) ? 1 : 0, seconds: secs[i] })
   })
@@ -317,7 +373,9 @@ function cleanup(ctx: Ctx) {
   if (live(ctx)) return
   const out = (i: number, why: string) => {
     const s = t.seats[i]!
-    const err = ledger(ctx, s.uid, { kind: 'cashout', table: t.id, requestId: `${why}-${t.handNo}-${i}` })
+    // Unique per table and per write (the version moves on with every one):
+    // the hand number and chair alone repeat at the player's next table.
+    const err = ledger(ctx, s.uid, { kind: 'cashout', table: t.id, requestId: `${why}-${t.id}-v${t.version}-${i}` })
     if (err) throw new Error(`cashing out ${s.uid} at ${t.id}: ${err}`)
     t.seats[i] = null
     ctx.privates.set(s.uid, null)
@@ -343,10 +401,13 @@ function move(ctx: Ctx, uid: string, intent: Intent): string | undefined {
   ctx.rec = r.rec
   ctx.recChanged = true
   ctx.table.seats[chairOf(ctx.table, uid)]!.timeouts = 0
+  heard(ctx, uid)
   afterMove(ctx)
 }
 
 function tickTable(ctx: Ctx) {
+  // the gone first: their turn now is played at once, not at its deadline
+  if (markAbsent(ctx) && live(ctx)) afterMove(ctx)
   if (live(ctx)) {
     const r = timeout(ctx.rec!, ctx.now)
     if (r?.ok) { ctx.rec = r.rec; ctx.recChanged = true; afterMove(ctx) }
@@ -406,7 +467,10 @@ export async function quickSeat(db: Firestore, uid: string, requestId: string, n
     const seatedAt = acct.exists ? Object.keys((acct.data() as Account).escrow)[0] : undefined
     if (seatedAt) return { tableId: seatedAt, reconnected: true }
     const open = await tx.get(db.collection(TABLES).where('open', '==', true).orderBy('seated', 'desc').limit(5))
-    const found = open.docs.map((d) => d.data() as TableDoc).find((t) => !t.closed && t.seats.some((s) => !s))
+    // Not a table nobody is keeping: something long due there means no screen
+    // is ticking it, so its players are gone and the sweep will clear it.
+    const kept = (t: TableDoc) => t.dueAt === null || t.dueAt > now - STALE_MS
+    const found = open.docs.map((d) => d.data() as TableDoc).find((t) => !t.closed && t.seats.some((s) => !s) && kept(t))
     const ctx = await load(tx, db, found ?? newTable(db.collection(TABLES).doc().id, now), [uid], now)
     const error = sit(ctx, uid, requestId, colour, platform, name)
     if (error) return { error }
@@ -487,6 +551,14 @@ export async function tickAt(db: Firestore, tableId: string, now = Date.now()): 
   const due = (snap.data() as TableDoc).dueAt
   if (due === null || due > now) return { tableId, at: now }
   return onTable(db, tableId, now, [], (ctx) => tickTable(ctx))
+}
+
+/** A screen at the table says its player is still there (every 20 s while it
+ *  is open). Not a transaction: the player's own document, read by the next
+ *  one at their table. Saying so about a table they are not at changes nothing. */
+export async function hereAt(db: Firestore, uid: string, tableId: string, now = Date.now()): Promise<void> {
+  if (!validId(tableId)) return
+  await db.collection(PRESENCE).doc(uid).set({ tableId, at: now })
 }
 
 export const leaveAt = (db: Firestore, uid: string, tableId: string, requestId: string, now = Date.now()) =>

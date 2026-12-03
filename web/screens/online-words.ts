@@ -6,7 +6,7 @@
 import { type Item, itemOf } from '../../server/src/catalog'
 import { PUPPETS } from '../puppet/cast.js'
 import * as store from '../store.js'
-import type { SeatAs } from '../online/net.js'
+import type { Net, SeatAs, WalletView } from '../online/net.js'
 import { firstName } from '../online/names.js'
 
 /** How every player is drawn by default: the Stranger, in their own colour. */
@@ -79,4 +79,27 @@ export async function shareCode(code: string, said: (msg: string) => void): Prom
   } catch {
     said(`Your table code is ${code}.`)
   }
+}
+
+/**
+ * A seat this account still has from before (the app was closed at a table,
+ * the phone died): given up, not offered back (the owner). Leaves it and waits
+ * until its chips are back in the wallet, which is at once between hands and
+ * when the hand ends otherwise (their turns are played for them meanwhile).
+ * `said` gets a line for the player while it waits; returns the wallet after.
+ */
+export async function giveUpOldSeat(net: Net, w: WalletView, said: (msg: string) => void, alive: () => boolean): Promise<WalletView> {
+  if (!w.seatedAt) return w
+  said('You were still seated at a table from before. Leaving it…')
+  await net.leave(w.seatedAt).catch((e) => console.warn('leaving the old seat', e))
+  const at = w.seatedAt
+  for (let tries = 0; tries < 100 && alive(); tries++) {
+    w = await net.wallet()
+    if (!w.seatedAt) { said(''); return w }
+    said('Your last hand there is being played out; your chips come back when it ends.')
+    // nobody else may be at that table to move its clock on: move it here
+    net.tick(at).catch((e) => console.warn(e))
+    await new Promise((r) => setTimeout(r, 3000))
+  }
+  return w
 }

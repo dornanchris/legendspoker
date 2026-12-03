@@ -409,6 +409,30 @@ player off, and leaving. Known: on the smallest phone (667x375) heads up,
 the pot can sit on the other player's bet, as the campaign's own small-phone
 gap.
 
+**Who is still there (the owner, 2 December 2026: "I returned to a table
+with someone in it... but none of my phones had it open"):** tables only
+moved on when someone asked, and two absent players heads up never left
+(each timed out on alternate hands, which reset the other's count), nor did
+a player alone at a private table (nothing was ever due). Now every screen
+at a table checks in every 20 s (`tick` with `here`, `hereAt` in tables.ts,
+written to `presence/{uid}`, which no client can read or write), and acting
+counts too. A player not heard from for 90 s (`ABSENT_MS`) is taken off:
+their turns are played for them at once and their chips go back to the
+wallet when the hand ends. The table's `dueAt` includes that deadline, so
+the 5-minute sweep clears a table nobody has open, even one waiting alone.
+Only a real move resets the timeout count. Quick play passes over a table
+whose `dueAt` is more than 15 s gone (nobody is looking after it). There is
+no "Return to your table" any more: leaving the table screen leaves the
+table, and the map's card and the picker give up a seat left from before
+(and wait for its hand to end) instead of offering to go back; only a
+reload of the table screen keeps the seat. Nobody is charged for going
+away (the owner: no fee, decision 10). Found while testing it: an automatic cash-out's
+ledger entry was named by hand number and chair alone, so a player cashed
+out at hand 1, chair 2 of one table and then of another collided with
+their own entry, and the second table refused every request after that,
+for good. It is now named by the table and its version too (check:emu has
+the case), which also frees a table already stuck that way.
+
 **After launch:** Victory Collection, Father Time, Hall of Fame (manual),
 extra chip sinks.
 
@@ -460,6 +484,11 @@ extra chip sinks.
    (it is what the specs say). Options: let anyone below 2,000 buy in with
    everything they have; top up whenever a player cannot afford the buy-in
    (more chips enter the game); or keep it.
+10. ~~Charge a player who goes away?~~ SETTLED (the owner, 2 December
+    2026): no fee. A player taken off for being away (or timing out twice)
+    loses only the blinds and the hands folded for them, and gets the rest
+    back. A fee would mostly punish dropped connections and phone calls,
+    and would push people to keep a dead app open rather than leave.
 
 ## Risks
 

@@ -43,7 +43,7 @@ import { CATALOG_VERSION, DEFAULT_FIGURE } from './catalog'
 import { escrowTotal, nextReset, validId } from './ledger'
 import { claimSteam, steamWebApi } from './store'
 import { TESTING, TEST_CHIPS } from './testing'
-import { actAt, createPrivate as startPrivate, dueTables, joinPrivate as joinByCode, leaveAt, quickSeat as seatAt, tickAt } from './tables'
+import { actAt, createPrivate as startPrivate, dueTables, hereAt, joinPrivate as joinByCode, leaveAt, quickSeat as seatAt, tickAt } from './tables'
 import { perform } from './wallet'
 
 // A hard ceiling on instances: a bug or an attack cannot run up the bill
@@ -73,6 +73,9 @@ export const wallet = onCall(async (req) => {
   return {
     wallet: r.account.wallet,
     atTables: escrowTotal(r.account),
+    // the table this player still sits at, if any (a closed app's seat): the
+    // game gives it up rather than offering it back (the owner)
+    seatedAt: Object.keys(r.account.escrow)[0] ?? null,
     debt: r.account.debt,
     toppedUp: granted.reduce((n, e) => n + e.amount, 0),
     nextTopUp: nextReset(now),
@@ -156,10 +159,14 @@ export const act = onCall(async (req) => {
   return failing(d.tableId, () => actAt(db, uid, id(d.tableId, 'tableId'), intent))
 })
 
+/** Let time move on at a table. With `here: true`, also: this player's
+ *  screen is open there (sent every 20 s; tables.ts ABSENT_MS). */
 export const tick = onCall(async (req) => {
-  who(req)
+  const uid = who(req)
   if (warming(req)) return { warm: true }
-  return failing(req.data?.tableId, () => tickAt(db, id(req.data?.tableId, 'tableId')))
+  const tableId = id(req.data?.tableId, 'tableId')
+  if (req.data?.here === true) await hereAt(db, uid, tableId)
+  return failing(tableId, () => tickAt(db, tableId))
 })
 
 export const leave = onCall(async (req) => {

@@ -26,7 +26,7 @@ import { type Mat, mul, scale, translate } from '../puppet/rig.js'
 import * as store from '../store.js'
 import { header } from './shared.js'
 import { colourPicker } from './settings.js'
-import { BUY_REFUSED, COLLECTION, REFUSED, clockTime, puppetOf, seatAs } from './online-words.js'
+import { BUY_REFUSED, COLLECTION, REFUSED, clockTime, giveUpOldSeat, puppetOf, seatAs } from './online-words.js'
 
 export type How = 'quick' | 'start' | 'join'
 
@@ -45,6 +45,8 @@ export function pickScreen(screen: HTMLElement, how: How, code: string, seated: 
   let net: Net | null = null
   let wallet: WalletView | null = null
   let chosen = store.get().settings.onlineFigure ?? 'stranger'
+  /** A seat from before is being given up: no sitting down until its chips are back. */
+  let clearing = false
   const here = platform()
 
   const canvas = h('canvas', { class: 'pick-canvas', 'aria-hidden': 'true' }) as HTMLCanvasElement
@@ -104,7 +106,7 @@ export function pickScreen(screen: HTMLElement, how: How, code: string, seated: 
         : item.source === 'chips' ? `Fortune · ${formatChips(item.price!)} chips, kept for good`
           : item.source === 'steam_bonus' ? 'The Steam edition’s launch bonus' : 'With the Steam edition'
     const ok = !!wallet && has(item)
-    sit.disabled = !ok || !net
+    sit.disabled = !ok || !net || clearing
     topUp.hidden = !wallet?.testing || wallet.atTables > 0 || wallet.wallet >= 2000
     buy.hidden = ok || !wallet || item.source !== 'chips'
     if (!buy.hidden) {
@@ -224,8 +226,15 @@ export function pickScreen(screen: HTMLElement, how: How, code: string, seated: 
       // a figure no longer wearable falls back to the one worn, then the Stranger
       const c = CATALOG.find((i) => i.id === chosen)
       if (!c || !has(c)) chosen = CATALOG.find((i) => i.id === wallet!.figure && has(i))?.id ?? 'stranger'
-      status.textContent = wallet.atTables > 0 ? 'You are still seated at a table: Sit down takes you back to it.'
-        : wallet.wallet < 2000 ? `A seat costs 2,000 chips; you have ${formatChips(wallet.wallet)}.` : ''
+      if (wallet.seatedAt) {
+        // a seat left behind by a closed app is given up, never returned to (the owner)
+        clearing = true
+        show()
+        wallet = await giveUpOldSeat(net, wallet, (msg) => { status.textContent = msg }, () => alive)
+        clearing = false
+        if (!alive) return
+      }
+      status.textContent = wallet.wallet < 2000 ? `A seat costs 2,000 chips; you have ${formatChips(wallet.wallet)}.` : ''
       show()
     } catch (e) {
       if (!alive) return

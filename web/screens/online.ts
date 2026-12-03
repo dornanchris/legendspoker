@@ -4,8 +4,11 @@
  * Routes: `#/online/pick/quick|start|join/CODE` is the figure picker
  * (online-pick.ts), which every way to a table goes through from the map's
  * Online card (online-card.ts); once seated, the table is shown here and the
- * address becomes `#/online`, which a reload (or "Return to your table")
- * opens straight back at the player's seat.
+ * address becomes `#/online`, which a reload opens straight back at the
+ * player's seat. There is no "return to your table" anywhere else: leaving
+ * this screen leaves the table, and a player whose screen stops checking in
+ * (`here`, every HERE_MS) is taken off it by the server after 90 seconds
+ * (server/src/tables.ts, ABSENT_MS), so nobody waits on an empty chair.
  *
  * The TABLE draws what the server writes to tables/{id} and the player's own
  * two cards, and sends intents: it never works out a hand, a pot or a winner
@@ -69,6 +72,9 @@ const REQUEUE_MS = 2_500
 /** The screen that asks first when something is due, and the rest after it. */
 const TICK_FIRST_MS = 120
 const TICK_BACKUP_MS = 1_300
+/** How often a seated screen tells the server its player is still here. The
+ *  server takes a player off after 90 s without one (tables.ts ABSENT_MS). */
+const HERE_MS = 20_000
 /** The presentation clock (ms), a little brisker than the campaign's: a hand
  *  online waits on people, and the motion should never add to that. */
 const MOVE = {
@@ -166,6 +172,8 @@ export function onlineScreen(root: HTMLElement, params: string[]): () => void {
   let leaveArmed = 0
   /** This player asked to leave: when the table lets them go, back to the map. */
   let leftOnPurpose = false
+  /** The name each player was last shown under at this table, for once they have gone. */
+  const shownAs = new Map<string, string>()
   let requeue: ReturnType<typeof setTimeout> | null = null
   let pickDone: (() => void) | null = null
   /** A snapshot of this table has been presented: from then on, new hands are dealt in front of the player. */
@@ -200,10 +208,7 @@ export function onlineScreen(root: HTMLElement, params: string[]): () => void {
       net = await connect()
       const w = await net.wallet()
       if (!alive) return
-      if (w.atTables <= 0) { go('/tour/online'); return }
-      const r = await net.quickSeat(seatAs()) // seated already: this only says where
-      if (!alive) return
-      if (r.tableId) enter(r.tableId)
+      if (w.seatedAt) enter(w.seatedAt)
       else go('/tour/online')
     } catch (e) {
       console.error(e)
@@ -294,6 +299,7 @@ export function onlineScreen(root: HTMLElement, params: string[]): () => void {
     leftOnPurpose = false
     plates.clear()
     words.clear()
+    shownAs.clear()
     els.opponents.replaceChildren()
     els.board.replaceChildren()
     els.youCards.replaceChildren()
@@ -301,8 +307,10 @@ export function onlineScreen(root: HTMLElement, params: string[]): () => void {
     screen.replaceChildren(tableView)
     els.over.hidden = true
     stageFailed = false
+    net!.here(tableId).catch((e) => console.warn(e))
     watching.push(net!.watchTable(tableId, (t) => {
       table = t
+      if (t) seatNames(t.seats).forEach((name, i) => { if (t.seats[i]) shownAs.set(t.seats[i]!.uid, name) })
       if (t?.hand && pending && (t.hand.handId !== pending.handId || t.hand.version > pending.version || t.hand.result)) pending = null
       if (t) { queued = t; if (presenting) hurry = true; void pump() }
     }))
@@ -1115,12 +1123,13 @@ export function onlineScreen(root: HTMLElement, params: string[]): () => void {
     return `${said.join('; ')}.`
   }
 
-  /** The name of whoever sat in chair i for this hand (they may have left the table since). */
+  /** The name of whoever sat in chair i for this hand (they may have left the
+   *  table since: then the name they were last shown under). */
   function nameIn(hand: PublicHand, i: number): string {
     const s = hand.seats[i]
     const t = table
     if (t && s && t.seats[i]?.uid === s.uid) return seatNames(t.seats)[i]
-    return s ? seatNames([{ uid: s.uid }])[0] : 'Someone'
+    return s ? shownAs.get(s.uid) ?? seatNames([{ uid: s.uid }])[0] : 'Someone'
   }
 
   function turn(v: PublicHand, me: number) {
@@ -1277,7 +1286,7 @@ export function onlineScreen(root: HTMLElement, params: string[]): () => void {
       ? 'You have left the table; your chips are back in your wallet.'
       : t.closed
         ? 'Everyone else has gone, so the table has closed; your chips are back in your wallet.'
-        : 'Your time ran out twice in a row, so you were taken off the table; your chips are back in your wallet.'
+        : 'You were taken off the table: you were away for a while, or your time ran out twice in a row. Your chips are back in your wallet.'
     const back = h('button', { type: 'button', class: 'menu-item', onclick: () => go('/tour/online') }, h('span', null, 'Back to the map'))
     const finding = h('p', { class: 'online-note' })
     els.over.replaceChildren(h('div', { class: 'online-over-box' }, ending, h('p', null, why), finding, back))
@@ -1338,6 +1347,16 @@ export function onlineScreen(root: HTMLElement, params: string[]): () => void {
     }
   }, 200)
 
+  // ---- Still here: the server takes off anyone whose screen goes quiet -------------
+
+  const beat = () => {
+    if (alive && net && table && !table.closed && myChair() >= 0) net.here(table.id).catch((e) => console.warn(e))
+  }
+  const heartbeat = setInterval(beat, HERE_MS)
+  // back from the background (a phone suspends timers there): say so at once
+  const onVisible = () => { if (document.visibilityState === 'visible') beat() }
+  document.addEventListener('visibilitychange', onVisible)
+
   const keys = (ev: KeyboardEvent) => {
     if (ev.metaKey || ev.ctrlKey || ev.altKey || ev.target instanceof HTMLInputElement && ev.key !== 'Escape') return
     if (ev.key === 'Escape') { closeRaise(); return }
@@ -1349,10 +1368,18 @@ export function onlineScreen(root: HTMLElement, params: string[]): () => void {
   document.addEventListener('keydown', keys)
 
   return () => {
+    // Leaving this screen leaves the table (the chips come back once any hand
+    // they are in is over); a reload never gets here, so it keeps the seat.
+    if (net && table && !table.closed && myChair() >= 0 && !table.seats[myChair()]!.leaving && !leftOnPurpose) {
+      const n = net, id = table.id
+      void n.leave(id).catch((e) => console.warn(e))
+    }
     alive = false
     pickDone?.()
     clearInterval(clock)
     clearInterval(fidgets)
+    clearInterval(heartbeat)
+    document.removeEventListener('visibilitychange', onVisible)
     stopWatching()
     stageDown()
     document.removeEventListener('keydown', keys)

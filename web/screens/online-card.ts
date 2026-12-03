@@ -4,6 +4,10 @@
  * opens its own. Chips and the next top-up, the ways to a table (each goes
  * through the figure picker first: online-pick.ts), and while online play is
  * tested, "Add 2,000 chips". It was the lobby screen.
+ *
+ * There is no "Return to your table" (the owner): leaving the table screen
+ * leaves the table, and a seat left behind by a closed app is given up here
+ * (giveUpOldSeat), its chips back in the wallet, before anything else.
  */
 import { itemOf } from '../../server/src/catalog'
 import { formatChips, go, h } from '../dom.js'
@@ -12,7 +16,7 @@ import { type Net, connect, switchAccount } from '../online/net.js'
 import { firstName } from '../online/names.js'
 import { platform } from '../online/platform.js'
 import * as store from '../store.js'
-import { clockTime } from './online-words.js'
+import { clockTime, giveUpOldSeat } from './online-words.js'
 
 /** The Steam figures are claimed once a run. */
 let steamClaimed = false
@@ -24,7 +28,6 @@ export function onlineCard(close: () => void): Node[] {
   const status = h('p', { class: 'online-card-status', 'aria-live': 'polite' })
   const who = h('p', { class: 'online-card-who' }, `At the table you are `, h('b', null, me), '.')
   const id = h('p', { class: 'online-id' })
-  const back = h('button', { type: 'button', class: 'primary', hidden: true, onclick: () => go('/online') }, 'Return to your table')
   const find = h('button', { type: 'button', class: 'primary', onclick: () => go('/online/pick/quick') },
     'Find a table')
   const start = h('button', { type: 'button', onclick: () => go('/online/pick/start') }, 'Start a private table')
@@ -54,15 +57,18 @@ export function onlineCard(close: () => void): Node[] {
   void (async () => {
     try {
       net = await connect()
-      const w = await net.wallet()
+      let w = await net.wallet()
       if (!chips.isConnected) return
-      showWallet(w.wallet, w.atTables, w.toppedUp, w.nextTopUp)
       id.textContent = `Account ID ${net.uid}`
-      if (w.atTables > 0) {
-        // seated somewhere already: one table at a time
-        back.hidden = false
-        find.hidden = start.hidden = join.hidden = true
+      if (w.seatedAt) {
+        // a seat from before (the app was closed at a table): given up first
+        find.disabled = start.disabled = true
+        chips.textContent = ''
+        w = await giveUpOldSeat(net, w, (msg) => { status.textContent = msg }, () => chips.isConnected)
+        if (!chips.isConnected) return
+        find.disabled = start.disabled = false
       }
+      showWallet(w.wallet, w.atTables, w.toppedUp, w.nextTopUp)
       test.hidden = !w.testing
       void claimSteam(status, () => net)
     } catch (e) {
@@ -94,7 +100,7 @@ export function onlineCard(close: () => void): Node[] {
     h('p', { class: 'place' }, 'Up to five at a table · 2,000 chips · blinds 10/20'),
     h('p', { class: 'teaser' }, 'The legends stay home. Here you sit with people, wherever they are, and Death still deals.'),
     chips, topup,
-    h('div', { class: 'panel-actions' }, back, find, start, join, test),
+    h('div', { class: 'panel-actions' }, find, start, join, test),
     status, who,
     h('p', { class: 'online-card-note' }, 'Play money only. Chips have no cash value and cannot be cashed out.'),
     id]

@@ -10,7 +10,8 @@
  * gather at the fullest table, join between hands, time out, leave and
  * reconnect at tables of two to five; racing requests and a disconnect
  * during an all-in neither make nor destroy chips; a hand settles once and
- * pays the right players (check:online does that 10,000 times).
+ * pays the right players (check:online does that 10,000 times); a player
+ * whose screen stops checking in is taken off, even alone at a private table.
  */
 import { readFileSync } from 'node:fs'
 import { initializeApp } from 'firebase-admin/app'
@@ -20,8 +21,8 @@ import { doc, getDoc, setDoc } from 'firebase/firestore'
 import { type Account, type Entry, reconcile } from '../src/ledger'
 import type { Action, HandRecord, Intent, PublicHand } from '../src/hand'
 import {
-  type PrivateCards, type TableDoc, BETWEEN_HANDS_MS, HANDS, STATS, TABLES,
-  actAt, createPrivate, dueTables, joinPrivate, leaveAt, quickSeat, tickAt, validCode,
+  type PrivateCards, type TableDoc, ABSENT_MS, BETWEEN_HANDS_MS, HANDS, PRESENCE, STATS, TABLES,
+  actAt, createPrivate, dueTables, hereAt, joinPrivate, leaveAt, quickSeat, tickAt, validCode,
 } from '../src/tables'
 import { ACCOUNTS, LEDGER, perform } from '../src/wallet'
 
@@ -53,18 +54,26 @@ const toActUid = (t: TableDoc) => t.seats[t.hand!.toAct!]!.uid
 const atTable = (t: TableDoc) => t.seats.reduce((a, s) => a + (s?.stack ?? 0), 0)
 const inHand = (t: TableDoc) => (t.hand?.seats ?? []).filter(Boolean).length
 
+/** Every screen at the table checks in now (tables.ts hereAt), except the
+ *  players `away`: the server takes off anyone quiet for ABSENT_MS. */
+async function here(tid: string, away: string[] = []) {
+  const t = await table(tid)
+  await Promise.all(t.seats.flatMap((s) => (s && !away.includes(s.uid) ? [hereAt(db, s.uid, tid, clock)] : [])))
+}
 /** Play the current hand out: `decide` picks each turn's action, or null to
  *  let the turn time out (a tick at the deadline). */
-async function playOut(tid: string, decide: (t: TableDoc) => Action | null) {
+async function playOut(tid: string, decide: (t: TableDoc) => Action | null, away: string[] = []) {
   for (let guard = 0; guard < 120; guard++) {
     const t = await table(tid)
     if (!t.hand || t.hand.result || t.closed) return t
     clock += 1000
     const a = decide(t)
     if (a === null) {
-      clock = t.dueAt!
+      clock = Math.max(clock, t.dueAt!)
+      await here(tid, away)
       await tickAt(db, tid, clock)
     } else {
+      await here(tid, away)
       const r = await actAt(db, toActUid(t), tid, intent(t.hand, a), clock)
       if (r.error) { check(false, `a legal ${a} was refused: ${r.error}`); return t }
     }
@@ -72,8 +81,9 @@ async function playOut(tid: string, decide: (t: TableDoc) => Action | null) {
   return table(tid)
 }
 /** Past the pause: the next hand is dealt (or the table closes). */
-async function nextHand(tid: string) {
+async function nextHand(tid: string, away: string[] = []) {
   clock += BETWEEN_HANDS_MS + 1
+  await here(tid, away)
   await tickAt(db, tid, clock)
   return table(tid)
 }
@@ -185,6 +195,8 @@ console.log('tables: rules')
   await rule(assertFails(setDoc(doc(cal, `tables/${T}/private/${C}`), { cards: ['As', 'Ah'] })), 'cannot write their own cards')
   await rule(assertSucceeds(getDoc(doc(cal, `player_stats/${C}`))), 'reads their own counters')
   await rule(assertFails(getDoc(doc(cal, `player_stats/${A}`))), "not another player's")
+  await rule(assertFails(getDoc(doc(cal, `presence/${C}`))), 'not even their own check-in (the server reads it)')
+  await rule(assertFails(setDoc(doc(cal, `presence/${C}`), { tableId: T, at: Date.now() })), 'cannot write a check-in')
   await rule(assertFails(getDoc(doc(env.unauthenticatedContext().firestore(), `tables/${T}`))), 'signed out: no table')
   await env.cleanup()
 }
@@ -314,7 +326,95 @@ console.log('tables: private')
   check(h.wallet + i.wallet === 4000 && !(P in h.escrow) && !(P in i.escrow), `both cashed out, 4,000 between them (${h.wallet} + ${i.wallet})`)
 }
 
-// ---- 10. End to end through the functions emulator ------------------------------------
+// ---- 10. Gone quiet: taken off, at any table ------------------------------------------
+
+console.log('tables: away')
+{
+  const [M, N, O] = ['max', 'ned', 'ola']
+  const W = (await quickSeat(db, M, rid(), clock)).tableId!
+  await quickSeat(db, N, rid(), clock)
+  await quickSeat(db, O, rid(), clock)
+  let t = await table(W)
+  check(t.seated === 3 && inHand(t) === 2, 'three at a fresh table, two in the hand')
+  t = await playOut(W, (t) => passive(t.hand!))
+  // Between hands, ned's screen goes quiet (a check-in about another table
+  // says nothing); the others keep checking in.
+  clock += ABSENT_MS + 1
+  await hereAt(db, N, 'elsewhere', clock)
+  await here(W, [N])
+  check((await dueTables(db, clock)).includes(W), 'the table is due once he has been gone 90 seconds')
+  await tickAt(db, W, clock)
+  t = await table(W)
+  const n = await account(N)
+  check(!t.closed && !t.seats.some((s) => s?.uid === N) && !(W in n.escrow), `${N}, gone 90 seconds, is taken off and cashed out (${n.wallet})`)
+  check(!!t.hand && !t.hand.result && inHand(t) === 2, 'the other two play on: a hand is dealt to them')
+  // Then ola goes quiet in the middle of a hand: her turns are played for her,
+  // and max, left alone, is cashed out as the table closes.
+  clock += ABSENT_MS + 1
+  await here(W, [O])
+  await tickAt(db, W, clock)
+  t = await playOut(W, (t) => (toActUid(t) === O ? null : passive(t.hand!)), [O])
+  const all = await Promise.all([M, N, O].map(account))
+  check(t.closed && t.seated === 0, `${O} gone mid-hand: the hand ends, and ${M}, alone, is cashed out as the table closes`)
+  check(all.every((a) => !(W in a.escrow)) && all.reduce((x, a) => x + a.wallet, 0) === 6000, `the three hold their 6,000 between them (${all.map((a) => a.wallet).join(' + ')})`)
+}
+{
+  // Alone at a private table, waiting for friends who never come.
+  const [Q, R, S] = ['quin', 'rae', 'sam']
+  const q = await createPrivate(db, Q, rid(), clock)
+  check((await table(q.tableId!)).dueAt === clock + ABSENT_MS, 'one player waiting at a private table: due when they would count as gone')
+  const r = await createPrivate(db, R, rid(), clock)
+  clock += 60_000
+  const pinged = clock
+  await hereAt(db, R, r.tableId!, clock)
+  clock += ABSENT_MS - 60_000
+  const due = await dueTables(db, clock)
+  check(due.includes(q.tableId!) && due.includes(r.tableId!), "both on the sweep's list 90 seconds on")
+  await Promise.all([tickAt(db, q.tableId!, clock), tickAt(db, r.tableId!, clock)])
+  const tq = await table(q.tableId!), tr = await table(r.tableId!)
+  check(tq.closed && tq.seated === 0 && (await account(Q)).wallet === 2000, `${Q}, gone, is cashed out and the empty table closes`)
+  check((await joinPrivate(db, S, q.code!, rid(), clock)).error === 'no-table', 'and its code opens nothing')
+  check(!tr.closed && tr.seated === 1 && tr.dueAt === pinged + ABSENT_MS, `${R}, whose screen checked in, keeps the table; due 90 seconds after the check-in`)
+  await leaveAt(db, R, r.tableId!, rid(), clock)
+}
+{
+  // Two players with the app open who never act, heads up: each times out on
+  // alternate hands, which used to reset the other's count, forever.
+  const [U, V] = ['uma', 'vic']
+  const X = (await quickSeat(db, U, rid(), clock)).tableId!
+  await quickSeat(db, V, rid(), clock)
+  let t = await table(X)
+  let hands = 0
+  for (; hands < 6 && !t.closed; hands++) {
+    t = await playOut(X, () => null)
+    if (!t.closed) t = await nextHand(X)
+  }
+  const both = await Promise.all([U, V].map(account))
+  check(t.closed && hands <= 3, `heads up, neither ever acting: the table closes after ${hands} hands`)
+  check(both.every((a) => !(X in a.escrow)) && both[0].wallet + both[1].wallet === 4000, `both cashed out, 4,000 between them (${both.map((a) => a.wallet).join(' + ')})`)
+}
+
+{
+  // The same player taken off at the same hand and chair at two tables in
+  // turn: each cash-out is its own ledger entry. (They once shared an id, and
+  // the second table could never move again: every request failed.)
+  const [Y, Z] = ['yan', 'zed']
+  for (const uid of [Y, Z]) await perform(db, uid, { kind: 'grant', amount: 10_000, ref: `test-${uid}` }, clock)
+  for (const k of [1, 2]) {
+    const p = await createPrivate(db, Y, rid(), clock)
+    await joinPrivate(db, Z, p.code!, rid(), clock)
+    await playOut(p.tableId!, (t) => passive(t.hand!))
+    clock += ABSENT_MS + 1
+    await here(p.tableId!, [Z])
+    const r = await tickAt(db, p.tableId!, clock).catch((e) => ({ error: String(e).slice(0, 80) }))
+    const t = await table(p.tableId!)
+    check(!r.error && !t.seats.some((s) => s?.uid === Z) && !(p.tableId! in (await account(Z)).escrow),
+      `table ${k}: ${Z}, gone, is cashed out after hand ${t.handNo} from the second chair (${r.error ?? 'ok'})`)
+    await leaveAt(db, Y, p.tableId!, rid(), clock)
+  }
+}
+
+// ---- 11. End to end through the functions emulator ------------------------------------
 
 console.log('tables: functions')
 {
@@ -342,11 +442,14 @@ console.log('tables: functions')
   check(junk.status === 400, `an action that does not exist: HTTP ${junk.status}`)
   const ok = await call('act', mover.idToken, { tableId: tid, ...intent(h, 'call') })
   check(!ok.body.result?.error && (await table(tid)).hand!.version === h.version + 1, 'act in turn: played')
+  const hi = await call('tick', other.idToken, { tableId: tid, here: true })
+  const seen = (await db.collection(PRESENCE).doc(other.localId).get()).data()
+  check(!hi.body.result?.error && seen?.tableId === tid, 'tick with here: the check-in is written')
   const left = await call('leave', mover.idToken, { tableId: tid, requestId: 'e2e-leave' })
   check(!left.body.result?.error, 'leave: accepted')
 }
 
-// ---- 11. The book reconciles ---------------------------------------------------------
+// ---- 12. The book reconciles ---------------------------------------------------------
 
 console.log('tables: reconcile')
 {

@@ -29,6 +29,9 @@ export type WalletView = {
   /** Online play is being tested (server/src/testing.ts): every figure may be
    *  worn, and "Add 2,000 chips" is offered. */
   testing?: boolean
+  /** The table this account still sits at, if any: a seat left behind by a
+   *  closed app, which the game gives up rather than offering back. */
+  seatedAt?: string | null
 }
 
 /** How the player sits down: their Stranger's colour and the first name they
@@ -58,6 +61,9 @@ export type Net = {
   track(events: { name: string; props: Record<string, string | number> }[]): Promise<{ counted: number }>
   act(tableId: string, intent: Omit<Intent, 'requestId'>): Promise<Reply>
   tick(tableId: string): Promise<Reply>
+  /** This player's screen is open at the table (every 20 s; a player not heard
+   *  from for 90 s is taken off: server/src/tables.ts ABSENT_MS). Also a tick. */
+  here(tableId: string): Promise<Reply>
   leave(tableId: string): Promise<Reply>
   watchTable(tableId: string, on: (t: TableDoc | null) => void): () => void
   watchCards(tableId: string, on: (c: PrivateCards | null) => void): () => void
@@ -173,6 +179,7 @@ async function open(): Promise<Net> {
     claimSteamItems: (ticket, kind, switchTo) => call<{ granted?: string[]; error?: string; token?: string }>('claimSteamItems')({ ticket, kind, switch: !!switchTo }),
     act: (tableId, intent) => call<Reply>('act')({ tableId, ...intent, requestId: requestId() }),
     tick: (tableId) => call<Reply>('tick')({ tableId }),
+    here: (tableId) => call<Reply>('tick')({ tableId, here: true }),
     leave: (tableId) => call<Reply>('leave')({ tableId, requestId: requestId() }),
     watchTable: (tableId, on) =>
       onSnapshot(doc(db, 'tables', tableId), (s) => on(s.exists() ? (s.data() as TableDoc) : null), () => on(null)),
