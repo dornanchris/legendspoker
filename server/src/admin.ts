@@ -10,6 +10,7 @@
  */
 import type { Firestore } from 'firebase-admin/firestore'
 import { ALERTS } from './alerts'
+import { ENFORCE_APP_CHECK } from './appcheck'
 import { FLAGS, METRICS } from './daily'
 import { type Entry, validId } from './ledger'
 import { STATS } from './tables'
@@ -46,7 +47,7 @@ export async function dashboard(db: Firestore, a: Admin, now = Date.now()) {
   const [supply, reconcile] = await db.getAll(db.collection(METRICS).doc('supply'), db.collection(METRICS).doc('reconcile'))
   const openAlerts = (await db.collection(ALERTS).where('status', '==', 'open').count().get()).data().count
   const openFlags = (await db.collection(FLAGS).where('status', '==', 'open').count().get()).data().count
-  return { days, supply: supply.data() ?? null, reconcile: reconcile.data() ?? null, openAlerts, openFlags }
+  return { days, supply: supply.data() ?? null, reconcile: reconcile.data() ?? null, openAlerts, openFlags, appCheck: ENFORCE_APP_CHECK ? 'enforcing' : 'monitoring' }
 }
 
 /** One player: account, counters, recent ledger, grants, alerts and flags. */

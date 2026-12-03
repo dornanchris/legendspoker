@@ -363,6 +363,32 @@ browser: the Settings section shows the ID, deletes, and is gone after;
 every page and `/admin/` served by the hosting emulator.
 **Left in G (the owner's):** filling and reviewing the pages, the store
 listings and art, the age ratings and forms, the playtest itself.
+*App Check is built (2 December 2026), monitoring only, not deployed.* The
+web key in the game is public by design (GitHub's scanner flagged it), so
+the protection against scripts (mass anonymous sign-ups farming the
+opening grant) is App Check: every call carries a short-lived token the
+platform vouches for. iOS: App Attest; Android: Play Integrity, both through
+the native plugin `@capacitor-firebase/app-check` (installed as
+`capacitor-firebase-app-check`: the scoped folder name clashes with
+Google's `app-check` Swift package), and only in an app whose Firebase
+config file was there at build time (`web/build.mjs`; iOS stops an app
+that asks without it). Browser: reCAPTCHA Enterprise, once a site key
+exists (only the admin page runs in one today). **Steam:** a desktop has no
+attestation, so `appCheckSteam` mints a one-hour token after Steam confirms
+the ticket shows the game is owned (a family-shared copy counts as genuine).
+Without the Steam app the desktop build can't get one. Server: ONE switch,
+`ENFORCE_APP_CHECK` in `server/src/appcheck.ts`, false (monitoring):
+tokens are checked and counted (the day's players with a valid token, by
+platform, on the admin dashboard; every call's verdict in the functions'
+logs), never required. The admin functions and `appCheckSteam` never
+enforce, nor do the emulators (`?emu` skips App Check). Firestore and
+Authentication enforcement are console switches, documented and not
+flipped. Tests: `check:appcheck` (every callable takes the switch, the
+Steam token's rules, the client's gates), `check:emu` (a token counted, the
+Steam function open and refusing until Steam is set up). The iOS app builds
+with the plugin and launches without its config file (simulator). The
+Android build is untested here (no Android SDK on the Mac). The owner's
+console steps and when to switch to enforcing: OWNER-TODO.md, "App Check".
 
 **After launch:** Victory Collection, Father Time, Hall of Fame (manual),
 extra chip sinks.

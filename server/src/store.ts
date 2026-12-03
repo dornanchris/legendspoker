@@ -39,6 +39,8 @@ export type SteamVerifier = (ticket: string, kind: TicketKind) => Promise<SteamO
 export type TicketKind = 'webapi' | 'session'
 /** The identity the Steam build asks its Web API ticket for (desktop/steam.cjs IDENTITY). */
 export const STEAM_IDENTITY = 'legendspoker'
+/** A Steamworks ticket as the desktop build sends it: hex. */
+export const validTicket = (t: unknown): t is string => typeof t === 'string' && /^[0-9A-Fa-f]{16,4096}$/.test(t)
 
 /** The items a verified Steam owner is granted. */
 export function steamItems(o: SteamOwnership): Item[] {
@@ -62,7 +64,7 @@ export type ClaimOptions = {
  */
 export async function claimSteam(db: Firestore, uid: string, ticket: unknown, verify: SteamVerifier | null, now = Date.now(), kindRaw: unknown = 'webapi', opts: ClaimOptions = {}): Promise<ClaimReply> {
   if (!verify) return { error: 'steam-not-configured' }
-  if (typeof ticket !== 'string' || !/^[0-9A-Fa-f]{16,4096}$/.test(ticket)) return { error: 'bad-request' }
+  if (!validTicket(ticket)) return { error: 'bad-request' }
   const o = await verify(ticket, kindRaw === 'session' ? 'session' : 'webapi')
   if (!o) return { error: 'steam-invalid' }
   if (!o.owns) return { error: 'steam-not-owned' }

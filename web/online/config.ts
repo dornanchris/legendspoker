@@ -13,8 +13,8 @@
  * this Mac), or on 127.0.0.1 when the page came from disk; `?emu=HOST`
  * names the host.
  *
- * A web config is not a secret (it names the project); the security rules
- * and the functions are what protect it.
+ * A web config is not a secret (it names the project); the security rules,
+ * the functions and App Check (appcheck.ts) are what protect it.
  */
 export const REAL_PROJECT = {
   apiKey: 'AIzaSyA8QJuHxiA4jRD822dobkTfLyTl_aE8EM4',
@@ -31,6 +31,15 @@ export const DEMO_PROJECT = {
   projectId: 'demo-legendspoker',
   appId: 'demo-app',
 }
+
+/**
+ * App Check in a browser (appcheck.ts, and the admin page): the reCAPTCHA
+ * Enterprise site key, a score-based Web key listing the domains the game
+ * or the admin page is served from (never localhost). Public, like the
+ * config above. Empty until it is made (OWNER-TODO.md): a browser then sends
+ * no App Check token. The apps and the Steam build do not use it.
+ */
+export const APP_CHECK_WEB_KEY = ''
 
 export const USE_EMULATORS = typeof location !== 'undefined' && new URLSearchParams(location.search).has('emu')
 

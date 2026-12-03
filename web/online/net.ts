@@ -7,6 +7,9 @@
  * Sign-in is anonymous for now: a Firebase account per device, kept across
  * launches. Linking it to Game Center, Play Games or Steam (Phase B, left)
  * keeps the same account and its chips.
+ *
+ * Every call also carries an App Check token where this copy of the game
+ * can get one (appcheck.ts): the server's proof the call is from the game.
  */
 import { type FirebaseApp, getApps, initializeApp } from 'firebase/app'
 import {
@@ -17,6 +20,7 @@ import { type Firestore, connectFirestoreEmulator, doc, getFirestore, onSnapshot
 import { type Functions, connectFunctionsEmulator, getFunctions, httpsCallable } from 'firebase/functions'
 import type { Intent } from '../../server/src/hand'
 import type { PrivateCards, Reply, TableDoc } from '../../server/src/tables'
+import { startAppCheck } from './appcheck'
 import { EMULATOR_PORTS, PROJECT, REGION, USE_EMULATORS, emulatorHost, playerSlot } from './config'
 import { platform } from './platform'
 
@@ -75,6 +79,7 @@ function init(): Firebase {
   const slot = playerSlot()
   const name = slot === '1' ? '[DEFAULT]' : `player-${slot}`
   const app: FirebaseApp = getApps().find((a) => a.name === name) ?? initializeApp(PROJECT, name)
+  startAppCheck(app, platform()) // first: Auth, Firestore and Functions then send its tokens
   const auth: Auth = initializeAuth(app, { persistence: [indexedDBLocalPersistence, browserLocalPersistence, inMemoryPersistence] })
   const db = getFirestore(app)
   const fns = getFunctions(app, REGION)
