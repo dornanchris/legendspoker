@@ -4,6 +4,7 @@ import * as store from '../store.js'
 import { h, go } from '../dom.js'
 import { header, face, startTable, isArrivalHidden } from './shared.js'
 import { chairPicker } from './open.js'
+import { onlineCard } from './online-card.js'
 
 const NUMERALS = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI']
 
@@ -34,6 +35,8 @@ export const text = (s: string | null | undefined) => (s && s !== 'TODO' ? s : '
  * Crossing on the south-eastern one, by the edge of everything. The
  * Station, above the Earth, floats out over the Pacific: a phone's screen is
  * wider than the map, and the top of it (the north rose) is cut off there.
+ * Online play is a place too (the owner): in the Gulf of Guinea, where the
+ * equator crosses the prime meridian, the middle of everywhere.
  */
 const MAP = { w: 1536, h: 1024 }
 const SPOTS: Record<string, { at: [number, number]; pin?: [number, number] }> = {
@@ -49,6 +52,7 @@ const SPOTS: Record<string, { at: [number, number]; pin?: [number, number] }> = 
   champions_2: { at: [186, 712], pin: [228, 746] },
   finale: { at: [1046, 762] },
   pyre: { at: [846, 396], pin: [884, 446] },
+  online: { at: [606, 520] },
 }
 
 /**
@@ -56,9 +60,10 @@ const SPOTS: Record<string, { at: [number, number]; pin?: [number, number] }> = 
  * every table, sealed, open or cleared. Tap one for its card: where and when,
  * the hook, who sits there, the player's record, and the ways in (take your
  * seat, an open table, the ledger). Tables beyond the tour appear only once
- * visible. Room is kept in the corner for more modes (online) later.
+ * visible. Online play is a place of its own (online-card.ts); `#/tour/online`
+ * opens with its card.
  */
-export function mapScreen(root: HTMLElement): (() => void) | void {
+export function mapScreen(root: HTMLElement, params: string[] = []): (() => void) | void {
   const save = store.get()
   if (!save.player) { go('/invite'); return }
   const name = save.player.name
@@ -96,13 +101,20 @@ export function mapScreen(root: HTMLElement): (() => void) | void {
     pinEls.set(t.id, pin)
     pins.append(pin)
   }
+  // Online: other people, play money (ONLINE-PLAN.md)
+  const onlinePin = h('button', {
+    type: 'button', class: 'map-pin kind-online', 'aria-label': 'Online: play other people', dataset: { table: 'online' },
+    onclick: () => choose('online'),
+  }, h('span', { class: 'pin-mark' }, '♠'), h('span', { class: 'pin-name' }, 'Online'))
+  pinEls.set('online', onlinePin)
+  pins.append(onlinePin)
 
   /** Lay the markers over the picture as it is drawn (it covers the screen, so some of it is cropped). */
   function layout() {
     const W = stage.clientWidth, H = stage.clientHeight
     const k = Math.max(W / MAP.w, H / MAP.h)
     const ox = (W - MAP.w * k) / 2, oy = (H - MAP.h * k) / 2
-    const pad = 22
+    const pad = 28
     const at = ([x, y]: [number, number]): [number, number] => [ox + x * k, oy + y * k]
     const clamp = ([x, y]: [number, number]): [number, number] =>
       [Math.min(W - pad, Math.max(pad, x)), Math.min(H - pad, Math.max(pad + 30, y))]
@@ -119,7 +131,7 @@ export function mapScreen(root: HTMLElement): (() => void) | void {
         line.setAttribute('x1', String(q[0])); line.setAttribute('y1', String(q[1]))
         line.setAttribute('x2', String(p[0])); line.setAttribute('y2', String(p[1]))
         const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle')
-        dot.setAttribute('cx', String(q[0])); dot.setAttribute('cy', String(q[1])); dot.setAttribute('r', '2.5')
+        dot.setAttribute('cx', String(q[0])); dot.setAttribute('cy', String(q[1])); dot.setAttribute('r', '3.5')
         threads.append(line, dot)
       }
     }
@@ -129,7 +141,7 @@ export function mapScreen(root: HTMLElement): (() => void) | void {
     chosen = id
     for (const [tid, el] of pinEls) el.classList.toggle('chosen', tid === id)
     if (!id) { panel.hidden = true; return }
-    panel.replaceChildren(...card(TABLE_BY_ID[id]))
+    panel.replaceChildren(...(id === 'online' ? onlineCard(() => choose(null)) : card(TABLE_BY_ID[id])))
     panel.hidden = false
     panel.querySelector<HTMLElement>('button.primary, button')?.focus({ preventScroll: true })
   }
@@ -200,7 +212,6 @@ export function mapScreen(root: HTMLElement): (() => void) | void {
       h('div', { class: 'map-bar' },
         h('button', { type: 'button', class: 'ghost small', onclick: () => go('/') }, '‹ Back'),
         h('h1', null, 'The Tour'),
-        // more ways to play (online) go here later
         h('div', { class: 'map-modes' },
           h('button', { type: 'button', class: 'ghost small', onclick: () => go('/ledger') }, 'Ledger ›'))),
       panel,
@@ -214,8 +225,9 @@ export function mapScreen(root: HTMLElement): (() => void) | void {
   ro.observe(stage)
   img.addEventListener('load', layout)
   layout()
-  // straight to the table in progress, if there is one
-  if (save.active && pinEls.has(save.active.table)) choose(save.active.table)
+  // straight to the table in progress, if there is one; back from online play, its card
+  if (params[0] === 'online') choose('online')
+  else if (save.active && pinEls.has(save.active.table)) choose(save.active.table)
   return () => { ro.disconnect(); window.removeEventListener('keydown', onKey) }
 }
 

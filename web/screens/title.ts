@@ -1,6 +1,7 @@
 import { STORY, TABLE_BY_ID } from '../../src/content.js'
 import * as store from '../store.js'
 import { h, go } from '../dom.js'
+import { firstName, isFirstName } from '../online/names.js'
 
 /**
  * Title / home (BUILD-PLAN screen 2). Continue, the tour, the ledger, online
@@ -23,7 +24,6 @@ export function titleScreen(root: HTMLElement): void {
     menu.append(item('Continue the tour', '/tour', 'primary', `as ${save.player.name}`))
   }
   if (save.player) menu.append(item('The Ledger', '/ledger'))
-  menu.append(item('Play online', '/online', '', 'Heads up against another player'))
   menu.append(item('Settings', '/settings'), item('About', '/about'))
 
   root.append(
@@ -40,14 +40,15 @@ export function titleScreen(root: HTMLElement): void {
  * The first screen a new player sees: an invitation, and a line to sign.
  * Onboarding without a tutorial (BUILD-PLAN 2B: "The White House is the
  * tutorial"). The name signed here is what the tables will eventually call
- * you -- once you have earned it.
+ * you -- once you have earned it -- and what other players see online, so it
+ * is a first name only (the owner).
  */
 export function invitationScreen(root: HTMLElement): void {
   const save = store.get()
   const inv = STORY.invitation
   const input = h('input', {
-    type: 'text', maxlength: '24', autocomplete: 'off', spellcheck: 'false',
-    placeholder: 'your name', 'aria-label': inv.sign_prompt, value: save.player?.name ?? '',
+    type: 'text', maxlength: '14', autocomplete: 'given-name', spellcheck: 'false', autocapitalize: 'words',
+    placeholder: 'your first name', 'aria-label': inv.sign_prompt, value: save.player?.name ?? '',
   }) as HTMLInputElement
   const accept = h('button', { type: 'submit', class: 'primary' }, inv.accept)
   const error = h('p', { class: 'error', 'aria-live': 'polite' })
@@ -57,9 +58,17 @@ export function invitationScreen(root: HTMLElement): void {
     accept, error)
   form.addEventListener('submit', (ev) => {
     ev.preventDefault()
-    const name = input.value.replace(/\s+/g, ' ').trim()
-    if (!name) {
+    const typed = input.value.replace(/\s+/g, ' ').trim()
+    if (!typed) {
       error.textContent = 'An invitation must be signed.'
+      input.focus()
+      return
+    }
+    // A first name only: it is what the other players see online.
+    const name = firstName(typed)
+    if (!name || !isFirstName(typed)) {
+      error.textContent = name ? `Your first name only, please: ${name}?` : 'Your first name only, please: letters, no numbers.'
+      if (name) input.value = name
       input.focus()
       return
     }

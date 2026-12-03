@@ -23,6 +23,7 @@ const watch = process.argv.includes('--watch')
 // phone to read before the title. Names are kept, so stack traces and
 // anything that reads a function's name still make sense.
 const minify = process.argv.includes('--minify')
+const unlock = !!process.env.UNLOCK_ALL || process.argv.includes('--unlock')
 const opts = {
   minify,
   keepNames: minify,
@@ -38,10 +39,11 @@ const opts = {
     crypto: here('shims/crypto.ts'),
     assert: here('shims/assert.ts'),
   },
-  // UNLOCK_ALL=1: a test build with everything open (web/unlock.ts); off in every other build.
-  define: { __UNLOCK_ALL__: process.env.UNLOCK_ALL ? 'true' : 'false' },
+  // UNLOCK_ALL=1 (or --unlock, for Windows' cmd, which can't set it inline): a
+  // test build with everything open (web/unlock.ts); off in every other build.
+  define: { __UNLOCK_ALL__: unlock ? 'true' : 'false' },
 }
-if (process.env.UNLOCK_ALL) console.log('UNLOCK_ALL: a test build, everything open (web/unlock.ts)')
+if (unlock) console.log('UNLOCK_ALL: a test build, everything open (web/unlock.ts)')
 
 if (watch) {
   const ctx = await esbuild.context(opts)

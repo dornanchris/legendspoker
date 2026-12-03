@@ -7,6 +7,7 @@ import * as sound from '../sound.js'
 import { ACCENTS, type AccentName } from '../puppet/accent.js'
 import { SITE_URL } from '../online/config.js'
 import { deleteAccount, existingAccount } from '../online/net.js'
+import { firstName } from '../online/names.js'
 
 type Flag = 'reduceMotion' | 'fastForward' | 'largeText' | 'sound' | 'log' | 'shareStats'
 
@@ -78,10 +79,12 @@ export function settingsScreen(root: HTMLElement): void {
 
   const colour = colourPicker()
 
-  const nameInput = h('input', { type: 'text', maxlength: '24', value: save.player?.name ?? '', 'aria-label': 'Your name' }) as HTMLInputElement
+  const nameInput = h('input', { type: 'text', maxlength: '14', value: save.player?.name ?? '', 'aria-label': 'Your first name', autocapitalize: 'words' }) as HTMLInputElement
   nameInput.addEventListener('change', () => {
-    const name = nameInput.value.replace(/\s+/g, ' ').trim()
+    // a first name only, as the invitation asks: it is what other players see online
+    const name = firstName(nameInput.value)
     if (!name || !save.player) { nameInput.value = save.player?.name ?? ''; return }
+    nameInput.value = name
     store.update((x) => { if (x.player) x.player.name = name })
   })
 
@@ -98,7 +101,7 @@ export function settingsScreen(root: HTMLElement): void {
       !store.isDurable()
         ? h('p', { class: 'warning' }, 'This browser is not letting the game save. Progress will last until the page is closed.')
         : null,
-      save.player ? h('label', { class: 'setting stacked' }, h('b', null, 'Your name, as signed'), nameInput) : null,
+      save.player ? h('label', { class: 'setting stacked' }, h('b', null, 'Your first name, as signed'), h('small', null, 'Other players see it at online tables.'), nameInput) : null,
       h('div', { class: 'setting stacked' }, h('b', null, 'Your colour'), h('small', null, 'A colour of your own.'), colour),
       choiceSetting('Table pace', 'How quickly the table is shown to you. It never changes how a hand plays.', 'pace', PACES),
       choiceSetting('Dialogue', DIALOGUE_HINT, 'dialogue', DIALOGUE_LEVELS),

@@ -142,12 +142,19 @@ web/
                   when Settings says so), net.ts (anonymous sign-in, the calls,
                   live reads of the table and your own cards), names.ts (a
                   guest name per player from their id, until display names)
-  screens/online.ts  #/online: the lobby and a quick-play table of two to five.
-                  Draws what the server writes, sends intents, ticks when
-                  dueAt passes; never works out a hand itself (ONLINE-PLAN.md).
-                  Staged in a room: every other player the Stranger in their
-                  own colour, driven only by the public table and chance
-                  (rule 3), Death dealing; heads up, the player is seen too
+  screens/online.ts  #/online: a table of two to five (quick play or a
+                  private code). Draws what the server writes, sends intents,
+                  ticks when dueAt passes; never works out a hand itself
+                  (ONLINE-PLAN.md). Plays each move back with the campaign's
+                  flights (fx.ts), your own move at once. Staged in a room:
+                  every player in the figure they chose, driven only by the
+                  public table and chance (rule 3), Death dealing
+  screens/online-card.ts  Online's place on the MAP (#/tour/online): chips,
+                  the ways to a table, the testing "Add 2,000 chips"
+  screens/online-pick.ts  the figure picker before every seat (#/online/
+                  pick/quick|start|join/CODE), with Random
+  screens/online-words.ts  what they say, seatAs() (colour + first name),
+                  shareCode() (the phone's share sheet, else the clipboard)
   screens/        title, invitation, map+intro, open (the open table's
                   chairs), table, results, ledger, settings+about, ending.
                   table.ts keeps the 3b presentation queue
@@ -204,6 +211,7 @@ server/           the online backend, its own npm package (cd server; npm instal
                   support, account deletion; DRAFTS) and site/admin/, the
                   admin page (its script built from admin/src/)
   scripts/make-admin.ts  give an account the admin claim
+  scripts/emulators.mjs  `npm run emulators`: local play, ONLINE_TESTING on
   src/hand.ts     one online hand, PURE: the record (setup + secure deck +
                   moves) rebuilds poker-ts on every request, as a save
                   resumes; intents checked, timeouts, view() / holeCards()
@@ -214,6 +222,8 @@ server/           the online backend, its own npm package (cd server; npm instal
                   and ledger.ts (settle()), writes it all; tick moves time on
   src/index.ts    the Cloud Functions: wallet, quickSeat, act, tick, leave,
                   and a sweep every 5 minutes
+  src/testing.ts  ONLINE_TESTING=1 in .env.<project>: every figure open and
+                  "Add 2,000 chips" (addTestChips). OFF before launch
   build.mjs       bundles src/ AND the patched poker-ts from the repo root into
                   lib/index.js (left external, a deploy loads it unpatched)
   firestore.rules clients read their own account, entries, cards and

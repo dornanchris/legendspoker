@@ -60,8 +60,9 @@ export const owns = (owned: Record<string, Owned> | undefined, id: string) => id
 export const wearable = (item: Item, platform: Platform) => !item.steamOnly || platform === 'steam'
 
 /** The figure a player sits down as: their choice if they own it and may wear
- *  it here, else the Stranger. */
-export function figureFor(owned: Record<string, Owned> | undefined, chosen: unknown, platform: Platform): string {
+ *  it here, else the Stranger. `open`: while online play is tested
+ *  (testing.ts), any figure in the catalogue. */
+export function figureFor(owned: Record<string, Owned> | undefined, chosen: unknown, platform: Platform, open = false): string {
   const item = itemOf(chosen)
-  return item && owns(owned, item.id) && wearable(item, platform) ? item.id : DEFAULT_FIGURE
+  return item && (open || (owns(owned, item.id) && wearable(item, platform))) ? item.id : DEFAULT_FIGURE
 }

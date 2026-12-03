@@ -18,6 +18,12 @@
  *   daily, reconcileWeekly, summaryWeekly   the scheduled jobs (daily.ts)
  *   mailAlert  an alert that should be mailed becomes a `mail` document
  *   deleteAccount  the player deletes their online account (account.ts)
+ *   addTestChips   while online play is tested (testing.ts): 2,000 chips
+ *
+ * The table calls (quickSeat, createPrivate, joinPrivate, act, tick) answer
+ * `{ warm: true }` at once and do nothing else: the game sends one each as
+ * the player chooses a figure, so the first real move does not wait for a
+ * cold start.
  */
 import { initializeApp } from 'firebase-admin/app'
 import { getFirestore } from 'firebase-admin/firestore'
@@ -36,6 +42,7 @@ import type { Action, Intent } from './hand'
 import { CATALOG_VERSION, DEFAULT_FIGURE } from './catalog'
 import { escrowTotal, nextReset, validId } from './ledger'
 import { claimSteam, steamWebApi } from './store'
+import { TESTING, TEST_CHIPS } from './testing'
 import { actAt, createPrivate as startPrivate, dueTables, joinPrivate as joinByCode, leaveAt, quickSeat as seatAt, tickAt } from './tables'
 import { perform } from './wallet'
 
@@ -72,7 +79,18 @@ export const wallet = onCall(async (req) => {
     owned: Object.keys(r.account.owned ?? {}),
     figure: r.account.figure ?? DEFAULT_FIGURE,
     catalog: CATALOG_VERSION,
+    testing: TESTING,
   }
+})
+
+/** While online play is tested (testing.ts): 2,000 chips into the wallet, as
+ *  a ledger grant with its own entry (keyed by the request, so a retry adds
+ *  them once). Refused once testing is off. */
+export const addTestChips = onCall(async (req) => {
+  const uid = who(req)
+  if (!TESTING) throw new HttpsError('failed-precondition', 'Not while the game is live.')
+  const r = await perform(db, uid, { kind: 'grant', amount: TEST_CHIPS, ref: `test-${id(req.data?.requestId, 'requestId')}` })
+  return { error: r.error, wallet: r.account.wallet }
 })
 
 /** Buy a figure with chips: one transaction, never charged twice (ledger.ts). */
@@ -85,7 +103,7 @@ export const buy = onCall(async (req) => {
 /** Choose the figure to sit down as, from those owned and wearable here. */
 export const chooseFigure = onCall(async (req) => {
   const uid = who(req)
-  const r = await perform(db, uid, { kind: 'figure', figure: id(req.data?.figure, 'figure'), platform: String(req.data?.platform ?? 'web') })
+  const r = await perform(db, uid, { kind: 'figure', figure: id(req.data?.figure, 'figure'), platform: String(req.data?.platform ?? 'web'), open: TESTING })
   return { error: r.error, figure: r.account.figure ?? DEFAULT_FIGURE }
 })
 
@@ -103,24 +121,31 @@ export const claimSteamItems = onCall(async (req) => {
     { switchTo: req.data?.switch === true, mint: (other) => getAuth().createCustomToken(other) })
 })
 
+/** A call that only wakes the function up (see the top of this file). */
+const warming = (req: CallableRequest) => req.data?.warm === true
+
 export const quickSeat = onCall(async (req) => {
   const uid = who(req)
-  return seatAt(db, uid, id(req.data?.requestId, 'requestId'), Date.now(), req.data?.colour, req.data?.platform)
+  if (warming(req)) return { warm: true }
+  return seatAt(db, uid, id(req.data?.requestId, 'requestId'), Date.now(), req.data?.colour, req.data?.platform, req.data?.name)
 })
 
 export const createPrivate = onCall(async (req) => {
   const uid = who(req)
-  return startPrivate(db, uid, id(req.data?.requestId, 'requestId'), Date.now(), req.data?.colour, req.data?.platform)
+  if (warming(req)) return { warm: true }
+  return startPrivate(db, uid, id(req.data?.requestId, 'requestId'), Date.now(), req.data?.colour, req.data?.platform, req.data?.name)
 })
 
 export const joinPrivate = onCall(async (req) => {
   const uid = who(req)
+  if (warming(req)) return { warm: true }
   if (typeof req.data?.code !== 'string' || req.data.code.length > 12) throw new HttpsError('invalid-argument', 'code')
-  return joinByCode(db, uid, req.data.code, id(req.data?.requestId, 'requestId'), Date.now(), req.data?.colour, req.data?.platform)
+  return joinByCode(db, uid, req.data.code, id(req.data?.requestId, 'requestId'), Date.now(), req.data?.colour, req.data?.platform, req.data?.name)
 })
 
 export const act = onCall(async (req) => {
   const uid = who(req)
+  if (warming(req)) return { warm: true }
   const d = req.data ?? {}
   if (typeof d.handId !== 'string' || d.handId.length > 80) throw new HttpsError('invalid-argument', 'handId')
   if (!ACTIONS.includes(d.action)) throw new HttpsError('invalid-argument', 'action')
@@ -133,6 +158,7 @@ export const act = onCall(async (req) => {
 
 export const tick = onCall(async (req) => {
   who(req)
+  if (warming(req)) return { warm: true }
   return failing(req.data?.tableId, () => tickAt(db, id(req.data?.tableId, 'tableId')))
 })
 

@@ -91,7 +91,14 @@ export type Result = {
   showdownWins: number[]
   board: string[]
   endedAt: number
+  /** What each chair put in this hand, by chair: public (everyone saw the
+   *  bets), so a screen can push each winner's share of the pot to them. */
+  put?: number[]
 }
+
+/** The latest move, as everyone at the table saw it: for the plates' last
+ *  action ("Call 40") and the figures. `amount` is a bet or raise's total. */
+export type LastMove = { seat: number; action: Action; amount?: number; auto?: boolean }
 
 export type PublicHand = {
   handId: string
@@ -109,6 +116,7 @@ export type PublicHand = {
   legal: { actions: Action[]; min?: number; max?: number } | null
   deadline: number | null
   result: Result | null
+  last?: LastMove | null
 }
 
 // ---- The deck ---------------------------------------------------------------
@@ -185,6 +193,7 @@ function advance(l: Live, at: number) {
         showdownWins: [...wins].sort((a, b) => a - b),
         board,
         endedAt: at,
+        put: l.put.slice(),
       }
     }
   }
@@ -251,7 +260,17 @@ export function view(rec: HandRecord): PublicHand {
     legal,
     deadline: deadlineOf(rec, l),
     result: l.result,
+    last: lastMove(rec),
   }
+}
+
+function lastMove(rec: HandRecord): LastMove | null {
+  const m = rec.moves[rec.moves.length - 1]
+  if (!m) return null
+  const out: LastMove = { seat: m.seat, action: m.action }
+  if (m.amount !== undefined) out.amount = m.amount
+  if (m.auto) out.auto = true
+  return out
 }
 
 /** One player's own cards: only ever written to that player's private doc. */

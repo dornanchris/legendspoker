@@ -1,58 +1,62 @@
 /**
- * Online play: quick play against other people, two to five at a table.
+ * Online play: a table of two to five people.
  *
- * Two parts. The LOBBY shows the player's chips and when the next top-up
- * comes, and finds a seat. The TABLE draws what the server writes to
- * tables/{id} and the player's own two cards, and sends intents: it never
- * works out a hand, a pot or a winner itself (ONLINE-PLAN.md). It is the
- * campaign's plain table (the same felt, banners, cards and colour-coded
- * buttons, the raise slider that snaps to fives) without the room, the
- * figures or anyone's words: online there are no tells to read (rule 3),
- * and no chat or emotes (NOT BUILDING). Each player is shown by a guest
- * name (online/names.ts) until accounts have display names.
+ * Routes: `#/online/pick/quick|start|join/CODE` is the figure picker
+ * (online-pick.ts), which every way to a table goes through from the map's
+ * Online card (online-card.ts); once seated, the table is shown here and the
+ * address becomes `#/online`, which a reload (or "Return to your table")
+ * opens straight back at the player's seat.
+ *
+ * The TABLE draws what the server writes to tables/{id} and the player's own
+ * two cards, and sends intents: it never works out a hand, a pot or a winner
+ * itself (ONLINE-PLAN.md). It is the campaign's table: the room, Death
+ * dealing, banners, cards and chips, the colour-coded buttons and the raise
+ * slider that snaps to fives. No tells (rule 3) and no chat or emotes (NOT
+ * BUILDING). Each player is shown by the first name they signed the
+ * invitation with (online/names.ts), or a guest name.
+ *
+ * Every snapshot is PRESENTED, not just drawn: the screen keeps what it shows
+ * (`shown`) apart from what the server says, and plays the difference out on
+ * its own clock, as the campaign's presentation queue does: cards fly out of
+ * Death's deck, bets slide from a stack to the felt, each street is raked into
+ * the pot, the board is dealt and turned, hands turn over at a showdown and
+ * the pot slides to the winner. Snapshots that arrive while it plays are
+ * caught up quicker. The player's own move is shown the moment it is made
+ * (their chips go in at once) and the server's answer only confirms it; a
+ * refusal puts the table back as the server has it.
  *
  * Time moves on only when someone asks: when the table's `dueAt` passes on
- * this device's clock, the screen calls `tick` (every player's screen does;
- * the server plays it once). A clock running behind only makes that tick
- * late; one running ahead is ignored by the server and tried again.
+ * the server's clock (as near as this device can tell from the replies), one
+ * screen calls `tick`, the others a moment later if nothing happened; the
+ * server plays it once.
  *
  * A table that breaks up (everyone else left) cashes the last player out;
  * their screen looks for another table at once, unless they chose to leave.
  */
 import solverPkg from 'pokersolver'
-import { CATALOG, type Item, itemOf, wearable } from '../../server/src/catalog'
 import type { Action, PublicHand } from '../../server/src/hand'
-import { formatChips, h } from '../dom.js'
-import { drawTower } from '../fx.js'
-import { USE_EMULATORS } from '../online/config.js'
-import { guestName } from '../online/names.js'
-import { platform } from '../online/platform.js'
+import { formatChips, go, h } from '../dom.js'
+import { centre, chipCount, chipDisc, drawPile, drawTower, flightColours, flipOver, fly, type Pt } from '../fx.js'
+import { type Net, type PrivateCards, type TableDoc, connect } from '../online/net.js'
+import { seatNames } from '../online/names.js'
 import * as telemetry from '../online/telemetry.js'
-import { type Net, type PrivateCards, type TableDoc, connect, switchAccount } from '../online/net.js'
 import { PUPPETS, ROOMS } from '../puppet/cast.js'
 import { DEALER, PRIO, type Prio, type SeatSpot, Stage } from '../puppet/stage.js'
 import * as sound from '../sound.js'
 import * as store from '../store.js'
-import { header } from './shared.js'
+import { type How, pickScreen } from './online-pick.js'
+import { REFUSED, puppetOf, seatAs, shareCode } from './online-words.js'
 import { cardEl } from './table.js'
 
 /** The room online tables are staged in: the tour's first, so it gives
  *  nothing away. One line to change. */
 const ONLINE_ROOM = 'white_house'
-/** How every other player is drawn: the Stranger, in their own colour. No
- *  tells (rule 3); it acts out only what the table already shows. */
-const FIGURE = 'stranger'
 /** Which of the room's four chairs the others sit in, by how many there are,
  *  so they spread round Death (rooms draw spots only for four). One: the
  *  chair right of Death, as the campaign's heads-up table seats its opponent. */
 const CHAIRS: Record<number, number[]> = { 0: [], 1: [2], 2: [1, 2], 3: [0, 1, 3], 4: [0, 1, 2, 3] }
-/** The puppet a seat's catalogue figure is drawn as: the Stranger until its art is built. */
-const puppetOf = (figure: string | undefined) => {
-  const p = itemOf(figure)?.puppet
-  return p && PUPPETS[p] ? p : FIGURE
-}
 /** Heads up, the player is SEEN, as in the campaign (table.ts headsUp): their
- *  own Stranger in the room's second chair, across Death from the one other.
+ *  own figure in the room's second chair, across Death from the one other.
  *  Drawn in the colour their seat keeps, so they see what the other sees. */
 const YOU_CHAIR = 1
 
@@ -60,13 +64,25 @@ const { Hand } = solverPkg as any
 
 /** server/src/hand.ts TURN_MS: only for drawing the clock. The server keeps time. */
 const TURN_MS = 30_000
-/** The Steam figures are claimed once a run (claimSteam in the lobby). */
-let steamClaimed = false
 /** How long a broken-up table's message stays before looking for another. */
 const REQUEUE_MS = 2_500
+/** The screen that asks first when something is due, and the rest after it. */
+const TICK_FIRST_MS = 120
+const TICK_BACKUP_MS = 1_300
+/** The presentation clock (ms), a little brisker than the campaign's: a hand
+ *  online waits on people, and the motion should never add to that. */
+const MOVE = {
+  dealFlight: 240, dealGap: 55, flip: 220, chips: 300, sweep: 320, muck: 300,
+  boardFlight: 260, boardGap: 60, flopGap: 140, runout: 650, reveal: 380, collect: 520,
+}
+/** Snapshots that pile up while one plays are shown this much quicker. */
+const HURRY = 0.35
+
 const SUITS: Record<string, 'clubs' | 'diamonds' | 'hearts' | 'spades'> = { c: 'clubs', d: 'diamonds', h: 'hearts', s: 'spades' }
 const card = (code: string | null) => cardEl(code ? ({ rank: code[0], suit: SUITS[code[1]] } as Parameters<typeof cardEl>[0]) : null)
-const clockTime = (ms: number) => new Date(ms).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
+const nudge = (p: Pt, by: number): Pt => ({ x: p.x + (Math.random() * 2 - 1) * by, y: p.y + (Math.random() * 2 - 1) * by })
+const sleep = (ms: number) => new Promise<void>((ok) => setTimeout(ok, Math.max(0, ms)))
+const sum = (xs: number[]) => xs.reduce((a, b) => a + (b || 0), 0)
 
 const MANY: Record<string, string> = { A: 'Aces', K: 'Kings', Q: 'Queens', J: 'Jacks', T: 'Tens', 9: 'Nines', 8: 'Eights', 7: 'Sevens', 6: 'Sixes', 5: 'Fives', 4: 'Fours', 3: 'Threes', 2: 'Twos' }
 const ONE: Record<string, string> = { A: 'Ace', K: 'King', Q: 'Queen', J: 'Jack', T: 'Ten', 9: 'Nine', 8: 'Eight', 7: 'Seven', 6: 'Six', 5: 'Five', 4: 'Four', 3: 'Three', 2: 'Two' }
@@ -95,30 +111,12 @@ function handName(cards: string[], board: string[]): string {
   } catch { return 'a hand' }
 }
 
-const COLLECTION: Record<Item['collection'], string> = { base: 'Everyone’s', fortune: 'Fortune', steam: 'Steam edition' }
-const BUY_REFUSED: Record<string, string> = {
-  insufficient: 'Not enough chips in your wallet for that one.',
-  owned: 'You already own it.',
-  'not-for-sale': 'That one is not sold for chips.',
-  'refund-debt': 'Not while a refund is still owed.',
-  offline: 'Could not reach the online server.',
-}
-
-const REFUSED: Record<string, string> = {
-  'too-late': 'Too late: your time ran out.',
-  'not-your-turn': 'It is not your turn.',
-  stale: 'The table moved on; try again.',
-  'bad-amount': 'That bet size is not allowed.',
-  insufficient: 'Not enough chips for a seat.',
-  'refund-debt': 'Your account has an unpaid refund; contact support.',
-  'no-hand': 'No hand is being played.',
-  'no-table': 'No table has that code. Check it with whoever gave it to you.',
-  'table-full': 'That table is full.',
-  'try-again': 'Could not set up a table just now; try again.',
-}
-
 /** One opponent's plate: the campaign's seat markup. */
-type SeatEls = { root: HTMLElement; name: HTMLElement; dealer: HTMLElement; cards: HTMLElement; stack: HTMLElement; tower: HTMLElement; bet: HTMLElement; last: HTMLElement }
+type SeatEls = { root: HTMLElement; name: HTMLElement; dealer: HTMLElement; cards: HTMLElement; purse: HTMLElement; stack: HTMLElement; tower: HTMLElement; bet: HTMLElement; last: HTMLElement }
+
+function betSpot(): HTMLElement {
+  return h('div', { class: 'bet empty' }, h('span', { class: 'pile' }), h('span', { class: 'amt' }))
+}
 
 function seatEls(): SeatEls {
   const s: SeatEls = {
@@ -126,211 +124,106 @@ function seatEls(): SeatEls {
     name: h('span', { class: 'seat-name' }),
     dealer: h('span', { class: 'dealer-btn', hidden: true, title: 'Dealer' }, 'D'),
     cards: h('div', { class: 'cards' }),
+    purse: h('div', { class: 'purse' }),
     stack: h('span', { class: 'stack' }),
     tower: h('span', { class: 'pile tower', 'aria-hidden': 'true' }),
-    bet: h('div', { class: 'bet empty' }, h('span', { class: 'pile' }), h('span', { class: 'amt' })),
+    bet: betSpot(),
     last: h('div', { class: 'last' }),
   }
+  s.purse.append(s.tower, s.stack)
   s.root.append(
     h('div', { class: 'seat-head banner' }, s.dealer, s.name),
-    h('div', { class: 'hand-row' }, s.cards, h('div', { class: 'purse' }, s.tower, s.stack), s.bet),
+    h('div', { class: 'hand-row' }, s.cards, s.purse, s.bet),
     s.last)
   return s
 }
 
-export function onlineScreen(root: HTMLElement): () => void {
+/** What the screen shows of the hand, kept apart from what the server says. */
+type Shown = {
+  handId: string | null
+  version: number
+  stacks: number[]
+  bets: number[]
+  pot: number
+  board: string[]
+  folded: Set<number>
+  /** Chairs with cards in front of them (face down, or turned over). */
+  dealt: Set<number>
+  result: boolean
+}
+const blank = (): Shown => ({ handId: null, version: -1, stacks: [], bets: [], pot: 0, board: [], folded: new Set(), dealt: new Set(), result: false })
+
+export function onlineScreen(root: HTMLElement, params: string[]): () => void {
   let alive = true
   let net: Net | null = null
+  /** The latest table the server wrote: the truth. */
   let table: TableDoc | null = null
   let mine: PrivateCards | null = null
   let watching: (() => void)[] = []
-  let pending = false
+  /** This player's move is on its way: no buttons until the server has it. */
+  let pending: { handId: string; version: number } | null = null
   let lastTick = 0
   let leaveArmed = 0
-  /** This player asked to leave: when the table lets them go, back to the lobby. */
+  /** This player asked to leave: when the table lets them go, back to the map. */
   let leftOnPurpose = false
   let requeue: ReturnType<typeof setTimeout> | null = null
-  let prev: PublicHand | null = null
+  let pickDone: (() => void) | null = null
+  /** A snapshot of this table has been presented: from then on, new hands are dealt in front of the player. */
+  let seenTable = false
+  /** A line in the status row that the clock leaves alone until it expires (a refusal, "Copied"). */
+  let noticeUntil = 0
+  const notice = (msg: string) => { els.clockText.textContent = msg; noticeUntil = Date.now() + 4500 }
   const plates = new Map<number, SeatEls>()
   const screen = h('div', { class: 'online-root' })
   root.append(screen)
 
-  const nameOf = (uid: string | undefined) => (!uid ? '' : uid === net?.uid ? 'You' : guestName(uid))
+  if (!store.get().player) { go('/invite'); return () => {} }
 
-  // ---- The lobby ----------------------------------------------------------------
+  // ---- Which page --------------------------------------------------------------
 
-  async function lobby(note = '') {
-    stopWatching()
-    stageDown()
-    table = null
-    const status = h('p', { class: 'online-note', 'aria-live': 'polite' }, note || 'Connecting…')
-    const chips = h('div', { class: 'online-chips' })
-    const topup = h('p', { class: 'online-note' })
-    const who = h('p', { class: 'online-note small' })
-    const find = h('button', { type: 'button', class: 'menu-item primary', disabled: true },
-      h('span', null, 'Find a table'), h('small', null, 'Up to five players · 2,000 chips · blinds 10/20'))
-    const start = h('button', { type: 'button', class: 'menu-item', disabled: true },
-      h('span', null, 'Start a private table'), h('small', null, 'Friends join with its code · the same 2,000 buy-in'))
-    const code = h('input', {
-      type: 'text', class: 'online-code', maxlength: '6', placeholder: 'CODE', autocomplete: 'off',
-      autocapitalize: 'characters', spellcheck: 'false', 'aria-label': 'Table code',
-    }) as HTMLInputElement
-    const join = h('button', { type: 'submit', class: 'ghost', disabled: true }, 'Join')
-    const joinRow = h('form', { class: 'online-join' }, h('span', null, 'Have a code?'), code, join)
-    const figures = h('section', { class: 'online-panel online-figures', 'aria-label': 'Figures' })
-    screen.replaceChildren(h('div', { class: 'screen online-lobby' },
-      header('Play online', '/'),
-      h('section', { class: 'online-panel' }, chips, topup, find, start, joinRow, status, who,
-        h('p', { class: 'online-note small' }, 'Play money only. Chips have no cash value and cannot be cashed out.')),
-      figures))
+  if (params[0] === 'pick') {
+    const how = (['quick', 'start', 'join'].includes(params[1]) ? params[1] : 'quick') as How
+    pickDone = pickScreen(screen, how, (params[2] ?? '').toUpperCase(), (n, tableId) => {
+      net = n
+      pickDone?.()
+      pickDone = null
+      // the table's own address: a reload comes straight back to this seat
+      history.replaceState(null, '', '#/online')
+      enter(tableId)
+    })
+  } else void rejoin()
+
+  /** `#/online`: back to the seat this player has, or to the map's Online card. */
+  async function rejoin() {
+    screen.replaceChildren(h('div', { class: 'screen online-wait' }, h('p', { class: 'online-note' }, 'Finding your seat…')))
     try {
       net = await connect()
       const w = await net.wallet()
       if (!alive) return
-      chips.replaceChildren(h('b', null, formatChips(w.wallet)), h('span', null, ' chips'))
-      topup.textContent = w.atTables > 0
-        ? `${formatChips(w.atTables)} at your table.`
-        : w.toppedUp
-          ? `Topped up to 2,000. Next top-up ${clockTime(w.nextTopUp)}.`
-          : `Below 2,000? You are topped up to 2,000 at ${clockTime(w.nextTopUp)}.`
-      who.replaceChildren(`At the table you are ${guestName(net.uid)}. `, h('span', { class: 'online-id' }, `Account ID ${net.uid}`))
-      shop(figures, w.wallet, w.owned, w.figure, status)
-      void claimSteam(status)
-      find.disabled = start.disabled = join.disabled = false
-      if (w.atTables > 0) {
-        // Seated somewhere already: one table at a time.
-        (find.firstChild as HTMLElement).textContent = 'Return to your table'
-        start.hidden = joinRow.hidden = true
-      }
-      if (!note) status.textContent = ''
-      find.onclick = () => seat(status, find, 'quick')
-      start.onclick = () => seat(status, start, 'start')
-      joinRow.onsubmit = (ev) => {
-        ev.preventDefault()
-        const c = code.value.trim().toUpperCase()
-        if (c.length !== 6) { status.textContent = 'A table code has six letters and numbers.'; return }
-        seat(status, join, 'join', c)
-      }
+      if (w.atTables <= 0) { go('/tour/online'); return }
+      const r = await net.quickSeat(seatAs()) // seated already: this only says where
+      if (!alive) return
+      if (r.tableId) enter(r.tableId)
+      else go('/tour/online')
     } catch (e) {
-      if (!alive) return
-      status.textContent = USE_EMULATORS
-        ? 'Could not reach the online server. (Developers: cd server && npm run emulators.)'
-        : 'Could not reach the online server. Check your connection and try again.'
       console.error(e)
+      if (alive) screen.replaceChildren(h('div', { class: 'screen online-wait' },
+        h('p', { class: 'online-note' }, 'Could not reach the online server. Check your connection and try again.'),
+        h('button', { type: 'button', class: 'ghost', onclick: () => go('/tour/online') }, 'Back to the map')))
     }
   }
 
-  /**
-   * The figures: the Stranger, the Fortune skins bought with chips, the Steam
-   * edition's characters. Wear one you own; buy a Fortune skin (asked twice,
-   * the server charges once). Cosmetic: nothing here touches a hand.
-   */
-  function shop(panel: HTMLElement, wallet: number, owned: string[], worn: string, status: HTMLElement) {
-    const here = platform()
-    let armed = ''
-    let armedAt = 0
-    const has = (i: Item) => i.source === 'free' || owned.includes(i.id)
-    const row = (i: Item) => {
-      const btn = h('button', { type: 'button', class: 'ghost' }) as HTMLButtonElement
-      const note = h('small', null)
-      if (has(i) && !wearable(i, here)) { btn.textContent = 'Worn on Steam'; btn.disabled = true }
-      else if (has(i)) {
-        btn.textContent = i.id === worn ? 'Worn' : 'Wear'
-        btn.disabled = i.id === worn
-        btn.onclick = async () => {
-          btn.disabled = true
-          const r = await net!.chooseFigure(i.id).catch(() => ({ error: 'offline', figure: worn }))
-          lobby(r.error ? `Could not change figure (${r.error}).` : `You sit down as ${i.name} from your next table.`)
-        }
-      } else if (i.source === 'chips') {
-        btn.textContent = `${formatChips(i.price!)} chips`
-        btn.disabled = wallet < i.price!
-        btn.onclick = async () => {
-          if (armed !== i.id || Date.now() - armedAt > 5000) {
-            armed = i.id
-            armedAt = Date.now()
-            btn.textContent = `Buy for ${formatChips(i.price!)}? Tap again`
-            return
-          }
-          btn.disabled = true
-          const r = await net!.buy(i.id).catch(() => ({ error: 'offline' }) as { error: string })
-          lobby(r.error ? (BUY_REFUSED[r.error] ?? `Could not buy ${i.name} (${r.error}).`) : `${i.name} is yours. Wear it below.`)
-        }
-      } else { btn.textContent = i.source === 'steam_bonus' ? 'Steam launch bonus' : 'With the Steam edition'; btn.disabled = true }
-      if (!PUPPETS[i.puppet]) note.textContent = 'Drawn as the Stranger until its art is finished.'
-      else if (i.source === 'free') note.textContent = 'In your colour.'
-      return h('li', { class: `online-figure${i.id === worn ? ' worn' : ''}` },
-        h('span', null, h('b', null, i.name), h('small', null, COLLECTION[i.collection]), note), btn)
-    }
-    panel.replaceChildren(
-      h('h3', null, 'Your figure'),
-      h('p', { class: 'online-note small' }, 'How the others see you at the table. Bought with chips won at the tables; kept for good.'),
-      h('ul', { class: 'online-figure-list' }, ...CATALOG.map(row)))
-    void status
-  }
-
-  /**
-   * On the Steam build, once a run: prove the copy with a Steam ticket from
-   * the desktop shell (desktop/steam.cjs), and the server grants the Steam
-   * edition's figures if Steam says this account owns the game. Quiet when
-   * Steam is not running or nothing is new.
-   */
-  async function claimSteam(status: HTMLElement) {
-    const desk = (window as any).legendsDesktop as { steamTicket?: () => Promise<{ ticket: string; kind: string } | null> } | undefined
-    if (steamClaimed || platform() !== 'steam' || !desk?.steamTicket || !net) return
-    steamClaimed = true
-    try {
-      const t = await desk.steamTicket()
-      if (!t) return
-      const r = await net.claimSteamItems(t.ticket, t.kind)
-      if (alive && r.granted?.length) lobby(`From the Steam edition: ${r.granted.map((id) => itemOf(id)?.name ?? id).join(', ')}. Wear them below.`)
-      if (alive && r.error === 'steam-claimed-elsewhere') offerSwitch(status, desk.steamTicket)
-    } catch (e) { console.warn('Steam figures not claimed', e) }
-  }
-
-  /**
-   * This Steam account is already linked to another game account (played on
-   * another computer, say): offer to switch to it. The account on this
-   * device is left as it is.
-   */
-  function offerSwitch(status: HTMLElement, steamTicket: () => Promise<{ ticket: string; kind: string } | null>) {
-    const go = h('button', { type: 'button', class: 'ghost' }, 'Switch to it') as HTMLButtonElement
-    status.replaceChildren('Your Steam account already plays as another account here, with its own chips and figures. ', go)
-    go.onclick = async () => {
-      go.disabled = true
-      try {
-        const t = await steamTicket()
-        const r = t && net ? await net.claimSteamItems(t.ticket, t.kind, true) : null
-        if (!r?.token) { status.textContent = 'Could not switch accounts just now.'; return }
-        await switchAccount(r.token)
-        net = null
-        lobby('Switched to the account your Steam account plays as.')
-      } catch { status.textContent = 'Could not switch accounts just now.' }
-    }
-  }
-
-  async function seat(status: HTMLElement, button: HTMLButtonElement | null, how: 'quick' | 'start' | 'join' = 'quick', code = '') {
+  /** Straight to another quick-play table (the last one broke up), as the same figure. */
+  async function seatAgain(note: HTMLElement) {
     if (!net) return
-    if (button) button.disabled = true
-    status.textContent = how === 'start' ? 'Setting up your table…' : how === 'join' ? 'Looking for that table…' : 'Finding a table…'
     try {
-      const colour = store.get().settings.accent
-      const asked = Date.now()
-      const r = how === 'start' ? await net.createPrivate(colour) : how === 'join' ? await net.joinPrivate(code, colour) : await net.quickSeat(colour)
+      const r = await net.quickSeat(seatAs())
       if (!alive) return
-      if (r.error) {
-        const w = await net.wallet()
-        const msg = r.error === 'insufficient'
-          ? `A seat costs 2,000 chips; you have ${formatChips(w.wallet)}. Below 2,000, you are topped up to 2,000 at ${clockTime(w.nextTopUp)}.`
-          : REFUSED[r.error] ?? `Could not sit down (${r.error}).`
-        if (button) { status.textContent = msg; button.disabled = false } else lobby(msg)
-        return
-      }
-      if (!r.reconnected) telemetry.track('online_queue', { outcome: 'seated', waitMs: Date.now() - asked })
+      if (r.error) { note.textContent = REFUSED[r.error] ?? `Could not sit down (${r.error}).`; return }
+      if (!r.reconnected) telemetry.track('online_queue', { outcome: 'seated', waitMs: 0 })
       enter(r.tableId!)
     } catch (e) {
-      status.textContent = 'Could not reach the online server.'
-      if (button) button.disabled = false
+      note.textContent = 'Could not reach the online server.'
       console.error(e)
     }
   }
@@ -340,18 +233,23 @@ export function onlineScreen(root: HTMLElement): () => void {
   const els = {
     where: h('span', { class: 'meta' }),
     kind: h('span', { class: 'tag' }, 'quick play'),
+    share: h('button', { type: 'button', class: 'ghost small online-share-btn', hidden: true }, 'Share code'),
     leave: h('button', { type: 'button', class: 'ghost small leave' }, 'Leave'),
     opponents: h('section', { class: 'opponents', 'aria-label': 'Other players' }),
     clock: h('div', { class: 'online-clock', hidden: true }, h('i')),
     clockText: h('div', { class: 'online-status', 'aria-live': 'polite' }),
     board: h('div', { class: 'board', 'aria-label': 'Community cards' }),
+    handName: h('div', { class: 'hand-name', 'aria-hidden': 'true' }),
     pot: h('span', { class: 'pot-value' }, '0'),
+    potPile: h('span', { class: 'pile', 'aria-hidden': 'true' }),
     youDealer: h('span', { class: 'dealer-btn', hidden: true, title: 'Dealer' }, 'D'),
     youName: h('span', { class: 'you-name' }, 'You'),
     youStack: h('span', { class: 'stack' }),
     youTower: h('span', { class: 'pile tower', 'aria-hidden': 'true' }),
+    youPurse: h('div', { class: 'purse' }),
     youCards: h('div', { class: 'you-cards', 'aria-label': 'Your cards' }),
-    youBet: h('div', { class: 'bet empty' }, h('span', { class: 'pile' }), h('span', { class: 'amt' })),
+    youBet: betSpot(),
+    youLast: h('div', { class: 'last you-last' }),
     prompt: h('div', { class: 'prompt' }),
     buttons: h('div', { class: 'buttons' }),
     raiseRow: h('div', { class: 'raise-row', hidden: true }),
@@ -363,36 +261,52 @@ export function onlineScreen(root: HTMLElement): () => void {
     raiseConfirm: h('button', { type: 'button', class: 'act-bet' }, 'Confirm'),
     raiseCancel: h('button', { type: 'button', class: 'ghost', title: 'Cancel', 'aria-label': 'Cancel' }, '✕'),
     over: h('div', { class: 'online-over', hidden: true }),
+    fx: h('div', { class: 'fx', 'aria-hidden': 'true' }),
     stageCanvas: h('canvas', { class: 'stage', 'aria-hidden': 'true' }) as HTMLCanvasElement,
     dealer: h('div', { class: 'dealer' }, h('span', { class: 'dealer-name' }, 'Death'), h('span', { class: 'dealer-role' }, 'deals')),
+    /** Where Death's deck lies: cards fly out of it, and back into it. */
+    deck: h('span', { class: 'deck-spot', 'aria-hidden': 'true' }),
   }
+  els.youPurse.append(els.youTower, els.youStack)
   els.sliderWrap.append(els.sliderTicks, els.slider, els.sliderTag)
   els.raiseRow.append(els.quick, els.sliderWrap, els.raiseConfirm, els.raiseCancel)
   const tableView = h('div', { class: 'table-screen online-table' },
-    h('header', { class: 'table-bar' }, els.leave, h('div', { class: 'where' }, h('b', null, 'Online'), els.kind, els.where), h('span')),
+    h('header', { class: 'table-bar' }, els.leave,
+      h('div', { class: 'where' }, h('b', null, 'Online'), els.kind, els.where), els.share),
     h('main', { class: 'felt' },
       els.opponents,
-      h('section', { class: 'middle' }, els.board,
-        h('div', { class: 'pot' }, h('span', { class: 'label' }, 'POT'), ' ', els.pot)),
+      h('section', { class: 'middle' }, els.board, els.handName,
+        h('div', { class: 'pot' }, els.potPile, h('span', { class: 'label' }, 'POT'), ' ', els.pot)),
       h('section', { class: 'you' },
-        h('div', { class: 'you-info' }, h('div', { class: 'you-tag banner' }, els.youDealer, els.youName),
-          h('div', { class: 'purse' }, els.youTower, els.youStack)),
-        els.youCards, els.youBet),
+        h('div', { class: 'you-info' }, h('div', { class: 'you-tag banner' }, els.youDealer, els.youName), els.youPurse),
+        els.youCards, els.youBet, els.youLast),
       h('section', { class: 'controls', 'aria-label': 'Your actions' }, els.clock, els.clockText, els.prompt, els.buttons, els.raiseRow),
+      els.fx,
       els.over))
+  const felt = tableView.querySelector<HTMLElement>('.felt')!
 
   function enter(tableId: string) {
     stopWatching()
-    prev = null
+    shown = blank()
+    seenTable = false
     mine = null
+    pending = null
     leftOnPurpose = false
     plates.clear()
+    words.clear()
     els.opponents.replaceChildren()
+    els.board.replaceChildren()
+    els.youCards.replaceChildren()
+    els.fx.replaceChildren()
     screen.replaceChildren(tableView)
     els.over.hidden = true
     stageFailed = false
-    watching.push(net!.watchTable(tableId, (t) => { table = t; render() }))
-    watching.push(net!.watchCards(tableId, (c) => { mine = c; render() }))
+    watching.push(net!.watchTable(tableId, (t) => {
+      table = t
+      if (t?.hand && pending && (t.hand.handId !== pending.handId || t.hand.version > pending.version || t.hand.result)) pending = null
+      if (t) { queued = t; if (presenting) hurry = true; void pump() }
+    }))
+    watching.push(net!.watchCards(tableId, (c) => { mine = c; showMine() }))
   }
 
   // ---- The figures --------------------------------------------------------------------
@@ -410,7 +324,6 @@ export function onlineScreen(root: HTMLElement): () => void {
   let order: number[] = []
   /** Who is drawn in each of the room's seats. */
   const drawn = new Map<number, string>()
-  const felt = tableView.querySelector<HTMLElement>('.felt')!
   const resized = new ResizeObserver(() => layout())
   const later = (fn: () => void, ms: number) => setTimeout(() => { if (alive && stage && stageReady) fn() }, ms)
 
@@ -429,9 +342,10 @@ export function onlineScreen(root: HTMLElement): () => void {
     stage.setPresence(null)
     felt.prepend(els.stageCanvas)
     els.opponents.after(els.dealer)
+    els.dealer.after(els.deck)
     felt.classList.add('staged')
     tableView.classList.add('staged')
-    stage.onReady = () => { stageReady = true; drawn.clear(); render() }
+    stage.onReady = () => { stageReady = true; drawn.clear(); if (table) { syncFigures(table, myChair()); paint(); layout() } }
     stage.load([null]).catch(() => { stageFailed = true; stageDown() })
     resized.observe(els.stageCanvas)
     ;(window as any).__stage = stage
@@ -447,6 +361,7 @@ export function onlineScreen(root: HTMLElement): () => void {
     resized.disconnect()
     els.stageCanvas.remove()
     els.dealer.remove()
+    els.deck.remove()
     felt.classList.remove('staged')
     tableView.classList.remove('staged')
     for (const p of plates.values()) p.root.removeAttribute('style')
@@ -454,11 +369,14 @@ export function onlineScreen(root: HTMLElement): () => void {
   }
 
   /** The room's seat for table chair i (0: the player, drawn only heads up). */
-  const chairOf = (_t: TableDoc, _me: number, i: number) => order.indexOf(i) + 1
+  const roomSeat = (i: number) => {
+    const k = order.indexOf(i)
+    return i === myChair() ? 0 : k >= 0 ? k + 1 : -1
+  }
   /** The player's own figure is in the room (heads up). */
   const youSeen = () => !!stage?.youAt
 
-  /** A Stranger for each other player, in turn order and in their colour;
+  /** A figure for each other player, in turn order and in their colour;
    *  the room laid out afresh when the number at the table changes. */
   function syncFigures(t: TableDoc, me: number) {
     order = othersFrom(t, me).slice(0, 4)
@@ -473,43 +391,14 @@ export function onlineScreen(root: HTMLElement): () => void {
     })
   }
 
-  /** What the figures act out, from what changed in the public view. */
-  function cueFigures(t: TableDoc, me: number, before: PublicHand | null, hand: PublicHand | null) {
-    if (!stage || !stageReady || !hand) return
-    const fig = (i: number, clip: string, prio: Prio = PRIO.act) => { if (i !== me || youSeen()) stage?.cue(chairOf(t, me, i), clip, prio) }
-    if (!before || before.handId !== hand.handId) {
-      stage.cue(DEALER, t.handNo % 2 ? 'deal_left' : 'deal_right', PRIO.act)
-      hand.seats.forEach((s, i) => { if (s) later(() => fig(i, 'peek', PRIO.tell), 300 + Math.random() * 1600) })
-      return
-    }
-    // The player whose turn it was: chips in, or folded, as everyone saw.
-    if (hand.version > before.version && before.toAct !== null) {
-      const a = before.toAct, was = before.seats[a], now = hand.seats[a]
-      if (was && now) {
-        const put = was.stack - now.stack
-        const top = Math.max(...before.seats.map((s) => s?.bet ?? 0))
-        fig(a, now.folded ? 'fold' : put === 0 ? 'check' : now.stack === 0 ? 'all_in' : put === top - was.bet ? 'call' : 'bet')
-      }
-    }
-    if (hand.board.length > before.board.length) stage.cue(DEALER, hand.board.length - before.board.length >= 3 ? 'flop' : 'turn', PRIO.act)
-    if (hand.result && !before.result) {
-      const r = hand.result
-      for (const x of r.shown) fig(x.seat, 'show')
-      later(() => {
-        r.net.forEach((n, i) => {
-          const s = hand.seats[i]
-          if (!s) return
-          const start = s.stack - n
-          if (n > 0) fig(i, n >= start * 0.5 ? 'win_big' : 'win_small', PRIO.tell)
-          else if (n < 0 && r.shown.some((x) => x.seat === i)) fig(i, -n >= start * 0.5 ? 'lose_big' : 'lost_pot', PRIO.tell)
-        })
-        const w = r.net.findIndex((n) => n > 0)
-        if (w < 0) return
-        const side = w === me && !youSeen() ? 'you' : stage!.geometry().seats.get(chairOf(t, me, w))?.side === 'r' ? 'right' : 'left'
-        stage!.cue(DEALER, `push_${side}`, PRIO.act)
-      }, 900)
-    }
+  /** A figure acts something out: the others always, the player only where they are seen. */
+  function fig(i: number, clip: string, prio: Prio = PRIO.act) {
+    if (!stage || !stageReady) return
+    if (i === myChair() && !youSeen()) return
+    const k = roomSeat(i)
+    if (k >= 0) stage.cue(k, clip, prio)
   }
+  const death = (clip: string) => { if (stage && stageReady) stage.cue(DEALER, clip, PRIO.act) }
 
   /** Small business at random, as the campaign's figures have: never tied to anything. */
   const fidgets = setInterval(() => {
@@ -534,8 +423,8 @@ export function onlineScreen(root: HTMLElement): () => void {
   /**
    * The campaign's layoutStage (table.ts), trimmed: each plate on the felt in
    * front of its figure, spread so none overlap and kept on screen; Death's
-   * plate; the board under it and under any plate it would reach, moved
-   * right where it would lie on your own cards.
+   * plate and his deck; the board under it and under any plate it would
+   * reach, moved right where it would lie on your own cards.
    */
   function layout() {
     const s2 = scale()
@@ -558,7 +447,7 @@ export function onlineScreen(root: HTMLElement): () => void {
       el.dataset.side = at.side
     }
     const lo = plate / 2 + 4, hi = width - plate / 2 - 4
-    const spot = (i: number) => g.seats.get(chairOf(t, me, i))
+    const spot = (i: number) => g.seats.get(roomSeat(i))
     const row = [...plates.keys()].filter((i) => spot(i)).sort((a, b) => spot(a)!.x - spot(b)!.x)
     const spread = row.map((i) => Math.max(lo, Math.min(hi, spot(i)!.x)))
     for (let j = 1; j < spread.length; j++) spread[j] = Math.max(spread[j], spread[j - 1] + plate + 6)
@@ -573,14 +462,42 @@ export function onlineScreen(root: HTMLElement): () => void {
     for (const p of plates.values()) {
       if (Math.abs(p.root.offsetLeft - d.x) < plate * 1.6) under = Math.max(under, p.root.offsetTop + p.root.offsetHeight + 4)
     }
-    mid.style.left = `${d.x}px`
-    mid.style.top = `${Math.max(d.line + 128 * g.k, below, under)}px`
+    let midX = d.x
+    let midTop = Math.max(d.line + 128 * g.k, below, under)
+    // Heads up, the one plate across sits beside Death and would push the
+    // board off the bottom of a 16:9 screen: stay under Death and step aside
+    // from that plate instead (measured with five cards on the board).
+    const probes = Array.from({ length: Math.max(0, 5 - els.board.children.length) }, () => {
+      const c = card(null)
+      c.style.visibility = 'hidden'
+      return c
+    })
+    els.board.append(...probes)
+    const half = els.board.offsetWidth / 2 + 8 * s2
+    const floor = felt.clientHeight - mid.offsetHeight - 6 * s2
+    if (midTop > floor) {
+      midTop = Math.max(Math.min(midTop, floor), d.line + 128 * g.k, below)
+      for (const p of plates.values()) {
+        const r = p.root, l = r.offsetLeft - r.offsetWidth / 2, rt = r.offsetLeft + r.offsetWidth / 2
+        if (r.offsetTop + r.offsetHeight < midTop || l > midX + half || rt < midX - half) continue
+        midX = r.offsetLeft > d.x ? Math.min(midX, l - half) : Math.max(midX, rt + half)
+      }
+      midX = Math.max(half + 4, Math.min(width - half - 4, midX))
+    }
+    mid.style.left = `${midX}px`
+    mid.style.top = `${midTop}px`
+    // ... and clear of your own cards, as the campaign's table keeps it: with
+    // five cards on the board, however many lie there now
     const you = (els.youCards.parentElement as HTMLElement).getBoundingClientRect()
     const at = els.board.getBoundingClientRect()
     if (at.width && at.bottom > you.top - 4 && at.left < you.right + 10) {
       const room = width - 8 - (mid.getBoundingClientRect().right - felt.getBoundingClientRect().left)
-      mid.style.left = `${d.x + Math.min(you.right + 10 - at.left, Math.max(0, room))}px`
+      mid.style.left = `${midX + Math.min(you.right + 10 - at.left, Math.max(0, room))}px`
     }
+    for (const c of probes) c.remove()
+    // cards leave his deck from just under his plate, never across it
+    els.deck.style.left = `${g.deck.x}px`
+    els.deck.style.top = `${Math.max(g.deck.y, els.dealer.offsetHeight > 12 ? below + 14 * s2 : 0)}px`
   }
 
   function stopWatching() {
@@ -590,11 +507,6 @@ export function onlineScreen(root: HTMLElement): () => void {
   }
 
   const myChair = () => (table && net ? table.seats.findIndex((s) => s?.uid === net!.uid) : -1)
-
-  function setBet(el: HTMLElement, n: number) {
-    el.classList.toggle('empty', !n)
-    ;(el.lastChild as HTMLElement).textContent = n ? formatChips(n) : ''
-  }
 
   /** The other chairs, in the order play goes round from this player. */
   function othersFrom(t: TableDoc, me: number): number[] {
@@ -606,79 +518,556 @@ export function onlineScreen(root: HTMLElement): () => void {
     return out
   }
 
-  function render() {
-    if (!alive || !table || !net) return
-    const t = table
-    const me = myChair()
-    if (t.closed || me < 0) return finished(t, me)
-    const hand = t.hand && t.handId === t.hand.handId ? t.hand : null
-    const live = hand && !hand.result ? hand : null
-    const others = othersFrom(t, me)
-    els.kind.textContent = t.kind === 'private' ? `private · code ${t.code}` : 'quick play'
-    els.where.textContent = ` · ${t.seated} of ${t.size} · hand ${t.handNo || '–'} · blinds ${t.smallBlind}/${t.bigBlind}`
-    const seatOf = (i: number) => (live ? live.seats[i] : null)
-    const stackOf = (i: number) => seatOf(i)?.stack ?? t.seats[i]?.stack ?? 0
-    const total = t.seats.reduce((a, s) => a + (s?.stack ?? 0), 0) || 2000
+  // ---- Where things are on the felt ------------------------------------------------
 
-    // The others, round the table from this player.
-    for (const [i, p] of plates) if (!others.includes(i)) { p.root.remove(); plates.delete(i) }
-    others.forEach((i, k) => {
-      let p = plates.get(i)
-      if (!p) { p = seatEls(); plates.set(i, p) }
-      if (els.opponents.children[k] !== p.root) els.opponents.insertBefore(p.root, els.opponents.children[k] ?? null)
-      const uid = t.seats[i]!.uid
-      const s = hand?.seats[i] ?? null
-      const shown = hand?.result?.shown.find((x) => x.seat === i)
-      p.name.textContent = guestName(uid)
-      p.stack.textContent = formatChips(stackOf(i))
-      drawTower(p.tower, stackOf(i), total, 3)
-      setBet(p.bet, seatOf(i)?.bet ?? 0)
-      p.dealer.hidden = !hand || hand.button !== i
-      p.cards.replaceChildren(...(shown ? shown.cards.map(card) : live && s && !s.folded ? [card(null), card(null)] : []))
-      p.last.textContent = t.seats[i]!.leaving ? 'Leaving'
-        : live && !s ? 'Next hand'
-        : s?.folded ? 'Folded'
-        : live && s?.allIn ? 'All in'
-        : hand?.result && hand.result.net[i] > 0 ? `Wins ${formatChips(hand.result.net[i])}` : ''
-      p.root.classList.toggle('acting', live?.toAct === i)
-    })
-    // You.
-    els.youName.textContent = 'You'
-    els.youStack.textContent = formatChips(stackOf(me))
-    drawTower(els.youTower, stackOf(me), total, 4)
-    setBet(els.youBet, seatOf(me)?.bet ?? 0)
-    els.youDealer.hidden = !hand || hand.button !== me
-    const myCards = mine && hand && mine.handId === hand.handId ? mine.cards : []
-    els.youCards.replaceChildren(...(hand?.seats[me]?.folded ? [] : myCards.map(card)))
-    // The middle.
-    els.board.replaceChildren(...(hand?.board ?? []).map(card))
-    els.pot.textContent = formatChips(live ? live.pot + live.seats.reduce((a, s) => a + (s?.bet ?? 0), 0) : 0)
+  /** The chair the player sits in for the hand on screen (the hand keeps its own chairs). */
+  let handMe = -1
+  const isMe = (i: number) => i === handMe || (handMe < 0 && i === myChair())
+  const purseEl = (i: number): HTMLElement | null => (isMe(i) ? els.youPurse : plates.get(i)?.purse ?? null)
+  const betEl = (i: number): HTMLElement | null => (isMe(i) ? els.youBet : plates.get(i)?.bet ?? null)
+  const cardBox = (i: number): HTMLElement | null => (isMe(i) ? els.youCards : plates.get(i)?.cards ?? null)
+  const deckEl = (): HTMLElement => (stage && stageReady && els.deck.isConnected ? els.deck : els.board)
+  const at = (el: Element) => centre(el, felt)
 
-    sounds(hand, me)
-    syncFigures(t, me)
-    cueFigures(t, me, prev, hand)
-    prev = hand
-    controls(t, hand, live, me, others.length)
+  // ---- The presentation -----------------------------------------------------------
+
+  let shown: Shown = blank()
+  /** The last action each chair took, on its plate ("Call 40"). */
+  const words = new Map<number, string>()
+  /** The newest snapshot not yet presented (older ones are skipped: the
+   *  difference from what is shown is played out all the same). */
+  let queued: TableDoc | null = null
+  let presenting = false
+  /** A snapshot arrived while one was playing: play the rest quicker. */
+  let hurry = false
+  const reduced = () => !!store.get().settings.reduceMotion
+  const dur = (ms: number) => (reduced() ? 0 : ms * (hurry ? HURRY : 1))
+
+  async function pump() {
+    if (presenting) return
+    presenting = true
+    try {
+      while (alive && queued) {
+        const t = queued
+        queued = null
+        await present(t)
+      }
+    } catch (e) {
+      console.error('online presentation', e)
+      if (table) jump(table)
+    } finally {
+      presenting = false
+      hurry = false
+    }
+    if (alive && table && !table.closed && myChair() >= 0) settle(table)
+  }
+
+  /** Everything that is not motion: names, stacks, labels, the controls. */
+  function settle(t: TableDoc) {
+    paint()
+    controls(t)
     layout()
   }
 
-  /** Card, chip and turn sounds from what changed since the last view. */
-  function sounds(hand: PublicHand | null, me: number) {
-    if (!hand) return
-    if (!prev || prev.handId !== hand.handId) { sound.shuffle(); sound.deal(0.4); sound.deal(0.55) }
-    else if (hand.version > prev.version || (hand.result && !prev.result)) {
-      const bets = (v: PublicHand) => v.seats.reduce((a, s) => a + (s?.bet ?? 0), 0) + v.pot
-      const folded = hand.seats.some((s, i) => s?.folded && !prev!.seats[i]?.folded)
-      if (folded) sound.muck()
-      else if (bets(hand) > bets(prev)) sound.chips(Math.max(1, Math.round((bets(hand) - bets(prev)) / 50)))
-      else if (!hand.result) sound.knock()
-      if (hand.board.length > prev.board.length) sound.flip(0.2)
-      if (hand.result && !prev.result) sound.sweep(4, 0.5)
+  async function present(t: TableDoc) {
+    const me = myChair()
+    const hand = t.hand && t.handId === t.hand.handId ? t.hand : null
+    if (t.closed || me < 0) {
+      // A table that closes at the end of a hand closes in the same step that
+      // settles it: play out how that hand ended before saying so.
+      const chair = hand && net ? hand.seats.findIndex((s) => s?.uid === net!.uid) : -1
+      if (hand?.result && chair >= 0 && hand.handId === shown.handId && !shown.result) {
+        handMe = chair
+        await showdown(hand)
+      }
+      return finished(t)
     }
-    if (!hand.result && hand.toAct === me && (!prev || prev.toAct !== me || prev.version !== hand.version || prev.handId !== hand.handId)) sound.yourTurn()
+    syncSeats(t, me)
+    if (!hand) { clearFelt(t); seenTable = true; return }
+    handMe = hand.seats.findIndex((s) => s?.uid === net!.uid)
+    if (hand.handId !== shown.handId) await newHand(t, hand)
+    if (hand.result) { if (!shown.result) await showdown(hand) }
+    else await moves(hand)
+    shown.version = hand.version
+    seenTable = true
   }
 
-  function controls(t: TableDoc, hand: PublicHand | null, live: PublicHand | null, me: number, others: number) {
+  /** Who sits where: a plate for each other player, their figure in the room. */
+  function syncSeats(t: TableDoc, me: number) {
+    const others = othersFrom(t, me)
+    for (const [i, p] of plates) if (!others.includes(i)) { p.root.remove(); plates.delete(i) }
+    others.forEach((i, k) => {
+      let p = plates.get(i)
+      if (!p) { p = seatEls(); plates.set(i, p); p.cards.replaceChildren(...(shown.dealt.has(i) ? [card(null), card(null)] : [])) }
+      if (els.opponents.children[k] !== p.root) els.opponents.insertBefore(p.root, els.opponents.children[k] ?? null)
+    })
+    syncFigures(t, me)
+    paint()
+    layout()
+  }
+
+  /** No hand: an empty felt, everyone's stack as the table has it. */
+  function clearFelt(t: TableDoc) {
+    for (const i of shown.dealt) cardBox(i)?.replaceChildren()
+    els.board.replaceChildren()
+    els.handName.classList.remove('show')
+    clearWinners()
+    shown = { ...blank(), stacks: t.seats.map((s) => s?.stack ?? 0) }
+    words.clear()
+    paint()
+  }
+
+  /** Draw a hand as it stands, without motion: a first look, or a catch-up after a fault. */
+  function jump(t: TableDoc) {
+    const hand = t.hand && t.handId === t.hand.handId ? t.hand : null
+    els.fx.replaceChildren()
+    if (!hand) return clearFelt(t)
+    els.handName.classList.remove('show')
+    clearWinners()
+    handMe = net ? hand.seats.findIndex((s) => s?.uid === net!.uid) : -1
+    shown = {
+      handId: hand.handId, version: hand.version,
+      stacks: hand.seats.map((s, i) => s?.stack ?? t.seats[i]?.stack ?? 0),
+      bets: hand.seats.map((s) => s?.bet ?? 0),
+      pot: hand.pot, board: [...hand.board],
+      folded: new Set(hand.seats.flatMap((s, i) => (s?.folded ? [i] : []))),
+      dealt: new Set(), result: !!hand.result,
+    }
+    hand.seats.forEach((s, i) => {
+      const box = cardBox(i)
+      if (!box) return
+      const turned = hand.result?.shown.find((x) => x.seat === i)
+      if (s && !s.folded && !isMe(i)) {
+        box.replaceChildren(...(turned ? turned.cards.map(card) : [card(null), card(null)]))
+        shown.dealt.add(i)
+      } else if (s && !s.folded && isMe(i)) {
+        shown.dealt.add(i)
+        box.replaceChildren(card(null), card(null))
+      } else box.replaceChildren()
+    })
+    if (handMe >= 0 && hand.seats[handMe] && !hand.seats[handMe]!.folded) showMine(true)
+    els.board.replaceChildren(...hand.board.map(card))
+    for (let i = 0; i < t.size; i++) drawBet(i)
+    drawPot()
+    if (hand.result) {
+      markWinners(hand)
+      const r = hand.result
+      const best = r.net.map((n, i) => (n > 0 ? r.shown.find((x) => x.seat === i) : undefined)).find(Boolean)
+      if (best) {
+        els.handName.textContent = handName(best.cards, r.board)
+        els.handName.classList.add('show')
+      }
+    }
+    paint()
+  }
+
+  /** The player's own two cards, turned up where they lie, once both the deal and the cards are here. */
+  function showMine(now = false) {
+    if (!mine || mine.handId !== shown.handId || handMe < 0 || shown.folded.has(handMe)) return
+    const backs = [...els.youCards.children].filter((c) => c.classList.contains('back') && (c as HTMLElement).style.visibility !== 'hidden') as HTMLElement[]
+    if (backs.length < 2) return
+    const ms = now ? 0 : dur(MOVE.flip)
+    mine.cards.forEach((c, i) => {
+      void flipOver(backs[i], card(c), ms, i * ms * 0.5)
+      if (ms > 0) sound.flip((i * ms * 0.5 + ms / 2) / 1000)
+    })
+  }
+
+  /** A new hand: last hand's cards back to Death, two cards to everyone dealt in. */
+  async function newHand(t: TableDoc, hand: PublicHand) {
+    // a first look at a hand under way (a reload, a seat mid-hand): no replay of what was missed
+    const fresh = seenTable || hand.version === 0
+    if (!fresh || hand.result || hand.pot > 0 || hand.board.length) return jump(t)
+    clearWinners()
+    els.handName.classList.remove('show')
+    const out = dur(MOVE.muck)
+    for (const i of shown.dealt) muck(i, out)
+    if (els.board.children.length) {
+      const to = at(deckEl())
+      for (const c of [...els.board.children]) if (out > 0) void fly(els.fx, card(null), at(c), to, out, { to: 0.45, fade: true })
+      els.board.replaceChildren()
+    }
+    words.clear()
+    shown = {
+      handId: hand.handId, version: -1,
+      // stacks before the blinds: the blinds go in as chips, below
+      stacks: hand.seats.map((s, i) => (s ? s.stack + s.bet : t.seats[i]?.stack ?? 0)),
+      bets: hand.seats.map(() => 0),
+      pot: 0, board: [], folded: new Set(), dealt: new Set(), result: false,
+    }
+    for (let i = 0; i < t.size; i++) drawBet(i)
+    drawPot()
+    paint()
+    if (out > 0) await sleep(out * 0.6)
+    // dealt clockwise from the chair after the button, two rounds
+    const seated = hand.seats.flatMap((s, i) => (s ? [i] : []))
+    const first = Math.max(0, seated.findIndex((i) => i > hand.button))
+    const round = [...seated.slice(first), ...seated.slice(0, first)]
+    const slots = new Map<number, HTMLElement[]>()
+    for (const i of seated) {
+      const box = cardBox(i)
+      if (!box) continue
+      const backs = [card(null), card(null)]
+      box.replaceChildren(...backs)
+      slots.set(i, backs)
+      shown.dealt.add(i)
+    }
+    layout()
+    death(t.handNo % 2 ? 'deal_left' : 'deal_right')
+    sound.shuffle()
+    const flight = dur(MOVE.dealFlight)
+    const gap = dur(MOVE.dealGap)
+    if (flight > 0) {
+      for (const backs of slots.values()) for (const b of backs) b.style.visibility = 'hidden'
+      const from = at(deckEl())
+      const order2 = [...round, ...round]
+      await Promise.all(order2.map((i, k) => {
+        const target = slots.get(i)?.[k < round.length ? 0 : 1]
+        if (!target) return Promise.resolve()
+        const delay = k * gap
+        sound.deal((delay + flight * 0.6) / 1000)
+        return fly(els.fx, card(null), from, at(target), flight, { delay, from: 0.55, arc: 10, spin: (Math.random() - 0.5) * 70 })
+          .then(() => { target.style.visibility = '' })
+      }))
+    }
+    showMine()
+    // each of them looks at what they were dealt, in their own time
+    for (const i of seated) later(() => fig(i, 'peek', PRIO.tell), 200 + Math.random() * 1400)
+  }
+
+  /** Chips from someone's stack to the felt in front of them. */
+  function chipsIn(i: number, amount: number, ms: number, delay = 0): Promise<void> {
+    shown.stacks[i] = (shown.stacks[i] ?? 0) - amount
+    shown.bets[i] = (shown.bets[i] ?? 0) + amount
+    paintStack(i)
+    return pushChips(purseEl(i), betEl(i), amount, ms, delay).then(() => { drawBet(i); drawPot() })
+  }
+
+  /** Someone's cards back to Death. */
+  function muck(i: number, ms: number) {
+    const box = cardBox(i)
+    shown.dealt.delete(i)
+    if (!box) return
+    const to = at(deckEl())
+    for (const c of [...box.children]) {
+      if (ms > 0) void fly(els.fx, card(null), at(c), to, ms, { to: 0.45, fade: true, spin: (Math.random() - 0.5) * 50 })
+    }
+    box.replaceChildren()
+  }
+
+  /** What changed in a hand under way: chips in, folds, a street ended, cards on the board. */
+  async function moves(hand: PublicHand) {
+    const ms = dur(MOVE.chips)
+    let busy = false
+    const moved = hand.version > shown.version
+    const last = moved ? hand.last ?? null : null
+    hand.seats.forEach((s, i) => {
+      if (!s) return
+      const put = Math.max(0, (shown.stacks[i] ?? s.stack) - s.stack)
+      if (put > 0) {
+        void chipsIn(i, put, ms)
+        sound.chips(chipCount(put, hand.bigBlind) + (s.stack === 0 ? 4 : 0), ms / 1000)
+        busy = true
+        if (last?.seat === i) words.set(i, s.stack === 0 ? 'All in' : actionWords(last.action, put, last.amount))
+      }
+      if (s.folded && !shown.folded.has(i)) {
+        shown.folded.add(i)
+        muck(i, dur(MOVE.muck))
+        sound.muck()
+        words.set(i, last?.seat === i && last.auto ? 'Folded (time)' : 'Folded')
+        busy = true
+      }
+    })
+    // the player's own move was shown as they made it
+    const own = !!last && isMe(last.seat) && actedOut === `${hand.handId}:${hand.version - 1}`
+    if (last && last.action === 'check' && !own) {
+      sound.knock()
+      words.set(last.seat, last.auto ? 'Checked (time)' : 'Check')
+    }
+    // the figure whose move it was
+    if (last && !own) {
+      const s = hand.seats[last.seat]
+      fig(last.seat, last.action === 'fold' ? 'fold' : last.action === 'check' ? 'check' : s?.stack === 0 ? 'all_in' : last.action === 'call' ? 'call' : 'bet')
+    }
+    paint()
+    if (busy) await sleep(ms)
+    // the street is over: every bet into the middle, then the next cards
+    const fresh = hand.board.slice(shown.board.length)
+    if (fresh.length || hand.pot > shown.pot) {
+      await rake(hand.pot)
+      for (const [i, w] of words) if (w !== 'Folded' && w !== 'All in' && !w.startsWith('Folded')) words.delete(i)
+      paint()
+    }
+    if (fresh.length) await dealBoard(fresh)
+    // bets as they stand (normally drawn already) and every stack
+    hand.seats.forEach((s, i) => {
+      if (!s) return
+      if (shown.bets[i] !== s.bet) { shown.bets[i] = s.bet; drawBet(i) }
+      shown.stacks[i] = s.stack
+    })
+    drawPot()
+  }
+
+  /** "Call 40", "Raise to 120", from the move and the chips it put in. */
+  function actionWords(action: Action, put: number, amount?: number): string {
+    switch (action) {
+      case 'call': return `Call ${formatChips(put)}`
+      case 'bet': return `Bet ${formatChips(amount ?? put)}`
+      case 'raise': return `Raise to ${formatChips(amount ?? put)}`
+      case 'check': return 'Check'
+      default: return 'Folded'
+    }
+  }
+
+  /** Every bet in front of a seat slides into the middle. */
+  async function rake(pot: number) {
+    const ms = dur(MOVE.sweep)
+    const moving = shown.bets.map((b, i) => [i, b] as const).filter(([, b]) => b > 0)
+    for (const [i, b] of moving) {
+      shown.bets[i] = 0
+      drawBet(i)
+      void pushChips(betEl(i), els.potPile, b, ms)
+    }
+    shown.pot = pot
+    if (moving.length) {
+      sound.sweep(moving.length, (ms / 1000) * 0.6)
+      await sleep(ms)
+    }
+    drawPot()
+  }
+
+  /** New board cards: face down out of Death's hands, then turned, the flop one at a time. */
+  async function dealBoard(cards: string[]) {
+    death(cards.length >= 3 ? 'flop' : 'turn')
+    shown.board.push(...cards)
+    const flight = dur(MOVE.boardFlight)
+    const flipMs = dur(MOVE.flip)
+    const backs = cards.map(() => card(null))
+    els.board.append(...backs)
+    layout()
+    if (flight <= 0) { backs.forEach((b, i) => b.replaceWith(card(cards[i]))); return }
+    for (const b of backs) b.style.visibility = 'hidden'
+    const from = at(deckEl())
+    const gap = dur(MOVE.boardGap)
+    const turnGap = dur(MOVE.flopGap)
+    await Promise.all(backs.map((b, i) => {
+      const delay = i * gap
+      sound.deal((delay + flight * 0.6) / 1000)
+      return fly(els.fx, card(null), from, at(b), flight, { delay, from: 0.6, arc: 12, spin: (Math.random() - 0.5) * 40 })
+        .then(() => { b.style.visibility = '' })
+    }))
+    await Promise.all(backs.map((b, i) => {
+      sound.flip((i * turnGap + flipMs / 2) / 1000)
+      return flipOver(b, card(cards[i]), flipMs, i * turnGap)
+    }))
+  }
+
+  /**
+   * The end of a hand: the last chips in, everything raked, an all-in's hands
+   * turned over FIRST and the board run out a street at a time, then the pot
+   * to whoever won it (each winner's share: what they won plus what they put in).
+   */
+  async function showdown(hand: PublicHand) {
+    const r = hand.result!
+    const put = r.put && r.put.length === hand.seats.length ? r.put : null
+    const ms = dur(MOVE.chips)
+    let busy = false
+    const last = hand.last ?? null
+    hand.seats.forEach((s, i) => {
+      if (!s) return
+      if (s.folded && !shown.folded.has(i)) {
+        shown.folded.add(i)
+        muck(i, dur(MOVE.muck))
+        sound.muck()
+        words.set(i, last?.seat === i && last.auto ? 'Folded (time)' : 'Folded')
+        busy = true
+      }
+      if (!put) return
+      // what this stack was before the pot was paid: the last chips in show as a bet first
+      const before = s.stack - r.net[i] - put[i]
+      const p = Math.max(0, (shown.stacks[i] ?? before) - before)
+      if (p > 0) {
+        void chipsIn(i, p, ms)
+        sound.chips(chipCount(p, hand.bigBlind), ms / 1000)
+        if (last?.seat === i) words.set(i, before === 0 ? 'All in' : actionWords(last.action, p, last.amount))
+        busy = true
+      }
+    })
+    const own = !!last && isMe(last.seat) && actedOut === `${hand.handId}:${hand.version - 1}`
+    if (last?.action === 'check' && !own) { sound.knock(); words.set(last.seat, 'Check') }
+    if (last && !own) {
+      const s = hand.seats[last.seat]
+      if (last.action !== 'fold') fig(last.seat, last.action === 'check' ? 'check' : s && put && s.stack - r.net[last.seat] - put[last.seat] === 0 ? 'all_in' : last.action === 'call' ? 'call' : 'bet')
+      else fig(last.seat, 'fold')
+    }
+    paint()
+    if (busy) await sleep(ms)
+    await rake(put ? sum(put) : shown.pot + sum(shown.bets))
+    for (const [i, w] of words) if (!w.startsWith('Folded') && w !== 'All in') words.delete(i)
+    paint()
+    const rest = r.board.slice(shown.board.length)
+    const turnOver = async () => {
+      const flipMs = dur(MOVE.flip)
+      for (const x of r.shown) {
+        if (isMe(x.seat)) continue
+        const box = cardBox(x.seat)
+        if (!box) continue
+        const backs = [...box.children] as HTMLElement[]
+        if (backs.length < 2) { box.replaceChildren(...x.cards.map(card)); continue }
+        x.cards.forEach((c, k) => { void flipOver(backs[k], card(c), flipMs, k * flipMs * 0.4) })
+        fig(x.seat, 'show')
+      }
+      if (r.shown.length) sound.flip(0.05)
+      await sleep(dur(MOVE.reveal))
+    }
+    if (rest.length && r.shown.length) {
+      // all in: the hands first, then the board a street at a time
+      await turnOver()
+      const groups = shown.board.length === 0 ? [rest.slice(0, 3), rest.slice(3, 4), rest.slice(4, 5)]
+        : shown.board.length === 3 ? [rest.slice(0, 1), rest.slice(1, 2)] : [rest]
+      for (const g of groups.filter((x) => x.length)) {
+        await dealBoard(g)
+        await sleep(dur(MOVE.runout))
+      }
+    } else {
+      if (rest.length) await dealBoard(rest)
+      if (r.shown.length) await turnOver()
+    }
+    // the winning hand named on the felt
+    const winners = r.net.map((n, i) => [i, n] as const).filter(([, n]) => n > 0)
+    const best = winners.map(([i]) => r.shown.find((x) => x.seat === i)).find(Boolean)
+    if (best) {
+      els.handName.textContent = handName(best.cards, r.board)
+      els.handName.classList.add('show')
+    }
+    // the pot to its winners
+    const takes = hand.seats.map((s, i) => (s ? Math.max(0, put ? r.net[i] + put[i] : r.net[i]) : 0))
+    const collect = dur(MOVE.collect)
+    const w = takes.findIndex((x) => x > 0)
+    if (w >= 0) {
+      const side = isMe(w) && !youSeen() ? 'you' : stage?.geometry().seats.get(roomSeat(w))?.side === 'r' ? 'right' : 'left'
+      death(`push_${side}`)
+    }
+    let k = 0
+    await Promise.all(takes.map((x, i) => {
+      if (x <= 0) return Promise.resolve()
+      sound.chips(chipCount(x, hand.bigBlind) + 2, (k * collect * 0.2 + collect) / 1000)
+      return pushChips(els.potPile, purseEl(i), x, collect, k++ * collect * 0.2).then(() => {
+        shown.stacks[i] = hand.seats[i]!.stack
+        paintStack(i)
+      })
+    }))
+    shown.pot = 0
+    shown.bets = shown.bets.map(() => 0)
+    hand.seats.forEach((s, i) => { if (s) shown.stacks[i] = s.stack })
+    shown.result = true
+    drawPot()
+    markWinners(hand)
+    // and how they take it
+    later(() => {
+      r.net.forEach((n, i) => {
+        const s = hand.seats[i]
+        if (!s) return
+        const start = s.stack - n
+        if (n > 0) fig(i, n >= start * 0.5 ? 'win_big' : 'win_small', PRIO.tell)
+        else if (n < 0 && r.shown.some((x) => x.seat === i)) fig(i, -n >= start * 0.5 ? 'lose_big' : 'lost_pot', PRIO.tell)
+      })
+    }, 200)
+    paint()
+  }
+
+  function markWinners(hand: PublicHand) {
+    const r = hand.result!
+    r.net.forEach((n, i) => {
+      if (n > 0) words.set(i, `Wins ${formatChips(n)}`)
+      plates.get(i)?.root.classList.toggle('winner', n > 0)
+    })
+  }
+  function clearWinners() {
+    for (const p of plates.values()) p.root.classList.remove('winner')
+  }
+
+  /**
+   * A stream of chips from one place to another. How many fly scales with the
+   * amount in big blinds, so a limp ticks and a shove pours (table.ts pushChips).
+   */
+  function pushChips(from: Element | null, to: Element | null, amount: number, ms: number, delay = 0): Promise<void> {
+    if (!from || !to || amount <= 0 || ms <= 0) return Promise.resolve()
+    const a = at(from)
+    const b = at(to)
+    const n = chipCount(amount, table?.bigBlind ?? 20)
+    const gap = Math.min(30, ms * 0.1)
+    return Promise.all(flightColours(amount, n).map((colour, i) =>
+      fly(els.fx, chipDisc(colour), nudge(a, 5), nudge(b, 4), ms, { delay: delay + i * gap, arc: 14 + Math.random() * 12 }),
+    )).then(() => {})
+  }
+
+  function drawBet(i: number) {
+    const el = betEl(i)
+    if (!el) return
+    const v = shown.bets[i] ?? 0
+    el.classList.toggle('empty', v <= 0)
+    drawPile(el.firstElementChild as HTMLElement, v, 2, 5)
+    el.lastElementChild!.textContent = v > 0 ? formatChips(v) : ''
+  }
+
+  function drawPot() {
+    const total = shown.pot + sum(shown.bets)
+    drawPile(els.potPile, shown.pot, 3, 7)
+    els.pot.textContent = formatChips(total)
+  }
+
+  /** One stack as the screen has it: the number and the tower. */
+  function paintStack(i: number) {
+    const t = table
+    if (!t) return
+    const total = t.seats.reduce((a, s) => a + (s?.stack ?? 0), 0) || 2000
+    const v = shown.handId && shown.stacks[i] !== undefined ? shown.stacks[i] : t.seats[i]?.stack ?? 0
+    if (isMe(i)) {
+      els.youStack.textContent = formatChips(v)
+      drawTower(els.youTower, v, total, 4)
+    } else {
+      const p = plates.get(i)
+      if (!p) return
+      p.stack.textContent = formatChips(v)
+      drawTower(p.tower, v, total, 3)
+    }
+  }
+
+  /** Names, stacks, the button, who is acting and each plate's last word. */
+  function paint() {
+    const t = table
+    if (!t || !net) return
+    const me = myChair()
+    if (me < 0) return
+    const hand = t.hand && t.handId === t.hand.handId ? t.hand : null
+    const live = hand && !hand.result ? hand : null
+    const names = seatNames(t.seats)
+    els.kind.textContent = t.kind === 'private' ? `private · code ${t.code}` : 'quick play'
+    els.share.hidden = t.kind !== 'private' || !t.code
+    els.where.textContent = `${t.seated} of ${t.size} · hand ${t.handNo || '–'} · blinds ${t.smallBlind}/${t.bigBlind}`
+    for (const [i, p] of plates) {
+      const s = hand?.seats[i] ?? null
+      p.name.textContent = names[i]
+      paintStack(i)
+      p.dealer.hidden = !hand || hand.button !== i
+      p.last.textContent = t.seats[i]?.leaving ? 'Leaving' : live && !s ? 'Next hand' : words.get(i) ?? ''
+      p.root.classList.toggle('acting', !presenting && live?.toAct === i)
+      p.root.classList.toggle('folded', !!s?.folded)
+    }
+    els.youName.textContent = names[me] || 'You'
+    paintStack(me)
+    els.youDealer.hidden = !hand || hand.button !== me
+    els.youLast.textContent = handMe >= 0 ? words.get(handMe) ?? '' : ''
+  }
+
+  // ---- Your turn ------------------------------------------------------------------
+
+  function controls(t: TableDoc) {
+    const me = myChair()
+    const hand = t.hand && t.handId === t.hand.handId ? t.hand : null
+    const live = hand && !hand.result ? hand : null
+    const others = othersFrom(t, me).length
     const leaving = t.seats[me]?.leaving
     els.buttons.replaceChildren()
     const myTurn = !!live && live.toAct === me && !pending
@@ -686,21 +1075,29 @@ export function onlineScreen(root: HTMLElement): () => void {
     if (leaving) {
       els.prompt.textContent = 'You leave after this hand. Your turns check, or fold.'
     } else if (others === 0) {
+      const share = h('button', { type: 'button', class: 'ghost small', onclick: () => void shareCode(t.code ?? '', notice) }, 'Share code')
       els.prompt.replaceChildren(...(t.kind === 'private'
-        ? ['Waiting for friends. Give them this code: ', h('b', { class: 'online-share' }, t.code ?? '')]
+        ? ['Waiting for friends. Their code: ', h('b', { class: 'online-share' }, t.code ?? ''), ' ', share]
         : ['Waiting for players…']))
     } else if (hand?.result) {
       els.prompt.textContent = resultText(hand, me)
+    } else if (pending) {
+      els.prompt.textContent = ''
     } else if (live && !live.seats[me]) {
       els.prompt.textContent = 'You are dealt in from the next hand.'
     } else if (live && live.toAct !== me) {
-      els.prompt.textContent = `${nameOf(t.seats[live.toAct!]?.uid)} is thinking.`
+      els.prompt.textContent = `${seatNames(t.seats)[live.toAct!] || 'Someone'} is thinking.`
     } else if (live && myTurn) {
       turn(live, me)
     } else if (!live) {
       els.prompt.textContent = 'Shuffling…'
     }
+    if (myTurn && (!prevTurn || prevTurn !== `${live!.handId}:${live!.version}`)) {
+      prevTurn = `${live!.handId}:${live!.version}`
+      sound.yourTurn()
+    }
   }
+  let prevTurn = ''
 
   /** Who won what: "You win 120 with a flush", or every winner of a
    *  multi-way pot, side pots and splits included, from the server's net. */
@@ -714,8 +1111,16 @@ export function onlineScreen(root: HTMLElement): () => void {
     if (!winners.length) return 'Hand over.'
     const said = winners.map(([i, n]) => i === me
       ? `You win ${formatChips(n)}${withHand(i)}`
-      : `${guestName(hand.seats[i]!.uid)} wins ${formatChips(n)}${withHand(i)}`)
+      : `${nameIn(hand, i)} wins ${formatChips(n)}${withHand(i)}`)
     return `${said.join('; ')}.`
+  }
+
+  /** The name of whoever sat in chair i for this hand (they may have left the table since). */
+  function nameIn(hand: PublicHand, i: number): string {
+    const s = hand.seats[i]
+    const t = table
+    if (t && s && t.seats[i]?.uid === s.uid) return seatNames(t.seats)[i]
+    return s ? seatNames([{ uid: s.uid }])[0] : 'Someone'
   }
 
   function turn(v: PublicHand, me: number) {
@@ -757,12 +1162,12 @@ export function onlineScreen(root: HTMLElement): () => void {
     const sizes: [string, number][] = [['½ pot', snap(to(0.5))], ['Pot', snap(to(1))], ['All in', max]]
     s.value = String(snap(to(0.6)))
     const verb = action === 'raise' ? 'Raise to' : 'Bet'
-    const at = (x: number) => (x - min) / Math.max(1, max - min)
-    let last = Number(s.value)
+    const atP = (x: number) => (x - min) / Math.max(1, max - min)
+    let lastV = Number(s.value)
     const sync = () => {
       const x = snap(Number(s.value))
       s.value = String(x)
-      const p = at(x)
+      const p = atP(x)
       els.sliderWrap.style.setProperty('--p', `${(p * 100).toFixed(2)}%`)
       els.sliderWrap.style.setProperty('--f', p.toFixed(4))
       els.sliderWrap.style.setProperty('--fill', `hsl(${(140 - 125 * p).toFixed(0)} 62% ${(44 + 8 * Math.sin(Math.PI * p)).toFixed(0)}%)`)
@@ -771,13 +1176,13 @@ export function onlineScreen(root: HTMLElement): () => void {
       els.raiseConfirm.textContent = x >= max ? `All in ${formatChips(x)}` : `${verb} ${formatChips(x)}`
       els.raiseConfirm.classList.toggle('all-in', x >= max)
       for (const q of els.quick.children) q.classList.toggle('on', Number((q as HTMLElement).dataset.v) === x)
-      if (x !== last) sound.tick()
-      last = x
+      if (x !== lastV) sound.tick()
+      lastV = x
     }
     els.quick.replaceChildren(...sizes.map(([label, x]) =>
       h('button', { type: 'button', class: 'ghost small', dataset: { v: String(x) }, onclick: () => { s.value = String(x); sync() } }, label)))
     els.sliderTicks.replaceChildren(...sizes.slice(0, 2).filter(([, x]) => x > min && x < max)
-      .map(([, x]) => h('i', { style: `left:${(at(x) * 100).toFixed(2)}%` })))
+      .map(([, x]) => h('i', { style: `left:${(atP(x) * 100).toFixed(2)}%` })))
     s.oninput = sync
     s.onkeydown = (ev) => {
       const d = ev.key === 'ArrowRight' || ev.key === 'ArrowUp' ? 5 : ev.key === 'ArrowLeft' || ev.key === 'ArrowDown' ? -5 : 0
@@ -792,50 +1197,79 @@ export function onlineScreen(root: HTMLElement): () => void {
     s.focus()
   }
 
+  /** The player's own move, acted out for the hand and version it was made at. */
+  let actedOut = ''
+
+  /**
+   * Send a move, and show it at once: the chips go in, the cards go back, the
+   * figure acts, before the server has answered. The server's snapshot then
+   * finds nothing left to show for this player. A refusal puts the table back
+   * as the server has it.
+   */
   async function send(v: PublicHand, action: Action, amount?: number) {
     if (!net || !table || pending) return
-    pending = true
+    const me = handMe
+    pending = { handId: v.handId, version: v.version }
     closeRaise()
     els.buttons.replaceChildren()
-    els.prompt.textContent = '…'
+    els.prompt.textContent = ''
+    const s = v.seats[me]
+    if (s) {
+      const top = Math.max(...v.seats.map((x) => x?.bet ?? 0))
+      const put = action === 'call' ? Math.min(top - s.bet, s.stack)
+        : action === 'bet' || action === 'raise' ? Math.min((amount ?? 0) - s.bet, s.stack) : 0
+      const ms = dur(MOVE.chips)
+      if (put > 0) {
+        void chipsIn(me, put, ms)
+        sound.chips(chipCount(put, v.bigBlind) + (put >= s.stack ? 4 : 0), ms / 1000)
+        words.set(me, put >= s.stack ? 'All in' : actionWords(action, put, amount))
+      } else if (action === 'fold') {
+        shown.folded.add(me)
+        muck(me, dur(MOVE.muck))
+        sound.muck()
+        words.set(me, 'Folded')
+      } else if (action === 'check') {
+        sound.knock()
+        words.set(me, 'Check')
+      }
+      actedOut = `${v.handId}:${v.version}`
+      fig(me, action === 'fold' ? 'fold' : action === 'check' ? 'check' : put >= s.stack ? 'all_in' : action === 'call' ? 'call' : 'bet')
+      paint()
+    }
     try {
       const r = await net.act(table.id, { handId: v.handId, action, expectedVersion: v.version, ...(amount !== undefined ? { amount } : {}) })
-      if (r.error) els.clockText.textContent = REFUSED[r.error] ?? `Refused (${r.error}).`
+      if (r.error) {
+        notice(REFUSED[r.error] ?? `Refused (${r.error}).`)
+        pending = null
+        actedOut = ''
+        if (table) { jump(table); settle(table) }
+      } else {
+        // the server has it; its snapshot is on the way (should it never come, give the table back)
+        const was = pending
+        setTimeout(() => { if (alive && pending === was) { pending = null; if (table) { jump(table); settle(table) } } }, 5000)
+      }
     } catch (e) {
-      els.clockText.textContent = 'Could not reach the server; trying again shortly.'
+      notice('Could not reach the server; trying again shortly.')
       console.error(e)
-    } finally {
-      pending = false
-      render()
+      pending = null
+      actedOut = ''
+      if (table) { jump(table); settle(table) }
     }
   }
 
+  // ---- The end of a table ------------------------------------------------------------
+
   /** The table closed, or this player is no longer at it. */
-  function finished(t: TableDoc, me: number) {
+  function finished(t: TableDoc) {
     stopWatching()
     els.clock.hidden = true
     els.clockText.textContent = ''
     els.prompt.textContent = ''
     closeRaise()
     els.buttons.replaceChildren()
-    // A table that closes at the end of a hand closes in the same step that
-    // settles it: show how that hand ended before saying so.
     const hand = t.hand
     const chair = hand?.result && net ? hand.seats.findIndex((s) => s?.uid === net!.uid) : -1
-    let ending: HTMLElement | null = null
-    if (hand?.result && chair >= 0) {
-      els.board.replaceChildren(...hand.result.board.map(card))
-      for (const [i, p] of plates) {
-        const shown = hand.result.shown.find((x) => x.seat === i)
-        if (shown) p.cards.replaceChildren(...shown.cards.map(card))
-        setBet(p.bet, 0)
-        if (hand.seats[i]) p.stack.textContent = formatChips(hand.seats[i]!.stack)
-      }
-      els.pot.textContent = '0'
-      setBet(els.youBet, 0)
-      els.youStack.textContent = formatChips(hand.seats[chair]!.stack)
-      ending = h('p', { class: 'online-ending' }, resultText(hand, chair))
-    }
+    const ending = hand?.result && chair >= 0 ? h('p', { class: 'online-ending' }, resultText(hand, chair)) : null
     // Only a quick-play table breaks up under someone; a private one closes
     // when its last player leaves.
     const broke = t.closed && !leftOnPurpose && t.kind !== 'private'
@@ -844,21 +1278,21 @@ export function onlineScreen(root: HTMLElement): () => void {
       : t.closed
         ? 'Everyone else has gone, so the table has closed; your chips are back in your wallet.'
         : 'Your time ran out twice in a row, so you were taken off the table; your chips are back in your wallet.'
-    const back = h('button', { type: 'button', class: 'menu-item', onclick: () => lobby() }, h('span', null, 'Back to the lobby'))
+    const back = h('button', { type: 'button', class: 'menu-item', onclick: () => go('/tour/online') }, h('span', null, 'Back to the map'))
     const finding = h('p', { class: 'online-note' })
     els.over.replaceChildren(h('div', { class: 'online-over-box' }, ending, h('p', null, why), finding, back))
     els.over.hidden = false
     if (broke) {
       // Straight on to another table, unless they would rather not.
       finding.textContent = 'Finding you another table…'
-      requeue = setTimeout(() => { requeue = null; if (alive) seat(finding, null) }, REQUEUE_MS)
+      requeue = setTimeout(() => { requeue = null; if (alive) void seatAgain(finding) }, REQUEUE_MS)
     } else if (leftOnPurpose) {
-      requeue = setTimeout(() => { requeue = null; if (alive) lobby() }, REQUEUE_MS)
+      requeue = setTimeout(() => { requeue = null; if (alive) go('/tour/online') }, REQUEUE_MS)
     }
   }
 
   els.leave.onclick = async () => {
-    if (!net || !table) return lobby()
+    if (!net || !table) return go('/tour/online')
     const me = myChair()
     const inHand = table.hand && !table.hand.result && table.hand.seats[me] && !table.hand.seats[me]!.folded
     if (inHand && Date.now() - leaveArmed > 5000) {
@@ -870,34 +1304,39 @@ export function onlineScreen(root: HTMLElement): () => void {
     els.leave.textContent = 'Leave'
     leftOnPurpose = true
     const r = await net.leave(table.id).catch(() => ({ error: 'offline' }))
-    if (r.error === 'not-seated') lobby()
-    else if (r.error) { leftOnPurpose = false; els.clockText.textContent = `Could not leave (${r.error}).` }
+    if (r.error === 'not-seated') go('/tour/online')
+    else if (r.error) { leftOnPurpose = false; notice(`Could not leave (${r.error}).`) }
   }
+
+  els.share.onclick = () => { if (table?.code) void shareCode(table.code, notice) }
 
   // ---- The clock: draw the turn's time, tick when something is due -------------------
 
   const clock = setInterval(() => {
     if (!alive || !table || !net || table.closed) return
-    const now = Date.now()
+    const now = net.serverNow()
     const live = table.hand && !table.hand.result ? table.hand : null
+    const left = live?.deadline ? Math.max(0, live.deadline - now) : 0
+    els.clock.hidden = !live?.deadline
     if (live?.deadline) {
-      const left = Math.max(0, live.deadline - now)
-      els.clock.hidden = false
       ;(els.clock.firstChild as HTMLElement).style.width = `${(100 * left / TURN_MS).toFixed(1)}%`
       els.clock.classList.toggle('urgent', left < 8000)
-      const who = live.toAct === myChair() ? 'Your turn' : nameOf(table.seats[live.toAct!]?.uid)
-      els.clockText.textContent = `${who} · ${Math.ceil(left / 1000)}s`
-    } else {
-      els.clock.hidden = true
-      els.clockText.textContent = table.nextHandAt && table.hand?.result
-        ? `Next hand in ${Math.max(0, Math.ceil((table.nextHandAt - now) / 1000))}`
-        : ''
     }
-    if (table.dueAt && now >= table.dueAt + 250 && now - lastTick > 2500) {
-      lastTick = now
+    // a refusal or "Copied" stays a moment before the clock takes the line back
+    if (Date.now() >= noticeUntil) {
+      const who = live && (live.toAct === myChair() ? 'Your turn' : seatNames(table.seats)[live.toAct!] || 'Someone')
+      els.clockText.textContent = live?.deadline ? `${who} · ${Math.ceil(left / 1000)}s`
+        : table.nextHandAt && table.hand?.result && table.seats.filter((x) => x && !x.leaving).length > 1 ? `Next hand in ${Math.max(0, Math.ceil((table.nextHandAt - now) / 1000))}` : ''
+    }
+    // One screen asks first (the first chair still playing); the others back it
+    // up a moment later, in case that one has gone quiet.
+    const first = table.seats.findIndex((s) => s && !s.leaving)
+    const lead = first === myChair() ? TICK_FIRST_MS : TICK_BACKUP_MS
+    if (table.dueAt && now >= table.dueAt + lead && Date.now() - lastTick > 1500) {
+      lastTick = Date.now()
       net.tick(table.id).catch((e) => console.error(e))
     }
-  }, 250)
+  }, 200)
 
   const keys = (ev: KeyboardEvent) => {
     if (ev.metaKey || ev.ctrlKey || ev.altKey || ev.target instanceof HTMLInputElement && ev.key !== 'Escape') return
@@ -909,10 +1348,9 @@ export function onlineScreen(root: HTMLElement): () => void {
   }
   document.addEventListener('keydown', keys)
 
-  lobby()
-
   return () => {
     alive = false
+    pickDone?.()
     clearInterval(clock)
     clearInterval(fidgets)
     stopWatching()

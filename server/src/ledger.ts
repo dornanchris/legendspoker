@@ -87,7 +87,7 @@ export type Request =
    *  per item, ever, so a retried or doubled buy can never charge twice. */
   | { kind: 'purchase'; item: string }
   /** Choose the figure to sit down as (no chips move). */
-  | { kind: 'figure'; figure: string; platform: Platform | string }
+  | { kind: 'figure'; figure: string; platform: Platform | string; open?: boolean }
   /** Delete the account: its chips are burned, what it owned is gone. */
   | { kind: 'close' }
 
@@ -236,8 +236,9 @@ function act(a: Account, r: Request, now: number): Outcome {
     case 'figure': {
       const item = itemOf(r.figure)
       if (!item) return refuse(a, 'bad-request')
-      if (!owns(a.owned, item.id)) return refuse(a, 'not-owned')
-      if (!wearable(item, platformOf(r.platform))) return refuse(a, 'steam-only')
+      // `open`: while online play is tested (testing.ts), any figure at all.
+      if (!r.open && !owns(a.owned, item.id)) return refuse(a, 'not-owned')
+      if (!r.open && !wearable(item, platformOf(r.platform))) return refuse(a, 'steam-only')
       if ((a.figure ?? 'stranger') === item.id) return { account: a, entries: [] }
       return { account: { ...a, figure: item.id }, entries: [] }
     }

@@ -37,6 +37,7 @@ import { randomInt } from 'node:crypto'
 import { FieldValue, type Firestore, type Transaction } from 'firebase-admin/firestore'
 import { type Account, type Entry, type Request, MIN_BUY_IN, settle, step, validId } from './ledger'
 import { figureFor, platformOf } from './catalog'
+import { TESTING } from './testing'
 import type { HandSummary } from './metrics'
 import {
   type HandRecord, type Intent, type PublicHand, GRACE_MS,
@@ -58,20 +59,39 @@ export const SEATS = 5
 /** 2,000 buys 100 big blinds. Blinds are an open decision (ONLINE-PLAN.md). */
 export const SMALL_BLIND = 10
 export const BIG_BLIND = 20
-/** The pause after a hand, so both players see how it ended. */
+/** The pause after a hand that went to a showdown, so everyone sees the cards
+ *  turned over and who won. */
 export const BETWEEN_HANDS_MS = 5_000
+/** The pause after a hand everyone else folded: nothing to read but who took
+ *  the pot (the owner: online play felt slow). */
+export const QUIET_HAND_MS = 3_000
 /** Turns timed out in a row before a player is taken off the table. */
 export const MAX_TIMEOUTS = 2
 export const LOBBY = 'quick-heads-up-2000'
 
 /** `colour`: the Stranger's accent every screen draws this player in; `figure`:
- *  the catalogue figure they sit as, owned and wearable here (catalog.ts). Cosmetic. */
-export type TableSeat = { uid: string; stack: number; leaving: boolean; timeouts: number; colour: Colour; figure?: string }
+ *  the catalogue figure they sit as, owned and wearable here (catalog.ts). Cosmetic.
+ *  `name`: the first name they signed the invitation with (seatName), shown
+ *  to everyone at the table; absent, the screens give them a guest name. */
+export type TableSeat = { uid: string; stack: number; leaving: boolean; timeouts: number; colour: Colour; figure?: string; name?: string }
 
 /** web/puppet/accent.ts ACCENTS: the colours a player may choose. Anything else is teal. */
 export const COLOURS = ['teal', 'crimson', 'gold', 'violet', 'ivory'] as const
 export type Colour = (typeof COLOURS)[number]
 export const colourOf = (c: unknown): Colour => (COLOURS.includes(c as Colour) ? (c as Colour) : 'teal')
+
+/**
+ * The name a player is shown by at the table (the owner: the name signed on
+ * the invitation, first name only): the first word, letters in any alphabet
+ * with an apostrophe or hyphen inside, at most 14, a capital first. Anything
+ * else and the seat has no name (the screens give a guest name instead).
+ */
+export function seatName(v: unknown): string | undefined {
+  if (typeof v !== 'string') return undefined
+  const first = v.normalize('NFC').trim().split(/\s+/)[0] ?? ''
+  const clean = first.replace(/[^\p{L}\p{M}'’-]/gu, '').replace(/^['’-]+|['’-]+$/g, '').slice(0, 14)
+  return clean ? clean[0].toUpperCase() + clean.slice(1) : undefined
+}
 
 export type TableDoc = {
   id: string
@@ -134,9 +154,13 @@ export function newTable(id: string, now: number, kind: TableDoc['kind'] = 'quic
 // ---- Load and save ------------------------------------------------------------
 
 async function load(tx: Transaction, db: Firestore, table: TableDoc, extra: string[], now: number): Promise<Ctx> {
-  const recSnap = table.handId ? await tx.get(db.collection(HANDS).doc(table.handId)) : null
+  // The hand record and the accounts in one round trip, not two: every move
+  // waits on this.
   const uids = [...new Set([...table.seats.flatMap((s) => (s ? [s.uid] : [])), ...extra])]
-  const snaps = uids.length ? await tx.getAll(...uids.map((u) => db.collection(ACCOUNTS).doc(u))) : []
+  const [recSnap, snaps] = await Promise.all([
+    table.handId ? tx.get(db.collection(HANDS).doc(table.handId)) : Promise.resolve(null),
+    uids.length ? tx.getAll(...uids.map((u) => db.collection(ACCOUNTS).doc(u))) : Promise.resolve([]),
+  ])
   const accounts = new Map<string, Account>()
   for (const s of snaps) if (s.exists) accounts.set(s.id, s.data() as Account)
   return {
@@ -200,7 +224,7 @@ function dueAt(ctx: Ctx): number | null {
   return ready >= 2 ? t.nextHandAt ?? ctx.now : null
 }
 
-function sit(ctx: Ctx, uid: string, requestId: string, colour: unknown = 'teal', platform?: unknown): string | undefined {
+function sit(ctx: Ctx, uid: string, requestId: string, colour: unknown = 'teal', platform?: unknown, name?: unknown): string | undefined {
   const t = ctx.table
   if (chairOf(t, uid) >= 0) return
   const chair = t.seats.findIndex((s) => !s)
@@ -208,7 +232,12 @@ function sit(ctx: Ctx, uid: string, requestId: string, colour: unknown = 'teal',
   const err = ledger(ctx, uid, { kind: 'buyin', table: t.id, amount: t.buyIn, requestId })
   if (err) return err
   const a = ctx.accounts.get(uid)!
-  t.seats[chair] = { uid, stack: t.buyIn, leaving: false, timeouts: 0, colour: colourOf(colour), figure: figureFor(a.owned, a.figure, platformOf(platform)) }
+  const shown = seatName(name)
+  t.seats[chair] = {
+    uid, stack: t.buyIn, leaving: false, timeouts: 0, colour: colourOf(colour),
+    figure: figureFor(a.owned, a.figure, platformOf(platform), TESTING),
+    ...(shown ? { name: shown } : {}),
+  }
 }
 
 function startIfReady(ctx: Ctx) {
@@ -275,7 +304,7 @@ function settleHand(ctx: Ctx, v: PublicHand) {
     moved: [...net.values()].reduce((n, x) => n + Math.max(0, x), 0),
   }
   t.settledHandId = rec.handId
-  t.nextHandAt = ctx.now + BETWEEN_HANDS_MS
+  t.nextHandAt = ctx.now + (res.shown.length > 1 ? BETWEEN_HANDS_MS : QUIET_HAND_MS)
   cleanup(ctx)
 }
 
@@ -345,7 +374,9 @@ function leaveTable(ctx: Ctx, uid: string, requestId: string): string | undefine
 
 // ---- Transactions -----------------------------------------------------------------
 
-export type Reply = { tableId?: string; error?: string; reconnected?: boolean; code?: string }
+/** `at`: the server's clock when it answered, so a screen can tell how far
+ *  its own clock is off and call `tick` when something is really due. */
+export type Reply = { tableId?: string; error?: string; reconnected?: boolean; code?: string; at?: number }
 
 async function onTable(db: Firestore, tableId: string, now: number, extra: string[], fn: (ctx: Ctx) => string | undefined | void): Promise<Reply> {
   if (!validId(tableId)) return { error: 'bad-request' }
@@ -354,9 +385,9 @@ async function onTable(db: Firestore, tableId: string, now: number, extra: strin
     if (!snap.exists) return { error: 'no-table' }
     const ctx = await load(tx, db, snap.data() as TableDoc, extra, now)
     const error = fn(ctx)
-    if (error) return { tableId, error }
+    if (error) return { tableId, error, at: now }
     save(tx, db, ctx)
-    return { tableId }
+    return { tableId, at: now }
   })
 }
 
@@ -367,7 +398,7 @@ async function onTable(db: Firestore, tableId: string, now: number, extra: strin
  * seating reads and writes the lobby document: two players racing to open
  * the first table collide there, and the one retried finds the other's.
  */
-export async function quickSeat(db: Firestore, uid: string, requestId: string, now = Date.now(), colour?: unknown, platform?: unknown): Promise<Reply> {
+export async function quickSeat(db: Firestore, uid: string, requestId: string, now = Date.now(), colour?: unknown, platform?: unknown, name?: unknown): Promise<Reply> {
   if (!validId(requestId)) return { error: 'bad-request' }
   const lobbyRef = db.collection(LOBBIES).doc(LOBBY)
   return db.runTransaction(async (tx) => {
@@ -377,7 +408,7 @@ export async function quickSeat(db: Firestore, uid: string, requestId: string, n
     const open = await tx.get(db.collection(TABLES).where('open', '==', true).orderBy('seated', 'desc').limit(5))
     const found = open.docs.map((d) => d.data() as TableDoc).find((t) => !t.closed && t.seats.some((s) => !s))
     const ctx = await load(tx, db, found ?? newTable(db.collection(TABLES).doc().id, now), [uid], now)
-    const error = sit(ctx, uid, requestId, colour, platform)
+    const error = sit(ctx, uid, requestId, colour, platform, name)
     if (error) return { error }
     startIfReady(ctx)
     save(tx, db, ctx)
@@ -397,7 +428,7 @@ export const validCode = (c: unknown): c is string => typeof c === 'string' && n
  * friends. Never in the quick-play pool. A player already seated somewhere
  * is sent back there instead.
  */
-export async function createPrivate(db: Firestore, uid: string, requestId: string, now = Date.now(), colour?: unknown, platform?: unknown): Promise<Reply> {
+export async function createPrivate(db: Firestore, uid: string, requestId: string, now = Date.now(), colour?: unknown, platform?: unknown, name?: unknown): Promise<Reply> {
   if (!validId(requestId)) return { error: 'bad-request' }
   return db.runTransaction(async (tx) => {
     const acct = await tx.get(db.collection(ACCOUNTS).doc(uid))
@@ -410,7 +441,7 @@ export async function createPrivate(db: Firestore, uid: string, requestId: strin
     }
     if (!code) return { error: 'try-again' }
     const ctx = await load(tx, db, newTable(db.collection(TABLES).doc().id, now, 'private', code), [uid], now)
-    const error = sit(ctx, uid, requestId, colour, platform)
+    const error = sit(ctx, uid, requestId, colour, platform, name)
     if (error) return { error }
     save(tx, db, ctx)
     tx.create(db.collection(CODES).doc(code), { tableId: ctx.table.id, createdAt: now })
@@ -420,7 +451,7 @@ export async function createPrivate(db: Firestore, uid: string, requestId: strin
 
 /** Join a private table by its code (any case). Same buy-in and rules as
  *  quick play: dealt in from the next hand. */
-export async function joinPrivate(db: Firestore, uid: string, code: string, requestId: string, now = Date.now(), colour?: unknown, platform?: unknown): Promise<Reply> {
+export async function joinPrivate(db: Firestore, uid: string, code: string, requestId: string, now = Date.now(), colour?: unknown, platform?: unknown, name?: unknown): Promise<Reply> {
   const c = typeof code === 'string' ? code.trim().toUpperCase() : ''
   if (!validId(requestId) || !validCode(c)) return { error: validId(requestId) ? 'no-table' : 'bad-request' }
   return db.runTransaction(async (tx) => {
@@ -432,7 +463,7 @@ export async function joinPrivate(db: Firestore, uid: string, code: string, requ
     const t = snap.exists ? (snap.data() as TableDoc) : null
     if (!t || t.closed) return { error: 'no-table' }
     const ctx = await load(tx, db, t, [uid], now)
-    const error = sit(ctx, uid, requestId, colour, platform)
+    const error = sit(ctx, uid, requestId, colour, platform, name)
     if (error) return { tableId: t.id, error }
     startIfReady(ctx)
     save(tx, db, ctx)
@@ -443,8 +474,20 @@ export async function joinPrivate(db: Firestore, uid: string, code: string, requ
 export const actAt = (db: Firestore, uid: string, tableId: string, intent: Intent, now = Date.now()) =>
   onTable(db, tableId, now, [], (ctx) => move(ctx, uid, intent))
 
-export const tickAt = (db: Firestore, tableId: string, now = Date.now()) =>
-  onTable(db, tableId, now, [], (ctx) => tickTable(ctx))
+/**
+ * Let time move on. Every screen at the table asks when its clock says
+ * something is due, so most asks come a moment after another screen's has
+ * already done the work: those are answered from a plain read, without a
+ * transaction to queue behind the one that did it.
+ */
+export async function tickAt(db: Firestore, tableId: string, now = Date.now()): Promise<Reply> {
+  if (!validId(tableId)) return { error: 'bad-request' }
+  const snap = await db.collection(TABLES).doc(tableId).get()
+  if (!snap.exists) return { error: 'no-table' }
+  const due = (snap.data() as TableDoc).dueAt
+  if (due === null || due > now) return { tableId, at: now }
+  return onTable(db, tableId, now, [], (ctx) => tickTable(ctx))
+}
 
 export const leaveAt = (db: Firestore, uid: string, tableId: string, requestId: string, now = Date.now()) =>
   validId(requestId) ? onTable(db, tableId, now, [], (ctx) => leaveTable(ctx, uid, requestId)) : Promise.resolve({ error: 'bad-request' })

@@ -26,16 +26,28 @@ export type WalletView = {
   wallet: number; atTables: number; debt: number; toppedUp: number; nextTopUp: number
   /** Catalogue ids owned beyond the Stranger, and the figure chosen. */
   owned: string[]; figure: string; catalog: number
+  /** Online play is being tested (server/src/testing.ts): every figure may be
+   *  worn, and "Add 2,000 chips" is offered. */
+  testing?: boolean
 }
+
+/** How the player sits down: their Stranger's colour and the first name they
+ *  signed the invitation with (cosmetic; the server cleans the name). */
+export type SeatAs = { colour?: string; name?: string }
 export type BuyReply = { error?: string; owned: string[]; wallet: number; replayed?: boolean }
 
 export type Net = {
   uid: string
   wallet(): Promise<WalletView>
-  /** `colour`: how the others draw this player (their Stranger's accent; cosmetic). */
-  quickSeat(colour?: string): Promise<Reply>
-  createPrivate(colour?: string): Promise<Reply>
-  joinPrivate(code: string, colour?: string): Promise<Reply>
+  quickSeat(as: SeatAs): Promise<Reply>
+  createPrivate(as: SeatAs): Promise<Reply>
+  joinPrivate(code: string, as: SeatAs): Promise<Reply>
+  /** While online play is tested: 2,000 chips into the wallet. */
+  addTestChips(): Promise<{ error?: string; wallet: number }>
+  /** Wake the table functions up before they are needed (no cold start on the first move). */
+  warm(): void
+  /** The server's clock, as near as this device can tell (from the replies' `at`). */
+  serverNow(): number
   /** Buy a figure with chips (the server checks the price and charges once). */
   buy(item: string): Promise<BuyReply>
   /** Sit down as this figure from now on (owned and wearable here). */
@@ -127,13 +139,34 @@ async function open(): Promise<Net> {
   // An account kept from an earlier launch, or a new anonymous one.
   const uid = (await known(auth)) ?? (await signInAnonymously(auth)).user.uid
 
-  const call = <T>(fn: string) => async (data: unknown): Promise<T> => (await httpsCallable(fns, fn)(data)).data as T
+  // How far this device's clock is from the server's: each table reply says
+  // when the server answered, and the request's midpoint is when that was
+  // here. The smallest round trip seen is the best measure.
+  let skew = 0
+  let bestTrip = Infinity
+  const call = <T>(fn: string) => async (data: unknown): Promise<T> => {
+    const sent = Date.now()
+    const out = (await httpsCallable(fns, fn)(data)).data as T
+    const back = Date.now()
+    const at = (out as { at?: unknown } | null)?.at
+    if (typeof at === 'number' && back - sent <= bestTrip * 1.5 + 50) {
+      bestTrip = Math.min(bestTrip, back - sent)
+      skew = at - (sent + back) / 2
+    }
+    return out
+  }
+  const seatArgs = (as: SeatAs) => ({ colour: as.colour, name: as.name, platform: platform(), requestId: requestId() })
   return {
     uid,
     wallet: () => call<WalletView>('wallet')({}),
-    quickSeat: (colour) => call<Reply>('quickSeat')({ colour, platform: platform(), requestId: requestId() }),
-    createPrivate: (colour) => call<Reply>('createPrivate')({ colour, platform: platform(), requestId: requestId() }),
-    joinPrivate: (code, colour) => call<Reply>('joinPrivate')({ code, colour, platform: platform(), requestId: requestId() }),
+    quickSeat: (as) => call<Reply>('quickSeat')(seatArgs(as)),
+    createPrivate: (as) => call<Reply>('createPrivate')(seatArgs(as)),
+    joinPrivate: (code, as) => call<Reply>('joinPrivate')({ code, ...seatArgs(as) }),
+    addTestChips: () => call<{ error?: string; wallet: number }>('addTestChips')({ requestId: requestId() }),
+    warm: () => {
+      for (const fn of ['act', 'tick', 'quickSeat', 'createPrivate', 'joinPrivate']) void call(fn)({ warm: true }).catch(() => {})
+    },
+    serverNow: () => Date.now() + skew,
     buy: (item) => call<BuyReply>('buy')({ item }),
     chooseFigure: (figure) => call<{ error?: string; figure: string }>('chooseFigure')({ figure, platform: platform() }),
     track: (events) => call<{ counted: number }>('track')({ events, platform: platform() }),

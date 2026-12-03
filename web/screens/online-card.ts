@@ -1,0 +1,141 @@
+/**
+ * Online play's place on the map (the owner: "the play online button needs to
+ * be a place on the map"): tapping it opens this card, as every table's marker
+ * opens its own. Chips and the next top-up, the ways to a table (each goes
+ * through the figure picker first: online-pick.ts), and while online play is
+ * tested, "Add 2,000 chips". It was the lobby screen.
+ */
+import { itemOf } from '../../server/src/catalog'
+import { formatChips, go, h } from '../dom.js'
+import { USE_EMULATORS } from '../online/config.js'
+import { type Net, connect, switchAccount } from '../online/net.js'
+import { firstName } from '../online/names.js'
+import { platform } from '../online/platform.js'
+import * as store from '../store.js'
+import { clockTime } from './online-words.js'
+
+/** The Steam figures are claimed once a run. */
+let steamClaimed = false
+
+export function onlineCard(close: () => void): Node[] {
+  const me = firstName(store.get().player?.name ?? '') ?? 'you'
+  const chips = h('p', { class: 'online-card-chips' }, 'Connecting…')
+  const topup = h('p', { class: 'record-line' })
+  const status = h('p', { class: 'online-card-status', 'aria-live': 'polite' })
+  const who = h('p', { class: 'online-card-who' }, `At the table you are `, h('b', null, me), '.')
+  const id = h('p', { class: 'online-id' })
+  const back = h('button', { type: 'button', class: 'primary', hidden: true, onclick: () => go('/online') }, 'Return to your table')
+  const find = h('button', { type: 'button', class: 'primary', onclick: () => go('/online/pick/quick') },
+    'Find a table')
+  const start = h('button', { type: 'button', onclick: () => go('/online/pick/start') }, 'Start a private table')
+  const code = h('input', {
+    type: 'text', class: 'online-code', maxlength: '6', placeholder: 'CODE', autocomplete: 'off',
+    autocapitalize: 'characters', spellcheck: 'false', 'aria-label': 'Table code',
+  }) as HTMLInputElement
+  const join = h('form', { class: 'online-join' }, h('span', null, 'Have a code?'), code, h('button', { type: 'submit', class: 'ghost' }, 'Join'))
+  join.addEventListener('submit', (ev) => {
+    ev.preventDefault()
+    const c = code.value.trim().toUpperCase()
+    if (c.length !== 6) { status.textContent = 'A table code has six letters and numbers.'; return }
+    go(`/online/pick/join/${encodeURIComponent(c)}`)
+  })
+  const test = h('button', { type: 'button', class: 'ghost online-test', hidden: true }, 'Add 2,000 chips') as HTMLButtonElement
+  const closeBtn = h('button', { type: 'button', class: 'ghost small panel-close', 'aria-label': 'Close', onclick: close }, '✕')
+
+  let net: Net | null = null
+  const showWallet = (wallet: number, atTables: number, toppedUp: number, nextTopUp: number) => {
+    chips.replaceChildren(h('b', null, formatChips(wallet)), ' chips in your wallet')
+    topup.textContent = atTables > 0
+      ? `${formatChips(atTables)} more at your table.`
+      : toppedUp
+        ? `Topped up to 2,000. Next top-up ${clockTime(nextTopUp)}.`
+        : `Below 2,000? Topped up to 2,000 at ${clockTime(nextTopUp)}.`
+  }
+  void (async () => {
+    try {
+      net = await connect()
+      const w = await net.wallet()
+      if (!chips.isConnected) return
+      showWallet(w.wallet, w.atTables, w.toppedUp, w.nextTopUp)
+      id.textContent = `Account ID ${net.uid}`
+      if (w.atTables > 0) {
+        // seated somewhere already: one table at a time
+        back.hidden = false
+        find.hidden = start.hidden = join.hidden = true
+      }
+      test.hidden = !w.testing
+      void claimSteam(status, () => net)
+    } catch (e) {
+      if (!chips.isConnected) return
+      chips.textContent = ''
+      status.textContent = USE_EMULATORS
+        ? 'Could not reach the online server. (Developers: cd server && npm run emulators.)'
+        : 'Could not reach the online server. Check your connection and try again.'
+      console.error(e)
+    }
+  })()
+  test.onclick = async () => {
+    if (!net) return
+    test.disabled = true
+    try {
+      const r = await net.addTestChips()
+      const w = await net.wallet()
+      showWallet(w.wallet, w.atTables, w.toppedUp, w.nextTopUp)
+      status.textContent = r.error ? `Could not add chips (${r.error}).` : 'Added 2,000 chips.'
+    } catch (e) {
+      status.textContent = 'Could not add chips just now.'
+      console.error(e)
+    } finally { test.disabled = false }
+  }
+
+  return [closeBtn,
+    h('p', { class: 'kicker' }, 'Real players · play money'),
+    h('h2', null, 'Online'),
+    h('p', { class: 'place' }, 'Up to five at a table · 2,000 chips · blinds 10/20'),
+    h('p', { class: 'teaser' }, 'The legends stay home. Here you sit with people, wherever they are, and Death still deals.'),
+    chips, topup,
+    h('div', { class: 'panel-actions' }, back, find, start, join, test),
+    status, who,
+    h('p', { class: 'online-card-note' }, 'Play money only. Chips have no cash value and cannot be cashed out.'),
+    id]
+}
+
+/**
+ * On the Steam build, once a run: prove the copy with a Steam ticket from the
+ * desktop shell (desktop/steam.cjs), and the server grants the Steam edition's
+ * figures if Steam says this account owns the game. Quiet when Steam is not
+ * running or nothing is new.
+ */
+async function claimSteam(status: HTMLElement, net: () => Net | null) {
+  const desk = (window as any).legendsDesktop as { steamTicket?: () => Promise<{ ticket: string; kind: string } | null> } | undefined
+  const n = net()
+  if (steamClaimed || platform() !== 'steam' || !desk?.steamTicket || !n) return
+  steamClaimed = true
+  try {
+    const t = await desk.steamTicket()
+    if (!t) return
+    const r = await n.claimSteamItems(t.ticket, t.kind)
+    if (r.granted?.length) status.textContent = `From the Steam edition: ${r.granted.map((id) => itemOf(id)?.name ?? id).join(', ')}. Choose them when you sit down.`
+    if (r.error === 'steam-claimed-elsewhere') offerSwitch(status, n, desk.steamTicket)
+  } catch (e) { console.warn('Steam figures not claimed', e) }
+}
+
+/**
+ * This Steam account is already linked to another game account (played on
+ * another computer, say): offer to switch to it. The account on this device
+ * is left as it is.
+ */
+function offerSwitch(status: HTMLElement, net: Net, steamTicket: () => Promise<{ ticket: string; kind: string } | null>) {
+  const go2 = h('button', { type: 'button', class: 'ghost small' }, 'Switch to it') as HTMLButtonElement
+  status.replaceChildren('Your Steam account already plays as another account here, with its own chips and figures. ', go2)
+  go2.onclick = async () => {
+    go2.disabled = true
+    try {
+      const t = await steamTicket()
+      const r = t ? await net.claimSteamItems(t.ticket, t.kind, true) : null
+      if (!r?.token) { status.textContent = 'Could not switch accounts just now.'; return }
+      await switchAccount(r.token)
+      status.textContent = 'Switched to the account your Steam account plays as.'
+    } catch { status.textContent = 'Could not switch accounts just now.' }
+  }
+}

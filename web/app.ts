@@ -25,7 +25,7 @@ import * as telemetry from './online/telemetry.js'
  *
  *   #/                 title
  *   #/invite           the invitation (new player)
- *   #/tour             the map
+ *   #/tour             the map  (#/tour/online opens the Online card)
  *   #/intro/:table     Death's intro, then the chair  (…/open for open tables)
  *   #/table            the table in progress
  *   #/results          after a table
@@ -34,6 +34,8 @@ import * as telemetry from './online/telemetry.js'
  *   #/puppet/:id       the puppet bench (animation preview; not part of the game)
  *   #/iktest           the IK arms on the real stage (?ik=0 for the old clips)
  *   #/curtain/won|lost/:table  the end-of-table curtain call, from made-up numbers
+ *   #/online           your online table  (#/online/pick/quick|start|join/CODE:
+ *                      the figure picker, then a seat)
  */
 
 type Screen = (root: HTMLElement, params: string[]) => void | (() => void)

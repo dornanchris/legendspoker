@@ -107,6 +107,9 @@ export type Settings = {
    * only: the figure acts out the player's own actions, never a tell.
    */
   avatar: string
+  /** The figure last chosen to sit down as online (online-pick.ts). The
+   *  server keeps the real choice; this only opens the picker on it. */
+  onlineFigure: string
   /**
    * Send anonymous play statistics (tables tried, time played, how online
    * seating went) to the game's own server (server/src/telemetry.ts).
@@ -222,6 +225,7 @@ export const defaultSettings = (): Settings => ({
   volume: 0.8,
   accent: 'teal',
   avatar: 'stranger',
+  onlineFigure: 'stranger',
   shareStats: true,
 })
 

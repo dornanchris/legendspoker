@@ -110,7 +110,8 @@ plus 2 s grace for the player's own late click; a 5 s pause between hands;
 two timed-out hands in a row take a player off; every live hand is shown at
 a showdown (no mucking); a heads-up table that loses a player after play
 starts closes and cashes the other out, whose client looks for a new table.
-*The client is built too (25 November 2026):* "Play online" on the title
+*The client is built too (25 November 2026; since 2 December 2026 Online
+is a place on the map instead, see G's status):* "Play online" on the title
 menu opens `#/online` (`web/screens/online.ts`, `web/online/`). A lobby
 (chips, the next top-up in local time, Find a table / Return to your
 table) and the heads-up table: the campaign's plain table, banners, cards
@@ -363,6 +364,50 @@ browser: the Settings section shows the ID, deletes, and is gone after;
 every page and `/admin/` served by the hosting emulator.
 **Left in G (the owner's):** filling and reviewing the pages, the store
 listings and art, the age ratings and forms, the playtest itself.
+
+*Status (2 December 2026), after the first test across an iPhone, a Galaxy
+and a Mac (the owner: "a bit slow", "the chips animations were gone"):*
+**Online is a place on the map** (`SPOTS.online`, a green spade in the Gulf
+of Guinea; `#/tour/online` opens its card, `web/screens/online-card.ts`),
+no longer on the title menu; the map's markers are larger. **A figure
+picker before every seat** (`web/screens/online-pick.ts`): the figure drawn
+breathing at a rail, every catalogue figure as a tile, Random (rolls through
+them; the Stranger gets a random colour), buy a Fortune one (asked twice),
+Sit down. It replaces the old lobby's figure list; the Ledger's figure
+stays the campaign's (who you are when seen heads up).
+**The legends stay campaign-only online** (rule 3: an online figure must
+not be read; the catalogue is the Stranger and the store figures).
+**Names:** the invitation asks for a first name only (letters, up to 14),
+and the server seats each player under the first word of the name they
+send (`seatName` in tables.ts); the guest names stay for anyone without one.
+**Speed:** the client warms the functions it is about to need, shows its
+own move at once (chips, fold, check), estimates the server's clock from
+each reply's `at` so a turn clock that runs out is ticked on time, and one
+screen ticks first with the others backing it up; the server reads the
+table, hand and accounts in parallel, answers an early tick without a
+transaction, and pauses 3 s after a hand nobody showed down (5 s after a
+showdown). `minInstances: 1` on act and tick would end cold starts for
+about $8 a month each: not done (the $25 budget). **Motion:** the table plays
+each change the server writes with the campaign's flights: the deal from
+Death's deck, bets to the felt, the rake, the board, folds mucked, the
+all-in run-out a street at a time, hands turned over and named, the pot to
+the winner; the server now returns what each player put in, so the
+showdown's last bets go in before the rake. Behind by more than one change,
+it plays faster and lands on the newest. **Share code** on a private table
+(the bar and the waiting line): the phone's share sheet (`@capacitor/share`
+in the apps, `navigator.share` in browsers), else copied to paste.
+**Testing mode** (`server/src/testing.ts`, `ONLINE_TESTING=1`): every figure
+wearable and `addTestChips` (a ledger grant of 2,000, so the book still
+reconciles), offered on the map's card and in the picker when a player is
+short of a seat; on in `.env.legends-poker` and for `npm run emulators`
+(`server/scripts/emulators.mjs`), off for every check, `check:emu`
+included. Take it out before launch (OWNER-TODO.md). Played through by two
+players in the browser pane against the emulators: the card, Add 2,000
+chips, Random, a private table by its code, quick play, a bet, a call, the
+rake, the turn, a showdown named on the felt, a fold, two timeouts taking a
+player off, and leaving. Known: on the smallest phone (667x375) heads up,
+the pot can sit on the other player's bet, as the campaign's own small-phone
+gap.
 
 **After launch:** Victory Collection, Father Time, Hall of Fame (manual),
 extra chip sinks.
