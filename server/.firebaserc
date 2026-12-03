@@ -1,5 +1,6 @@
 {
   "projects": {
-    "default": "demo-legendspoker"
+    "default": "demo-legendspoker",
+    "live": "legends-poker"
   }
 }

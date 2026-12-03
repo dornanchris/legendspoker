@@ -17,7 +17,7 @@ import { type Firestore, connectFirestoreEmulator, doc, getFirestore, onSnapshot
 import { type Functions, connectFunctionsEmulator, getFunctions, httpsCallable } from 'firebase/functions'
 import type { Intent } from '../../server/src/hand'
 import type { PrivateCards, Reply, TableDoc } from '../../server/src/tables'
-import { DEMO_PROJECT, EMULATOR_PORTS, REAL_PROJECT, REGION, USE_EMULATORS, emulatorHost, playerSlot } from './config'
+import { EMULATOR_PORTS, PROJECT, REGION, USE_EMULATORS, emulatorHost, playerSlot } from './config'
 import { platform } from './platform'
 
 export type { PrivateCards, TableDoc }
@@ -74,7 +74,7 @@ function init(): Firebase {
   if (firebase) return firebase
   const slot = playerSlot()
   const name = slot === '1' ? '[DEFAULT]' : `player-${slot}`
-  const app: FirebaseApp = getApps().find((a) => a.name === name) ?? initializeApp(REAL_PROJECT ?? DEMO_PROJECT, name)
+  const app: FirebaseApp = getApps().find((a) => a.name === name) ?? initializeApp(PROJECT, name)
   const auth: Auth = initializeAuth(app, { persistence: [indexedDBLocalPersistence, browserLocalPersistence, inMemoryPersistence] })
   const db = getFirestore(app)
   const fns = getFunctions(app, REGION)

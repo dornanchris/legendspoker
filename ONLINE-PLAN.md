@@ -50,6 +50,15 @@ idempotency key on every entry, `npm run check:ledger` in the style of
 buy-in, cash-out and top-up cannot overspend; two devices claiming one reset
 window get one top-up; circulation reconciles.
 
+*Deployed (2 December 2026):* the real project is `legends-poker` (Blaze,
+a $25 monthly budget; Identity Platform with authenticator-app two-step
+sign-in for the admin page; Firestore in nam5 with delete protection and
+14-day daily backups). The rules, indexes, all 22 functions and the hosting
+(https://legends-poker.web.app, `noindex` until launch) are live, and the
+game talks to it by default: `?emu` plays against the local emulators
+instead (`web/online/config.ts`). Deploys: `cd server && firebase deploy
+--project live`.
+
 *Status (25 November 2026):* the ledger, its Firestore transaction layer,
 the `wallet` function and the rules are built; `check:ledger` and
 `check:emu` pass (the races above, the function end to end with an emulator
@@ -274,7 +283,7 @@ scans raw events.
   chips or rewards; online play time is also counted by the server from
   real hands (`activeSeconds`, `totalSeconds`). In the game:
   `web/online/telemetry.ts` queues them in localStorage and sends batches;
-  OFF until the real project exists (`?telemetry` sends to the emulators)
+  off against the emulators (`?emu`) unless `?telemetry` is added too
   and whenever the player turns off **Share play statistics** in Settings
   (on by default: open decision 9).
 - **Hands**: each settled hand writes `match_summaries/<hand>` (players,

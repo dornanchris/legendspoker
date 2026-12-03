@@ -1,37 +1,29 @@
 /**
  * Where online play connects.
  *
- * Until the real Firebase project exists (ONLINE-PLAN.md, Phase B: the
- * owner), the game talks to the local emulators under the demo project,
- * which needs no account and costs nothing:
+ * The real project, legends-poker (made 2 December 2026), unless the page
+ * was opened with `?emu`: then the local emulators under the demo project,
+ * which need no account and cost nothing, for development:
  *
  *   cd server && npm run emulators        (this machine only)
  *   cd server && npm run emulators:lan    (phones on the same Wi-Fi too)
  *
- * The emulators are looked for on the host that served the page (so a
- * phone opening http://<this Mac's address>:5173 finds them on this Mac),
- * or on 127.0.0.1 when the page came from disk or the app. `?emu=HOST`
- * overrides that.
+ * With `?emu` the emulators are looked for on the host that served the page
+ * (so a phone opening http://<this Mac's address>:5173/?emu finds them on
+ * this Mac), or on 127.0.0.1 when the page came from disk; `?emu=HOST`
+ * names the host.
  *
- * When the real project exists: put its web config in REAL_PROJECT and set
- * USE_EMULATORS to false. A web config is not a secret (it names the
- * project); the security rules and the functions are what protect it.
+ * A web config is not a secret (it names the project); the security rules
+ * and the functions are what protect it.
  */
-export const REAL_PROJECT = null as null | {
-  apiKey: string
-  authDomain: string
-  projectId: string
-  appId: string
+export const REAL_PROJECT = {
+  apiKey: 'AIzaSyA8QJuHxiA4jRD822dobkTfLyTl_aE8EM4',
+  authDomain: 'legends-poker.firebaseapp.com',
+  projectId: 'legends-poker',
+  storageBucket: 'legends-poker.firebasestorage.app',
+  messagingSenderId: '669297044315',
+  appId: '1:669297044315:web:7b52a9c4c825bd921d087e',
 }
-
-export const USE_EMULATORS = REAL_PROJECT === null
-
-/**
- * The game's public pages (privacy policy, terms, support, deleting an
- * account): server/site/ on Firebase Hosting. Null until the real project
- * exists; the About screen then leaves the links out.
- */
-export const SITE_URL: string | null = REAL_PROJECT ? `https://${(REAL_PROJECT as { projectId: string }).projectId}.web.app` : null
 
 export const DEMO_PROJECT = {
   apiKey: 'demo-key',
@@ -39,6 +31,17 @@ export const DEMO_PROJECT = {
   projectId: 'demo-legendspoker',
   appId: 'demo-app',
 }
+
+export const USE_EMULATORS = typeof location !== 'undefined' && new URLSearchParams(location.search).has('emu')
+
+/** The project this page talks to. */
+export const PROJECT = USE_EMULATORS ? DEMO_PROJECT : REAL_PROJECT
+
+/**
+ * The game's public pages (privacy policy, terms, support, deleting an
+ * account): server/site/ on Firebase Hosting.
+ */
+export const SITE_URL = `https://${REAL_PROJECT.projectId}.web.app`
 
 export const EMULATOR_PORTS = { auth: 9099, firestore: 8080, functions: 5001 }
 export const REGION = 'us-central1'

@@ -133,11 +133,12 @@ data/
 web/
   app.ts          boot + hash router (#/tour, #/ledger/..., works from file://)
   store.ts        the Save in localStorage, guarded; live-only persistence
-  online/         online play's client: config.ts (the emulators until the
-                  real project exists; ?player=2 is a second account in one
-                  browser, ?emu=HOST), platform.ts (Steam/iOS/Android/web,
+  online/         online play's client: config.ts (the real project,
+                  legends-poker; ?emu or ?emu=HOST plays against the local
+                  emulators; ?player=2 is a second account in one browser),
+                  platform.ts (Steam/iOS/Android/web,
                   only for which figure is worn), telemetry.ts (anonymous
-                  play statistics, queued; off until the real project and
+                  play statistics, queued; off against the emulators and
                   when Settings says so), net.ts (anonymous sign-in, the calls,
                   live reads of the table and your own cards), names.ts (a
                   guest name per player from their id, until display names)

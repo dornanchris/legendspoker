@@ -6,11 +6,10 @@
  * nothing about chips or rewards depends on them.
  *
  * Off when the player turns "Share play statistics" off in Settings, and
- * until the game has a real Firebase project (in development, add
- * ?telemetry to the address to send them to the emulators). Events wait in
+ * against the emulators (`?emu`) unless `?telemetry` is added too. Events wait in
  * localStorage while offline and go out in small batches.
  */
-import { REAL_PROJECT } from './config'
+import { USE_EMULATORS } from './config'
 import type { EventName } from '../../server/src/metrics'
 import * as store from '../store.js'
 
@@ -27,7 +26,7 @@ let flushing = false
 
 export function enabled(): boolean {
   if (store.get().settings.shareStats === false) return false
-  return REAL_PROJECT !== null || new URLSearchParams(location.search).has('telemetry')
+  return !USE_EMULATORS || new URLSearchParams(location.search).has('telemetry')
 }
 
 function keep() {

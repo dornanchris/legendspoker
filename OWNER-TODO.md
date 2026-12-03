@@ -16,6 +16,8 @@ A running list, kept while you sleep. The newest items are at the bottom of each
 ## Waiting on you to look
 
 - [x] **Committed and merged (2 December 2026):** the work since Phase F is in four commits, the figures branch is merged, and so is GitHub's main (the playtest round, ENGINE_VERSION 16). Nothing is pushed yet: say when to push `online/phase-a-platforms` and open the pull request to main.
+- [x] **Deployed to `legends-poker` (2 December 2026):** the Firestore rules and indexes, all 22 Cloud Functions and the hosting (https://legends-poker.web.app; the public pages are still drafts, and the whole site says `noindex` to search engines until launch). The game now talks to the real project by default (`?emu` for the local emulators). Checked from outside: the functions want a sign-in, the database refuses strangers, the admin page loads. Not yet tried: a real player at a real table (opening the lobby makes a real anonymous account, so that is yours to do first).
+- [ ] **Rebuild the apps** so they talk to the real project: done for your iPhone (the unlocked test build) and the desktop app on the Mac (2 December 2026); Android is next, from the PC (`npm install`, then `npm run android`). Then open Online on two devices and play a hand.
 
 ## Decisions (each is in `ONLINE-PLAN.md`, "Open decisions")
 
@@ -28,14 +30,16 @@ A running list, kept while you sleep. The newest items are at the bottom of each
 
 ## Accounts and setup (only you can)
 
-- [ ] **The Firebase project** on the Blaze (pay as you go) plan. Turn on Anonymous and Google sign-in, create Firestore (production mode, `nam5`/us-central), then send me the web config and run `firebase login` once in a terminal. I connect the game and deploy.
-- [ ] **Identity Platform** (free to 50,000 monthly users) with two-step sign-in by authenticator app, for the admin page. Then `server/scripts/make-admin.ts` with your email.
+- [x] **The Firebase project** (2 December 2026): `legends-poker` on Blaze (billing account "Firebase Payment"), a $25/month budget with alerts at 50/90/100%; Anonymous and Google sign-in (anonymous auto clean-up OFF, users can't delete their own sign-in, `localhost` removed from the authorized domains); Firestore `(default)` in nam5, production mode, daily backups kept 14 days; the web app registered (its config is `REAL_PROJECT` in `web/online/config.ts`); environment type Production. Gemini and Google Analytics off.
+- [x] **`firebase login`** (2 December 2026): the CLI is signed in, and Firestore delete protection is on.
+- [x] **Identity Platform** (2 December 2026): upgraded (it can't be undone; anonymous players count as monthly active users, free to 49,999, then $0.0025-0.0055 each), anonymous clean-up left OFF. Two-step sign-in by authenticator app (TOTP) is on, set through the config API because the console offers only text messages, which stay off. User activity logging and blocking functions are left off (logging would record every anonymous sign-in at Cloud Logging's prices).
+- [ ] **The admin page:** open https://legends-poker.web.app/admin/ and sign in once with Google (it will say you are not an admin yet), tell me, and I give your account the admin claim; then sign out and in and set up the authenticator app the page offers. The dashboard there is the game's analytics (daily players by platform, new players, retention, the campaign funnel, play time, the chip economy).
 - [ ] **The "Trigger Email from Firestore" extension** with an SMTP sender, and `ADMIN_EMAIL=<you>` in `server/.env`.
 - [ ] **A Cloud Billing budget alert** and a Cloud Monitoring alert on function errors.
 - [ ] **One permission for Steam account switching:** give the Cloud Functions' service account the "Service Account Token Creator" role (Google Cloud console, IAM), so the server can sign the player in to their linked account.
 - [ ] **Game Center and Play Games sign-in (Phase B):** these need a native sign-in plugin in the iOS and Android apps and each store's setup, and only work on a device. Say if you want me to add the plugin so you can test it on your phone.
 - [ ] **Steamworks:** the app ID (put it in `desktop/steam.json`) and the Web API publisher key (for the Steam figures), and the store page (copy in `LAUNCH.md`). To try the Steam ticket before then: `"appId": 480` with the Steam client running.
-- [ ] **The public pages' placeholders** in `server/site/*.html` (developer name, contact email, dates, store links, age ratings), and a qualified read of the privacy policy and terms.
+- [ ] **The public pages' placeholders** in `server/site/*.html` (developer name, contact email, dates, store links, age ratings), and a qualified read of the privacy policy and terms. At launch, take the `X-Robots-Tag: noindex` header out of `server/firebase.json` and deploy the hosting again.
 - [ ] **Store listings and forms** (Apple, Google, Steam): `LAUNCH.md` has the answers drafted. Google Play: a closed test with 12+ testers for 14 days before production (new personal accounts).
 
 ## Devices and tests (only you can)

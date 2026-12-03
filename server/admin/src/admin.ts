@@ -10,13 +10,13 @@ import {
   getMultiFactorResolver, getRedirectResult, multiFactor, onAuthStateChanged, signInWithPopup, signInWithRedirect, signOut,
 } from 'firebase/auth'
 import { connectFunctionsEmulator, getFunctions, httpsCallable } from 'firebase/functions'
-import { DEMO_PROJECT, EMULATOR_PORTS, REAL_PROJECT, REGION, USE_EMULATORS } from '../../../web/online/config'
+import { EMULATOR_PORTS, PROJECT, REGION, USE_EMULATORS, emulatorHost } from '../../../web/online/config'
 
-const app = initializeApp(REAL_PROJECT ?? DEMO_PROJECT)
+const app = initializeApp(PROJECT)
 const auth = getAuth(app)
 const fns = getFunctions(app, REGION)
 if (USE_EMULATORS) {
-  const host = location.hostname || '127.0.0.1'
+  const host = emulatorHost()
   connectAuthEmulator(auth, `http://${host}:${EMULATOR_PORTS.auth}`, { disableWarnings: true })
   connectFunctionsEmulator(fns, host, EMULATOR_PORTS.functions)
 }
