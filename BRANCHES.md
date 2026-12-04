@@ -43,25 +43,50 @@ what main lacks: `git branch -a --no-merged main`, or `git cherry -v main
 
 ### `claude/nice-kowalevski-dcf756` — voice lines, Loki at an empty chair, monetization records, and account linking
 
-- **Stage: 1, building.** [Build account linking for online
-  play](claude://claude.ai/epitaxy/local_ef268f34-e8a6-4ff5-ba6e-eef5f9a25fa4)
-  is working in its worktree (started 3 December 2026).
-- **Holds so far:** the two cloud branches merged (`2b9efcc0`):
+- **Stage: 2, checks pass** (3 December 2026). Built by [Build account
+  linking for online
+  play](claude://claude.ai/epitaxy/local_ef268f34-e8a6-4ff5-ba6e-eef5f9a25fa4).
+- **Holds:** the two cloud branches merged (`2b9efcc0`):
   `origin/claude/pensive-curie-fa15nj` (ElevenLabs voice designs and a
   generator; six-seven with an empty chair: Loki appears and the player
   decides) and `origin/claude/monetization-user-retention-etgf4k` (the
   owner's calls on chip packs and the Washington block, the Diver's
-  prompts, save safety and back-burner figures in FIX-LATER). Account
-  linking will land on top.
-- **Checks:** all of them passed on the merge, 3 December, before the
-  linking work started. Run them again when the session is done.
+  prompts, save safety and back-burner figures in FIX-LATER). On top,
+  `9a65b8ca`: account linking (keep the online account with Google, Apple,
+  Game Center, Play Games or Steam; the ask "Keep your account"; Settings
+  shows what is linked; a second device can switch to it). It touches
+  none of claude/stranger-name's files.
+- **Checks:** all of them passed on the merge, 3 December; after the
+  linking commit, `npm run check` (with the new check:links), the server's
+  check:emu (with the new link-emulator-check) and its tsc, and a run in
+  the browser under `?emu`. Nothing native has been run yet: the linking
+  adds a sign-in plugin that `npm run ios` / `npm run android` installs.
 - **Know before merging:** ENGINE_VERSION goes 16 to 17, so a table saved
   mid-sitting is released (with an explanation) rather than resumed.
   Before the first voice generation with `--go`, set the output to 32 kbps
-  and trim the silences.
-- **Owner's test:** win a pot holding a six and a seven while a chair is
-  empty: Loki appears and you choose. Then whatever the account-linking
-  session asks (on a device: Apple, Google, Game Center, Steam).
+  and trim the silences. Linking on a phone needs the functions deployed
+  and the console setup in this branch's OWNER-TODO.md ("Account linking"):
+  Apple's Services ID and key, Game Center and Play Games Services, the
+  Android SHA-1s, the iOS REVERSED_CLIENT_ID. The Token Creator role is
+  already done (3 December).
+- **Decision owed:** the ask appears at 5,000 chips or 40 hands
+  (`KEEP_CHIPS`, `KEEP_HANDS` in server/src/links.ts): proposals, waiting
+  for the owner's yes.
+- **Owner's test:**
+  - Loki: win a pot holding a six and a seven while a chair is empty; Loki
+    appears and you choose.
+  - Linking against the emulators, on any computer: `cd server && npm run
+    emulators`, then `npm run web`, and open
+    `http://localhost:5173/?emu&idp=ada#/tour/online` (never the plain
+    address). Pass 5,000 chips, then Continue with Google: "Kept." Then
+    `?emu&player=2&idp=ada`: pass 6,000, Continue with Google, and "Switch
+    to it" warns about the chips left behind and switches. On
+    `player=3`, "Not now" stays hidden after a reload.
+  - On devices, once deployed and set up: link, reinstall, sign back in,
+    and get the same account ID and chips. Google on Android; Apple on
+    the iPhone (with Hide my email, then Continue with Apple on Android);
+    Game Center on the iPhone (signed in to Game Center first); Play Games
+    on Android as a tester. A Steam account is never asked.
 - After it merges, the two `origin/claude/...` branches above can be deleted.
 
 ### `claude/firebase-apps` — the iOS, Android and Steam apps registered in Firebase
@@ -79,6 +104,23 @@ what main lacks: `git branch -a --no-merged main`, or `git cherry -v main
 - **After merging:** deploy the functions (`cd server && firebase deploy
   --only functions --project live`) for the Steam app id; not urgent, it
   matters only once Steam's keys are in.
+
+## Test builds
+
+A test build is a throwaway branch that merges branches at stage 2, so
+the owner can try them together on a device. It is never merged itself:
+each branch in it is merged on its own once tested. Build it in the main
+checkout (switch to the test branch, build, switch back to main): a new
+worktree costs 2-4 GB, and on 3 December the Mac's disk was down to its
+last 2 GB.
+
+- `test/2026-12-03`: main at `85cb7fdd` + `claude/stranger-name`
+  (`295cf585`) + `claude/firebase-apps` (`8abb537d`); merge `33fa54cd`.
+  check:data and tsc pass. A Debug build was installed on the owner's
+  iPhone on 3 December 2026. Not in it: account linking (needs the
+  functions deployed and the sign-in setup first). Try everything listed
+  under claude/stranger-name, claude/firebase-apps, and Loki under
+  claude/nice-kowalevski-dcf756.
 
 ## Old branches never merged: decide each one
 
