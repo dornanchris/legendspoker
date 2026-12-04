@@ -34,6 +34,9 @@ export type WalletView = {
   /** Online play is being tested (server/src/testing.ts): every figure may be
    *  worn, and "Add 2,000 chips" is offered. */
   testing?: boolean
+  /** The chip store (server/src/stakes.ts): 'closed' until payments are wired
+   *  up; 'testing' while online play is tested, when packs are free. */
+  chipStore?: 'testing' | 'closed'
   /** The table this account still sits at, if any: a seat left behind by a
    *  closed app, which the game gives up rather than offering back. */
   seatedAt?: string | null
@@ -48,13 +51,20 @@ export type WalletView = {
  *  signed the invitation with (cosmetic; the server cleans the name). */
 export type SeatAs = { colour?: string; name?: string }
 export type BuyReply = { error?: string; owned: string[]; wallet: number; replayed?: boolean }
+export type ChipsReply = { error?: string; wallet?: number; chips?: number }
 
 export type Net = {
   uid: string
   wallet(): Promise<WalletView>
-  quickSeat(as: SeatAs): Promise<Reply>
-  createPrivate(as: SeatAs): Promise<Reply>
+  /** Quick play at a stake (server/src/stakes.ts; none: the 2,000 stake). */
+  quickSeat(as: SeatAs, stake?: string): Promise<Reply>
+  /** A private table at a stake: its friends pay the same buy-in. */
+  createPrivate(as: SeatAs, stake?: string): Promise<Reply>
   joinPrivate(code: string, as: SeatAs): Promise<Reply>
+  /** Busted, the seat still held: buy back in for the table's buy-in. */
+  rebuy(tableId: string): Promise<Reply>
+  /** A chip pack. Disconnected: free while online play is tested, else refused ('store-closed'). */
+  buyChips(pack: string): Promise<ChipsReply>
   /** While online play is tested: 2,000 chips into the wallet. */
   addTestChips(): Promise<{ error?: string; wallet: number }>
   /** Wake the table functions up before they are needed (no cold start on the first move). */
@@ -189,9 +199,11 @@ async function open(): Promise<Net> {
   return {
     uid,
     wallet: () => call<WalletView>('wallet')({}),
-    quickSeat: (as) => call<Reply>('quickSeat')(seatArgs(as)),
-    createPrivate: (as) => call<Reply>('createPrivate')(seatArgs(as)),
+    quickSeat: (as, stake) => call<Reply>('quickSeat')({ ...seatArgs(as), stake }),
+    createPrivate: (as, stake) => call<Reply>('createPrivate')({ ...seatArgs(as), stake }),
     joinPrivate: (code, as) => call<Reply>('joinPrivate')({ code, ...seatArgs(as) }),
+    rebuy: (tableId) => call<Reply>('rebuy')({ tableId, requestId: requestId() }),
+    buyChips: (pack) => call<ChipsReply>('buyChips')({ pack, requestId: requestId() }),
     addTestChips: () => call<{ error?: string; wallet: number }>('addTestChips')({ requestId: requestId() }),
     warm: () => {
       for (const fn of ['act', 'tick', 'quickSeat', 'createPrivate', 'joinPrivate']) void call(fn)({ warm: true }).catch(() => {})

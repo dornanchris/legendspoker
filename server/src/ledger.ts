@@ -11,7 +11,7 @@
  *   buy-ins).
  * - Every movement is one ledger entry: `amount` chips from one bucket to
  *   another. Chips are created only FROM 'mint' (the first grant, top-ups,
- *   admin grants; purchases in Release 2) and destroyed only TO 'burn'
+ *   admin grants, chip packs) and destroyed only TO 'burn'
  *   (admin corrections; cosmetics bought with chips). Buy-ins, cash-outs and
  *   (Phase C) hand settlement move chips; they never make them.
  * - An entry's id is its idempotency key. A request retried with the same
@@ -20,9 +20,10 @@
  * log alone rebuilds every balance (`rebuild`). check:ledger holds both.
  */
 import { CATALOG_VERSION, FORTUNE, type Owned, type Platform, itemOf, owns, platformOf, wearable } from './catalog'
+import { STAKES, packOf } from './stakes'
 
-/** Every table's buy-in, and the size of the smallest chip pack. */
-export const MIN_BUY_IN = 2000
+/** The smallest buy-in at any table (stakes.ts): the top-up's 2,000. */
+export const MIN_BUY_IN = Math.min(...STAKES.map((s) => s.buyIn))
 /** The twice-daily top-up fills an empty-handed bankroll to exactly this. */
 export const TOP_UP_TO = 2000
 /** The first grant a new account receives. */
@@ -58,7 +59,7 @@ export type Account = {
 }
 
 export type Bucket = 'mint' | 'burn' | 'wallet' | 'debt' | `escrow:${string}` | `pot:${string}`
-export type Kind = 'opening' | 'topup' | 'grant' | 'buyin' | 'cashout' | 'correction' | 'settle' | 'purchase' | 'closure'
+export type Kind = 'opening' | 'topup' | 'grant' | 'buyin' | 'rebuy' | 'cashout' | 'correction' | 'settle' | 'purchase' | 'pack' | 'closure'
 
 export type Entry = {
   /** The idempotency key, and the ledger document's id. */
@@ -81,6 +82,13 @@ export type Request =
   | { kind: 'wallet' }
   | { kind: 'buyin'; table: string; amount: number; requestId: string }
   | { kind: 'cashout'; table: string; requestId: string }
+  /** Busted at a table (nothing left in its escrow): buy back in from the
+   *  wallet and keep the seat. */
+  | { kind: 'rebuy'; table: string; amount: number; requestId: string }
+  /** A chip pack (stakes.ts): chips minted into the wallet. Disconnected for
+   *  now (index.ts buyChips grants it only while online play is tested);
+   *  Release 2 keys it by the store's verified receipt. */
+  | { kind: 'pack'; pack: string; requestId: string }
   | { kind: 'grant'; amount: number; ref: string }
   | { kind: 'correction'; amount: number; ref: string }
   /** Buy a figure with chips. Keyed by the item: one purchase per account
@@ -133,6 +141,8 @@ export function keyOf(uid: string, r: Request): string | null {
     case 'wallet': return null
     case 'buyin': return `buyin:${uid}:${r.requestId}`
     case 'cashout': return `cashout:${uid}:${r.requestId}`
+    case 'rebuy': return `rebuy:${uid}:${r.requestId}`
+    case 'pack': return `pack:${uid}:${r.requestId}`
     case 'grant': return `grant:${uid}:${r.ref}`
     case 'correction': return `correction:${uid}:${r.ref}`
     case 'purchase': return `purchase:${uid}:${r.item}`
@@ -156,15 +166,18 @@ export function openAccount(uid: string, now: number): Outcome {
  * The twice-daily top-up, applied lazily on any wallet access.
  * - Fills the bankroll to exactly TOP_UP_TO; never adds on top.
  * - At most one GRANT per window; missed windows never stack.
- * - Not while seated (escrow counts as owned chips, and a buy-in in play is
- *   not a bankrupt player), and never while refund debt is unpaid.
+ * - Not while chips are at a table (escrow counts as owned chips, and a
+ *   buy-in in play is not a bankrupt player), and never while refund debt is
+ *   unpaid. A seat that busted holds nothing: it is topped up like an empty
+ *   wallet, so a busted player can buy back in with the top-up (tables.ts
+ *   holds the seat for REBUY_MS).
  * A window is marked used only when chips are granted, so a player who
  *   busts later in the same window, or stands up from a table, can still
  *   take that window's top-up. (Boundary semantics are open decision 1.)
  */
 export function topUp(a: Account, now: number): Outcome {
   const w = windowOf(now)
-  if (a.topUpWindow === w || a.debt > 0 || seated(a)) return { account: a, entries: [] }
+  if (a.topUpWindow === w || a.debt > 0 || escrowTotal(a) > 0) return { account: a, entries: [] }
   const grant = TOP_UP_TO - a.wallet
   if (grant <= 0) return { account: a, entries: [] }
   const b: Account = { ...a, wallet: a.wallet + grant, topUpWindow: w }
@@ -200,6 +213,23 @@ function act(a: Account, r: Request, now: number): Outcome {
       // A seat that lost everything leaves with nothing: no entry to write.
       if (amount === 0) return { account: b, entries: [] }
       return { account: b, entries: [entry(b, key, 'cashout', amount, `escrow:${r.table}`, 'wallet', r.table, now)] }
+    }
+    case 'rebuy': {
+      if (!validId(r.table) || !validId(r.requestId)) return refuse(a, 'bad-request')
+      if (!chips(r.amount) || r.amount < MIN_BUY_IN) return refuse(a, 'below-minimum')
+      if (a.debt > 0) return refuse(a, 'refund-debt')
+      if (!(r.table in a.escrow)) return refuse(a, 'not-seated')
+      // only a seat with nothing left: never more chips onto a stack in play
+      if (a.escrow[r.table] !== 0) return refuse(a, 'not-busted')
+      if (a.wallet < r.amount) return refuse(a, 'insufficient')
+      const b: Account = { ...a, wallet: a.wallet - r.amount, escrow: { ...a.escrow, [r.table]: r.amount } }
+      return { account: b, entries: [entry(b, key, 'rebuy', r.amount, 'wallet', `escrow:${r.table}`, r.table, now)] }
+    }
+    case 'pack': {
+      const pack = packOf(r.pack)
+      if (!pack || !validId(r.requestId)) return refuse(a, 'bad-request')
+      const b: Account = { ...a, wallet: a.wallet + pack.chips }
+      return { account: b, entries: [entry(b, key, 'pack', pack.chips, 'mint', 'wallet', pack.id, now)] }
     }
     case 'grant': {
       if (!validId(r.ref) || !chips(r.amount)) return refuse(a, 'bad-request')

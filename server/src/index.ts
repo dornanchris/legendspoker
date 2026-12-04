@@ -5,9 +5,11 @@
  * an intent, the server decides.
  *
  *   wallet     balances; opens the account and applies the top-up when due
- *   quickSeat  sit at the fullest quick-play table with a free chair, or open one
- *   createPrivate  open a private table (real chips) and get its join code
+ *   quickSeat  sit at the fullest quick-play table of a stake with a free chair, or open one
+ *   createPrivate  open a private table at a stake (real chips) and get its join code
  *   joinPrivate    sit at a private table by its code
+ *   rebuy      busted, the seat still held: buy back in from the wallet
+ *   buyChips   a chip pack (stakes.ts); disconnected: granted only while testing
  *   act        fold / check / call / bet / raise in the current hand
  *   tick       let time move on: an expired turn, the next deal, cash-outs
  *   leave      stand up (at once between hands, else when the hand settles)
@@ -52,7 +54,8 @@ import { escrowTotal, nextReset, validId } from './ledger'
 import { askToKeep, keepFacts, linkedFrom, switchTarget } from './links'
 import { claimSteam, steamWebApi } from './store'
 import { TESTING, TEST_CHIPS } from './testing'
-import { actAt, createPrivate as startPrivate, dueTables, hereAt, joinPrivate as joinByCode, leaveAt, quickSeat as seatAt, tickAt } from './tables'
+import { packOf, stakeFor } from './stakes'
+import { actAt, createPrivate as startPrivate, dueTables, hereAt, joinPrivate as joinByCode, leaveAt, quickSeat as seatAt, rebuyAt, tickAt } from './tables'
 import { perform } from './wallet'
 
 // A hard ceiling on instances: a bug or an attack cannot run up the bill
@@ -72,6 +75,12 @@ function who(req: CallableRequest): string {
 function id(v: unknown, what: string): string {
   if (!validId(v)) throw new HttpsError('invalid-argument', `${what} is missing or not an id`)
   return v
+}
+/** The stake a seating asks for (stakes.ts): none is the 2,000 stake. */
+function stake(v: unknown) {
+  const s = stakeFor(v)
+  if (!s) throw new HttpsError('invalid-argument', 'stake')
+  return s
 }
 
 export const wallet = onCall(PLAYER, async (req) => {
@@ -94,6 +103,8 @@ export const wallet = onCall(PLAYER, async (req) => {
     figure: r.account.figure ?? DEFAULT_FIGURE,
     catalog: CATALOG_VERSION,
     testing: TESTING,
+    // the chip store: no payment is wired up yet (stakes.ts); while testing, packs are free
+    chipStore: TESTING ? 'testing' : 'closed',
     linked,
     ask: askToKeep(r.account, facts.hands, linked),
   }
@@ -107,6 +118,22 @@ export const addTestChips = onCall(PLAYER, async (req) => {
   if (!TESTING) throw new HttpsError('failed-precondition', 'Not while the game is live.')
   const r = await perform(db, uid, { kind: 'grant', amount: TEST_CHIPS, ref: `test-${id(req.data?.requestId, 'requestId')}` })
   return { error: r.error, wallet: r.account.wallet }
+})
+
+/**
+ * A chip pack (stakes.ts). DISCONNECTED: no Apple, Google or Steam purchase
+ * is wired up, so while online play is tested the pack's chips are simply
+ * granted (a ledger 'pack' entry, minted, keyed by the request so a retry
+ * adds them once), and otherwise the store is closed. Release 2 checks a
+ * verified receipt here instead, and keys the entry by it.
+ */
+export const buyChips = onCall(PLAYER, async (req) => {
+  const uid = who(req)
+  const pack = packOf(req.data?.pack)
+  if (!pack) throw new HttpsError('invalid-argument', 'pack')
+  if (!TESTING) return { error: 'store-closed' }
+  const r = await perform(db, uid, { kind: 'pack', pack: pack.id, requestId: id(req.data?.requestId, 'requestId') })
+  return { error: r.error, wallet: r.account.wallet, chips: pack.chips, replayed: r.replayed }
 })
 
 /** Buy a figure with chips: one transaction, never charged twice (ledger.ts). */
@@ -158,13 +185,13 @@ export const appCheckSteam = onCall(OPEN, async (req) =>
 export const quickSeat = onCall(PLAYER, async (req) => {
   const uid = who(req)
   if (warming(req)) return { warm: true }
-  return seatAt(db, uid, id(req.data?.requestId, 'requestId'), Date.now(), req.data?.colour, req.data?.platform, req.data?.name)
+  return seatAt(db, uid, id(req.data?.requestId, 'requestId'), Date.now(), req.data?.colour, req.data?.platform, req.data?.name, stake(req.data?.stake))
 })
 
 export const createPrivate = onCall(PLAYER, async (req) => {
   const uid = who(req)
   if (warming(req)) return { warm: true }
-  return startPrivate(db, uid, id(req.data?.requestId, 'requestId'), Date.now(), req.data?.colour, req.data?.platform, req.data?.name)
+  return startPrivate(db, uid, id(req.data?.requestId, 'requestId'), Date.now(), req.data?.colour, req.data?.platform, req.data?.name, stake(req.data?.stake))
 })
 
 export const joinPrivate = onCall(PLAYER, async (req) => {
@@ -193,6 +220,12 @@ export const tick = onCall(PLAYER, async (req) => {
   const tableId = id(req.data?.tableId, 'tableId')
   if (req.data?.here === true) await hereAt(db, uid, tableId)
   return failing(tableId, () => tickAt(db, tableId))
+})
+
+export const rebuy = onCall(PLAYER, async (req) => {
+  const uid = who(req)
+  const tableId = id(req.data?.tableId, 'tableId')
+  return failing(tableId, () => rebuyAt(db, uid, tableId, id(req.data?.requestId, 'requestId')))
 })
 
 export const leave = onCall(PLAYER, async (req) => {

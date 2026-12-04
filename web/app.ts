@@ -34,7 +34,7 @@ import * as telemetry from './online/telemetry.js'
  *   #/puppet/:id       the puppet bench (animation preview; not part of the game)
  *   #/iktest           the IK arms on the real stage (?ik=0 for the old clips)
  *   #/curtain/won|lost/:table  the end-of-table curtain call, from made-up numbers
- *   #/online           your online table  (#/online/pick/quick|start|join/CODE:
+ *   #/online           your online table  (#/online/pick/quick|start/STAKE, join/CODE:
  *                      the figure picker, then a seat)
  */
 

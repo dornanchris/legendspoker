@@ -125,6 +125,9 @@ export type Settings = {
    * more to lose. Presentation only.
    */
   keepDismissed?: string
+  /** The online stake last chosen on the map's Online card
+   *  (server/src/stakes.ts). Presentation only: it opens the card on it. */
+  onlineStake?: string
 }
 
 export type TableRecord = {

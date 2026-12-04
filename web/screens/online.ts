@@ -1,7 +1,7 @@
 /**
  * Online play: a table of two to five people.
  *
- * Routes: `#/online/pick/quick|start|join/CODE` is the figure picker
+ * Routes: `#/online/pick/quick|start/STAKE` and `#/online/pick/join/CODE` are the figure picker
  * (online-pick.ts), which every way to a table goes through from the map's
  * Online card (online-card.ts); once seated, the table is shown here and the
  * address becomes `#/online`, which a reload opens straight back at the
@@ -35,6 +35,11 @@
  *
  * A table that breaks up (everyone else left) cashes the last player out;
  * their screen looks for another table at once, unless they chose to leave.
+ *
+ * Out of chips, the seat is held for a minute (tables.ts REBUY_MS): the
+ * controls offer to buy back in for the table's buy-in from the wallet, to
+ * buy chips first (online-store.ts), or to leave. The blinds never change at
+ * a table (server/src/stakes.ts); the bar says them and the buy-in.
  */
 import solverPkg from 'pokersolver'
 import type { Action, PublicHand } from '../../server/src/hand'
@@ -48,7 +53,8 @@ import { DEALER, PRIO, type Prio, type SeatSpot, Stage } from '../puppet/stage.j
 import * as sound from '../sound.js'
 import * as store from '../store.js'
 import { type How, pickScreen } from './online-pick.js'
-import { REFUSED, puppetOf, seatAs, shareCode } from './online-words.js'
+import { REFUSED, clockTime, puppetOf, seatAs, shareCode } from './online-words.js'
+import { chipStore } from './online-store.js'
 import { cardEl } from './table.js'
 
 /** The room online tables are staged in: the tour's first, so it gives
@@ -67,6 +73,8 @@ const { Hand } = solverPkg as any
 
 /** server/src/hand.ts TURN_MS: only for drawing the clock. The server keeps time. */
 const TURN_MS = 30_000
+/** server/src/tables.ts REBUY_MS: how long a busted seat is held, for its countdown. */
+const REBUY_MS = 60_000
 /** How long a broken-up table's message stays before looking for another. */
 const REQUEUE_MS = 2_500
 /** The screen that asks first when something is due, and the rest after it. */
@@ -178,6 +186,13 @@ export function onlineScreen(root: HTMLElement, params: string[]): () => void {
   let pickDone: (() => void) | null = null
   /** A snapshot of this table has been presented: from then on, new hands are dealt in front of the player. */
   let seenTable = false
+  /** The stake of the table last seen: a broken-up table's player is seated again at the same one. */
+  let stakeId: string | undefined
+  /** This player was out of chips at the last look: if the seat goes, that is why. */
+  let wasBusted = false
+  /** The wallet, read when the player busts (for the buy-back-in offer). */
+  let bank: Awaited<ReturnType<Net['wallet']>> | null = null
+  let bankFor = ''
   /** A line in the status row that the clock leaves alone until it expires (a refusal, "Copied"). */
   let noticeUntil = 0
   const notice = (msg: string) => { els.clockText.textContent = msg; noticeUntil = Date.now() + 4500 }
@@ -191,7 +206,8 @@ export function onlineScreen(root: HTMLElement, params: string[]): () => void {
 
   if (params[0] === 'pick') {
     const how = (['quick', 'start', 'join'].includes(params[1]) ? params[1] : 'quick') as How
-    pickDone = pickScreen(screen, how, (params[2] ?? '').toUpperCase(), (n, tableId) => {
+    const arg = params[2] ?? ''
+    pickDone = pickScreen(screen, how, how === 'join' ? arg.toUpperCase() : '', how === 'join' ? undefined : arg || store.get().settings.onlineStake, (n, tableId) => {
       net = n
       pickDone?.()
       pickDone = null
@@ -222,9 +238,9 @@ export function onlineScreen(root: HTMLElement, params: string[]): () => void {
   async function seatAgain(note: HTMLElement) {
     if (!net) return
     try {
-      const r = await net.quickSeat(seatAs())
+      const r = await net.quickSeat(seatAs(), stakeId)
       if (!alive) return
-      if (r.error) { note.textContent = REFUSED[r.error] ?? `Could not sit down (${r.error}).`; return }
+      if (r.error) { note.textContent = r.error === 'insufficient' ? 'Not enough chips for another seat at these stakes.' : REFUSED[r.error] ?? `Could not sit down (${r.error}).`; return }
       if (!r.reconnected) telemetry.track('online_queue', { outcome: 'seated', waitMs: 0 })
       enter(r.tableId!)
     } catch (e) {
@@ -266,6 +282,8 @@ export function onlineScreen(root: HTMLElement, params: string[]): () => void {
     raiseConfirm: h('button', { type: 'button', class: 'act-bet' }, 'Confirm'),
     raiseCancel: h('button', { type: 'button', class: 'ghost', title: 'Cancel', 'aria-label': 'Cancel' }, '✕'),
     over: h('div', { class: 'online-over', hidden: true }),
+    /** The chip packs, over the table (online-store.ts). */
+    store: h('div', { class: 'online-over', hidden: true }),
     fx: h('div', { class: 'fx', 'aria-hidden': 'true' }),
     stageCanvas: h('canvas', { class: 'stage', 'aria-hidden': 'true' }) as HTMLCanvasElement,
     dealer: h('div', { class: 'dealer' }, h('span', { class: 'dealer-name' }, 'Death'), h('span', { class: 'dealer-role' }, 'deals')),
@@ -287,6 +305,7 @@ export function onlineScreen(root: HTMLElement, params: string[]): () => void {
         els.youCards, els.youBet, els.youLast),
       h('section', { class: 'controls', 'aria-label': 'Your actions' }, els.clock, els.clockText, els.prompt, els.buttons, els.raiseRow),
       els.fx,
+      els.store,
       els.over))
   const felt = tableView.querySelector<HTMLElement>('.felt')!
 
@@ -310,6 +329,7 @@ export function onlineScreen(root: HTMLElement, params: string[]): () => void {
     net!.here(tableId).catch((e) => console.warn(e))
     watching.push(net!.watchTable(tableId, (t) => {
       table = t
+      if (t) stakeId = t.stake ?? stakeId
       if (t) seatNames(t.seats).forEach((name, i) => { if (t.seats[i]) shownAs.set(t.seats[i]!.uid, name) })
       if (t?.hand && pending && (t.hand.handId !== pending.handId || t.hand.version > pending.version || t.hand.result)) pending = null
       if (t) { queued = t; if (presenting) hurry = true; void pump() }
@@ -1030,7 +1050,9 @@ export function onlineScreen(root: HTMLElement, params: string[]): () => void {
     const t = table
     if (!t) return
     const total = t.seats.reduce((a, s) => a + (s?.stack ?? 0), 0) || 2000
-    const v = shown.handId && shown.stacks[i] !== undefined ? shown.stacks[i] : t.seats[i]?.stack ?? 0
+    // once a finished hand has played out, the table's stacks are the truth
+    // (a player who bought back in has chips again before the next deal)
+    const v = shown.handId && shown.stacks[i] !== undefined && !(shown.result && !presenting) ? shown.stacks[i] : t.seats[i]?.stack ?? 0
     if (isMe(i)) {
       els.youStack.textContent = formatChips(v)
       drawTower(els.youTower, v, total, 4)
@@ -1051,7 +1073,7 @@ export function onlineScreen(root: HTMLElement, params: string[]): () => void {
     const hand = t.hand && t.handId === t.hand.handId ? t.hand : null
     const live = hand && !hand.result ? hand : null
     const names = seatNames(t.seats)
-    els.kind.textContent = t.kind === 'private' ? `private · code ${t.code}` : 'quick play'
+    els.kind.textContent = `${t.kind === 'private' ? `private · code ${t.code}` : 'quick play'} · buy-in ${formatChips(t.buyIn)}`
     els.share.hidden = t.kind !== 'private' || !t.code
     els.where.textContent = `${t.seated} of ${t.size} · hand ${t.handNo || '–'} · blinds ${t.smallBlind}/${t.bigBlind}`
     for (const [i, p] of plates) {
@@ -1059,7 +1081,7 @@ export function onlineScreen(root: HTMLElement, params: string[]): () => void {
       p.name.textContent = names[i]
       paintStack(i)
       p.dealer.hidden = !hand || hand.button !== i
-      p.last.textContent = t.seats[i]?.leaving ? 'Leaving' : live && !s ? 'Next hand' : words.get(i) ?? ''
+      p.last.textContent = t.seats[i]?.leaving ? 'Leaving' : busted(t, i) && !s ? 'Out of chips' : live && !s ? 'Next hand' : words.get(i) ?? ''
       p.root.classList.toggle('acting', !presenting && live?.toAct === i)
       p.root.classList.toggle('folded', !!s?.folded)
     }
@@ -1080,15 +1102,24 @@ export function onlineScreen(root: HTMLElement, params: string[]): () => void {
     els.buttons.replaceChildren()
     const myTurn = !!live && live.toAct === me && !pending
     if (!myTurn) closeRaise()
+    wasBusted = busted(t, me)
+    if (!wasBusted) els.store.hidden = true
+    // others out of chips, deciding: nobody to play until they do
+    const deciding = othersFrom(t, me).filter((i) => busted(t, i))
+    const ready = t.seats.filter((x) => x && x.stack > 0 && !x.leaving).length
+    const waitWord = deciding.length && ready < 2 && !wasBusted
+      ? ` Waiting for ${deciding.map((i) => seatNames(t.seats)[i]).join(' and ')} to buy back in…` : ''
     if (leaving) {
       els.prompt.textContent = 'You leave after this hand. Your turns check, or fold.'
+    } else if (wasBusted && !(live && live.seats[me])) {
+      rebuyOffer(t)
     } else if (others === 0) {
       const share = h('button', { type: 'button', class: 'ghost small', onclick: () => void shareCode(t.code ?? '', notice) }, 'Share code')
       els.prompt.replaceChildren(...(t.kind === 'private'
         ? ['Waiting for friends. Their code: ', h('b', { class: 'online-share' }, t.code ?? ''), ' ', share]
         : ['Waiting for players…']))
     } else if (hand?.result) {
-      els.prompt.textContent = resultText(hand, me)
+      els.prompt.textContent = resultText(hand, me) + waitWord
     } else if (pending) {
       els.prompt.textContent = ''
     } else if (live && !live.seats[me]) {
@@ -1098,7 +1129,7 @@ export function onlineScreen(root: HTMLElement, params: string[]): () => void {
     } else if (live && myTurn) {
       turn(live, me)
     } else if (!live) {
-      els.prompt.textContent = 'Shuffling…'
+      els.prompt.textContent = waitWord.trim() || 'Shuffling…'
     }
     if (myTurn && (!prevTurn || prevTurn !== `${live!.handId}:${live!.version}`)) {
       prevTurn = `${live!.handId}:${live!.version}`
@@ -1106,6 +1137,76 @@ export function onlineScreen(root: HTMLElement, params: string[]): () => void {
     }
   }
   let prevTurn = ''
+
+  /** Out of chips and still seated: the seat is held while they decide (tables.ts REBUY_MS). */
+  function busted(t: TableDoc, i: number): boolean {
+    const x = t.seats[i]
+    return !!x && x.stack === 0 && !x.leaving && !!x.bustedAt
+  }
+
+  /**
+   * Busted: buy back in for the table's buy-in from the wallet (the bankroll),
+   * buy chips first, or leave. The wallet is read once per bust (a busted
+   * player with an empty wallet is topped up by that read, if this window's
+   * top-up is unused: ledger.ts).
+   */
+  function rebuyOffer(t: TableDoc) {
+    const me = myChair()
+    const key = `${t.id}:${t.seats[me]!.bustedAt}`
+    if (bankFor !== key) {
+      bankFor = key
+      bank = null
+      net!.wallet().then((w) => { if (alive && bankFor === key) { bank = w; if (table) controls(table) } }).catch((e) => console.warn(e))
+    }
+    const can = !!bank && bank.wallet >= t.buyIn
+    const b = (label: string, cls: string, fn: () => void, disabled = false) =>
+      h('button', { type: 'button', class: cls, onclick: fn, disabled }, label) as HTMLButtonElement
+    els.prompt.replaceChildren(h('b', null, 'Out of chips. '), !bank
+      ? 'Checking your wallet…'
+      : can
+        ? `Buy back in for ${formatChips(t.buyIn)}? You have ${formatChips(bank.wallet)} in your wallet.`
+        : `Buying back in costs ${formatChips(t.buyIn)}; you have ${formatChips(bank.wallet)}.${bank.wallet < 2000 ? ` Topped up to 2,000 at ${clockTime(bank.nextTopUp)}.` : ''}`)
+    els.buttons.append(
+      b(`Buy back in · ${formatChips(t.buyIn)}`, 'act-bet', () => void rebuy(), !can),
+      b('Buy chips', 'ghost', openStore, !bank),
+      b('Leave the table', 'ghost', () => void leaveNow()),
+    )
+  }
+
+  async function rebuy() {
+    if (!net || !table) return
+    const id = table.id
+    for (const x of els.buttons.querySelectorAll('button')) (x as HTMLButtonElement).disabled = true
+    try {
+      const r = await net.rebuy(id)
+      if (r.error) {
+        notice(r.error === 'insufficient' ? 'Not enough chips in your wallet.' : REFUSED[r.error] ?? `Could not buy back in (${r.error}).`)
+        bankFor = ''
+        if (table) controls(table)
+      } else {
+        sound.chips(8, 0.4)
+        notice(`Back in for ${formatChips(table?.buyIn ?? 0)}.`)
+      }
+    } catch (e) {
+      notice('Could not reach the server; try again.')
+      console.error(e)
+      if (table) controls(table)
+    }
+  }
+
+  function openStore() {
+    if (!net) return
+    const close = h('button', { type: 'button', class: 'ghost', onclick: () => { els.store.hidden = true } }, 'Close')
+    const said = h('p', { class: 'online-note', 'aria-live': 'polite' })
+    els.store.replaceChildren(h('div', { class: 'online-over-box online-store-box' },
+      chipStore(net, bank, (w) => {
+        bank = w
+        if (table) controls(table)
+        if (table && w.wallet >= table.buyIn) setTimeout(() => { els.store.hidden = true }, 900)
+      }, (msg) => { said.textContent = msg }),
+      said, close))
+    els.store.hidden = false
+  }
 
   /** Who won what: "You win 120 with a flush", or every winner of a
    *  multi-way pot, side pots and splits included, from the server's net. */
@@ -1281,10 +1382,13 @@ export function onlineScreen(root: HTMLElement, params: string[]): () => void {
     const ending = hand?.result && chair >= 0 ? h('p', { class: 'online-ending' }, resultText(hand, chair)) : null
     // Only a quick-play table breaks up under someone; a private one closes
     // when its last player leaves.
-    const broke = t.closed && !leftOnPurpose && t.kind !== 'private'
+    els.store.hidden = true
+    const broke = t.closed && !leftOnPurpose && t.kind !== 'private' && !wasBusted
     const why = leftOnPurpose
       ? 'You have left the table; your chips are back in your wallet.'
-      : t.closed
+      : wasBusted
+        ? 'You were out of chips and did not buy back in, so your seat was given up.'
+        : t.closed
         ? 'Everyone else has gone, so the table has closed; your chips are back in your wallet.'
         : 'You were taken off the table: you were away for a while, or your time ran out twice in a row. Your chips are back in your wallet.'
     const back = h('button', { type: 'button', class: 'menu-item', onclick: () => go('/tour/online') }, h('span', null, 'Back to the map'))
@@ -1311,6 +1415,11 @@ export function onlineScreen(root: HTMLElement, params: string[]): () => void {
       return
     }
     els.leave.textContent = 'Leave'
+    await leaveNow()
+  }
+
+  async function leaveNow() {
+    if (!net || !table) return go('/tour/online')
     leftOnPurpose = true
     const r = await net.leave(table.id).catch(() => ({ error: 'offline' }))
     if (r.error === 'not-seated') go('/tour/online')
@@ -1334,7 +1443,9 @@ export function onlineScreen(root: HTMLElement, params: string[]): () => void {
     // a refusal or "Copied" stays a moment before the clock takes the line back
     if (Date.now() >= noticeUntil) {
       const who = live && (live.toAct === myChair() ? 'Your turn' : seatNames(table.seats)[live.toAct!] || 'Someone')
-      els.clockText.textContent = live?.deadline ? `${who} · ${Math.ceil(left / 1000)}s`
+      const mine = table.seats[myChair()]
+      els.clockText.textContent = live?.deadline && !(mine && busted(table, myChair())) ? `${who} · ${Math.ceil(left / 1000)}s`
+        : mine && busted(table, myChair()) ? `Your seat is held · ${Math.max(0, Math.ceil((mine.bustedAt! + REBUY_MS - now) / 1000))}s`
         : table.nextHandAt && table.hand?.result && table.seats.filter((x) => x && !x.leaving).length > 1 ? `Next hand in ${Math.max(0, Math.ceil((table.nextHandAt - now) / 1000))}` : ''
     }
     // One screen asks first (the first chair still playing); the others back it
