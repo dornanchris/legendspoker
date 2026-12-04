@@ -1,0 +1,46 @@
+{
+  "project_info": {
+    "project_number": "669297044315",
+    "project_id": "legends-poker",
+    "storage_bucket": "legends-poker.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:669297044315:android:6ec9dc94751b58c71d087e",
+        "android_client_info": {
+          "package_name": "com.cddevs.legendspoker"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "669297044315-07piulkuf5e912gks35op90et01oqqpf.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyARfdoKGVjzkSUYB-_7DntWZu8Xi4QpM5o"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "669297044315-07piulkuf5e912gks35op90et01oqqpf.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "669297044315-cmvaeqtj40cndnp1pm5dcm8jonr6gd0p.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.cddevs.legendspoker"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
