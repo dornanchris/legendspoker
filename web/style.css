@@ -1587,3 +1587,25 @@ blockquote cite { display: block; font-style: normal; font-family: var(--sans); 
 .online-table .online-share-btn { white-space: nowrap; }
 .online-table .online-share-btn[hidden] { display: none; }
 .online-table .prompt .online-share { margin-right: .4em; }
+
+/* "Keep your account" (online-keep.ts): the ask on the Online card and in the picker, and Settings */
+.keep-box { display: grid; gap: 6px; margin: 10px 0 0; padding: 10px 12px; border: 1px solid #f3dc9a55; border-radius: 8px; background: #f3dc9a12; }
+.keep-box > b { color: var(--gold-soft); font-family: var(--serif); font-weight: 600; }
+.keep-box p { margin: 0; font-size: .85rem; color: var(--dim); }
+.keep-box .keep-later { justify-self: start; padding: 4px 8px; }
+.keep-box.kept, .keep-setting.kept { border-color: #3f7a55; }
+.keep-actions { display: grid; gap: 4px; }
+.keep-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
+.keep-buttons button { flex: 1 1 auto; min-width: 9em; }
+.keep-buttons .keep-apple { background: #000; border-color: #444; color: #fff; }
+.keep-buttons .keep-google { background: #fff; border-color: #ddd; color: #1f1f1f; }
+.keep-buttons .keep-google:hover:not(:disabled) { background: #f1f1f1; }
+.keep-status { margin: 0; min-height: 1.1em; font-size: .82rem; color: var(--gold-soft); }
+.keep-status:empty { min-height: 0; }
+.keep-setting { cursor: default; }
+.pick-side .keep-box { margin: 0; }
+@media (max-height: 460px) {
+  .keep-box { padding: 7px 9px; gap: 4px; }
+  .keep-box p { font-size: .78rem; }
+  .keep-buttons button { padding-top: 6px; padding-bottom: 6px; }
+}

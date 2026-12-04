@@ -39,6 +39,8 @@ owner settles them here.
   already on another account offers to switch to it, as Steam does. Then,
   separately, the campaign save can follow the account (a small document
   per account, written at a table's end; it never grants anything online).
+  *Linking is built (B's status, below); the save following the account is
+  not yet.*
 - **A beta tester figure** (the owner, 3 December 2026): every account that
   plays an online hand while testing is on (or before a cutoff date set on
   the server) is granted a `beta_tester` figure, kept after launch. Granted
@@ -113,10 +115,55 @@ switch to it (`claimSteamItems` with `switch`: a custom token for the
 linked account; the lobby offers it; nothing is merged, the account left
 behind stays). Tested in the emulators (the token signs in as the linked
 account). In production the functions' service account needs the "Service
-Account Token Creator" role to mint tokens. **Game Center and Play Games
-are not built:** both need a native sign-in plugin in the Capacitor apps
-(for example @capacitor-firebase/authentication) and each store's setup,
-and are only testable on devices.
+Account Token Creator" role to mint tokens.
+*Account linking is built (3 December 2026; not deployed):* the owner's
+decision above, on every platform.
+- **How it links.** In a browser, Google and Sign in with Apple are linked
+  onto the anonymous user (`linkWithPopup`), so the uid, and with it the
+  wallet, figures and stats, never changes. In the apps, through
+  `@capacitor-firebase/authentication` (installed as
+  `capacitor-firebase-authentication`): Game Center, Sign in with Apple and
+  Google on iOS, Play Games, Google and Apple on Android. The native SDK is
+  signed in as the same account by `linkToken` (a custom token for the
+  caller's uid), links the provider there, and signs out; the game's own
+  sign-in stays the JS one. The Steam build keeps the Steam link (the claim
+  above). `web/online/keep.ts`.
+- **Already on another account** (`credential-already-in-use`): the game
+  says what is left behind (the chips and figures of an account nothing
+  links to cannot be reached again) and offers the switch. In a browser it
+  signs in with the refused credential; in the apps the native sign-in's ID
+  token goes to `switchToken`, which checks it (`verifyIdToken`, revocation
+  included; only a Google, Apple, Game Center or Play Games sign-in counts,
+  never the caller's own account or a deleted one) and returns that
+  account's custom token. Never merged: the account left behind stays as it
+  is. On a new device with no account, the same buttons sign straight in.
+- **What is linked and when to ask are the server's** (`server/src/links.ts`):
+  the `wallet` call returns `linked` (from the ID token's verified
+  identities, plus the Steam claim) and `ask`, the strongest reason there
+  is something to lose: the beta figure, then any figure owned, then 5,000
+  chips (wallet and tables), then 40 hands played online (the server's own
+  count). None for a new account, none once anything is linked. These
+  thresholds are PROPOSED constants (`KEEP_CHIPS`, `KEEP_HANDS`): the
+  owner's to change. The "few online sessions" of the decision are hands,
+  because the server counts hands and not sessions.
+- **The ask** is a small box on the Online card and in the figure picker
+  after a purchase; "Not now" puts it away until a stronger reason comes
+  (`keepDismissed` in Settings). It blocks nothing. **Settings, "Keep your
+  account"**, always shows what is linked and the sign-ins this copy offers;
+  a copy that cannot link anything (an app without its Firebase config)
+  says so and offers none.
+- **Tested** in the emulators: link keeps the uid, a second Google or Apple
+  is refused (one of each), the refusal and switch, the account left behind
+  untouched, every ask reason, the Steam claim counting as linked,
+  `linkToken` and `switchToken` with each refusal (`npm run check:emu`,
+  `npm run check:links`), and in the browser pane under `?emu` (the ask, a
+  link, the switch dialog, Settings on a device with no account). The pane
+  opens no popups, so `?emu&idp=NAME` hands the Auth emulator a fake Google
+  or Apple ID token instead; it does nothing outside the emulators.
+  **Game Center, Play Games and every native flow are device-only** and
+  untested: each needs its provider set up (OWNER-TODO.md) and a real
+  phone. The Sign in with Apple button may need Apple's own style for
+  review.
 
 **C. The server-run heads-up table.** The hand logic split from the AI so the
 server can import it. Clients send intents (hand ID, action, amount, expected

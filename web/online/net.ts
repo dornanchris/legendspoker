@@ -4,9 +4,9 @@
  * anything. The client states intents and draws what the server writes
  * (ONLINE-PLAN.md: the server decides; clients send intents only).
  *
- * Sign-in is anonymous for now: a Firebase account per device, kept across
- * launches. Linking it to Game Center, Play Games or Steam (Phase B, left)
- * keeps the same account and its chips.
+ * Sign-in is anonymous: a Firebase account per device, kept across
+ * launches. Linking Google, Apple, Game Center, Play Games or Steam to it
+ * (keep.ts) keeps the same account and its chips on a new device.
  *
  * Every call also carries an App Check token where this copy of the game
  * can get one (appcheck.ts): the server's proof the call is from the game.
@@ -19,12 +19,13 @@ import {
 import { type Firestore, connectFirestoreEmulator, doc, getFirestore, onSnapshot } from 'firebase/firestore'
 import { type Functions, connectFunctionsEmulator, getFunctions, httpsCallable } from 'firebase/functions'
 import type { Intent } from '../../server/src/hand'
+import type { KeepReason, LinkProvider } from '../../server/src/links'
 import type { PrivateCards, Reply, TableDoc } from '../../server/src/tables'
 import { startAppCheck } from './appcheck'
 import { EMULATOR_PORTS, PROJECT, REGION, USE_EMULATORS, emulatorHost, playerSlot } from './config'
 import { platform } from './platform'
 
-export type { PrivateCards, TableDoc }
+export type { KeepReason, LinkProvider, PrivateCards, TableDoc }
 
 export type WalletView = {
   wallet: number; atTables: number; debt: number; toppedUp: number; nextTopUp: number
@@ -36,6 +37,11 @@ export type WalletView = {
   /** The table this account still sits at, if any: a seat left behind by a
    *  closed app, which the game gives up rather than offering back. */
   seatedAt?: string | null
+  /** The sign-ins this account can be found again by (server/src/links.ts). */
+  linked: LinkProvider[]
+  /** Why the game should offer to keep this account now, or null: nothing
+   *  to lose, or something is already linked. The server decides. */
+  ask: KeepReason | null
 }
 
 /** How the player sits down: their Stranger's colour and the first name they
@@ -61,6 +67,8 @@ export type Net = {
   chooseFigure(figure: string): Promise<{ error?: string; figure: string }>
   /** The Steam edition's figures, from a Steam ticket the desktop shell gets (server/src/store.ts). */
   claimSteamItems(ticket: string, kind: string, switchTo?: boolean): Promise<{ granted?: string[]; error?: string; token?: string }>
+  /** A sign-in token for this same account, for the apps' native linking (keep.ts). */
+  linkToken(): Promise<{ token: string }>
   /** Anonymous play statistics (web/online/telemetry.ts). */
   track(events: { name: string; props: Record<string, string | number> }[]): Promise<{ counted: number }>
   act(tableId: string, intent: Omit<Intent, 'requestId'>): Promise<Reply>
@@ -122,6 +130,17 @@ export async function existingAccount(): Promise<string | null> {
   return known(init().auth)
 }
 
+/** This window's Auth and Functions, for keep.ts (linking and switching). No sign-in is made. */
+export function firebaseOf(): { auth: Auth; fns: Functions } {
+  const { auth, fns } = init()
+  return { auth, fns }
+}
+
+/** The next connect() signs in afresh: this device is now another account (keep.ts). */
+export function reconnect(): void {
+  connecting = null
+}
+
 /**
  * Delete this device's online account (server/src/account.ts): its chips
  * and figures are gone for good and the sign-in is deleted. Refused while
@@ -181,6 +200,7 @@ async function open(): Promise<Net> {
     buy: (item) => call<BuyReply>('buy')({ item }),
     chooseFigure: (figure) => call<{ error?: string; figure: string }>('chooseFigure')({ figure, platform: platform() }),
     track: (events) => call<{ counted: number }>('track')({ events, platform: platform() }),
+    linkToken: () => call<{ token: string }>('linkToken')({}),
     claimSteamItems: (ticket, kind, switchTo) => call<{ granted?: string[]; error?: string; token?: string }>('claimSteamItems')({ ticket, kind, switch: !!switchTo }),
     act: (tableId, intent) => call<Reply>('act')({ tableId, ...intent, requestId: requestId() }),
     tick: (tableId) => call<Reply>('tick')({ tableId }),

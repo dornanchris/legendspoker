@@ -8,6 +8,7 @@ import { ACCENTS, type AccentName } from '../puppet/accent.js'
 import { SITE_URL } from '../online/config.js'
 import { deleteAccount, existingAccount } from '../online/net.js'
 import { firstName } from '../online/names.js'
+import { keepSection } from './online-keep.js'
 
 type Flag = 'reduceMotion' | 'fastForward' | 'largeText' | 'sound' | 'log' | 'shareStats'
 
@@ -78,6 +79,9 @@ export function settingsScreen(root: HTMLElement): void {
   })
 
   const colour = colourPicker()
+  // the account's ID and deletion, drawn again once Keep your account signs in or switches
+  let account = onlineAccount()
+  const keep = keepSection(() => { const next = onlineAccount(); account.replaceWith(next); account = next })
 
   const nameInput = h('input', { type: 'text', maxlength: '14', value: save.player?.name ?? '', 'aria-label': 'Your first name', autocapitalize: 'words' }) as HTMLInputElement
   nameInput.addEventListener('change', () => {
@@ -111,7 +115,8 @@ export function settingsScreen(root: HTMLElement): void {
       toggle('Larger text', 'Everything a size bigger.', 'largeText'),
       toggle('Reduce motion', 'No sliding, fading or glowing.', 'reduceMotion'),
       canLog() ? toggle('Log', LOG_HINT, 'log') : null,
-      onlineAccount(),
+      keep,
+      account,
       toggle('Share play statistics', 'Anonymous counts of how the game is played (tables tried, time played), so it can be balanced. Never your cards or anything personal.', 'shareStats'),
       save.player ? h('div', { class: 'setting stacked danger-zone' }, h('b', null, 'Start over'),
         h('small', null, 'Tear up the invitation and begin again from the first table.'), erase) : null)))

@@ -100,7 +100,7 @@ already plays as; the server mints a custom token for it, which needs the
   Data (Product Interaction: the play statistics), User Content (Gameplay
   Content: hands and chips online). Purposes: App Functionality,
   Analytics. No tracking; no third-party advertising. **Once account
-  linking is built:** Contact Info (Email Address, if a player links Apple
+  linking ships** (built 3 December 2026): Contact Info (Email Address, if a player links Apple
   or Google; App Functionality). **Once the Washington block is built
   (Release 2):** Coarse Location (worked out from the IP address at the chip
   store and not kept; App Functionality).

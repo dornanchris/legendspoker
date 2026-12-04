@@ -119,6 +119,12 @@ export type Settings = {
    * Never cards, names or anything personal. Presentation only.
    */
   shareStats: boolean
+  /**
+   * The strongest reason to keep the online account the player said "Not
+   * now" to (web/screens/online-keep.ts): the ask stays away until there is
+   * more to lose. Presentation only.
+   */
+  keepDismissed?: string
 }
 
 export type TableRecord = {

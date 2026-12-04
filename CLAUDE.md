@@ -144,7 +144,13 @@ web/
                   guest name per player from their id, until display names),
                   appcheck.ts (App Check: App Attest / Play Integrity through
                   the native plugin, a Steam-ticket token on desktop,
-                  reCAPTCHA Enterprise in a browser; off under ?emu)
+                  reCAPTCHA Enterprise in a browser; off under ?emu),
+                  keep.ts (keeping the account: Google and Apple linked
+                  onto the anonymous user in a browser, Game Center /
+                  Play Games / Apple / Google through the native plugin in
+                  the apps, Steam's claim on desktop; a sign-in already on
+                  another account offers the switch, never a merge;
+                  ?emu&idp=NAME fakes the provider, the pane opens no popups)
   screens/online.ts  #/online: a table of two to five (quick play or a
                   private code). Draws what the server writes, sends intents,
                   ticks when dueAt passes; never works out a hand itself
@@ -158,6 +164,10 @@ web/
                   pick/quick|start|join/CODE), with Random
   screens/online-words.ts  what they say, seatAs() (colour + first name),
                   shareCode() (the phone's share sheet, else the clipboard)
+  screens/online-keep.ts  "Keep your account": the ask (on the Online card
+                  and after a purchase, only when the wallet says so,
+                  "Not now" until there is more to lose) and its Settings
+                  entry (what is linked; the sign-ins this copy offers)
   screens/        title, invitation, map+intro, open (the open table's
                   chairs), table, results, ledger, settings+about, ending.
                   table.ts keeps the 3b presentation queue
@@ -210,6 +220,12 @@ server/           the online backend, its own npm package (cd server; npm instal
   src/admin.ts    the admin calls: admin claim + second factor, all logged
   src/account.ts  deleting an account: the ledger's close (a tombstone),
                   the player's data, then the sign-in
+  src/links.ts    keeping an account, PURE but for two reads: what is
+                  linked (the ID token's identities + Steam's claim), when
+                  to ask (beta figure > a figure > 5,000 chips > 40 hands;
+                  never new, never once linked), and the apps' switch
+                  (switchToken: a native sign-in's ID token -> that
+                  account's custom token)
   site/           Firebase Hosting: the public pages (privacy, terms,
                   support, account deletion; DRAFTS) and site/admin/, the
                   admin page (its script built from admin/src/)
@@ -244,7 +260,11 @@ server/           the online backend, its own npm package (cd server; npm instal
   test/metrics-check.ts  `npm run check:metrics` (root or server/)
   test/appcheck-check.ts  `npm run check:appcheck` (root): every callable
                   takes the switch, the Steam token's rules, the client's gates
-  test/emulator-check.ts, test/table-emulator-check.ts, test/ops-emulator-check.ts  `npm run check:emu`
+  test/links-check.ts  `npm run check:links` (root or server/): what is
+                  linked, when to ask, the switch's refusals, the plugin's
+                  wiring (alias, providers, no Facebook, the native gates)
+  test/emulator-check.ts, test/table-emulator-check.ts, test/ops-emulator-check.ts,
+  test/link-emulator-check.ts  `npm run check:emu`
                   (server/): races, tables, disconnects, every rule and the
                   functions end to end, in the local emulators (needs Java
                   11+; the demo-legendspoker project needs no account)
@@ -1510,6 +1530,21 @@ $25 one-off and works from Windows.
   game which apps carry their config (`__NATIVE_FIREBASE__`) and App Check
   stays off in the others. Every new callable takes `PLAYER` (or `ADMIN`)
   from `server/src/appcheck.ts`; check:appcheck refuses one that does not.
+- **Account linking in the apps goes through the native plugin, by the
+  same rules.** `@capacitor-firebase/authentication` is installed as
+  `capacitor-firebase-authentication` (the alias, as App Check's), and only
+  where `__NATIVE_FIREBASE__` says the app carries its config (iOS stops
+  without it); Google on iOS also waits for `REVERSED_CLIENT_ID` in
+  Info.plist (`iosGoogle`), or GoogleSignIn throws. Its iOS Swift package is
+  taken with the `Google` trait only (`experimental.ios.spm.packageTraits`
+  in capacitor.config.json): the default traits pull in Facebook's SDK. The
+  native sign-in never becomes the JS one: the app links on a native user
+  signed in by `linkToken` (a custom token for the same uid) and signs it
+  out after; the switch sends the native ID token to `switchToken`.
+  `linkWithPopup` needs `browserPopupRedirectResolver` passed per call
+  (net.ts's `initializeAuth` has none, to keep the apps lean). The Auth
+  emulator's refusal (`credential-already-in-use`) carries no credential,
+  production's does: keep.ts asks the provider again when it is missing.
 - **Opening any build without `?emu` talks to the LIVE project**, and the
   title screen sends `session_start` (an anonymous sign-in) within seconds.
   For a test run, open the page with `?emu`, or turn Share play statistics
