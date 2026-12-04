@@ -158,6 +158,6 @@ delete.
 ## Merged (the last two weeks)
 
 - `claude/vigilant-mcclintock-6ad7e4`: App Check, merged 2 December 2026
-  (`6251bb18`). Its worktree is still on disk.
+  (`6251bb18`). Its worktree was removed on 3 December.
 - `claude/strange-margulis-f04c4f`: Dr. Diamonds kept as drawn, merged by
-  2 December 2026. Its worktree is still on disk.
+  2 December 2026. Its worktree was removed on 3 December.
