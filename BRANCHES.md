@@ -24,8 +24,23 @@ what main lacks: `git branch -a --no-merged main`, or `git cherry -v main
 
 ## Open branches
 
-None. On 3 December 2026 the owner had all three of the day's branches
-merged into main (below) and pushed to GitHub.
+- **`claude/online-stakes`**: stage 2, checks pass (3 December 2026,
+  `3e15b56c`, on main `108a870e`). Online tables at four stakes (buy-in
+  2,000 / 10,000 / 50,000 / 250,000, the blinds never go up); a bust holds
+  the seat 60 s to buy back in from the wallet, buy chips, or leave; the
+  chip store on the Online card, the figure picker and the table, with NO
+  payment connected (free while testing, closed otherwise); a busted seat
+  no longer blocks the top-up. `npm run check` and `cd server && npm run
+  check:emu` pass; played through in the browser against the emulators
+  (bust, buy a pack at the table, buy back in, the held seat running out).
+  Needs `firebase deploy --only firestore:indexes,functions --project live`
+  before the phone build can use it. **The owner's test**, on the iPhone
+  and a second device (or the browser with `?emu&player=2`): on the Online
+  card pick 10,000 (blinds 50/100), Buy chips, Find a table; both sit;
+  go all in until one busts; the busted one sees "Out of chips", the
+  held-seat countdown and Buy back in / Buy chips / Leave; buy back in and
+  the next hand deals at 50/100. Let the countdown run out once: the seat
+  is given up and the chips come back.
 
 ## Still to test (merged before the owner tried them)
 
