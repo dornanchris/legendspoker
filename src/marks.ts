@@ -38,6 +38,8 @@ export type HandFacts = {
   splitPot: boolean
   /** Characters who came back to the table at the end of this hand. */
   returned: string[]
+  /** The guest appeared in an empty chair this hand and the player let him stay, or showed him out. */
+  guestAnswer?: 'stay' | 'out' | null
 }
 
 export type TableFacts = {
@@ -127,6 +129,8 @@ function handCondition(w: MarkCondition, h: HandFacts): boolean {
       return h.lostShowdownRank !== null && h.lostShowdownRank >= rankIndex(w.minRank)
     case 'bluff_win':
       return h.bluffWon
+    case 'guest_answer':
+      return !!h.guestAnswer && h.guestAnswer === w.answer
     default:
       return false
   }
@@ -177,7 +181,7 @@ function careerCondition(w: MarkCondition, s: Save): boolean {
 
 const HAND_TYPES = new Set([
   'pot_win', 'showdown_win', 'hole_win', 'hole_loss', 'all_in_win', 'knockout',
-  'knockouts_in_hand', 'showdown_loss', 'bluff_win', 'split_pot', 'returned',
+  'knockouts_in_hand', 'showdown_loss', 'bluff_win', 'split_pot', 'returned', 'guest_answer',
 ])
 const TABLE_TYPES = new Set([
   'table_won', 'table_won_missing', 'table_won_from_short', 'table_won_leading',
@@ -205,6 +209,9 @@ export function conditionErrors(w: MarkCondition): string[] {
   }
   if ((w.type === 'hole_win' || w.type === 'hole_loss') && w.ranks?.length !== 2) {
     out.push(`${w.type} needs exactly two ranks`)
+  }
+  if (w.type === 'guest_answer' && w.answer !== 'stay' && w.answer !== 'out') {
+    out.push('guest_answer needs answer "stay" or "out"')
   }
   return out
 }

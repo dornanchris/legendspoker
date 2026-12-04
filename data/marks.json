@@ -336,6 +336,24 @@
     "when": { "type": "met", "character": "loki" }
   },
   {
+    "id": "your_table",
+    "title": "Your Table",
+    "text": "He sat down in an empty chair without asking anyone, so I asked you. You let him stay. It was your table and your decision, and I have written down that it was yours.",
+    "hint": "An entry not yet written.",
+    "hidden": true,
+    "secret": true,
+    "when": { "type": "guest_answer", "answer": "stay" }
+  },
+  {
+    "id": "not_tonight",
+    "title": "Not Tonight",
+    "text": "He sat down in an empty chair without asking anyone, so I asked you, and you showed him the door. Very few have refused him anything. He will remember it. He remembers everything that inconveniences him.",
+    "hint": "An entry not yet written.",
+    "hidden": true,
+    "secret": true,
+    "when": { "type": "guest_answer", "answer": "out" }
+  },
+  {
     "id": "thirty_five",
     "title": "Thirty-Five",
     "text": "A three and a five, and a door opened down the hall. The thirty-fifth sat down at the presidents' table as if he had been expected. He had not been. He rarely was. I have entered him all the same.",

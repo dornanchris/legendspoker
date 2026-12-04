@@ -230,6 +230,8 @@ export class TableRun {
       busted: [] as { seat: number; id: string }[],
       /** Knocked-out characters who came back at the end of this hand. */
       returned: [] as string[],
+      /** What the player said when the guest appeared in an empty chair, this hand. */
+      guestAnswer: null as 'stay' | 'out' | null,
       /**
        * The first tell each seat showed this hand that told the truth.
        * Hidden information until their cards are turned over: read only by
@@ -370,8 +372,10 @@ export class TableRun {
       case 'level':
         return this.handNo > 1 ? this.aside('blinds_up') : []
       case 'eliminated': return [...this.onGuestEliminated(e), ...this.onEliminated(e)]
-      case 'arrival': return e.cause === 'banishment' ? this.onGuestArrival(e) : this.onArrival(e)
+      case 'arrival': return e.cause === 'banishment' ? this.onGuestArrival(e) : e.cause === 'summoned' ? this.onGuestStays(e) : this.onArrival(e)
       case 'banished': return this.onBanished(e)
+      case 'summoned': return this.onSummoned(e)
+      case 'dismissed': return this.onDismissed(e)
       case 'handEnd': return this.onHandEnd(e)
       default:
         return []
@@ -759,6 +763,7 @@ export class TableRun {
       // A return is seated at the end of the hand, after its busts: a player
       // knocked out in that same hand was not there to see it.
       returned: h.busted.some((b) => b.seat === HUMAN) ? [] : h.returned,
+      guestAnswer: h.guestAnswer,
     }
     for (const id of marksForHand(facts, this.earned)) {
       this.earned.add(id)
@@ -831,6 +836,45 @@ export class TableRun {
     this.guest = { id: e.id, since: this.handNo, last: this.handNo, said: 0, gone: false }
     this.lastOptionalHand = this.handNo
     return (this.uninvited?.entrance ?? []).map((l) => this.say(l))
+  }
+
+  /**
+   * A chair stood empty, so nobody was shown out: the guest is simply in it,
+   * and Death asks the player. The cards are seen first, as for a banishment.
+   */
+  private onSummoned(e: Extract<HandEvent, { type: 'summoned' }>): Beat[] {
+    const u = this.uninvited
+    if (!u) return []
+    const beats: Beat[] = []
+    const sd = this.h.showdown
+    const seen = !!sd && sd.revealed.length > 1 && this.h.revealed.has(HUMAN)
+    if (!seen) for (const l of u.reveal) beats.push(this.say(l))
+    for (const l of u.summon) beats.push(this.say(l))
+    return beats
+  }
+
+  /** The player let him stay: he sits down with chips of his own. */
+  private onGuestStays(e: Extract<HandEvent, { type: 'arrival' }>): Beat[] {
+    this.arrived.add(e.id)
+    this.seats[e.seat] = e.id
+    this.sat.add(e.id)
+    this.guest = { id: e.id, since: this.handNo, last: this.handNo, said: 0, gone: false }
+    this.lastOptionalHand = this.handNo
+    this.h.guestAnswer = 'stay'
+    return this.pickExchange(this.uninvited?.stays)
+  }
+
+  /** The player showed him out. The chair is empty again. */
+  private onDismissed(_e: Extract<HandEvent, { type: 'dismissed' }>): Beat[] {
+    this.h.guestAnswer = 'out'
+    this.lastOptionalHand = this.handNo
+    return this.pickExchange(this.uninvited?.refused)
+  }
+
+  /** One exchange at random, played whole. */
+  private pickExchange(xs: Line[][] | undefined): Beat[] {
+    if (!xs?.length) return []
+    return xs[Math.floor(this.rng() * xs.length)].map((l) => this.say(l))
   }
 
   /**

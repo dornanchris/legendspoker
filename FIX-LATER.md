@@ -248,3 +248,12 @@ the next game. Not KISS (their face paints are trademarks, rule 5).
   (`LOOKS` in `web/puppet/cast.ts`; `npm run check:look`).
 - **The human edit pass on the draft dialogue** (CLAUDE.md, owed before
   Phase 5).
+- **Loki in an empty chair, while someone is due it** (the owner, with the
+  empty-chair summon, ENGINE_VERSION 17): for now he does not appear at all
+  while anyone is due a chair (a champion still to come, a triggered return);
+  the owner liked that it keeps him rare. The idea for later, if it is worth
+  it: he sits anyway, and the newcomer bumps him ("You're in my seat"; the
+  Green Knight's return throwing him out), his chips changing hands.
+- **The six-seven scenes on a resume:** reloading at the guest's question (or
+  mid-banishment) skips the scene's lines; the question and its buttons still
+  show. Same gap as the banishment's (CLAUDE.md, known small gaps).
