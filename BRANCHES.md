@@ -44,6 +44,16 @@ what main lacks: `git branch -a --no-merged main`, or `git cherry -v main
   the next hand deals at 50/100. Let the countdown run out once: the seat
   is given up and the chips come back.
 
+- **`claude/diver`**: stage 2, checks pass (3 December 2026, `c21c4469`,
+  built ON `claude/online-stakes`: merge that first). The beta testers'
+  Diver: the puppet (19 clips) and the server grant (`server/src/beta.ts`:
+  everyone dealt into a hand while testing, or before `BETA_UNTIL`); the
+  picker shows it only to owners after launch. `npm run check` and
+  `check:emu` pass; tried in the browser against the emulators (picked, two
+  Divers at a table, granted after one hand, "Keep your account" names it).
+  Not deployed, not on the phone. **The owner's test:** pick the Diver,
+  play a hand with a second device; the picker then says "yours to keep".
+
 ## Still to test (merged before the owner tried them)
 
 These went into main at the owner's word before their device tests, so
