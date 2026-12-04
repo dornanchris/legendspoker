@@ -13,7 +13,7 @@ A running list, kept while you sleep. The newest items are at the bottom of each
 
 - **All checks pass:** `npm run check` and every emulator check (`cd server && npm run check:emu`), the new Steam switch included.
 - **Account linking is built (3 December 2026), merged into main the same day, not deployed.** Settings has "Keep your account", and the Online card asks once there is something to lose. Google and Apple linking and the switch to an account a sign-in already has work in the emulators; Game Center, Play Games and the apps' sign-ins wait on your setup and a phone ("Account linking" below).
-- **App Check is built (2 December 2026), on branch `claude/vigilant-mcclintock-6ad7e4`, not merged or deployed.** Once deployed it only *monitors*: it counts which calls come from a genuine copy of the game and refuses nothing. Your steps are in "App Check" below. Two stray events from my testing reached the live project: the iOS simulator and the browser pane each opened the game without `?emu`, so each sent one `session_start`. Today's dashboard counts one iOS player and one web player who were me, and up to two anonymous accounts are mine. They hold no chips.
+- **App Check is built (2 December 2026), merged into main; deploying it is still on the list below.** Once deployed it only *monitors*: it counts which calls come from a genuine copy of the game and refuses nothing. Your steps are in "App Check" below. Two stray events from my testing reached the live project: the iOS simulator and the browser pane each opened the game without `?emu`, so each sent one `session_start`. Today's dashboard counts one iOS player and one web player who were me, and up to two anonymous accounts are mine. They hold no chips.
 
 ## Waiting on you to look
 
