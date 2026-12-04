@@ -8,6 +8,12 @@ workflow, the build steps and the queue, and `FIX-LATER.md` for what is owed
 (the owner: make the next characters as they are needed, then go back and
 fix).
 
+**Branches: read and keep `BRANCHES.md`.** Every change goes on its own
+branch and is merged only once tested (the owner). That file lists each
+branch main does not have, its stage (building, checks pass, owner tested,
+merged) and what the owner should try. Add a branch the moment it has a
+commit; edit the file only on main, never on a feature branch.
+
 ## WHAT THIS IS
 
 A single-player, character-driven Texas Hold'em "world tour". Eight themed
