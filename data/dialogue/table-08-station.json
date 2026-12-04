@@ -10,7 +10,7 @@
     "the_ai": "NEVER named, anywhere, in any line or note the player can see. It is the room: a voice from hand one, speaking as the_ai before it has a body. It is not HAL: no red eye, no 'I'm sorry', no 'I'm afraid', no singing, no soothing use of the player's name as a threat. It must feel older than the player, and fond of its crew the way a house is.",
     "arrival": "When the Robot is eliminated, st_arrive_01..04 plays: the room turns, and the Robot sits back down as something else. It rhymes with Death sitting down at the finale. st_arrive_02 and st_arrive_04 are the only plants of that rhyme at this table; do not add more, and never state it.",
     "dealer_plant": "The single 'the dealer arranged it' beat is st_plant_01..03. The room, which lets in everything that comes aboard, admits it did not let the player in. Do NOT add another.",
-    "earned_names": "Passenger (tier 0, the Robot's word) becomes 'stowaway' at tier 1 (the room never let you in), then your name, then 'Commander': the station handing you the chair. The room gives the title; it has been present from hand one.",
+    "player_address": "The player is 'Stranger' throughout. A passenger (tier 0, the Robot's word), then a stowaway (tier 1: the room never let you in), then crew, then the chair: the station handing it to you. The room says it; it has been present from hand one.",
     "banter": "robot_the_ai cannot fire on the usual contested-pot trigger, because the AI has no seat while the Robot plays. Fire it after a pot the Robot played, with the AI speaking from the walls, before the arrival only. Pair keys join ids that contain underscores; parse against the id list.",
     "grey_voice": "The Grey's mouth never moves. Its lines are heard rather than spoken: show them as text over a low hum. It always says 'we'.",
     "seating": "The room (the_ai) can speak at any time, before or after it has a body, so it carries the tier-1 and tier-3 announcements. Skip any other line whose speaker is out; a sequence carries on to its next line.",
@@ -18,16 +18,11 @@
     "voice": "The AI + Death are voiced. The AI's voice is warm, quiet and unhurried, never metallic. The Martian, the Robot and the Astronaut are text + vocalization; the Grey hums."
   },
 
-  "earned_names": {
-    "tier_1": "stowaway",
-    "tier_3": "Commander"
-  },
-
   "respect_tiers": {
     "0": "Contempt. The player is not addressed by any name: a passenger, a specimen, a guest the room did not invite.",
-    "1": "Grudging notice. The table starts calling the player 'stowaway'.",
-    "2": "Real address. They speak TO the player, by name. The Astronaut first; he has missed saying new ones.",
-    "3": "Title. Earned. The room says it first."
+    "1": "Grudging notice. Not a passenger: a stowaway, the room decides. It never let the player in.",
+    "2": "Real address. They speak TO the player. The Astronaut first; he has missed new faces.",
+    "3": "Respect. Earned. The room says it first, and hands the player the chair."
   },
 
   "table_intro": [
@@ -279,22 +274,22 @@
       { "id": "st_p0_05", "speaker": "the_ai", "text": "Welcome aboard. Please do not touch the window." }
     ],
     "tier_1": [
-      { "id": "st_p1_01", "speaker": "the_ai", "text": "Not a passenger, then. A {nickname}.", "note": "The room announces it: it is present from hand one, so the announcement never depends on who is still seated. Pays off the Robot's tier-0 'passenger'." },
+      { "id": "st_p1_01", "speaker": "the_ai", "text": "Not a passenger, then. A stowaway.", "note": "The room announces it: it is present from hand one, so the announcement never depends on who is still seated. Pays off the Robot's tier-0 'passenger'." },
       { "id": "st_p1_02", "speaker": "martian", "text": "You are adapting. Your species does that. It is the most irritating thing about you." },
       { "id": "st_p1_03", "speaker": "grey_alien", "text": "We would like to examine this one now." },
       { "id": "st_p1_04", "speaker": "robot", "text": "I have moved you from the passenger list to the other list." }
     ],
     "tier_2": [
-      { "id": "st_p2_01", "speaker": "astronaut", "text": "{name}. It's been so long since I got to say a new name out loud." },
-      { "id": "st_p2_02", "speaker": "grey_alien", "text": "{name}. We will remember it. We remember all of them." },
-      { "id": "st_p2_03", "speaker": "robot", "text": "{name}. I have added you to the crew list. In pencil." },
-      { "id": "st_p2_04", "speaker": "the_ai", "text": "{name}. I have been practising it quietly, to get it right." }
+      { "id": "st_p2_01", "speaker": "astronaut", "text": "Stranger. It's been so long since anyone new stayed long enough to talk to." },
+      { "id": "st_p2_02", "speaker": "grey_alien", "text": "Stranger. We will remember you. We remember all of them." },
+      { "id": "st_p2_03", "speaker": "robot", "text": "Stranger. I have added you to the crew list. In pencil." },
+      { "id": "st_p2_04", "speaker": "the_ai", "text": "I have revised my estimate of you, Stranger. Upward. I do not often revise." }
     ],
     "tier_3": [
-      { "id": "st_p3_01", "speaker": "the_ai", "text": "Commander. I have not had cause to use that word in a very long time.", "note": "The room gives the title, with or without a body. It implies there was a commander once; never say who." },
-      { "id": "st_p3_02", "speaker": "astronaut", "text": "Commander. Ha. If you ever find the way home, take me with you." },
+      { "id": "st_p3_01", "speaker": "the_ai", "text": "The chair is yours, Stranger. I have not offered it to anyone in a very long time.", "note": "The room hands over the chair, with or without a body. It implies there was a commander once; never say who." },
+      { "id": "st_p3_02", "speaker": "astronaut", "text": "Ha. Stranger, if you ever find the way home, take me with you." },
       { "id": "st_p3_03", "speaker": "martian", "text": "Had your whole planet played like you, we would never have left home." },
-      { "id": "st_p3_04", "speaker": "robot", "text": "Commander on deck." }
+      { "id": "st_p3_04", "speaker": "robot", "text": "Stranger on deck." }
     ]
   },
 

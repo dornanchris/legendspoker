@@ -1,5 +1,5 @@
-import { CHARACTERS, MARKS, TABLES, TABLE_BY_ID, TOUR, DIALOGUE, ROSTER, GUESTS, fullCast, type CharacterData, type TableData } from '../../src/content.js'
-import { tableState, isVisible, earnedName, beatenCount } from '../../src/tour.js'
+import { CHARACTERS, MARKS, TABLES, TABLE_BY_ID, TOUR, ROSTER, GUESTS, fullCast, type CharacterData, type TableData } from '../../src/content.js'
+import { tableState, isVisible, beatenCount } from '../../src/tour.js'
 import { RANKINGS } from '../../src/game.js'
 import type { CharacterRecord } from '../../src/save.js'
 import type { Card } from '../../src/equity.js'
@@ -335,13 +335,11 @@ function venuePage(side: HTMLElement, page: HTMLElement, t: TableData) {
     })))
 
   if (rec && (rec.attempts || rec.respectTier)) {
-    const called = earnedName(rec.respectTier, DIALOGUE[t.id]?.earned_names, save.player!.name)
     const rows: [string, string][] = [
       ['Sittings', String(rec.attempts)],
       ['Won', String(rec.wins)],
       ['Best finish', rec.bestPlace ? ordinal(rec.bestPlace) : '—'],
       ['Fastest win', rec.fastestWin ? `${rec.fastestWin} hands` : '—'],
-      ['They call you', called ?? 'nothing at all'],
     ]
     page.append(h('h3', null, 'Your record here'),
       h('dl', { class: 'record' }, rows.flatMap(([k, v]) => [h('dt', null, k), h('dd', null, v)])))
@@ -498,7 +496,7 @@ function rules(book: HTMLElement) {
     h('p', null, 'Every table is an elimination tournament. Everyone sits down with the same chips. The blinds climb as the hands go by and never come back down, so nobody can wait forever. A table is won when you hold every chip at it. Lose, and the chair will still be there when you come back: there is no permanent loss at the Invitational.'),
     h('p', null, 'Some champions are not at the table when it opens. Some arrive when a chair empties. One is simply late.'),
     h('h3', null, 'Respect'),
-    h('p', null, 'The legends do not think much of you, at first. Win pots worth winning, win when your cards are turned over, and put players out, and the table will start to call you something. First something unflattering. Then your name. Then, if you earn it, a title. Each table keeps its own opinion of you, and remembers it.'),
+    h('p', null, 'The legends do not think much of you, at first. Win pots worth winning, win when your cards are turned over, and put players out, and the table will start to talk to you differently: first grudgingly, then as one of its own, then, if you earn it, with respect. Whatever they think of you, they call you Stranger. Each table keeps its own opinion of you, and remembers it.'),
     h('h3', null, 'Reading people'),
     h('p', null, 'Everyone at the table fidgets. Most of it means nothing at all. Some of it, sometimes, means something — but only while that player actually has a hand to play, and never the same thing every time. Nobody here can be read from one gesture. Later tables fidget more, and hide more in it.'),
     h('p', null, 'When cards are shown down, look at what people were holding. It is the one moment the table tells you the truth about how someone plays.'),

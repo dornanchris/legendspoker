@@ -37,7 +37,7 @@ import { mulberry32 } from './rng.js'
 import { RANKINGS, type HandEvent } from './game.js'
 import { CHARACTERS, DEALER, tellLine, type TableData, type DialogueData, type Line, type UninvitedData } from './content.js'
 import { preflopStrength, type Card } from './equity.js'
-import { fillLine, tierFor, RESPECT_POINTS, RESPECT_THRESHOLDS, earnedName } from './tour.js'
+import { tierFor, RESPECT_POINTS, RESPECT_THRESHOLDS } from './tour.js'
 import { handRank, marksForHand, marksForTable, type HandFacts, type TableFacts } from './marks.js'
 import { Chatter, HAND_NAMES, type CalloutBeat } from './chatter.js'
 
@@ -52,8 +52,6 @@ export type Beat =
       /** A lesson: the seat whose tell it points out, and the tell's words (the cards are face up by now). */
       lesson?: { seat: number; tell: string }
     }
-  /** The table's name for you just changed. Always announced. */
-  | { kind: 'respect'; tier: number; name: string | null }
   | { kind: 'mark'; id: string }
   /** Words that go in with the chips. Quick, rationed, public information only. */
   | CalloutBeat
@@ -86,7 +84,6 @@ export type RunOptions = {
   dialogue: DialogueData
   mode: 'tour' | 'open'
   seed: number
-  playerName: string
   respectTier: number
   respectPoints: number
   earnedMarks: Iterable<string>
@@ -131,7 +128,6 @@ export class TableRun {
   readonly table: TableData
   readonly dialogue: DialogueData
   readonly mode: 'tour' | 'open'
-  readonly playerName: string
   tier: number
   points: number
   handNo = 0
@@ -180,7 +176,6 @@ export class TableRun {
     this.table = o.table
     this.dialogue = o.dialogue
     this.mode = o.mode
-    this.playerName = o.playerName
     this.buyIn = o.buyIn
     this.earned = new Set(o.earnedMarks)
     this.uninvited = o.uninvited
@@ -193,11 +188,6 @@ export class TableRun {
     // Open tables have no plot: no plant, no arrival. A champion may sit
     // down, but as one more player -- nothing at the table is theirs to defend.
     if (o.mode === 'open') this.plantDone = true
-  }
-
-  /** The name the table currently calls you, or null (not addressed). */
-  earnedName(): string | null {
-    return earnedName(this.tier, this.dialogue.earned_names, this.playerName)
   }
 
   private freshHand(no: number, bigBlind: number, stacks: number[]) {
@@ -267,7 +257,7 @@ export class TableRun {
       kind: 'line',
       id: l.id,
       speaker: l.speaker,
-      text: fillLine(l.text, this.dialogue.earned_names, this.playerName),
+      text: l.text,
       stage: l.type === 'stage_direction' || l.speaker === 'narration',
       ...(chatter ? { chatter } : {}),
     }
@@ -919,8 +909,8 @@ export class TableRun {
     const beats: Beat[] = []
     for (let t = this.tier + 1; t <= next; t++) {
       this.tier = t
-      beats.push({ kind: 'respect', tier: t, name: this.earnedName() })
-      // The tier's first line is written as its announcement.
+      // A tier is announced by its first line, and only by it: the player is
+      // "Stranger" at every tier, and no toast says so (the owner).
       const lines = this.dialogue.player_directed?.[`tier_${t}`] ?? []
       const first = lines.find((l) => !this.used.has(l.id) && this.canSpeak(l.speaker))
       if (first && t === next) beats.push(this.say(first))
@@ -1034,7 +1024,7 @@ export class TableRun {
       kind: 'line',
       id: l.id,
       speaker: l.speaker,
-      text: fillLine(l.text, this.dialogue.earned_names, this.playerName),
+      text: l.text,
       stage: false,
       chatter: true,
     }

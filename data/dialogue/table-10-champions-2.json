@@ -6,27 +6,22 @@
   "status": "draft",
   "notes": {
     "tone": "Colder than the first Champions' Table. A dictator, a detective, a vampire and a machine: four minds used to being the cleverest thing in the room, now obliged to share it. The comedy is dry and slightly cruel, and it is between them. Death is still the driest voice.",
-    "difficulty": "respectStart is 2. Tiers 0 and 1 exist so the schema is complete and are rarely heard. Tier 3 is the real climb, and Caesar confers it.",
+    "difficulty": "respectStart is 2. Tiers 0 and 1 exist so the schema is complete and are rarely heard. Tier 3 is the real climb, and Caesar says it first.",
     "place": "The Hall of Doors again, turned: the last four doors open, the first four shut. The small plain ninth door is the finale; nobody ever mentions it.",
     "champion_lines": "champion is null. champion_headsup holds one headsup_start and one player_wins_pot line PER CHAMPION: play the one whose speaker is the player's last opponent. Untriggered heads-up lines should only fire when their speaker is the one still seated. champion_defeat: play the concession of whoever was beaten last, then Death's line.",
     "the_ai": "Seated in the Robot's body. Never give it a name. Other characters call it 'the machine'.",
     "dealer_plant": "The single 'the dealer arranged it' line for this table is c2_plant_02. Do NOT add a second.",
     "death_last_line": "c2_death_end is the last thing Death says before he sits down at the finale. It must stay literally true and read as an invitation on first pass.",
-    "foreshadow_budget": "Three: c2_p1_01 (the nickname), c2_dr_p3, c2_death_end.",
+    "foreshadow_budget": "Three: c2_p1_01 (a pretender), c2_dr_p3, c2_death_end.",
     "leak_rule": "No line may reference hand strength while cards are live.",
     "voice": "All four champions + Death are voiced."
   },
 
-  "earned_names": {
-    "tier_1": "pretender",
-    "tier_3": "Conqueror"
-  },
-
   "respect_tiers": {
     "0": "Contempt. Rarely reached here. Not addressed by any name.",
-    "1": "Dismissal: 'the pretender'.",
-    "2": "Starting tier. Real address — they know the player's name, having lost to it.",
-    "3": "Title. Caesar confers it, and he is sparing with the word: 'Conqueror'."
+    "1": "Dismissal: a pretender.",
+    "2": "Starting tier. Real address — they know the Stranger, having lost to them.",
+    "3": "Respect. Caesar says it first, and he is sparing with the word: conqueror."
   },
 
   "table_intro": [
@@ -273,27 +268,27 @@
       {
         "id": "c2_p1_01",
         "speaker": "dracula",
-        "text": "Ah — the pretender takes a seat. Every court has one. They seldom last the season.",
+        "text": "Ah — a pretender takes a seat. Every court has one. They seldom last the season.",
         "foreshadow": "'Pretender' reads as 'fraud'. Its older meaning is a claimant to a throne, which is exactly what the player is."
       },
       { "id": "c2_p1_02", "speaker": "caesar", "text": "Rome was full of pretenders. I was one, for a while. It passes, or it does not." }
     ],
     "tier_2": [
-      { "id": "c2_p2_01", "speaker": "caesar", "text": "{name}. Caesar has written you into his account of the evening. You come out of it rather well — for now." },
+      { "id": "c2_p2_01", "speaker": "caesar", "text": "Caesar has written the Stranger into his account of the evening. The Stranger comes out of it rather well — for now." },
       { "id": "c2_p2_02", "speaker": "sherlock", "text": "You have improved since Baker Street. I noticed at once. The others will take a little longer." },
       { "id": "c2_p2_03", "speaker": "dracula", "text": "Sit, sit. You are among old friends. That is not a comfort, but it is true." },
       { "id": "c2_p2_04", "speaker": "the_ai", "text": "I keep a file on you now. It is the longest one I have." }
     ],
     "tier_3": [
-      { "id": "c2_p3_01", "speaker": "caesar", "text": "Conqueror. Caesar has used that word of very few people. Most of them were Caesar.", "note": "Rome's title was 'Imperator'; this one is Caesar's own word for himself, handed over. He has the most right at this table to confer a title, and knows it." },
-      { "id": "c2_p3_02", "speaker": "sherlock", "text": "I have met one antagonist I was prepared to call my equal, {title}. There are now two." },
+      { "id": "c2_p3_01", "speaker": "caesar", "text": "Caesar has called very few people a conqueror. Most of them were Caesar. Caesar now adds the Stranger.", "note": "Rome's word was 'imperator'; this one is Caesar's own word for himself, handed over. He has the most right at this table to say it, and knows it." },
+      { "id": "c2_p3_02", "speaker": "sherlock", "text": "I have met one antagonist I was prepared to call my equal, Stranger. There are now two." },
       {
         "id": "c2_dr_p3",
         "speaker": "dracula",
-        "text": "I do not cross running water, {title}. Wherever you are going after this, you go without me.",
+        "text": "I do not cross running water, Stranger. Wherever you are going after this, you go without me.",
         "foreshadow": "Stoker's rule for vampires, stated as a courtesy. The next table is on a river."
       },
-      { "id": "c2_p3_04", "speaker": "the_ai", "text": "My predictions about you have been wrong all evening, {title}. I have stopped making them. I am only watching now." }
+      { "id": "c2_p3_04", "speaker": "the_ai", "text": "My predictions about you have been wrong all evening, Stranger. I have stopped making them. I am only watching now." }
     ]
   },
 

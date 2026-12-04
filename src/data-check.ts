@@ -119,7 +119,9 @@ const TRIGGERS = new Set([
 ])
 const READS = new Set(['loose', 'tight', 'aggressive', 'passive', 'bluffed', 'folds_fast', 'thinks_long'])
 const PLACEHOLDER = /\{(\w+)\}/g
-const KNOWN_PLACEHOLDERS = new Set(['name', 'nickname', 'title', 'tell'])
+// The player is "Stranger" to everyone, written out: no line may fill in the
+// name they signed, a nickname or a title (the owner, December 2026).
+const KNOWN_PLACEHOLDERS = new Set(['tell'])
 /** Phrases that belong to someone else's copyright or to the wrong century. */
 const TRIPWIRES = [
   /i am spartacus/i, /this is sparta/i, /\bHAL\b/, /\bdave\b/i, /larry talbot/i,
@@ -202,14 +204,7 @@ for (const t of TABLES) {
       if (!d.player_directed?.[tier]?.length) err(w, `player_directed.${tier} is empty`)
     }
   }
-  if (!d.earned_names?.tier_1 || !d.earned_names?.tier_3) err(w, 'earned_names needs tier_1 and tier_3')
-  const t1 = d.player_directed?.tier_1?.[0]
-  const nick = d.earned_names?.tier_1 ?? ''
-  if (t1 && !t1.text.includes('{nickname}') && !(nick && t1.text.toLowerCase().includes(nick.toLowerCase()))) {
-    warn(w, 'the first tier_1 line never says the nickname: the flip goes unannounced')
-  }
-  const t2 = d.player_directed?.tier_2?.[0]
-  if (t2 && !t2.text.includes('{name}')) warn(w, 'the first tier_2 line does not use {name}: the flip to your real name goes unspoken')
+  if ((d as { earned_names?: unknown }).earned_names) err(w, 'earned_names: the player is "Stranger" at every tier now; write it into the lines')
   for (const id of fullCast(t)) if (!d.eliminated?.[id]?.length) err(w, `no eliminated lines for ${id}`)
   if (!d.player_busted?.length) err(w, 'no player_busted lines')
   if (!d.champion_defeat?.length) err(w, 'no champion_defeat lines')

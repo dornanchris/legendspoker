@@ -11,7 +11,7 @@
  */
 import { writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { CHARACTERS, TABLES, DIALOGUE, UNINVITED, fullCast, type CharacterData } from './content.js'
+import { CHARACTERS, TABLES, UNINVITED, fullCast, type CharacterData } from './content.js'
 import { QUIRKS } from './quirks.js'
 
 const out: string[] = []
@@ -36,7 +36,6 @@ w('pass and never appears in the game.')
 w()
 
 for (const t of TABLES) {
-  const d = DIALOGUE[t.id]
   w(`## ${t.position}. ${t.name}`)
   w()
   w(`*${t.place} · ${t.region} · ${t.era}*`)
@@ -50,8 +49,6 @@ for (const t of TABLES) {
   w()
   w(`**Music.** ${t.music} **Ambience:** ${t.ambience.join(', ')}.`)
   w()
-  const names = d?.earned_names
-  if (names) w(`**Earned names.** nobody → “${names.tier_1}” → *your name* → “${names.tier_3}”`)
   w()
   w(`Buy-in ${t.buyIn}, blinds up every ${t.handsPerLevel} hands` +
     (t.arrival ? `. ${CHARACTERS[t.arrival.character]?.name} arrives ${t.arrival.afterEliminationOf

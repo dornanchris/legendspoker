@@ -84,12 +84,18 @@ globally. Slightly more writing than a global "word spreads ahead of you"
 model, but it's richer (Dracula may respect you while the Wolf Man still
 doesn't) and it gives the unlocked rematch tables a reason to exist.
 
-**Marker: you earn a NEW NAME as you go.** This solves the one real weakness of
-respect-as-progression — a number is legible, a tone shift can pass unnoticed.
-So the progress must be *announced* at least once per step: what the table
-calls you changes as you climb. Nobody → some dismissive nickname → your actual
-name → a title. Earn it invisibly through play; announce it explicitly when it
-flips, so the player never misses that they moved.
+~~**Marker: you earn a NEW NAME as you go.**~~ **Superseded (the owner,
+December 2026): you are "Stranger" at every table, at every tier.** The
+earned names (a nickname, then your signed name, then a title) were built and
+played, and they "felt weird, not like you're earning respect". Now the
+legends call you Stranger, the name of your figure, and never say the name
+you signed; your banner keeps that signed name throughout. The respect arc
+lives in how the word is said: an outsider's label at the first tier, a name
+said with respect at the last ("Huh. The Stranger has teeth." → "Well fought,
+Stranger."). Each step is announced only by its first line, in the speaker's
+voice: no toast, no new name. The cost, accepted: the weakness this marker
+was for comes back (a tone shift can pass unnoticed, and with Dialogue set to
+Story or Off, it will).
 
 **Achievements: keep, but frame them in-world.** Not a trophy cabinet. The
 "journal"/ledger framing from the concept art is the right direction — Death's

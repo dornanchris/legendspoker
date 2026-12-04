@@ -78,7 +78,7 @@ type Run = {
 async function play(t: TableData, mode: 'tour' | 'open', cast: string[], seed: number, replay: Decision[] | null = null): Promise<Run> {
   const out: Run = { transcript: [], decisions: [], hands: [], arrivals: [], entrance: [], chipsOk: true }
   const run = new TableRun({
-    table: t, dialogue: DIALOGUE[t.id], mode, seed, playerName: 'Tester',
+    table: t, dialogue: DIALOGUE[t.id], mode, seed,
     respectTier: 0, respectPoints: 0, earnedMarks: [], buyIn: t.buyIn,
   })
   let hole: Card[] | null = null

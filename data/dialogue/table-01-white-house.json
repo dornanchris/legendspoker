@@ -12,16 +12,11 @@
     "voice": "Champion (Washington) + Death are voiced. Lincoln/Roosevelt/FDR are text + vocalization for now."
   },
 
-  "earned_names": {
-    "tier_1": "tenderfoot",
-    "tier_3": "Challenger"
-  },
-
   "respect_tiers": {
     "0": "Contempt. The player is not addressed by any name.",
-    "1": "Grudging notice. A dismissive nickname appears.",
+    "1": "Grudging notice. The Stranger has teeth.",
     "2": "Real address. They speak TO the player, not about them.",
-    "3": "Title. Earned. Washington uses it first."
+    "3": "Respect. Earned. Washington says it first."
   },
 
   "table_intro": [
@@ -360,27 +355,27 @@
 
   "player_directed": {
     "tier_0": [
-      { "id": "wh_p0_01", "speaker": "roosevelt", "text": "Sit down, tenderfoot. Try not to embarrass yourself." },
+      { "id": "wh_p0_01", "speaker": "roosevelt", "text": "Sit down. Every tenderfoot makes a fool of themselves the first night. Try to keep it short." },
       { "id": "wh_p0_02", "speaker": "fdr", "text": "Don't trouble yourself. Nobody remembers who came fourth." },
-      { "id": "wh_p0_03", "speaker": "lincoln", "text": "You have the look of a man who has read about poker." },
+      { "id": "wh_p0_03", "speaker": "lincoln", "text": "You have the look of someone who has read about poker." },
       { "id": "wh_p0_04", "speaker": "roosevelt", "text": "We are not here to teach. Watch, or leave." },
       { "id": "wh_p0_05", "speaker": "washington", "text": "[does not acknowledge the player]", "type": "stage_direction" }
     ],
     "tier_1": [
-      { "id": "wh_p1_01", "speaker": "roosevelt", "text": "Huh. The tenderfoot has teeth." },
+      { "id": "wh_p1_01", "speaker": "roosevelt", "text": "Huh. The Stranger has teeth." },
       { "id": "wh_p1_02", "speaker": "fdr", "text": "You are harder to read than you were an hour ago." },
       { "id": "wh_p1_03", "speaker": "lincoln", "text": "You are learning. That is more than most manage here." },
       { "id": "wh_p1_04", "speaker": "washington", "text": "[looks at the player for the first time]", "type": "stage_direction" }
     ],
     "tier_2": [
-      { "id": "wh_p2_00", "speaker": "roosevelt", "text": "{name}. There — the tenderfoot is retired. I was one myself, out in the Dakotas, until I wasn't.", "note": "First use of the player's real name. Roosevelt coined 'tenderfoot', so he retires it. True: he ranched in Dakota Territory in the 1880s and arrived there as an Eastern greenhorn." },
+      { "id": "wh_p2_00", "speaker": "roosevelt", "text": "There, Stranger. No tenderfoot plays like that. I was one myself, out in the Dakotas, until I wasn't.", "note": "The tier's announcement. Roosevelt called the player a tenderfoot, so he is the one to take it back. True: he ranched in Dakota Territory in the 1880s and arrived there as an Eastern greenhorn." },
       { "id": "wh_p2_01", "speaker": "roosevelt", "text": "Very well. You have earned the chair. Now earn the pot." },
       { "id": "wh_p2_02", "speaker": "fdr", "text": "I have stopped underestimating you. Take that as the compliment it is." },
       { "id": "wh_p2_03", "speaker": "lincoln", "text": "I have watched a great many men bluff. You are getting good at it." },
       { "id": "wh_p2_04", "speaker": "washington", "text": "You play well." }
     ],
     "tier_3": [
-      { "id": "wh_p3_01", "speaker": "washington", "text": "Challenger.", "note": "First time anyone gives the player a title. Washington uses it first." },
+      { "id": "wh_p3_01", "speaker": "washington", "text": "Well fought, Stranger.", "note": "The tier's announcement. The man who would not acknowledge the player says it first, in three words." },
       { "id": "wh_p3_02", "speaker": "roosevelt", "text": "By God, I hope you take the whole tour." },
       {
         "id": "wh_p3_03",

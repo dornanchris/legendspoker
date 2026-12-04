@@ -144,7 +144,6 @@ async function play(
     dialogue: DIALOGUE[table.id],
     mode,
     seed,
-    playerName: 'Tester',
     respectTier: 0,
     respectPoints: 0,
     earnedMarks: [],

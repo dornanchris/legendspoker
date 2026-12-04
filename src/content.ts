@@ -285,7 +285,6 @@ export type Line = {
 
 export type DialogueData = {
   table: string
-  earned_names?: { tier_1?: string; tier_3?: string }
   table_intro?: Line[]
   dealer_plant?: Line[]
   banter_pairs?: Record<string, {

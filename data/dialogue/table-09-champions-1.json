@@ -5,8 +5,8 @@
   "champion": null,
   "status": "draft",
   "notes": {
-    "tone": "Four men who have each lost a table to the player, now at one table together. Warmer than their home tables: they know the player's name, and most of the comedy is between them. Death is still the only dry voice.",
-    "difficulty": "respectStart is 2. The player arrives known by name; tiers 0 and 1 exist so the schema is complete and are rarely heard. Tier 3 is the real climb.",
+    "tone": "Four men who have each lost a table to the player, now at one table together. Warmer than their home tables: they know the player, and most of the comedy is between them. Death is still the only dry voice.",
+    "difficulty": "respectStart is 2. The player arrives known; tiers 0 and 1 exist so the schema is complete and are rarely heard. Tier 3 is the real climb.",
     "place": "The Hall of Doors — Death's own hall, where the doors of every table on the tour meet. It must look like the destination (the red herring): grand by scale and impossible geometry, not by gold. The small plain ninth door is the finale; nobody ever mentions it.",
     "champion_lines": "champion is null. champion_headsup holds one headsup_start and one player_wins_pot line PER CHAMPION: play the one whose speaker is the player's last opponent. Untriggered heads-up lines should only fire when their speaker is the one still seated. champion_defeat: play the concession of whoever was beaten last, then Death's line.",
     "odysseus_skip": "If the player skipped Odysseus at Athens, he has never actually played them. Every line here is written to be true either way ('lost a table to you', never 'lost to you'). If the engine ever supports a condition, a one-off skip-branch line for Odysseus's first hand: \"So you are the one who emptied my table before I could sit down. I have been looking forward to this.\"",
@@ -16,16 +16,11 @@
     "voice": "All four champions + Death are voiced."
   },
 
-  "earned_names": {
-    "tier_1": "Lucky",
-    "tier_3": "Champion"
-  },
-
   "respect_tiers": {
     "0": "Contempt. Rarely reached here — every one of them has lost a table to the player. Not addressed by any name.",
-    "1": "Grudging. They put the first win down to luck: 'Lucky'.",
-    "2": "Starting tier. Real address — they know the player's name, having lost to it.",
-    "3": "Title. Washington gives it first, as he gave the first title of the tour: 'Champion'."
+    "1": "Grudging. They put the first win down to luck.",
+    "2": "Starting tier. Real address — they know the Stranger, having lost to them.",
+    "3": "Respect. Washington says it first, as he did at the first table of the tour."
   },
 
   "table_intro": [
@@ -278,23 +273,23 @@
       { "id": "c1_p0_02", "speaker": "washington", "text": "[does not look up]", "type": "stage_direction" }
     ],
     "tier_1": [
-      { "id": "c1_p1_01", "speaker": "blackbeard", "text": "Deal Lucky in, then. Luck's a tide. It goes out." },
+      { "id": "c1_p1_01", "speaker": "blackbeard", "text": "Deal the Stranger in, then. Luck's a tide. It goes out." },
       { "id": "c1_p1_02", "speaker": "odysseus", "text": "Fortune has favourites. I was one, once. Then I spent ten years at sea." }
     ],
     "tier_2": [
-      { "id": "c1_p2_01", "speaker": "arthur", "text": "{name}! Sit, and be welcome. Every one of us has lost a table to you; it makes for easy conversation." },
+      { "id": "c1_p2_01", "speaker": "arthur", "text": "Stranger! Sit, and be welcome. Every one of us has lost a table to you; it makes for easy conversation." },
       { "id": "c1_p2_02", "speaker": "blackbeard", "text": "I've told the story of that night at the cove a dozen times now. In most of them, I win." },
       { "id": "c1_p2_03", "speaker": "odysseus", "text": "You arrived on time. I have always admired that in other people." },
       { "id": "c1_p2_04", "speaker": "washington", "text": "You have improved." }
     ],
     "tier_3": [
-      { "id": "c1_p3_01", "speaker": "washington", "text": "Champion.", "note": "Washington gave the player the first title of the tour ('Challenger') in one word. He gives this one the same way." },
-      { "id": "c1_p3_02", "speaker": "arthur", "text": "Kings used to ride a long way to sit at my table, {title}. I would ride a long way to sit at yours." },
-      { "id": "c1_p3_03", "speaker": "blackbeard", "text": "If you ever want a ship, {title}, I'll give you the best one I ever stole. Don't tell the crew." },
+      { "id": "c1_p3_01", "speaker": "washington", "text": "You have my respect, Stranger.", "note": "Washington spoke first at the first table of the tour (wh_p3_01). He speaks first here the same way, in as few words." },
+      { "id": "c1_p3_02", "speaker": "arthur", "text": "Kings used to ride a long way to sit at my table, Stranger. I would ride a long way to sit at yours." },
+      { "id": "c1_p3_03", "speaker": "blackbeard", "text": "If you ever want a ship, Stranger, I'll give you the best one I ever stole. Don't tell the crew." },
       {
         "id": "c1_od_p3",
         "speaker": "odysseus",
-        "text": "There is always one more shore before home, {title}. I would know. Do not stop at this one.",
+        "text": "There is always one more shore before home, Stranger. I would know. Do not stop at this one.",
         "foreshadow": "Sounds like a sailor's homily. There is one more shore: the dock house on the near bank."
       }
     ]

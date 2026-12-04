@@ -159,7 +159,7 @@ function fill(frame: HTMLElement, art: Art, earned: boolean) {
       frame.innerHTML = GLYPHS[art.glyph]
       return
     case 'name':
-      frame.append(h('span', { class: 'mark-name-tag' }, save.player?.name || 'You'))
+      frame.append(h('span', { class: 'mark-name-tag' }, 'Stranger'))
       return
   }
 }

@@ -3,7 +3,6 @@ import type { TableOutcome, OutcomeEffects } from '../../src/tour.js'
 import type { TableFacts } from '../../src/marks.js'
 import type { Card } from '../../src/equity.js'
 import { RANKINGS } from '../../src/game.js'
-import { fillLine } from '../../src/tour.js'
 import * as store from '../store.js'
 import * as sound from '../sound.js'
 import { h, go, ordinal, formatChips } from '../dom.js'
@@ -35,8 +34,6 @@ export type Result = {
   effects: OutcomeEffects
   marks: string[]
   facts: TableFacts
-  /** What the table was calling the player when it ended. */
-  name: string | null
   sitting?: Sitting
 }
 
@@ -120,7 +117,6 @@ const HEADLINE_LOST = ['', '', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'S
 
 function panel(r: Result, lookAtTable: (() => void) | null): HTMLElement {
   const save = store.get()
-  const player = save.player?.name ?? ''
   const { outcome: o, effects } = r
   const s = r.sitting
   const table = TABLE_BY_ID[o.table]
@@ -151,9 +147,9 @@ function panel(r: Result, lookAtTable: (() => void) | null): HTMLElement {
   const d = DIALOGUE[table.id]
   if (o.won && o.mode === 'tour' && d?.champion_defeat?.length && !missedChamp.length && table.champion) {
     const l = d.champion_defeat.find((x) => x.speaker === 'death')
-    if (l) deathLine = fillLine(l.text, d.earned_names, player)
+    if (l) deathLine = l.text
   }
-  if (!deathLine && !(finale && !o.won)) deathLine = dealerLine(o.won ? 'table_won' : 'player_loses_table', player)
+  if (!deathLine && !(finale && !o.won)) deathLine = dealerLine(o.won ? 'table_won' : 'player_loses_table')
 
   const crest = beat(h('div', { class: 'crest' }), n++)
   if (s?.best) {
@@ -211,10 +207,6 @@ function panel(r: Result, lookAtTable: (() => void) | null): HTMLElement {
     if (s.biggestPot > 0) tiles.push(['Biggest pot', `+${formatChips(s.biggestPot)}`])
     if (s.knockouts.length) tiles.push([s.knockouts.length === 1 ? 'Knockout' : 'Knockouts', String(s.knockouts.length)])
     right.append(beat(h('div', { class: 'tiles' }, tiles.map(([k, v]) => h('div', { class: 'tile' }, h('b', null, v), h('span', null, k)))), n++))
-  }
-
-  if (r.name) {
-    right.append(beat(h('p', { class: 'respect-line' }, 'The table calls you ', h('b', null, r.name), '.'), n++))
   }
 
   // ---- what the ledger gained
@@ -307,7 +299,6 @@ export function curtainPreview(root: HTMLElement, params: string[]): void {
     effects: { newlyBeaten: won ? cast.slice(0, 2) : [], firstClear: won, unlocked: null, phoenix: null },
     marks: won ? ['nice'] : [],
     facts: { table: table.id, mode: 'tour', won, hands: 47, minStackBB: 12, neverBelowStart: false, missed: [], respectTier: 3, headsUpWith: null, beatenBefore: [] },
-    name: 'the Croupier',
     sitting: {
       potsWon: 14, biggestPot: 3150,
       best: { rank: 6, amount: 3150, cards: [

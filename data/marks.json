@@ -100,15 +100,15 @@
   {
     "id": "known_by_name",
     "title": "Known by Name",
-    "text": "Somebody at a table used your name, without being asked to. It is the first thing they give up.",
-    "hint": "Earn enough respect that a table calls you by name.",
+    "text": "Somebody at a table called you Stranger and meant it as a name. It is the first thing they give up.",
+    "hint": "Earn enough respect that a table talks to you, not about you.",
     "when": { "type": "respect_tier", "tier": 2 }
   },
   {
     "id": "titled",
-    "title": "Titled",
-    "text": "A title, given rather than taken. Legends are stingy with those.",
-    "hint": "Earn a title at a table.",
+    "title": "Respected",
+    "text": "Respect, given rather than taken. Legends are stingy with it.",
+    "hint": "Earn a table's full respect.",
     "when": { "type": "respect_tier", "tier": 3 }
   },
   {

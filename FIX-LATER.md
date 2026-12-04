@@ -238,11 +238,11 @@ the next game. Not KISS (their face paints are trademarks, rule 5).
     reckless and aggressive, the design doc's runner-up), the Monster's
     dialogue replaced, an ENGINE_VERSION bump (a table's cast), a check script
     like `check:visitor` that forces the return.
-- **How the player gets called names** (the owner: "We should reevaluate the
-  way we get called names here. It can wait."): the earned names by respect
-  tier (`src/tour.ts`, the dialogue's tiered lines), and the one line that
-  genders the player, `wh_p0_03` ("the look of a man who has read about
-  poker").
+- ~~**How the player gets called names**~~ DONE (the owner, December 2026):
+  the player is "Stranger" at every tier, their banner keeps the name they
+  signed, nobody says it, and a tier is announced only by its first line (no
+  toast). The earned names are gone from data and code; `wh_p0_03` now reads
+  "someone who has read about poker".
 - ~~**Holmes's deerstalker as an earned skin**~~ DONE: the mark "The
   Deerstalker" (beat him heads up once he is already beaten), then he wears it
   (`LOOKS` in `web/puppet/cast.ts`; `npm run check:look`).

@@ -6,7 +6,7 @@ import { mulberry32 } from '../../src/rng.js'
 import { CHARACTERS, DIALOGUE, DEALER, TABLE_BY_ID, UNINVITED, personality, arrivalRules, banishmentFor, tellLine, type Line } from '../../src/content.js'
 import { TableRun, type Beat } from '../../src/director.js'
 import { CALLOUT_ACTIONS, RERAISED } from '../../src/chatter.js'
-import { applyOutcome, fillLine, type TableOutcome } from '../../src/tour.js'
+import { applyOutcome, type TableOutcome } from '../../src/tour.js'
 import { tableRecord, ENGINE_VERSION } from '../../src/save.js'
 import { marksForCareer } from '../../src/marks.js'
 import * as store from '../store.js'
@@ -208,7 +208,8 @@ export function tableScreen(root: HTMLElement): () => void {
     dealerName: h('span', { class: 'dealer-name' }, room?.data.dealerName ?? 'Death'),
     fx: h('div', { class: 'fx', 'aria-hidden': 'true' }),
     youBet: betSpot(),
-    youName: h('span', { class: 'you-name' }),
+    // The name you signed, at every table and every tier; nobody at the table says it.
+    youName: h('span', { class: 'you-name' }, playerName),
     youStack: h('span', { class: 'stack' }),
     youTower: h('span', { class: 'pile tower', 'aria-hidden': 'true' }),
     youPurse: h('div', { class: 'purse' }),
@@ -852,14 +853,6 @@ export function tableScreen(root: HTMLElement): () => void {
     }
   }
 
-  function refreshName() {
-    const n = run.earnedName()
-    // a name on a banner, capitalised like the others ("tenderfoot" is said mid-sentence)
-    els.youName.textContent = n ? n[0].toUpperCase() + n.slice(1) : 'You'
-    els.youName.classList.toggle('earned', !!n)
-    els.youName.title = n ? `The table calls you ${n}` : 'The table does not address you'
-  }
-
   /** Until when the table is watching someone's gesture: no new ambient one starts (see the scheduler). */
   let quietUntil = 0
 
@@ -1095,17 +1088,6 @@ export function tableScreen(root: HTMLElement): () => void {
     if (b.kind === 'callout') return logCallout(b)
     // Dialogue off: nobody speaks, story lines included (the chairs still change)
     if (b.kind === 'line') return (store.get().settings.dialogue ?? 'all') === 'off' ? undefined : sayLine(b)
-    if (b.kind === 'respect') {
-      step(() => {
-        refreshName()
-        const text = b.name
-          ? b.tier === 2 ? `They know your name now: ${b.name}.` : `The table calls you “${b.name}” now.`
-          : 'The table has noticed you.'
-        toast('Respect', text, 'respect')
-        log(text, 'big respect')
-      }, 0, { line: true })
-      return
-    }
     if (b.kind === 'mark') {
       pendingMarks.push(b.id)
       showMark(b.id)
@@ -2205,7 +2187,6 @@ export function tableScreen(root: HTMLElement): () => void {
     for (const e of buffered) present(e, true)
     const back = pickDealer('resume')
     if (back) presentBeat({ kind: 'line', id: back.id, speaker: 'death', text: back.text, stage: false })
-    refreshName()
   }
 
   function pickDealer(key: string): Line | null {
@@ -2225,7 +2206,6 @@ export function tableScreen(root: HTMLElement): () => void {
     dialogue,
     mode: active.mode,
     seed: active.seed,
-    playerName,
     respectTier: active.respectTier,
     respectPoints: active.respectPoints,
     earnedMarks: Object.keys(save.marks),
@@ -2248,7 +2228,6 @@ export function tableScreen(root: HTMLElement): () => void {
     banishment,
   })
 
-  refreshName()
   setStacks(game.stacks())
   els.blinds.textContent = `blinds ${formatChips(game.bigBlind() / 2)}/${formatChips(game.bigBlind())}`
   store.update(() => { for (const id of active.seats) store.meet(id) })
@@ -2312,7 +2291,7 @@ export function tableScreen(root: HTMLElement): () => void {
     flushTime()
     telemetry.track('campaign_table_end', { table: table.id, result: won ? 'won' : quit ? 'quit' : 'lost', place: outcome.place, hands: outcome.hands })
     if (won && table.kind === 'finale') telemetry.track('campaign_complete')
-    const result = { outcome, effects: effects!, marks: newMarks, facts, name: run.earnedName(), sitting }
+    const result = { outcome, effects: effects!, marks: newMarks, facts, sitting }
     setResult(result)
     sitting.quit = quit
     const said = won ? 'You hold every chip.' : quit ? 'You leave the table.' : 'You are out.'
@@ -2360,8 +2339,8 @@ function releaseSeat(root: HTMLElement, tableName: string) {
 }
 
 /** Death's words from dealer.json, with the player's name filled in. */
-export function dealerLine(key: string, playerName: string): string | null {
+export function dealerLine(key: string): string | null {
   const pool = DEALER[key] ?? []
   if (!pool.length) return null
-  return fillLine(pool[Math.floor(Math.random() * pool.length)].text, undefined, playerName)
+  return pool[Math.floor(Math.random() * pool.length)].text
 }

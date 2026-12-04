@@ -15,16 +15,11 @@
     "voice": "Champion (Holmes) + Death are voiced. Nemo, Javert and the Cat are text + vocalization."
   },
 
-  "earned_names": {
-    "tier_1": "Irregular",
-    "tier_3": "Detective"
-  },
-
   "respect_tiers": {
     "0": "Contempt. The player is not addressed by any name. Holmes has read them in a glance and filed them as unremarkable.",
-    "1": "Grudging notice. Holmes calls the player an 'Irregular', his name for the street children he pays to be his eyes and ears.",
+    "1": "Grudging notice. Holmes allows the player may be worth one of his Irregulars' shillings (the street children he pays to be his eyes and ears).",
     "2": "Real address. They speak TO the player. Holmes opens an entry for them in his index.",
-    "3": "Title. 'Detective.' Holmes uses it first: from the only consulting detective in the world, the highest compliment he has."
+    "3": "Respect. Holmes says it first: you see, and you also observe. From the only consulting detective in the world, the highest compliment he has."
   },
 
   "table_intro": [
@@ -294,19 +289,19 @@
       { "id": "bs_p0_05", "speaker": "sherlock", "text": "Please don't speak. You will only confirm what I have already deduced." }
     ],
     "tier_1": [
-      { "id": "bs_p1_01", "speaker": "sherlock", "text": "An Irregular, then. My Irregulars go everywhere, see everything and overhear everyone, for a shilling apiece. You may yet be worth the shilling." },
+      { "id": "bs_p1_01", "speaker": "sherlock", "text": "My Irregulars go everywhere, see everything and overhear everyone, for a shilling apiece. You may yet be worth the shilling, Stranger." },
       { "id": "bs_p1_02", "speaker": "javert", "text": "You have broken no rule yet. I am waiting for the first." },
       { "id": "bs_p1_03", "speaker": "nemo", "text": "You are quieter than most people from the land. It is a beginning." },
       { "id": "bs_p1_04", "speaker": "cheshire_cat", "text": "You're still here. Most people have stopped being here by now." }
     ],
     "tier_2": [
-      { "id": "bs_p2_01", "speaker": "sherlock", "text": "{name}. You have an entry in my index now, under V: 'Visitors, unaccountable'. It falls just below 'Vampires in Transylvania'.", "note": "Holmes's index is canon; in The Sussex Vampire he reads out 'Vampires in Transylvania' from it. A wink at the next table, not a Death foreshadow." },
+      { "id": "bs_p2_01", "speaker": "sherlock", "text": "You have an entry in my index now, Stranger, under V: 'Visitors, unaccountable'. It falls just below 'Vampires in Transylvania'.", "note": "Holmes's index is canon; in The Sussex Vampire he reads out 'Vampires in Transylvania' from it. A wink at the next table, not a Death foreshadow." },
       { "id": "bs_p2_02", "speaker": "javert", "text": "I have looked for something against you. I have found nothing. I will keep looking, but you should know that." },
       { "id": "bs_p2_03", "speaker": "nemo", "text": "You would do well at sea. Nobody there asks where you came from." },
       { "id": "bs_p2_04", "speaker": "cheshire_cat", "text": "When you win, the Inspector's whiskers bristle. I've half a mind to grow some." }
     ],
     "tier_3": [
-      { "id": "bs_p3_01", "speaker": "sherlock", "text": "Detective.", "note": "From the only consulting detective in the world, the word means one thing: he considers you a reader of people, like him. First time anyone here gives the player a title." },
+      { "id": "bs_p3_01", "speaker": "sherlock", "text": "You see, Stranger, and you also observe. Watson never managed both.", "note": "Holmes to Watson in 'A Scandal in Bohemia': 'You see, but you do not observe.' From the only consulting detective in the world, this means one thing: he considers you a reader of people, like him. The tier's announcement." },
       { "id": "bs_p3_02", "speaker": "javert", "text": "I misjudged you. It will go in my report." },
       { "id": "bs_p3_03", "speaker": "nemo", "text": "There is a spare cabin aboard the Nautilus. It has not had a guest worth the name in a long time." },
       {

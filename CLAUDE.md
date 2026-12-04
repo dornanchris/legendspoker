@@ -99,7 +99,7 @@ src/
                   stacked hands first; Game and the web boot both call it)
   content.ts      loads data/ and builds Personalities; the only file that
                   knows where content lives (explicit imports, see gotchas)
-  tour.ts         pure tour rules: unlocks, respect tiers, earned names
+  tour.ts         pure tour rules: unlocks, respect tiers, open tables
   director.ts     one sitting as the ROOM sees it: dialogue, respect flips,
                   marks, observations. Own seeded RNG. Event-driven.
   chatter.ts      callouts (what they say as they act) and needles, from
@@ -469,7 +469,14 @@ plus a first pass of Phase 7 and 9 *content*, all still without art:
   mute. All draft. None of this needs an ENGINE_VERSION bump.
 - **Respect:** per table, points from pots / showdowns / knockouts, tiers at
   4 / 10 / 18, heads-up with the champion forces tier 2, a win forces tier 3.
-  The name flip is always announced (toast + the tier's first line).
+  **The player is "Stranger" at every table and every tier** (the owner,
+  December 2026: the earned names "felt weird, not like you're earning
+  respect"). Nobody says the name the player signed; it stays on their
+  banner throughout. The arc is in how "Stranger" is said, from an
+  outsider's label to a name said with respect, and a tier is announced only
+  by its first line: no toast (the design doc records the cost). Lines write
+  "Stranger" out; check:data refuses `{name}`, `{nickname}` and `{title}`, so
+  no line can say the signed name (and every such line can now be voiced).
 - **The Ledger:** chosen from a sea, read over the whole screen (the owner:
   the swiped pages were "small and hard to read"; "like how the marks work").
   The Invited is every face at once, a group per table (a row per table on a
@@ -1208,9 +1215,6 @@ new art against that layout.
   with no player seat, so it understates real table length.
 - **Tightness saturates.** Above ~0.75 the dial barely moves VPIP; the
   quirks (`patient`, `calls_small`, `steal`) move it far more. Tune with them.
-- **An existing White House line genders the player** (`wh_p0_03`, "the look
-  of a man who has read about poker"). Every newer line avoids it; this one is
-  the owner's to change.
 - **No position awareness.** Tried with ENGINE 9 as part of skill and dropped
   (see above): still the most realistic thing missing, but not a difficulty
   lever in this engine.

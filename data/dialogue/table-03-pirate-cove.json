@@ -17,16 +17,11 @@
     "voice": "Champion (Blackbeard) + Death are voiced. Kidd/Silver/Davy Jones are text + vocalization. Captain Flint the parrot gets real squawks."
   },
 
-  "earned_names": {
-    "tier_1": "powder monkey",
-    "tier_3": "Commodore"
-  },
-
   "respect_tiers": {
     "0": "Contempt. The player is a prisoner — cargo — and is not addressed by any name.",
-    "1": "Grudging notice. The crew gives the player a nickname: powder monkey.",
-    "2": "Real address. They speak TO the player, by name, as crew.",
-    "3": "Title. Earned. Blackbeard uses it first, and makes the room stand for it."
+    "1": "Grudging notice. The crew stops treating the player as cargo.",
+    "2": "Real address. They speak TO the player, as crew.",
+    "3": "Respect. Earned. Blackbeard says so first, and makes the room stand for it."
   },
 
   "table_intro": [
@@ -288,20 +283,20 @@
       { "id": "pc_p0_05", "speaker": "blackbeard", "text": "[sets a pistol on the table, pointed at nobody in particular]", "type": "stage_direction" }
     ],
     "tier_1": [
-      { "id": "pc_p1_01", "speaker": "blackbeard", "text": "Ha! The powder monkey's found a match.", "note": "Announcement. The first time anyone at this table calls the player anything." },
+      { "id": "pc_p1_01", "speaker": "blackbeard", "text": "Ha! The Stranger's found a match.", "note": "Announcement. The first time anyone at this table calls the player anything." },
       { "id": "pc_p1_02", "speaker": "silver", "text": "Didn't I say so from the first, Cap'n Flint? I said so. Ask the bird." },
       { "id": "pc_p1_03", "speaker": "kidd", "text": "Keep your hands off my share and we'll get along." },
       { "id": "pc_p1_04", "speaker": "davy_jones", "text": "You float longer than most." }
     ],
     "tier_2": [
-      { "id": "pc_p2_01", "speaker": "kidd", "text": "{name}. I'll write that into the articles myself. Properly, in ink." },
+      { "id": "pc_p2_01", "speaker": "kidd", "text": "I'll write you into the articles myself, Stranger. Properly, in ink." },
       { "id": "pc_p2_02", "speaker": "silver", "text": "Between you and me, I always backed you. Told the others the same, mind — but I meant it with you." },
       { "id": "pc_p2_03", "speaker": "blackbeard", "text": "Sit easy. Crew don't get shot. Not often." },
       { "id": "pc_p2_04", "speaker": "davy_jones", "text": "I've stopped counting your breaths." }
     ],
     "tier_3": [
-      { "id": "pc_p3_01", "speaker": "blackbeard", "text": "On your feet, the lot of you. There's a Commodore at the table.", "note": "First time anyone gives the player a title. Nobody at this table has ever stood for anyone but him." },
-      { "id": "pc_p3_02", "speaker": "silver", "text": "Commodore! Hear that, Cap'n Flint? Outranks you now." },
+      { "id": "pc_p3_01", "speaker": "blackbeard", "text": "On your feet, the lot of you. The Stranger outranks every one of you now.", "note": "The tier's announcement, and the room stands for it. Nobody at this table has ever stood for anyone but him." },
+      { "id": "pc_p3_02", "speaker": "silver", "text": "Hear that, Cap'n Flint? Outranks you too, the Stranger does." },
       { "id": "pc_p3_03", "speaker": "kidd", "text": "If they ever offer you a commission, read every word of it." },
       {
         "id": "pc_p3_04",

@@ -77,34 +77,6 @@ export function tierFor(points: number): number {
   return tier
 }
 
-/**
- * What the table calls you. Nobody, then a dismissive nickname, then your
- * actual name, then a title -- the design doc's escalation. null at tier 0:
- * contempt means not being addressed at all.
- */
-export function earnedName(
-  tier: number,
-  names: { tier_1?: string; tier_3?: string } | undefined,
-  playerName: string,
-): string | null {
-  if (tier <= 0) return null
-  if (tier === 1) return names?.tier_1 ?? null
-  if (tier === 2) return playerName
-  return names?.tier_3 ?? playerName
-}
-
-/** Fill {name}, {nickname} and {title} in a line of dialogue. */
-export function fillLine(
-  text: string,
-  names: { tier_1?: string; tier_3?: string } | undefined,
-  playerName: string,
-): string {
-  return text
-    .replaceAll('{name}', playerName)
-    .replaceAll('{nickname}', names?.tier_1 ?? 'stranger')
-    .replaceAll('{title}', names?.tier_3 ?? playerName)
-}
-
 // ---------------------------------------------------------------- open tables
 
 /** Chairs at an open table, besides the player's: the room's four. */
