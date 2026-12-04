@@ -25,7 +25,7 @@ what main lacks: `git branch -a --no-merged main`, or `git cherry -v main
 ## Open branches
 
 - **`claude/online-stakes`**: stage 2, checks pass (3 December 2026,
-  `3e15b56c`, on main `108a870e`). Online tables at four stakes (buy-in
+  `ab1e3b91`, on main `108a870e`). Online tables at four stakes (buy-in
   2,000 / 10,000 / 50,000 / 250,000, the blinds never go up); a bust holds
   the seat 60 s to buy back in from the wallet, buy chips, or leave; the
   chip store on the Online card, the figure picker and the table, with NO
@@ -33,8 +33,10 @@ what main lacks: `git branch -a --no-merged main`, or `git cherry -v main
   no longer blocks the top-up. `npm run check` and `cd server && npm run
   check:emu` pass; played through in the browser against the emulators
   (bust, buy a pack at the table, buy back in, the held seat running out).
-  Needs `firebase deploy --only firestore:indexes,functions --project live`
-  before the phone build can use it. **The owner's test**, on the iPhone
+  **Deployed to `legends-poker`** (3 December 2026, the index and all 28
+  functions, from `3e15b56c`; that also put main's empty chairs, App Check
+  and account linking live), and an unlocked Debug build of the branch is
+  on the owner's iPhone. **The owner's test**, on the iPhone
   and a second device (or the browser with `?emu&player=2`): on the Online
   card pick 10,000 (blinds 50/100), Buy chips, Find a table; both sit;
   go all in until one busts; the busted one sees "Out of chips", the
