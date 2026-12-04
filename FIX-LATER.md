@@ -141,8 +141,6 @@ the next game. Not KISS (their face paints are trademarks, rule 5).
 - **"Not now" is one setting per copy of the game**, not per account: two
   accounts on one device (`?player=2` while testing) share it. Harmless for
   players, who have one account a device.
-- **The beta figure's ask** (`beta`) waits on the Diver being granted
-  (`beta_tester`, not built yet); the ask already ranks it first.
 - **Deleting the online account in Settings** still asks with the browser's
   own `confirm()`/`prompt()`; the linking dialogs use the game's `ask()`.
 

@@ -217,6 +217,9 @@ server/           the online backend, its own npm package (cd server; npm instal
                   idempotent by the entry id; writes a purchase's alert
   src/catalog.ts  the store's catalogue (versioned, stable ids, shared with
                   the client): the Stranger, five Fortune skins, three Steam
+  src/beta.ts     the beta testers' figure (the Diver, `beta_tester`): the
+                  hand that settles grants it to everyone dealt in while
+                  testing, or before BETA_UNTIL; kept for good, never sold
   src/stakes.ts   the stakes (buy-in, FIXED blinds, 100 big blinds; one
                   quick-play pool each) and the chip packs, shared with the
                   client; a bust holds the seat REBUY_MS (tables.ts) to buy
@@ -305,6 +308,8 @@ art-tools/
                   jfk/ and sources/jfk_sheet_old.png are the old one-face kit
   phoenix_parts/  the Phoenix, the hidden heads-up opponent (built; rig_spec.json)
   loki_parts/     Loki, the uninvited guest (built; rig_spec.json; spoilers)
+  diver_parts/    the Diver, the beta testers' online figure (built; no
+                  tells, no face: the helmet nods to talk)
   avatar_parts/   the Stranger: the player's own figure at the finale, in
                   their colour (accent masks), and later the default ONLINE
                   avatar (built; cosmetic, no tells: rule 3)

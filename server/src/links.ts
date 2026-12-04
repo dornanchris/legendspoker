@@ -27,6 +27,7 @@
  * The thresholds are PROPOSED (the owner's to change): constants below.
  */
 import type { Firestore } from 'firebase-admin/firestore'
+import { BETA_FIGURE } from './catalog'
 import type { Account } from './ledger'
 import { STEAM_CLAIMS } from './store'
 import { STATS } from './tables'
@@ -45,8 +46,8 @@ export const FIREBASE_PROVIDERS: Readonly<Record<string, Exclude<LinkProvider, '
 /** Why the game asks, strongest first. */
 export type KeepReason = 'beta' | 'figure' | 'chips' | 'hands'
 
-/** The beta testers' figure (ONLINE-PLAN.md: the Diver), granted by the server. */
-export const BETA_FIGURE = 'beta_tester'
+/** The beta testers' figure (ONLINE-PLAN.md: the Diver), granted by the server (beta.ts). */
+export { BETA_FIGURE }
 /** Chips worth keeping, wallet and table together: well over the 2,000 the top-up gives back for nothing. PROPOSED. */
 export const KEEP_CHIPS = 5000
 /** "A few online sessions": hands played, as the server counts them from real hands. PROPOSED. */

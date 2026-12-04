@@ -476,6 +476,17 @@ console.log('tables: stakes and rebuys')
   check(t.handNo === 10 && blinds.size === 1 && [...blinds][0] === '50/100 50/100 50/100',
     `ten hands, the blinds never climb (${[...blinds].join('; ')})`)
 
+  // The beta testers' figure (beta.ts): never with testing off and no cutoff;
+  // before a cutoff, every settled hand grants it to everyone dealt in.
+  check(!(await account(M)).owned?.beta_tester && !(await account(N)).owned?.beta_tester, 'testing off, no cutoff: ten hands grant nobody the Diver')
+  process.env.BETA_UNTIL = new Date(clock + 86_400_000).toISOString()
+  t = await nextHand(S)
+  t = await playOut(S, (x) => passive(x.hand!))
+  delete process.env.BETA_UNTIL
+  const [bm, bn] = await Promise.all([account(M), account(N)])
+  check(bm.owned?.beta_tester?.ref === `hand:${t.handId}` && bn.owned?.beta_tester?.source === 'beta' && bm.escrow[S] + bn.escrow[S] === 20_000,
+    'before the cutoff, the hand that settles grants the Diver to both players dealt in, and no chips move for it')
+
   // Busted: the seat is held, no hand is dealt, and they buy back in.
   t = await untilBust(S)
   let loser = t.seats.find((x) => x && x.stack === 0)

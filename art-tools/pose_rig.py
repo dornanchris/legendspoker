@@ -70,7 +70,9 @@ A frame's "drop_red" (polygons) drops the red of a chair drawn behind him
 there. A frame's "marks" (polygons) keep the motion marks drawn beside him, however
 thin (the Robot's whirr and twitch). A frame with "halo": [r, g, b] turns a glow drawn round him on the paper
 (the Horseman's candle) into that colour, see-through as it fades to white.
-"felt_holes": felt below the rail that hole-filling enclosed (between two
+"trapped_min": n (default 30) is the least white piece a frame drops as paper (80 keeps the
+Diver's window highlights). "body_white": n makes the sheet's white enclosed in the rest pose see-through, pieces of n pixels
+and more (the paper inside the Diver's hose loop; frames already drop it). "felt_holes": felt below the rail that hole-filling enclosed (between two
 hands) is dropped again. "felt_blue": the felt is only its bluer shades (a character in the felt's
 green, Medusa's snakes). "felt_green": n, the felt is only where its green is n over its red (a
 coat in dark green and the felt drawn yellower on one sheet: Money Bags). "line_warm": in
@@ -633,6 +635,17 @@ def main(spec_path):
     body_vis = char(R) & ~rest_arm & ~chair
     for poly in spec.get('fill', []):                      # background showing through a gap in the drawing
         body_vis &= ~poly_mask(shape, poly)
+    body_white = np.zeros(shape, bool)
+    if spec.get('body_white'):                             # the sheet's white enclosed in the rest pose (inside the
+        c = R[..., :3].astype(int)                         # Diver's hose loop): see-through, as the frames' trapped white
+        w = (c.min(-1) > 236) & (np.ptp(c, axis=-1) < 12) & (R[..., 3] > 128)
+        for kw in spec.get('keep_white', []):
+            w &= ~poly_mask(shape, kw)
+        lab, n = ndimage.label(w)
+        if n:
+            sz = ndimage.sum(w, lab, range(1, n + 1))
+            body_white = ndimage.binary_dilation(np.isin(lab, 1 + np.nonzero(sz >= spec['body_white'])[0]), iterations=1)
+        body_vis &= ~body_white
     upper = {}
     for side, arm in spec['arms'].items():
         upper[side] = um = body_vis & poly_mask(shape, arm['upper'])
@@ -642,6 +655,7 @@ def main(spec_path):
     # ---------------------------------------------------------------- body
     # his own silhouette (never the chair or the table round him), arms included
     sil = biggest(ndimage.binary_fill_holes(((char(R) & ~chair) | rest_arm) & (np.arange(shape[0])[:, None] < ty + 30)))
+    sil &= ~body_white
     hole = sil & ~body_vis & (np.arange(shape[0])[:, None] < ty + 30)
     body = R.copy()
     # filled from the coat above the rail only (the rail's highlight is skin-coloured)
@@ -830,7 +844,7 @@ def main(spec_path):
         trapped = np.zeros(fshape, bool)
         if n:
             sz = ndimage.sum(white, lab, range(1, n + 1))
-            trapped = ndimage.binary_dilation(np.isin(lab, 1 + np.nonzero(sz >= 30)[0]), iterations=1)
+            trapped = ndimage.binary_dilation(np.isin(lab, 1 + np.nonzero(sz >= spec.get('trapped_min', 30))[0]), iterations=1)
         fm &= ~trapped
         # thin lines (the rail's highlight, the chair's outline) go: a figure's own
         # outline is part of a shape, and comes back with the dilation

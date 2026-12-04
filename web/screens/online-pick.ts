@@ -97,6 +97,8 @@ export function pickScreen(screen: HTMLElement, how: How, code: string, stakeId:
     tiles.set(i.id, b)
     grid.append(h('li', null, b))
   }
+  /** An unlisted figure (the beta testers' Diver) shows only to those who own it, and while testing. */
+  const listed = (i: Item) => !i.unlisted || (!!wallet && (wallet.testing || wallet.owned.includes(i.id)))
 
   /** The tiles, the name under the preview, and what Sit down can do. */
   function show(greet = false) {
@@ -107,6 +109,7 @@ export function pickScreen(screen: HTMLElement, how: How, code: string, stakeId:
       b.classList.toggle('on', id === chosen)
       b.setAttribute('aria-checked', String(id === chosen))
       b.classList.toggle('locked', !!wallet && !has(i))
+      ;(b.parentElement as HTMLElement).hidden = !listed(i)
       const tag = b.lastElementChild as HTMLElement
       tag.textContent = !wallet || has(i) ? COLLECTION[i.collection]
         : i.source === 'chips' ? `${formatChips(i.price!)} chips` : 'Steam edition'
@@ -114,6 +117,8 @@ export function pickScreen(screen: HTMLElement, how: How, code: string, stakeId:
     figName.textContent = item.name
     colourRow.hidden = item.id !== 'stranger'
     figSub.textContent = item.id === 'stranger' ? 'Everyone’s · in your colour'
+      : item.source === 'beta' ? (wallet?.owned.includes(item.id) ? 'Given to the beta testers · yours to keep'
+        : 'Given to the beta testers · yours after an online hand while testing')
       : !wallet || has(item) ? `${COLLECTION[item.collection]}${wallet?.testing && item.source !== 'free' ? ' · open while online play is tested' : ''}`
         : item.source === 'chips' ? `Fortune · ${formatChips(item.price!)} chips, kept for good`
           : item.source === 'steam_bonus' ? 'The Steam edition’s launch bonus' : 'With the Steam edition'

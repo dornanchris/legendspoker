@@ -26,7 +26,7 @@ export function seatAs(): SeatAs {
   return { colour: s.settings.accent, name: firstName(s.player?.name ?? '') ?? undefined }
 }
 
-export const COLLECTION: Record<Item['collection'], string> = { base: 'Everyone’s', fortune: 'Fortune', steam: 'Steam edition' }
+export const COLLECTION: Record<Item['collection'], string> = { base: 'Everyone’s', fortune: 'Fortune', steam: 'Steam edition', beta: 'Beta testers' }
 
 export const BUY_REFUSED: Record<string, string> = {
   insufficient: 'Not enough chips in your wallet for that one.',
