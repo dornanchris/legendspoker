@@ -57,7 +57,7 @@ async function play(seed: number): Promise<Sitting> {
   // The same sitting twice over: once with Holmes already beaten, once not.
   // The director's facts differ only in who was beaten before.
   const runs = [[WHO], []].map((beaten) => new TableRun({
-    table, dialogue: DIALOGUE[table.id], mode: 'tour', seed, playerName: 'Tester',
+    table, dialogue: DIALOGUE[table.id], mode: 'tour', seed,
     respectTier: 0, respectPoints: 0, earnedMarks: [], buyIn: table.buyIn, beaten,
   }))
   const fell: string[] = []

@@ -13,21 +13,16 @@
     "lancelot": "The Guinevere affair is canon and is only ever alluded to — a glance at the empty chair beside the king, a line that stops short. Never crude. Guinevere is not at the table.",
     "green_knight": "From the poem. The beheading game can be mentioned; never describe or stage him holding his own head (that image belongs to the Headless Horseman at table 7). Quote no modern translation (Tolkien, Armitage).",
     "siege_perilous": "The player's chair is the Siege Perilous — in Malory, the seat Merlin made at the Round Table for the one knight who would achieve the Grail; anyone else who sits in it is destroyed. It is a plant, not an answer: nobody explains why the player is in it.",
-    "player_address": "Nickname and title are gender-neutral: 'Beaumains', 'Knight'. Never 'Sir' or 'Dame' for the player.",
+    "player_address": "The player is 'Stranger', which is gender-neutral. Never 'Sir' or 'Dame' for the player.",
     "leak_rule": "No line may reference hand strength while cards are live.",
     "voice": "Champion (Arthur) + Death are voiced. Merlin/Lancelot/the Green Knight are text + vocalization. The Green Knight's laugh deserves a real recording."
   },
 
-  "earned_names": {
-    "tier_1": "Beaumains",
-    "tier_3": "Knight"
-  },
-
   "respect_tiers": {
     "0": "Courteous contempt. The player is a stranger at the Round Table and is not addressed by any name.",
-    "1": "Grudging notice. The court gives the player a kitchen name: Beaumains.",
-    "2": "Real address. The chair learns the player's name, and so does the table.",
-    "3": "Title. Earned. Arthur confers it."
+    "1": "Grudging notice. Lancelot mocks the player's fair hands, as Kay mocked Gareth's in Malory; Arthur remembers how that ended.",
+    "2": "Real address. The chair has a name on it in gold now: Stranger.",
+    "3": "Respect. Earned. Arthur offers the Round Table."
   },
 
   "table_intro": [
@@ -290,23 +285,23 @@
       { "id": "cm_p0_01", "speaker": "lancelot", "text": "Another of Arthur's strays. Do we feed this one, or knight it?" },
       { "id": "cm_p0_02", "speaker": "green_knight", "text": "Ha! When I last rode in, Arthur's hall was full of beardless children. I see it still is.", "note": "The poem's Green Knight calls Arthur's court 'beardless children'." },
       { "id": "cm_p0_03", "speaker": "merlin", "text": "Nothing you do tonight will surprise me. Sit down." },
-      { "id": "cm_p0_04", "speaker": "arthur", "text": "You are welcome at my table, stranger. For now, that is all you are." },
+      { "id": "cm_p0_04", "speaker": "arthur", "text": "You are welcome at my table, Stranger. For now, that is all you are." },
       { "id": "cm_p0_05", "speaker": "lancelot", "text": "Do not address me until you have unhorsed someone." }
     ],
     "tier_1": [
-      { "id": "cm_p1_01", "speaker": "lancelot", "text": "Beaumains, then. Fair-hands. Let us see if they are good for anything but the kitchen.", "note": "Announcement. In Malory, 'Beaumains' is Sir Kay's mocking name for an unknown stranger who asks only for a year's keep and is put to work in the kitchens — Gareth, who became one of the best knights of the Round Table. Lancelot knighted him." },
-      { "id": "cm_p1_02", "speaker": "arthur", "text": "We had a Beaumains once. He did rather well." },
+      { "id": "cm_p1_01", "speaker": "lancelot", "text": "Fair hands, Stranger. Let us see if they are good for anything but the kitchen.", "note": "Announcement. In Malory, 'Beaumains' (fair hands) is Sir Kay's mocking name for an unknown stranger who asks only for a year's keep and is put to work in the kitchens — Gareth, who became one of the best knights of the Round Table. Lancelot knighted him. The player is never called Beaumains; Arthur's cm_p1_02 tells the story." },
+      { "id": "cm_p1_02", "speaker": "arthur", "text": "A stranger came to my kitchen once and would not give his name. He did rather well." },
       { "id": "cm_p1_03", "speaker": "green_knight", "text": "Ha! The child hits back!" },
       { "id": "cm_p1_04", "speaker": "merlin", "text": "Yes. This is the part where you surprise them." }
     ],
     "tier_2": [
-      { "id": "cm_p2_01", "speaker": "merlin", "text": "Your chair has your name on it now, {name}. In gold. It took its time.", "note": "In Malory, each knight's name appears in gold letters on his seat at the Round Table. The player's chair has been blank until now." },
+      { "id": "cm_p2_01", "speaker": "merlin", "text": "Your chair has a name on it now, Stranger. In gold. It took its time.", "note": "In Malory, each knight's name appears in gold letters on his seat at the Round Table. The player's chair has been blank until now; the name in gold is Stranger." },
       { "id": "cm_p2_02", "speaker": "lancelot", "text": "In gold, no less. Mine took rather more than an evening." },
       { "id": "cm_p2_03", "speaker": "green_knight", "text": "You have a good arm. I would trade blows with you." },
       { "id": "cm_p2_04", "speaker": "arthur", "text": "You have a place here now. Keep it better than some of us did." }
     ],
     "tier_3": [
-      { "id": "cm_p3_01", "speaker": "arthur", "text": "Knight. Of the Round Table. I have not said that to a stranger in a long while.", "note": "First time anyone gives the player a title. Arthur confers it; he does not ask the player to kneel." },
+      { "id": "cm_p3_01", "speaker": "arthur", "text": "Stranger, I would have you at the Round Table. I have not said that to a stranger in a long while.", "note": "The tier's announcement. Arthur offers the Round Table; he does not ask the player to kneel." },
       { "id": "cm_p3_02", "speaker": "lancelot", "text": "Welcome to the fellowship. It is not as simple as it looks from the kitchen." },
       { "id": "cm_p3_03", "speaker": "green_knight", "text": "Come and find me at the Green Chapel some New Year. I will give you a game worth a year and a day." },
       {

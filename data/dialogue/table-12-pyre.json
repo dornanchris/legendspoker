@@ -12,16 +12,11 @@
     "voice": "Death only. No contractions in his lines."
   },
 
-  "earned_names": {
-    "tier_1": "fledgling",
-    "tier_3": "Ashborn"
-  },
-
   "respect_tiers": {
     "0": "Never reached: the table starts at tier 2.",
     "1": "Never reached.",
-    "2": "Starting tier: the player's own name. It knows exactly who you are; it has been watching you lose.",
-    "3": "'Ashborn': one who came back from the ashes. A win forces it."
+    "2": "Starting tier. It knows exactly who you are; it has been watching you lose.",
+    "3": "Kin: one who came back from the ashes. A win forces it."
   },
 
   "table_intro": [
@@ -55,11 +50,11 @@
 
   "player_directed": {
     "tier_2": [
-      { "id": "py_p2_02", "speaker": "death", "text": "It knows you, {name}. It has watched you lose eight times. It means that kindly: it is the only way it knows to measure anyone." },
+      { "id": "py_p2_02", "speaker": "death", "text": "It knows you, Stranger. It has watched you lose eight times. It means that kindly: it is the only way it knows to measure anyone." },
       { "id": "py_p2_01", "speaker": "phoenix", "text": "[looks at you with one gold eye, then the other, as if checking it is the same person both times]", "type": "stage_direction" }
     ],
     "tier_3": [
-      { "id": "py_p3_01", "speaker": "death", "text": "It calls you Ashborn. It has never called anyone that who was not, at the time, on fire." },
+      { "id": "py_p3_01", "speaker": "death", "text": "It has decided you are kin, Stranger. It has never decided that about anyone who was not, at the time, on fire." },
       { "id": "py_p3_02", "speaker": "phoenix", "text": "[lowers its crest to you, flames and all]", "type": "stage_direction" }
     ]
   },

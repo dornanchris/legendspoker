@@ -1,5 +1,5 @@
 import { CHARACTERS, DEALER, DIALOGUE, TABLES, TABLE_BY_ID, fullCast, ledgerId, type Line, type TableData } from '../../src/content.js'
-import { tableState, isVisible, earnedName, canPlayOpenTable, fillLine } from '../../src/tour.js'
+import { tableState, isVisible, canPlayOpenTable } from '../../src/tour.js'
 import * as store from '../store.js'
 import { h, go } from '../dom.js'
 import { header, face, startTable, isArrivalHidden } from './shared.js'
@@ -12,8 +12,8 @@ const NUMERALS = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X
  * One line of dialogue off the table: Death's in quotes, the room's staging
  * as plain italics, anyone else with their name.
  */
-export function lineEl(l: Line, names: { tier_1?: string; tier_3?: string } | undefined, playerName: string): HTMLElement {
-  const t = fillLine(l.text, names, playerName).replace(/^\[|\]$/g, '')
+export function lineEl(l: Line): HTMLElement {
+  const t = l.text.replace(/^\[|\]$/g, '')
   if (l.speaker === 'narration' || l.type === 'stage_direction') {
     const who = l.speaker === 'narration' ? '' : `${CHARACTERS[l.speaker]?.short ?? l.speaker} `
     return h('p', { class: 'staging reveal' }, who + t)
@@ -66,7 +66,6 @@ const SPOTS: Record<string, { at: [number, number]; pin?: [number, number] }> = 
 export function mapScreen(root: HTMLElement, params: string[] = []): (() => void) | void {
   const save = store.get()
   if (!save.player) { go('/invite'); return }
-  const name = save.player.name
 
   const tables = TABLES.filter((t) => t.kind === 'tour' || isVisible(save, t.id)).filter((t) => SPOTS[t.id])
   const stage = h('div', { class: 'world-map' })
@@ -161,7 +160,6 @@ export function mapScreen(root: HTMLElement, params: string[] = []): (() => void
         h('p', { class: 'sealed-note' }, before ? `Sealed. Clear ${before.name} to open it.` : 'Sealed. The tour has to take you further first.'),
       ].filter(Boolean) as Node[]
     }
-    const called = rec ? earnedName(rec.respectTier, DIALOGUE[t.id]?.earned_names, name) : null
     const cast = fullCast(t)
     const actions = h('div', { class: 'panel-actions' },
       h('button', { type: 'button', class: 'primary', onclick: () => go(`/intro/${t.id}`) },
@@ -190,7 +188,6 @@ export function mapScreen(root: HTMLElement, params: string[] = []): (() => void
         return h('li', { title: hidden ? 'An empty chair' : c?.short ?? id },
           face(c, hidden ? 'hidden' : save.characters[ledgerId(id)]?.beaten ? 'beaten' : 'met'))
       })),
-      called ? h('p', { class: 'called' }, 'They call you ', h('b', null, called)) : null,
       record,
       actions,
     ].filter(Boolean) as Node[]
@@ -201,7 +198,7 @@ export function mapScreen(root: HTMLElement, params: string[] = []): (() => void
     greeting = h('div', { class: 'map-greeting' })
     const g = greeting
     const lines = (DEALER.first_map ?? []) as Line[]
-    greeting.append(...lines.map((l) => lineEl(l, undefined, name)),
+    greeting.append(...lines.map((l) => lineEl(l)),
       h('button', { type: 'button', class: 'ghost small', onclick: () => g.remove() }, 'Look at the map'))
     store.update((s) => { s.story.firstMapSeen = true })
   }
@@ -244,7 +241,6 @@ export function introScreen(root: HTMLElement, params: string[]): void {
   const mode: 'tour' | 'open' = params[1] === 'open' ? 'open' : 'tour'
   if (!save.player || !table || tableState(save, table.id) === 'sealed') { go('/tour'); return }
   if (mode === 'open' && !canPlayOpenTable(save, table)) { go('/tour'); return }
-  const name = save.player.name
   const d = DIALOGUE[table.id]
   const rec = save.tables[table.id]
   const resuming = save.active?.table === table.id && save.active.mode === mode
@@ -309,7 +305,7 @@ export function introScreen(root: HTMLElement, params: string[]): void {
   const next = () => {
     if (timer) clearTimeout(timer)
     if (i >= lines.length || !quote.isConnected) return
-    quote.append(lineEl(lines[i++], d?.earned_names, name))
+    quote.append(lineEl(lines[i++]))
     timer = setTimeout(next, 2400)
   }
   quote.addEventListener('click', next)

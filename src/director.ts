@@ -37,7 +37,7 @@ import { mulberry32 } from './rng.js'
 import { RANKINGS, type HandEvent } from './game.js'
 import { CHARACTERS, DEALER, tellLine, type TableData, type DialogueData, type Line, type UninvitedData } from './content.js'
 import { preflopStrength, type Card } from './equity.js'
-import { fillLine, tierFor, RESPECT_POINTS, RESPECT_THRESHOLDS, earnedName } from './tour.js'
+import { tierFor, RESPECT_POINTS, RESPECT_THRESHOLDS } from './tour.js'
 import { handRank, marksForHand, marksForTable, type HandFacts, type TableFacts } from './marks.js'
 import { Chatter, HAND_NAMES, type CalloutBeat } from './chatter.js'
 
@@ -52,8 +52,6 @@ export type Beat =
       /** A lesson: the seat whose tell it points out, and the tell's words (the cards are face up by now). */
       lesson?: { seat: number; tell: string }
     }
-  /** The table's name for you just changed. Always announced. */
-  | { kind: 'respect'; tier: number; name: string | null }
   | { kind: 'mark'; id: string }
   /** Words that go in with the chips. Quick, rationed, public information only. */
   | CalloutBeat
@@ -86,7 +84,6 @@ export type RunOptions = {
   dialogue: DialogueData
   mode: 'tour' | 'open'
   seed: number
-  playerName: string
   respectTier: number
   respectPoints: number
   earnedMarks: Iterable<string>
@@ -131,7 +128,6 @@ export class TableRun {
   readonly table: TableData
   readonly dialogue: DialogueData
   readonly mode: 'tour' | 'open'
-  readonly playerName: string
   tier: number
   points: number
   handNo = 0
@@ -180,7 +176,6 @@ export class TableRun {
     this.table = o.table
     this.dialogue = o.dialogue
     this.mode = o.mode
-    this.playerName = o.playerName
     this.buyIn = o.buyIn
     this.earned = new Set(o.earnedMarks)
     this.uninvited = o.uninvited
@@ -193,11 +188,6 @@ export class TableRun {
     // Open tables have no plot: no plant, no arrival. A champion may sit
     // down, but as one more player -- nothing at the table is theirs to defend.
     if (o.mode === 'open') this.plantDone = true
-  }
-
-  /** The name the table currently calls you, or null (not addressed). */
-  earnedName(): string | null {
-    return earnedName(this.tier, this.dialogue.earned_names, this.playerName)
   }
 
   private freshHand(no: number, bigBlind: number, stacks: number[]) {
@@ -230,6 +220,8 @@ export class TableRun {
       busted: [] as { seat: number; id: string }[],
       /** Knocked-out characters who came back at the end of this hand. */
       returned: [] as string[],
+      /** What the player said when the guest appeared in an empty chair, this hand. */
+      guestAnswer: null as 'stay' | 'out' | null,
       /**
        * The first tell each seat showed this hand that told the truth.
        * Hidden information until their cards are turned over: read only by
@@ -265,7 +257,7 @@ export class TableRun {
       kind: 'line',
       id: l.id,
       speaker: l.speaker,
-      text: fillLine(l.text, this.dialogue.earned_names, this.playerName),
+      text: l.text,
       stage: l.type === 'stage_direction' || l.speaker === 'narration',
       ...(chatter ? { chatter } : {}),
     }
@@ -370,8 +362,10 @@ export class TableRun {
       case 'level':
         return this.handNo > 1 ? this.aside('blinds_up') : []
       case 'eliminated': return [...this.onGuestEliminated(e), ...this.onEliminated(e)]
-      case 'arrival': return e.cause === 'banishment' ? this.onGuestArrival(e) : this.onArrival(e)
+      case 'arrival': return e.cause === 'banishment' ? this.onGuestArrival(e) : e.cause === 'summoned' ? this.onGuestStays(e) : this.onArrival(e)
       case 'banished': return this.onBanished(e)
+      case 'summoned': return this.onSummoned(e)
+      case 'dismissed': return this.onDismissed(e)
       case 'handEnd': return this.onHandEnd(e)
       default:
         return []
@@ -759,6 +753,7 @@ export class TableRun {
       // A return is seated at the end of the hand, after its busts: a player
       // knocked out in that same hand was not there to see it.
       returned: h.busted.some((b) => b.seat === HUMAN) ? [] : h.returned,
+      guestAnswer: h.guestAnswer,
     }
     for (const id of marksForHand(facts, this.earned)) {
       this.earned.add(id)
@@ -834,6 +829,45 @@ export class TableRun {
   }
 
   /**
+   * A chair stood empty, so nobody was shown out: the guest is simply in it,
+   * and Death asks the player. The cards are seen first, as for a banishment.
+   */
+  private onSummoned(e: Extract<HandEvent, { type: 'summoned' }>): Beat[] {
+    const u = this.uninvited
+    if (!u) return []
+    const beats: Beat[] = []
+    const sd = this.h.showdown
+    const seen = !!sd && sd.revealed.length > 1 && this.h.revealed.has(HUMAN)
+    if (!seen) for (const l of u.reveal) beats.push(this.say(l))
+    for (const l of u.summon) beats.push(this.say(l))
+    return beats
+  }
+
+  /** The player let him stay: he sits down with chips of his own. */
+  private onGuestStays(e: Extract<HandEvent, { type: 'arrival' }>): Beat[] {
+    this.arrived.add(e.id)
+    this.seats[e.seat] = e.id
+    this.sat.add(e.id)
+    this.guest = { id: e.id, since: this.handNo, last: this.handNo, said: 0, gone: false }
+    this.lastOptionalHand = this.handNo
+    this.h.guestAnswer = 'stay'
+    return this.pickExchange(this.uninvited?.stays)
+  }
+
+  /** The player showed him out. The chair is empty again. */
+  private onDismissed(_e: Extract<HandEvent, { type: 'dismissed' }>): Beat[] {
+    this.h.guestAnswer = 'out'
+    this.lastOptionalHand = this.handNo
+    return this.pickExchange(this.uninvited?.refused)
+  }
+
+  /** One exchange at random, played whole. */
+  private pickExchange(xs: Line[][] | undefined): Beat[] {
+    if (!xs?.length) return []
+    return xs[Math.floor(this.rng() * xs.length)].map((l) => this.say(l))
+  }
+
+  /**
    * The guest's asides, one exchange at a time and in order, spaced out over
    * the rest of the sitting. They foreshadow; they never explain.
    */
@@ -875,8 +909,8 @@ export class TableRun {
     const beats: Beat[] = []
     for (let t = this.tier + 1; t <= next; t++) {
       this.tier = t
-      beats.push({ kind: 'respect', tier: t, name: this.earnedName() })
-      // The tier's first line is written as its announcement.
+      // A tier is announced by its first line, and only by it: the player is
+      // "Stranger" at every tier, and no toast says so (the owner).
       const lines = this.dialogue.player_directed?.[`tier_${t}`] ?? []
       const first = lines.find((l) => !this.used.has(l.id) && this.canSpeak(l.speaker))
       if (first && t === next) beats.push(this.say(first))
@@ -990,7 +1024,7 @@ export class TableRun {
       kind: 'line',
       id: l.id,
       speaker: l.speaker,
-      text: fillLine(l.text, this.dialogue.earned_names, this.playerName),
+      text: l.text,
       stage: false,
       chatter: true,
     }

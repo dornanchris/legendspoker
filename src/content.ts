@@ -285,7 +285,6 @@ export type Line = {
 
 export type DialogueData = {
   table: string
-  earned_names?: { tier_1?: string; tier_3?: string }
   table_intro?: Line[]
   dealer_plant?: Line[]
   banter_pairs?: Record<string, {
@@ -329,8 +328,10 @@ export function tellLine(name: string, text: string): string {
 /**
  * The uninvited guest's script: data/dialogue/uninvited.json. Win a pot
  * holding the trigger ranks and one opponent says something the house does
- * not allow, the dealer removes them, and the guest takes the chair. The
- * engine half is Banishment (game.ts); this is what the room says about it.
+ * not allow, the dealer removes them, and the guest takes the chair; or, if a
+ * chair stands empty, the guest is simply in it and the player decides
+ * whether he stays. The engine half is Banishment (game.ts); this is what the
+ * room says about it.
  *
  * Speakers are 'death', 'narration', the guest's id, and -- in the two
  * offence pools only -- 'banished', which stands for whoever is shown out.
@@ -349,6 +350,15 @@ export type UninvitedData = {
   banishment: Line[]
   /** Played in order once the guest is seated. */
   entrance: Line[]
+  /**
+   * A chair stands empty, so nobody is shown out: he is simply in it. Played
+   * in order; the last line is Death asking the player whether he stays.
+   */
+  summon: Line[]
+  /** One exchange at random if the player lets him stay... */
+  stays: Line[][]
+  /** ...or if the player shows him out. */
+  refused: Line[][]
   /** Exchanges spread over the rest of the sitting, in order. */
   sitting: Line[][]
   /** When the guest is knocked out. */

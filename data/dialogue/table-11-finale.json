@@ -9,23 +9,18 @@
     "reveal": "table_intro IS the reveal. The dealer, the one constant all game, is sitting in a player's chair. Nobody explains it. He gets one dry line about the location and then asks to be dealt in.",
     "dealer": "Pravuil, the Recording Angel, deals this table (the owner's call): Death plays, so someone else must deal, and someone has to witness it. He never speaks; Death introduces him in one line. He shuffles, deals and pushes the pots; at the end he hands Death the deck to give away, writes one line and follows him out.",
     "no_permadeath": "Losing here costs nothing but the attempt. player_busted keeps the door open; rematch_ladder plays on the NEXT visit, keyed by attempt number ('5' covers five and beyond), and escalates toward interest, not boredom.",
-    "title": "'Colleague' (tier 3, the starting tier) reads as one card player to another. After champion_defeat it is literal. Do not swap it for anything that says successor, heir or replacement.",
+    "title": "'Colleagues' (fn_p3_01; tier 3, the starting tier) reads as one card player to another. After champion_defeat it is literal. Do not swap it for anything that says successor, heir or replacement.",
     "ending": "champion_defeat hands straight into story.json's ending. Death hands over the deck: the story reward and the mechanical reward (Death unlocked) are the same event. Keep it quiet.",
     "dealer_plant": "None. Pravuil never speaks.",
     "leak_rule": "No line may reference hand strength while cards are live. Death has no tells; nothing here should imply one.",
     "voice": "Death only. No contractions in his lines, as everywhere else."
   },
 
-  "earned_names": {
-    "tier_1": "tourist",
-    "tier_3": "Colleague"
-  },
-
   "respect_tiers": {
     "0": "Never reached in practice. He does not look at the player.",
-    "1": "Dismissal: 'tourist'. Never reached in practice.",
-    "2": "The player's own name, as signed on the invitation.",
-    "3": "Starting tier. 'Colleague' — how he addresses an equal."
+    "1": "Dismissal: a tourist who has seen the sights. Never reached in practice.",
+    "2": "He noticed the name signed on the invitation, and still says Stranger.",
+    "3": "Starting tier. Colleagues — how he speaks to an equal."
   },
 
   "table_intro": [
@@ -98,16 +93,16 @@
       { "id": "fn_p0_01", "speaker": "death", "text": "[looks at the rain instead of at the player]", "type": "stage_direction" }
     ],
     "tier_1": [
-      { "id": "fn_p1_01", "speaker": "death", "text": "Sit down, tourist. You have seen the sights." }
+      { "id": "fn_p1_01", "speaker": "death", "text": "Sit down, Stranger. You have seen the sights." }
     ],
     "tier_2": [
-      { "id": "fn_p2_01", "speaker": "death", "text": "{name}. You signed the card very neatly. I noticed." }
+      { "id": "fn_p2_01", "speaker": "death", "text": "You signed the card very neatly, Stranger. I noticed." }
     ],
     "tier_3": [
       {
         "id": "fn_p3_01",
         "speaker": "death",
-        "text": "Colleague.",
+        "text": "We are colleagues, Stranger. One card player to another.",
         "foreshadow": "Reads as one card player to another. After the last hand, it is simply accurate."
       },
       { "id": "fn_p3_02", "speaker": "death", "text": "You play like someone who has been paying attention. Most people only start at the very end." },

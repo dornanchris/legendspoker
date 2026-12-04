@@ -6,7 +6,7 @@ import { mulberry32 } from '../../src/rng.js'
 import { CHARACTERS, DIALOGUE, DEALER, TABLE_BY_ID, UNINVITED, personality, arrivalRules, banishmentFor, tellLine, type Line } from '../../src/content.js'
 import { TableRun, type Beat } from '../../src/director.js'
 import { CALLOUT_ACTIONS, RERAISED } from '../../src/chatter.js'
-import { applyOutcome, fillLine, type TableOutcome } from '../../src/tour.js'
+import { applyOutcome, type TableOutcome } from '../../src/tour.js'
 import { tableRecord, ENGINE_VERSION } from '../../src/save.js'
 import { marksForCareer } from '../../src/marks.js'
 import * as store from '../store.js'
@@ -208,7 +208,8 @@ export function tableScreen(root: HTMLElement): () => void {
     dealerName: h('span', { class: 'dealer-name' }, room?.data.dealerName ?? 'Death'),
     fx: h('div', { class: 'fx', 'aria-hidden': 'true' }),
     youBet: betSpot(),
-    youName: h('span', { class: 'you-name' }),
+    // The name you signed, at every table and every tier; nobody at the table says it.
+    youName: h('span', { class: 'you-name' }, playerName),
     youStack: h('span', { class: 'stack' }),
     youTower: h('span', { class: 'pile tower', 'aria-hidden': 'true' }),
     youPurse: h('div', { class: 'purse' }),
@@ -852,14 +853,6 @@ export function tableScreen(root: HTMLElement): () => void {
     }
   }
 
-  function refreshName() {
-    const n = run.earnedName()
-    // a name on a banner, capitalised like the others ("tenderfoot" is said mid-sentence)
-    els.youName.textContent = n ? n[0].toUpperCase() + n.slice(1) : 'You'
-    els.youName.classList.toggle('earned', !!n)
-    els.youName.title = n ? `The table calls you ${n}` : 'The table does not address you'
-  }
-
   /** Until when the table is watching someone's gesture: no new ambient one starts (see the scheduler). */
   let quietUntil = 0
 
@@ -1095,17 +1088,6 @@ export function tableScreen(root: HTMLElement): () => void {
     if (b.kind === 'callout') return logCallout(b)
     // Dialogue off: nobody speaks, story lines included (the chairs still change)
     if (b.kind === 'line') return (store.get().settings.dialogue ?? 'all') === 'off' ? undefined : sayLine(b)
-    if (b.kind === 'respect') {
-      step(() => {
-        refreshName()
-        const text = b.name
-          ? b.tier === 2 ? `They know your name now: ${b.name}.` : `The table calls you “${b.name}” now.`
-          : 'The table has noticed you.'
-        toast('Respect', text, 'respect')
-        log(text, 'big respect')
-      }, 0, { line: true })
-      return
-    }
     if (b.kind === 'mark') {
       pendingMarks.push(b.id)
       showMark(b.id)
@@ -1139,9 +1121,12 @@ export function tableScreen(root: HTMLElement): () => void {
     sound.chips(16, 2.75)
   }
 
-  let replaying = active.decisions.length > 0
+  let replaying = active.decisions.length > 0 || (active.answers?.length ?? 0) > 0
   let replayBuffer: HandEvent[] = []
   let humanPlace = 0
+
+  /** Who sat in a chair before the uninvited guest appeared in it (to put back if he is shown out). */
+  const summonedOver = new Map<number, string | null>()
 
   /** `live`: happening in front of the player (the room's turn plays); `going`: the clips a seat leaves on. */
   function applyStructural(e: HandEvent, live = false, going: string[] = []) {
@@ -1155,11 +1140,28 @@ export function tableScreen(root: HTMLElement): () => void {
       syncStage()
       // A chair that changed hands without emptying says nothing about a
       // champion who is still to come.
-      if (e.cause !== 'banishment') els.presence.textContent = ''
+      if (!e.cause) els.presence.textContent = ''
       if (table.arrival && e.id === table.arrival.character && active!.mode === 'tour') {
         stage?.setPresence('after', live)
         if (live && stage?.room.data.turn?.float) weightless()
       }
+    } else if (e.type === 'summoned') {
+      // The uninvited guest is suddenly in an empty chair, chips not yet his:
+      // the player is about to decide whether he stays.
+      // (a resume's catch-up can show the same event twice: keep the first)
+      if (seatIds[e.seat] !== e.id) summonedOver.set(e.seat, seatIds[e.seat])
+      seatIds[e.seat] = e.id
+      changed.delete(e.seat)
+      out.delete(e.seat)
+      buildSeat(e.seat).purse.style.visibility = 'hidden' // display: flex beats [hidden]
+      syncStage()
+    } else if (e.type === 'dismissed') {
+      // Shown out: the chair is empty again, as the one who left it left it.
+      out.add(e.seat)
+      stage?.leave(e.seat)
+      const before = summonedOver.get(e.seat)
+      if (before) { seatIds[e.seat] = before; buildSeat(e.seat) }
+      seatUI.get(e.seat)?.root.classList.add('out')
     } else if (e.type === 'eliminated') {
       out.add(e.seat)
       stage?.leave(e.seat, going)
@@ -1220,7 +1222,8 @@ export function tableScreen(root: HTMLElement): () => void {
     // written, before the queue gets round to showing him. Meeting someone
     // twice changes nothing, so a replay cannot double-count it.
     if (e.type === 'arrival' && (e.cause === 'banishment' || CHARACTERS[e.id]?.role === 'guest')) store.meet(e.id)
-    if (e.type === 'arrival' || e.type === 'eliminated' || e.type === 'level') {
+    if (e.type === 'summoned') store.meet(e.id)
+    if (e.type === 'arrival' || e.type === 'eliminated' || e.type === 'level' || e.type === 'summoned' || e.type === 'dismissed') {
       if (replaying) applyStructural(e)
     }
     if (replaying) {
@@ -1244,8 +1247,14 @@ export function tableScreen(root: HTMLElement): () => void {
         if (own) { exitActs.set(e.seat, own); actedLines.add(b.id) }
       }
     }
+    // The uninvited guest: the cards are turned up BEFORE he is in the chair,
+    // and shown out he has his say before he goes.
+    const first = e.type === 'summoned' ? heard.filter((b) => b.kind === 'line' && UNINVITED.reveal.some((r) => r.id === b.id))
+      : e.type === 'dismissed' ? heard.slice(0, 1)
+      : []
+    for (const b of first) presentBeat(b)
     present(e, false)
-    for (const b of heard) presentBeat(b)
+    for (const b of heard) if (!first.includes(b)) presentBeat(b)
     if (e.type === 'handEnd') recordLive()
   }
 
@@ -1653,8 +1662,33 @@ export function tableScreen(root: HTMLElement): () => void {
         }, t(BASE.result))
         break
       }
+      case 'summoned': {
+        step(() => {
+          applyStructural(e)
+          cue(e.seat, 'arrive', PRIO.tell)
+          log(`${CHARACTERS[e.id]?.short ?? e.id} is sitting in the empty chair. Nobody saw him sit down.`, 'big')
+        }, t(BASE.level))
+        break
+      }
+      case 'dismissed': {
+        step(() => {
+          if (!instant) cue(DEATH, 'way_out')
+          applyStructural(e)
+          log(`${CHARACTERS[e.id]?.short ?? e.id} is shown the door.`, 'big')
+        }, t(BASE.result))
+        break
+      }
       case 'arrival': {
         if (e.cause === 'banishment') { presentGuestArrival(e, instant); break }
+        if (e.cause === 'summoned') {
+          step(() => {
+            applyStructural(e)
+            const ui = seatUI.get(e.seat)
+            if (ui) drawStack(e.seat, e.stack)
+            log(`${CHARACTERS[e.id]?.short ?? e.id} stays, with ${formatChips(e.stack)} chips.`, 'big')
+          }, t(BASE.level))
+          break
+        }
         step(() => {
           applyStructural(e, !instant && !!stage && stageReady && !ff)
           const ui = seatUI.get(e.seat)
@@ -1923,6 +1957,38 @@ export function tableScreen(root: HTMLElement): () => void {
   }
 
   /**
+   * The uninvited guest is in an empty chair and Death asks the player. Like
+   * a turn: asked only once everything before it has been seen, written to the
+   * save before the engine hears it, and replayed from the save on a resume.
+   */
+  let answerIndex = 0
+  async function onGuestOffer(): Promise<boolean> {
+    const saved = active!.answers ?? []
+    if (replaying && answerIndex < saved.length) return saved[answerIndex++]
+    if (replaying) finishReplay()
+    setFF(false)
+    await settled()
+    await landed()
+    if (!alive) return new Promise<boolean>(() => {})
+    sound.yourTurn()
+    // Said here too: with Dialogue off, Death's question is not shown.
+    els.prompt.textContent = 'He was not invited. Does he stay?'
+    return new Promise<boolean>((resolve) => {
+      const answer = (stay: boolean) => {
+        els.buttons.replaceChildren()
+        els.prompt.textContent = ''
+        store.update((s) => { if (s.active) (s.active.answers ??= []).push(stay) })
+        answerIndex++
+        resolve(stay)
+      }
+      els.buttons.replaceChildren(
+        button('Let him stay', 'act-stay', 's', () => answer(true)),
+        button('Show him out', 'act-fold', 'o', () => answer(false)),
+      )
+    })
+  }
+
+  /**
    * The sizing row takes the buttons' place while it is open, rather than
    * sitting under them: on a phone held sideways there is not the height for
    * both, and the extra row pushed the player's cards over the board.
@@ -2121,7 +2187,6 @@ export function tableScreen(root: HTMLElement): () => void {
     for (const e of buffered) present(e, true)
     const back = pickDealer('resume')
     if (back) presentBeat({ kind: 'line', id: back.id, speaker: 'death', text: back.text, stage: false })
-    refreshName()
   }
 
   function pickDealer(key: string): Line | null {
@@ -2141,7 +2206,6 @@ export function tableScreen(root: HTMLElement): () => void {
     dialogue,
     mode: active.mode,
     seed: active.seed,
-    playerName,
     respectTier: active.respectTier,
     respectPoints: active.respectPoints,
     earnedMarks: Object.keys(save.marks),
@@ -2158,12 +2222,12 @@ export function tableScreen(root: HTMLElement): () => void {
     handsPerLevel: table.handsPerLevel,
     humanSeat: HUMAN_SEAT,
     onHumanTurn,
+    onGuestOffer,
     onEvent,
     arrivals,
     banishment,
   })
 
-  refreshName()
   setStacks(game.stacks())
   els.blinds.textContent = `blinds ${formatChips(game.bigBlind() / 2)}/${formatChips(game.bigBlind())}`
   store.update(() => { for (const id of active.seats) store.meet(id) })
@@ -2227,7 +2291,7 @@ export function tableScreen(root: HTMLElement): () => void {
     flushTime()
     telemetry.track('campaign_table_end', { table: table.id, result: won ? 'won' : quit ? 'quit' : 'lost', place: outcome.place, hands: outcome.hands })
     if (won && table.kind === 'finale') telemetry.track('campaign_complete')
-    const result = { outcome, effects: effects!, marks: newMarks, facts, name: run.earnedName(), sitting }
+    const result = { outcome, effects: effects!, marks: newMarks, facts, sitting }
     setResult(result)
     sitting.quit = quit
     const said = won ? 'You hold every chip.' : quit ? 'You leave the table.' : 'You are out.'
@@ -2275,8 +2339,8 @@ function releaseSeat(root: HTMLElement, tableName: string) {
 }
 
 /** Death's words from dealer.json, with the player's name filled in. */
-export function dealerLine(key: string, playerName: string): string | null {
+export function dealerLine(key: string): string | null {
   const pool = DEALER[key] ?? []
   if (!pool.length) return null
-  return fillLine(pool[Math.floor(Math.random() * pool.length)].text, undefined, playerName)
+  return pool[Math.floor(Math.random() * pool.length)].text
 }

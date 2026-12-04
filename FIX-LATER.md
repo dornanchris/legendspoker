@@ -56,6 +56,58 @@ is done, and say so in the commit.
   cartoon (soft shading). They read fine at the table; redraw only if they
   stand out in play.
 
+## Keeping the campaign save safe (the owner, 3 December 2026: "so an update doesn't kill progress")
+
+The save is one JSON string in the web view's localStorage (`web/store.ts`),
+and that is fragile in ways a player would only find out by losing it:
+- **The origin is not pinned.** localStorage belongs to the page's origin
+  (Capacitor 8: `capacitor://localhost` on iOS, `https://localhost` on
+  Android, from its defaults; `file://` in Electron). A Capacitor upgrade that
+  changes a default, or a `server.hostname`/`androidScheme` set later, opens
+  the game on a new origin with an empty save. Capacitor 6 did exactly this
+  on Android (http to https). Pin both schemes in capacitor.config.json to
+  what installed builds use now, checked on a device first (a wrong pin is
+  itself the wipe).
+- **The phone may clear it.** Capacitor's docs warn that the OS can reclaim
+  web view storage. Move the save to `@capacitor/preferences` (UserDefaults /
+  SharedPreferences: native, kept by iCloud and Android backups), reading the
+  old localStorage copy once to migrate. `store.ts` was written for this
+  swap; Preferences is asynchronous, so boot loads the save before the title.
+- **The desktop save is keyed to the app's name.** Electron keeps localStorage
+  under its userData folder, named after the app; renaming it starts a fresh
+  save. Write the save as a plain JSON file through the preload bridge
+  instead, which is also what Steam Cloud can sync (LAUNCH.md).
+- **Then, once account linking is built, the save follows the account**
+  (ONLINE-PLAN.md): a small document per account, written at a table's end,
+  offered back on a new device ("Keep this device's save or the account's?").
+  It never grants anything online.
+
+## Sharing (waits on the store links)
+
+The share sheet for table codes is built (`shareCode()`), but its text assumes
+the friend already has the game. Once the App Store and Play links exist: a
+join page on the hosting (`/join/CODE`: the code, the store buttons, and on a
+phone that has the game, the app opened at that table), and the share text
+pointing at it. Then user-initiated shares, never automatic: a mark as a
+picture card (`mark-art.ts` already draws one per mark; the mark's name and
+Death's line, never its condition), and a won table or a funny loss from the
+curtain call. Drafted lines are in the 3 December 2026 thread: "I've a table
+and an empty chair. Death is dealing."; "Entered in Death's ledger: The
+Return Blow."; "I beat Lincoln at his own table. Death made a note of it."
+
+## Online figures, back burner (the owner, 3 December 2026)
+
+Ideas kept, nothing drawn: **the Developer** (the owner in a hoodie and
+glasses, worn only by the admin account); **Liberty** for a July 4th
+giveaway (draw the 1886 statue, never the Las Vegas replica); **Houdini** for
+Halloween (he died on one; a real person, so a likeness question like JFK's);
+the beta shortlist's runners-up, the Ferryman (classical Charon: old,
+bearded, a felt cap and a lantern, NOT hooded, NOT Death's colours), the
+Fool (tarot card 0), the Plague Doctor, the Coal Miner and his canary, and
+Johnny Appleseed. A dated giveaway reuses the beta figure's grant (a figure
+granted on the server within a date window). **Anubis and Pandora** are for
+the next game. Not KISS (their face paints are trademarks, rule 5).
+
 ## Online (when it is designed)
 
 - **Death and the Stranger as online avatars** (the owner: "I would much rather
@@ -186,13 +238,22 @@ is done, and say so in the commit.
     reckless and aggressive, the design doc's runner-up), the Monster's
     dialogue replaced, an ENGINE_VERSION bump (a table's cast), a check script
     like `check:visitor` that forces the return.
-- **How the player gets called names** (the owner: "We should reevaluate the
-  way we get called names here. It can wait."): the earned names by respect
-  tier (`src/tour.ts`, the dialogue's tiered lines), and the one line that
-  genders the player, `wh_p0_03` ("the look of a man who has read about
-  poker").
+- ~~**How the player gets called names**~~ DONE (the owner, December 2026):
+  the player is "Stranger" at every tier, their banner keeps the name they
+  signed, nobody says it, and a tier is announced only by its first line (no
+  toast). The earned names are gone from data and code; `wh_p0_03` now reads
+  "someone who has read about poker".
 - ~~**Holmes's deerstalker as an earned skin**~~ DONE: the mark "The
   Deerstalker" (beat him heads up once he is already beaten), then he wears it
   (`LOOKS` in `web/puppet/cast.ts`; `npm run check:look`).
 - **The human edit pass on the draft dialogue** (CLAUDE.md, owed before
   Phase 5).
+- **Loki in an empty chair, while someone is due it** (the owner, with the
+  empty-chair summon, ENGINE_VERSION 17): for now he does not appear at all
+  while anyone is due a chair (a champion still to come, a triggered return);
+  the owner liked that it keeps him rare. The idea for later, if it is worth
+  it: he sits anyway, and the newcomer bumps him ("You're in my seat"; the
+  Green Knight's return throwing him out), his chips changing hands.
+- **The six-seven scenes on a resume:** reloading at the guest's question (or
+  mid-banishment) skips the scene's lines; the question and its buttons still
+  show. Same gap as the banishment's (CLAUDE.md, known small gaps).

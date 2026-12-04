@@ -212,6 +212,10 @@ export type HandEvent =
    * was never empty, its occupant was removed by the house a moment ago (see
    * 'banished'), and the newcomer brings no chips -- they sit behind the
    * ones already there. No cause is an ordinary late arrival.
+   *
+   * `cause: 'summoned'` is the guest let in by the player: he appeared in an
+   * empty chair ('summoned'), the player let him stay, and he brings an
+   * average stack, as a late arrival does.
    */
   | {
       type: 'arrival'
@@ -219,7 +223,7 @@ export type HandEvent =
       id: string
       stack: number
       replaces: string | null
-      cause?: 'banishment'
+      cause?: 'banishment' | 'summoned'
     }
   /**
    * The house removes a player between hands (see Banishment). NOT an
@@ -228,6 +232,14 @@ export type HandEvent =
    * once for whoever takes the chair.
    */
   | { type: 'banished'; seat: number; id: string; stack: number; by: string }
+  /**
+   * The guest is suddenly in an empty chair (see Banishment, `summon`), and
+   * the player is asked whether he stays (onGuestOffer). An 'arrival' with
+   * cause 'summoned' follows if he does, a 'dismissed' if he does not.
+   */
+  | { type: 'summoned'; seat: number; id: string }
+  /** The player turned the guest away: the chair is empty again. */
+  | { type: 'dismissed'; seat: number; id: string }
 
 /**
  * What a human seat is handed on their turn. Deliberately NOT a
@@ -318,6 +330,13 @@ export type Arrival = {
  * The pick draws once from the game RNG, and only when the rule fires, so a
  * replayed decision log removes the same player. Tournament mode only, and it
  * needs a human seat.
+ *
+ * With a chair standing EMPTY nobody is removed: the newcomer is simply in
+ * it ('summoned'), and the player decides whether he stays (onGuestOffer,
+ * awaited like a turn and saved like one). Staying, he brings an average
+ * stack. Never while anyone is due that chair -- a late arrival on its way, a
+ * champion coming back -- and never once the win has ended the table; then
+ * nothing happens and the rule stays armed. Either way, once a sitting.
  */
 export type Banishment = {
   /** Who takes the chair. */
@@ -380,6 +399,11 @@ export type GameOptions = {
 
   /** Tournament only, with a human seat. See Banishment. */
   banishment?: Banishment
+  /**
+   * The player's answer when the guest appears in an empty chair: true lets
+   * him stay. Awaited, like onHumanTurn. Without it he stays.
+   */
+  onGuestOffer?: (offer: { seat: number; id: string }) => Promise<boolean>
 }
 
 export class Game {
@@ -1042,7 +1066,7 @@ export class Game {
 
     if (tournament) {
       this.removeBustedPlayers(before, dealtHoles)
-      this.processBanishment(before, humanHole)
+      await this.processBanishment(before, humanHole)
       this.processArrivals(before, humanHole)
     }
     onEvent?.({ type: 'handEnd', hand: this.handsPlayed, stacks: this.stacks() })
@@ -1183,7 +1207,7 @@ export class Game {
    * chipsTotal is untouched. The removed player is not a bust -- no place, no
    * knockout, not in `busts` -- because nobody beat them.
    */
-  private processBanishment(before: number[], hole: Card[] | null): void {
+  private async processBanishment(before: number[], hole: Card[] | null): Promise<void> {
     const rule = this.opts.banishment
     const human = this.opts.humanSeat
     if (!rule || this.banishmentDone || human === undefined || !hole) return
@@ -1194,6 +1218,9 @@ export class Game {
     if (after[human] <= before[human]) return // the player has to have won chips
     const held = hole.map((c) => c.rank as string).sort().join()
     if (held !== [...rule.holeRanks].sort().join()) return
+
+    // A chair stands empty: nobody needs showing out. He is simply in it.
+    if (this.emptyChair() >= 0) return this.summon(rule.personality)
 
     // Characters a late arrival is waiting on: removing one would cancel it.
     const awaited = new Set(this.pending.map((p) => p.rule.afterEliminationOf).filter(Boolean))
@@ -1224,6 +1251,45 @@ export class Game {
       stack,
       replaces: id,
       cause: 'banishment',
+    })
+  }
+
+  /**
+   * The guest appears in an empty chair and the player decides. Not while
+   * anyone is due a chair, not once the table is won: the rule stays armed.
+   */
+  private async summon(guest: Personality): Promise<void> {
+    if (this.survivors().length <= 1 || this.arrivalDue()) return
+    const seat = this.emptyChair()
+    this.banishmentDone = true
+    this.opts.onEvent?.({ type: 'summoned', seat, id: guest.id })
+    const stays = this.opts.onGuestOffer ? await this.opts.onGuestOffer({ seat, id: guest.id }) : true
+    if (!stays) {
+      this.opts.onEvent?.({ type: 'dismissed', seat, id: guest.id })
+      return
+    }
+    const live = this.survivors().map((i) => this.stacks()[i])
+    const stack = Math.round(live.reduce((a, b) => a + b, 0) / Math.max(1, live.length))
+    this.seats[seat] = { personality: guest, tilt: 0, stats: newStats() }
+    this.seatBusted[seat] = false
+    this.table.sitDown(seat, stack)
+    this.chipsTotal += stack
+    this.arrivedIds.add(guest.id)
+    this.opts.onEvent?.({ type: 'arrival', seat, id: guest.id, stack, replaces: null, cause: 'summoned' })
+  }
+
+  /**
+   * Someone is on their way to a chair: a late champion still to come, or one
+   * whose moment has come (the Green Knight keeping his appointment, an other
+   * half walking back in). A visitor who may never be called is not due.
+   */
+  private arrivalDue(): boolean {
+    return this.pending.some(({ rule, triggeredAt, done }) => {
+      if (done) return false
+      if (triggeredAt !== undefined) return true
+      if (rule.onHumanWin || rule.onHumanWinLike) return false
+      if (rule.afterEliminationOf) return this.busts.some((b) => b.id === rule.afterEliminationOf)
+      return rule.afterEliminations !== undefined
     })
   }
 

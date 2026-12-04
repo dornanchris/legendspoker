@@ -9,25 +9,20 @@
     "difficulty": "Penultimate table. The contempt has teeth now, but it is aristocratic rather than rowdy. Van Helsing is the one kind voice, and he is kind the way a doctor is.",
     "arrival": "Dracula watches from the chair by the fire and says nothing until champion_arrival (after two eliminations). The table's presence line carries him until then. His lines anywhere else must not fire before he is seated.",
     "dealer_plant": "The single 'the dealer arranged it' beat is tv_plant_01..03, fired straight after the arrival beat (tv_arrive_01..03). 'The dealer's little project' lives inside it on purpose, so it is part of the one beat rather than a second. Do NOT add another.",
-    "earned_names": "Tier 1 usually lands before Dracula sits down, so the nickname comes from the seated monsters ('lamb': prey), and the title comes from Van Helsing ('Hunter'), the one man here with the right to give it. Prey to hunter is the arc.",
+    "player_address": "The player is 'Stranger' throughout. Prey to hunter is still the arc, said as description: a lamb at tier 1 (the seated monsters; it usually lands before Dracula sits down), a hunter at tier 3 (Van Helsing, the one man here with the right to say it).",
     "horseman": "The Horseman has no mouth. Every line of his is a stage direction and the table answers for him. Unvoiced: hooves, a sword in its scabbard, silence. Scripted beats avoid his tell animations (the candle) so they do not teach false reads.",
     "banter": "Pair keys join ids that themselves contain underscores; parse against the id list. headless_horseman_table follows the washington_table pattern: it fires after the Horseman contests a pot, using the exchange whose other speaker was in that pot. van_helsing_dracula can only fire after the arrival.",
-    "seating": "Two of the four seats are gone by the time Dracula sits down, so nothing scripted after the arrival depends on a particular guest. The arrival reaction is narration; the plant is Van Helsing's even if he is out (tv_elim_vh_02 has him stay to watch). Anywhere else, skip a line whose speaker is out. Each earned name can be announced by a second line if the first speaker has gone.",
+    "seating": "Two of the four seats are gone by the time Dracula sits down, so nothing scripted after the arrival depends on a particular guest. The arrival reaction is narration; the plant is Van Helsing's even if he is out (tv_elim_vh_02 has him stay to watch). Anywhere else, skip a line whose speaker is out. Each tier can be announced by a second line if the first speaker has gone.",
     "leak_rule": "No line may reference hand strength while cards are live.",
     "seat_2": "One chair, two men. Each sitting deals Dr. Jekyll OR Mr. Hyde into seat 2, never both, so every Jekyll line has a Hyde twin (banter pairs, player_directed, eliminated) and neither is written to answer the other. Each knows of the other: Jekyll apologises for Hyde and will not say his name if he can help it; Hyde calls him 'Harry' and 'the doctor' and spends his money. Once Dracula is seated and the one dealt in is knocked out, the other walks in when the player wins holding the two ranks that beat him; that scene lives in their character files (`other`), not here. Everything is from Stevenson's novella: no film lines, no film looks.",
     "voice": "Champion (Dracula) + Death are voiced. Van Helsing, Jekyll or Hyde and the Wolf Man are text + vocalization. The Horseman is silent."
   },
 
-  "earned_names": {
-    "tier_1": "lamb",
-    "tier_3": "Hunter"
-  },
-
   "respect_tiers": {
     "0": "Contempt. The player is not addressed by any name. This table has been hunted by experts; it does not waste manners on supper.",
-    "1": "Grudging notice. The monsters start calling the player 'lamb'.",
-    "2": "Real address. They speak TO the player, by name. Dracula starts asking personal questions.",
-    "3": "Title. Earned. Van Helsing gives it first, because he is the hunter here."
+    "1": "Grudging notice. The player still smells like a lamb to the monsters, but has stopped playing like one.",
+    "2": "Real address. They speak TO the player. Dracula starts asking personal questions.",
+    "3": "Respect. Earned. Van Helsing says it first, because he is the hunter here: the player hunts now."
   },
 
   "table_intro": [
@@ -426,34 +421,34 @@
       { "id": "tv_p0_05", "speaker": "dracula", "text": "How kind. Somebody has brought supper.", "note": "Only after the arrival." }
     ],
     "tier_1": [
-      { "id": "tv_p1_01", "speaker": "wolf_man", "text": "You still smell like a {nickname}. You've stopped playing like one." },
-      { "id": "tv_p1_02", "speaker": "van_helsing", "text": "So. The {nickname} learns to watch before acting. In this house, that is how one lives long enough to write it down." },
+      { "id": "tv_p1_01", "speaker": "wolf_man", "text": "You still smell like a lamb, Stranger. You've stopped playing like one." },
+      { "id": "tv_p1_02", "speaker": "van_helsing", "text": "So. The Stranger learns to watch before acting. In this house, that is how one lives long enough to write it down." },
       { "id": "tv_p1_03", "speaker": "headless_horseman", "text": "[turns his whole body toward the player, and holds it there]", "type": "stage_direction" },
       { "id": "tv_p1_04", "speaker": "dracula", "text": "[looks up from the player's throat to the player's face]", "type": "stage_direction", "note": "Only after the arrival." }
     ],
     "tier_2": [
-      { "id": "tv_p2_01", "speaker": "jekyll", "text": "{name}. Forgive me; one ought to use a person's proper name. I have come to set great store by names.", "note": "A man who signs two of them." },
-      { "id": "tv_p2_05", "speaker": "hyde", "text": "{name}, is it? I'll remember that. I remember everyone who costs me money. Well. Costs Harry money." },
-      { "id": "tv_p2_02", "speaker": "wolf_man", "text": "All right, {name}. No more 'lamb'. You've earned that." },
+      { "id": "tv_p2_01", "speaker": "jekyll", "text": "Stranger. Forgive me; I never learned your proper name. Perhaps that is as well. I have learned to be careful with names.", "note": "A man who signs two of them." },
+      { "id": "tv_p2_05", "speaker": "hyde", "text": "Stranger, is it? I'll remember you. I remember everyone who costs me money. Well. Costs Harry money." },
+      { "id": "tv_p2_02", "speaker": "wolf_man", "text": "All right, Stranger. You don't smell like a lamb any more. You've earned that." },
       { "id": "tv_p2_03", "speaker": "headless_horseman", "text": "[lifts the pumpkin an inch from his collar, as a gentleman tips his hat]", "type": "stage_direction" },
-      { "id": "tv_p2_04", "speaker": "dracula", "text": "Tell me, {name}, what is your blood type? Forgive me. Habit.", "note": "Only after the arrival. The register of the whole table: a legend treating its legend as small talk." }
+      { "id": "tv_p2_04", "speaker": "dracula", "text": "Tell me, Stranger, what is your blood type? Forgive me. Habit.", "note": "Only after the arrival. The register of the whole table: a legend treating its legend as small talk." }
     ],
     "tier_3": [
-      { "id": "tv_p3_01", "speaker": "van_helsing", "text": "Hunter. I have called four men that in my life. I lost one of them.", "note": "First time anyone gives the player a title here. Dracula is usually not yet seated, and Van Helsing has the most right to the word. The one he lost is Quincey Morris." },
-      { "id": "tv_p3_02", "speaker": "wolf_man", "text": "Hunter. Yeah. I know the smell." },
+      { "id": "tv_p3_01", "speaker": "van_helsing", "text": "You hunt now, Stranger. I have said that to four men in my life. I lost one of them.", "note": "The tier's announcement. Dracula is usually not yet seated, and Van Helsing has the most right to say it. The one he lost is Quincey Morris." },
+      { "id": "tv_p3_02", "speaker": "wolf_man", "text": "You smell like a hunter now. Yeah. I know the smell." },
       {
         "id": "tv_p3_03",
         "speaker": "jekyll",
-        "text": "Hunter. I once set out to make myself into something new, and I succeeded. Do take care what you are being made into, and by whom.",
+        "text": "A hunter, now. I once set out to make myself into something new, and I succeeded. Do take care what you are being made into, and by whom.",
         "foreshadow": "First read: a warning from a man who regrets what he turned himself into. Second read: the player IS being made into something; the tour is the making, and the dealer is the maker. Jekyll and Hyde are never seated together, so a sitting carries this or tv_p3_05, never both."
       },
       {
         "id": "tv_p3_05",
         "speaker": "hyde",
-        "text": "Hunter, is it? Somebody's making something of you. Harry Jekyll thought he was making something once. He made me.",
+        "text": "A hunter now, is it? Somebody's making something of you. Harry Jekyll thought he was making something once. He made me.",
         "foreshadow": "First read: a sneer at the new title. Second read: someone IS making something of the player, and the dealer is the maker. Hyde's twin of tv_p3_03; only one of them can be seated."
       },
-      { "id": "tv_p3_04", "speaker": "dracula", "text": "Come back any night you like, Hunter. You will not need an invitation.", "note": "Only after the arrival. The rule of his legend, turned inside out as a courtesy." }
+      { "id": "tv_p3_04", "speaker": "dracula", "text": "Come back any night you like, Stranger. You will not need an invitation.", "note": "Only after the arrival. The rule of his legend, turned inside out as a courtesy." }
     ]
   },
 

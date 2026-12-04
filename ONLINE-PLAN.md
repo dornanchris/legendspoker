@@ -18,6 +18,40 @@ owner settles them here.
 - Currency, chip packs and the twice-daily top-up exist **online only**
   (CLAUDE.md, NOT BUILDING). Still not built: chat, an emote button,
   leaderboards, XP.
+- **Chip packs stay** (the owner, 3 December 2026): they are expected to be
+  the bulk of the revenue, so Release 2 sells chips, not cosmetics for cash.
+  **Washington State is geo-blocked** for chip purchases (Big Fish, Risks
+  below), on every platform, Steam included. Rewarded ads for chips were
+  considered and dropped: they may not change the legal reading (the case
+  turned on chips extending play, not on their price), they bring ad SDKs,
+  tracking prompts and consent screens, and the rule above stays: no ads.
+  The block covers **chip purchases only** (decision 11): single-player and
+  free online play stay open in Washington.
+- **Account linking before the beta** (the owner, 3 December 2026): sign-in
+  stays anonymous and frictionless; a player can link Game Center, Play
+  Games, Sign in with Apple, Google or Steam (already built) to the SAME
+  account (Firebase linking keeps the uid; never merged). Asked only when
+  there is something to lose (the first figure owned, the beta figure, a
+  chip balance worth keeping, a few online sessions), dismissible, and
+  always in Settings; never a wall before the first hand. Google means Sign
+  in with Apple too (Apple's rule, LAUNCH.md). No Instagram (Meta closed
+  its consumer login), no Facebook, no email and password. A credential
+  already on another account offers to switch to it, as Steam does. Then,
+  separately, the campaign save can follow the account (a small document
+  per account, written at a table's end; it never grants anything online).
+- **A beta tester figure** (the owner, 3 December 2026): every account that
+  plays an online hand while testing is on (or before a cutoff date set on
+  the server) is granted a `beta_tester` figure, kept after launch. Granted
+  on the server only: test builds live on after launch (a TestFlight build
+  for 90 days, an emailed exe forever), so nothing that matters may be
+  unlocked in the build itself. The figure is **the Diver** (the owner's
+  pick): a Victorian deep-sea diver in the 1840s brass helmet, no face behind
+  the glass, "went down first"; a full figure of its own (a recoloured
+  Stranger was too easy to mistake), so other players ask how to get one.
+  Prompts: `art-tools/diver_parts/POSES.md` (from online_cast.py). Cosmetic,
+  no tells (rule 3). Testers on Steam: a Playtest or
+  keys rather than an emailed exe (unsigned, it warns on Windows, and links
+  travel).
 
 ## Two releases
 
@@ -26,7 +60,8 @@ owner settles them here.
   with chips won at the tables, Card Shark and Leprechaun from owning the
   Steam game. No paid chips.
 - **Release 2:** chip packs (Apple, Google, Steam), refunds, refund debt,
-  the fraud review queue, after a gaming-law review (Washington State first).
+  the fraud review queue, after a gaming-law review (Washington State first);
+  chip purchases geo-blocked in Washington (decision 11).
 
 This takes purchase verification, refunds and most fraud work off the
 launch path; the roadmap spec allows it ("defer those features rather than
@@ -516,13 +551,29 @@ extra chip sinks.
     back. A fee would mostly punish dropped connections and phone calls,
     and would push people to keep a dead app open rather than leave.
 
+11. ~~How far the Washington block reaches~~ SETTLED (the owner, 3 December
+    2026): **chip purchases only.** Washington players keep the campaign and
+    free online play with the top-up; the store tells them plainly that chip
+    packs are not sold there. The lawyer confirms before Release 2 (the
+    alternative was blocking online play too, since their tables hold chips
+    others bought). Still build it as a per-region policy
+    the server holds (`purchase` or `online`), so the lawyer's answer is a
+    setting. The stores only report a country, so the state comes from the
+    player's IP address, looked up on the server (a bundled database such
+    as MaxMind GeoLite2, no third-party call); a VPN gets round it, and a
+    reasonable effort is what is asked. The server tells the client whether
+    the store opens (the money is taken before the server sees a purchase,
+    so refusing it afterwards means a refund), and refuses to credit a
+    purchase from a blocked region as the backstop.
+
 ## Risks
 
 - **Population.** Live tables need two humans at once. Heads up and private
   invites first; labelled bots only if queues stay empty.
 - **Paid chips and the law.** Purchasable chips have been held a "thing of
   value" in Washington State (the Big Fish Casino case). Lawyer before
-  Release 2; adult age ratings on the stores.
+  Release 2; Washington geo-blocked (decision 11); adult age ratings on the
+  stores.
 - **Economy shape.** Chips enter only by top-ups and purchases (no rake).
   9.25M of Fortune skins from free play means other players busting about
   4,600 times; with few players the top tiers will in practice be bought.

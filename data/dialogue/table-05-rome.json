@@ -17,16 +17,11 @@
     "voice": "Champion (Caesar) + Death are voiced. Spartacus and the Pope are text + vocalization. Cerberus needs no voice at all: growls, whines and yawns, three of each."
   },
 
-  "earned_names": {
-    "tier_1": "tiro",
-    "tier_3": "Imperator"
-  },
-
   "respect_tiers": {
     "0": "Contempt. The player is not addressed by any name. Stock at a market.",
-    "1": "Grudging notice. Spartacus calls the player 'tiro', the arena's word for a fighter who has never had a bout.",
-    "2": "Real address. They use the player's name. The Pope starts asking about them, which is worse.",
-    "3": "Title. 'Imperator': what soldiers shouted for a victorious general. Spartacus says it first, and it costs him."
+    "1": "Grudging notice. Spartacus calls the player a tiro, the arena's word for a fighter who has never had a bout, and says it will not fit much longer.",
+    "2": "Real address. They speak TO the player. The Pope starts asking about them, which is worse.",
+    "3": "Respect. Spartacus says it first, and it costs him: he would follow the player. Caesar and Scipio answer with 'imperator', what soldiers shouted for a victorious general."
   },
 
   "table_intro": [
@@ -385,24 +380,24 @@
       { "id": "ro_p0_06", "speaker": "scipio", "text": "I was seventeen at my first battle. I looked about as lost as you do.", "note": "The Ticinus, 218 BC (Polybius 10.3). He saved his father's life there, which he does not mention." }
     ],
     "tier_1": [
-      { "id": "ro_p1_01", "speaker": "spartacus", "text": "Tiro. That's what the arena calls a fighter who hasn't had a bout yet. Keep this up and I'll stop calling you it." },
+      { "id": "ro_p1_01", "speaker": "spartacus", "text": "The arena has a word for a fighter who hasn't had a bout yet: tiro. Keep this up, Stranger, and it won't fit you much longer." },
       { "id": "ro_p1_02", "speaker": "pope", "text": "You are learning to smile when you lose. Good. That is most of what Rome can teach anyone." },
       { "id": "ro_p1_03", "speaker": "cerberus", "text": "[turns his middle head to watch the player, and keeps watching]", "type": "stage_direction" },
       { "id": "ro_p1_04", "speaker": "caesar", "text": "Caesar has made a note of you. It is a short note." },
       { "id": "ro_p1_05", "speaker": "scipio", "text": "In the legions, tiro meant a recruit before the first battle. You've had yours now." }
     ],
     "tier_2": [
-      { "id": "ro_p2_01", "speaker": "spartacus", "text": "{name}. Good. A free person should be called by their own name." },
+      { "id": "ro_p2_01", "speaker": "spartacus", "text": "Stranger. Good. Nobody owns a stranger." },
       { "id": "ro_p2_02", "speaker": "pope", "text": "I have been asking about you. Nobody can tell me anything. I find that enormously attractive in a person." },
       { "id": "ro_p2_03", "speaker": "cerberus", "text": "[lays one head on the table beside the player's chips]", "type": "stage_direction" },
       { "id": "ro_p2_04", "speaker": "caesar", "text": "Caesar remembers everyone who takes a pot from him. Ask the pirates." },
-      { "id": "ro_p2_05", "speaker": "scipio", "text": "{name}. I study everyone I sit down against. You have been harder to study than most." }
+      { "id": "ro_p2_05", "speaker": "scipio", "text": "I study everyone I sit down against, Stranger. You have been harder to study than most." }
     ],
     "tier_3": [
-      { "id": "ro_p3_01", "speaker": "spartacus", "text": "Imperator.", "note": "The soldiers' acclamation for a victorious general. Appian says Spartacus once served with the Romans; from the one man here who led an army against Rome, the word costs him something. Caesar arrives late, so the gladiator gets to say it first." },
-      { "id": "ro_p3_02", "speaker": "caesar", "text": "Caesar's soldiers hailed him Imperator. He had earned it. So have you." },
+      { "id": "ro_p3_01", "speaker": "spartacus", "text": "I'd march behind you, Stranger. I've never said that to anyone.", "note": "The soldiers' acclamation for a victorious general. Appian says Spartacus once served with the Romans; from the one man here who led an army against Rome, the word costs him something. Caesar arrives late, so the gladiator gets to say it first." },
+      { "id": "ro_p3_02", "speaker": "caesar", "text": "Caesar's soldiers hailed him Imperator in the field. Caesar has heard it shouted for less than you did tonight." },
       { "id": "ro_p3_03", "speaker": "pope", "text": "If you ever want a city, come and see me. I have given away several." },
-      { "id": "ro_p3_05", "speaker": "scipio", "text": "The Spaniards wanted to call me king. I told them imperator would do. It will do for you too.", "note": "Polybius 10.40; Livy 27.19." },
+      { "id": "ro_p3_05", "speaker": "scipio", "text": "The Spaniards wanted to call me king. I told them imperator would do. You would have turned them down too, Stranger. That is a compliment.", "note": "Polybius 10.40; Livy 27.19." },
       { "id": "ro_p3_04", "speaker": "cerberus", "text": "[bows all three heads, very slightly, at the same moment]", "type": "stage_direction" }
     ]
   },

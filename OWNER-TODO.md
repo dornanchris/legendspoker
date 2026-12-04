@@ -28,6 +28,11 @@ A running list, kept while you sleep. The newest items are at the bottom of each
 
 ## Decisions (each is in `ONLINE-PLAN.md`, "Open decisions")
 
+- [x] **Chip packs stay; Washington is geo-blocked** (your call, 3 December 2026). No ads.
+- [x] **Account linking before the beta, asked only when there is something to lose** (your call, 3 December 2026). Game Center, Play Games, Apple, Google, Steam. Not built yet.
+- [x] **A beta tester figure: the Diver**, granted on the server to anyone who plays online while testing is on, kept after launch (3 December 2026). Not built yet; its art is owed (below, Art).
+- [x] **11. The Washington block: chip purchases only** (your call, 3 December 2026); the campaign and free online play stay. The gaming lawyer confirms before Release 2.
+
 - [ ] **8. The short-stack gap.** A player leaving a table with 1 to 1,999 chips can't sit again for up to 12 hours. I recommend letting anyone below 2,000 buy in with everything they have (no new chips enter the game).
 - [ ] **4. The Fortune and Steam figures:** online only (cheap: no dials or tells), or also playable in the campaign?
 - [ ] **9. Play statistics:** on by default with an off switch, or opt-in (some EU readings want opt-in)? The privacy policy has to say which.
@@ -37,6 +42,7 @@ A running list, kept while you sleep. The newest items are at the bottom of each
 
 ## Accounts and setup (only you can)
 
+- [ ] **Voices (3 December 2026):** an ElevenLabs account (Starter or up, for commercial use), its API key in the repo's `.env` as `ELEVENLABS_API_KEY=...`, and ffmpeg for the effects (`winget install ffmpeg`). Then cast each character: `npm run voice -- design death`, listen in `art-tools/voice/listen.html`, `npm run voice -- pick death <n>`. Walkthrough: `art-tools/voice/README.md`.
 - [x] **The Firebase project** (2 December 2026): `legends-poker` on Blaze (billing account "Firebase Payment"), a $25/month budget with alerts at 50/90/100%; Anonymous and Google sign-in (anonymous auto clean-up OFF, users can't delete their own sign-in, `localhost` removed from the authorized domains); Firestore `(default)` in nam5, production mode, daily backups kept 14 days; the web app registered (its config is `REAL_PROJECT` in `web/online/config.ts`); environment type Production. Gemini and Google Analytics off.
 - [x] **`firebase login`** (2 December 2026): the CLI is signed in, and Firestore delete protection is on.
 - [x] **Identity Platform** (2 December 2026): upgraded (it can't be undone; anonymous players count as monthly active users, free to 49,999, then $0.0025-0.0055 each), anonymous clean-up left OFF. Two-step sign-in by authenticator app (TOTP) is on, set through the config API because the console offers only text messages, which stay off. User activity logging and blocking functions are left off (logging would record every anonymous sign-in at Cloud Logging's prices).
@@ -78,6 +84,8 @@ What it is: every call to the server carries a short-lived token that the platfo
 - [ ] **The staged playtest** in `LAUNCH.md`.
 
 ## Art
+
+- [ ] **The Diver, the beta testers' figure** (3 December 2026): its four prompts are in `art-tools/diver_parts/POSES.md` (also in `ONLINE-CHARACTER-PROMPTS.md`). One fresh ChatGPT chat, the Stranger's sheets attached as it says; save the results in `art-tools/diver_parts/sources/`. Then I build it.
 
 - [ ] **The online figures still to draw:** check the figures session's list below; it knows which images have arrived.
 - [ ] **Steam store art:** header 920x430, small 462x174, main 1232x706, vertical 748x896, library 600x900, hero 3840x1240, logo 1280x720. Google: feature graphic 1024x500.

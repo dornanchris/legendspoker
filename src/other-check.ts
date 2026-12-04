@@ -93,7 +93,7 @@ async function play(seed: number, replay: Decision[] | null = null): Promise<Run
     hands: [], arrivals: [], scene: [], chipsOk: true,
   }
   const run = new TableRun({
-    table, dialogue: DIALOGUE[table.id], mode: 'tour', seed, playerName: 'Tester',
+    table, dialogue: DIALOGUE[table.id], mode: 'tour', seed,
     respectTier: 0, respectPoints: 0, earnedMarks: [], buyIn: table.buyIn,
   })
   const dealt = cast.find((id) => pair.includes(id))!

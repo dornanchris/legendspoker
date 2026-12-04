@@ -2,12 +2,13 @@
   "event": "uninvited",
   "status": "draft",
   "notes": {
-    "what": "A hidden event, never hinted at anywhere in the game. Win a pot holding a six and a seven (any suits) and one opponent says 'six seven'. Death shows them out of the Invitational on the spot, and Loki is sitting in the chair, behind the same chips, before it is cold. Once per sitting, never at the finale. The engine half is Banishment in src/game.ts; content.ts's banishmentFor() builds it from this file.",
+    "what": "A hidden event, never hinted at anywhere in the game. Win a pot holding a six and a seven (any suits). If every chair is taken, one opponent says 'six seven': Death shows them out of the Invitational on the spot, and Loki is sitting in the chair, behind the same chips, before it is cold. If a chair stands empty, nobody says anything: Loki is simply in it (summon), Death asks the player whether he stays, and the player decides (stays or refused); staying, he brings an average stack. Never while anyone is due that chair (a champion still to come, one coming back), once per sitting, never at the finale. The engine half is Banishment in src/game.ts; content.ts's banishmentFor() builds it from this file.",
     "tone": "'Six seven' is the only meme in the whole feature, and it is there so that it can be punished. The design doc bans anachronistic winks; this is the house enforcing that rule diegetically. Death is not amused, and does not hurry. Everything else here must play completely straight.",
     "who": "'banished' in offence stands for whoever is being shown out: any seated opponent except the table's champion, Death, a character a late arrival is waiting on, or anyone who has not sat down yet. Their lines must therefore work in anyone's mouth: the words and nothing else.",
-    "sequel": "Loki is reserved for the sequel (design doc, SEQUEL SLOT: Gods' Challenge). This is a cameo and a teaser. His lines foreshadow that other halls have opinions about a mortal among legends, and NEVER explain it: no tour, no pantheons, no challenge by name.",
+    "sequel": "Loki is reserved for the sequel (design doc, SEQUEL SLOT: Gods' Challenge). This is a cameo and a teaser. His lines foreshadow that other halls, and other gods, have opinions about a mortal among legends, and NEVER explain it: no tour, no challenge by name. Odin may be named, and 'my brother' may stand for him (the owner, December 2026): in the Lokasenna they swore blood-brotherhood, so it is true to the Eddas even when a player hears someone else.",
     "canon": "Poetic and Prose Edda only. Hel, who keeps a hall for the dead, is his daughter, which is why Death tolerates him. Brokkr sewed his lips shut over a lost wager. Baldr died by his contrivance. Nothing from Marvel, Wagner or any modern retelling.",
-    "reveal": "Played only when the pot was won without a showdown the table saw: the table has to see the cards for the joke to land."
+    "reveal": "Played only when the pot was won without a showdown the table saw: the table has to see the cards for the joke to land.",
+    "choice": "The empty-chair scene is the one time Death hands the player a decision at the table. stays and refused are exchanges, one chosen at random: Loki's line, then Death's answer. Both branches hint at the sequel; the strongest hint, 'You're not invited. Yet.', stays in sitting for a player who keeps him."
   },
 
   "guest": "loki",
@@ -73,6 +74,60 @@
       "text": "Your daughter keeps an orderly hall. She did not learn it from you. Cards.",
       "note": "Colleagues, more or less: Hel keeps a hall for the dead, and Death keeps it supplied."
     }
+  ],
+
+  "summon": [
+    {
+      "id": "uv_summon_01",
+      "speaker": "narration",
+      "text": "[The empty chair is not empty. A lean, bare-headed man with a row of old stitch-scars across his lips is sitting in it, as if he had been there all evening.]",
+      "type": "stage_direction"
+    },
+    { "id": "uv_summon_02", "speaker": "loki", "text": "Someone called?" },
+    {
+      "id": "uv_summon_03",
+      "speaker": "death",
+      "text": "He was not invited. It is your table. Does he stay?",
+      "note": "To the player, who answers with two buttons: Let him stay, Show him out."
+    }
+  ],
+
+  "stays": [
+    [
+      { "id": "uv_stay_01a", "speaker": "loki", "text": "I'll be sure to tell Odin of your generosity." },
+      { "id": "uv_stay_01b", "speaker": "death", "text": "Your table. Your consequences." }
+    ],
+    [
+      { "id": "uv_stay_02a", "speaker": "loki", "text": "Other gods are eager to meet you. I'm happy to be the first." },
+      { "id": "uv_stay_02b", "speaker": "death", "text": "Sit down, then. Cards." }
+    ],
+    [
+      { "id": "uv_stay_03a", "speaker": "loki", "text": "A mortal who lets me sit down. Wait until my brother hears." },
+      { "id": "uv_stay_03b", "speaker": "death", "text": "Your table." }
+    ],
+    [
+      { "id": "uv_stay_04a", "speaker": "loki", "text": "Kind of you. I'll put in a good word. You're going to need one." },
+      { "id": "uv_stay_04b", "speaker": "death", "text": "Cards." }
+    ]
+  ],
+
+  "refused": [
+    [
+      { "id": "uv_refuse_01a", "speaker": "loki", "text": "Pity. Some of the other halls have been asking about you. I'll tell them you said no. They'll take it personally." },
+      { "id": "uv_refuse_01b", "speaker": "death", "text": "They always do." }
+    ],
+    [
+      { "id": "uv_refuse_02a", "speaker": "loki", "text": "Another time, then. There will be another time. My family will see to it." },
+      { "id": "uv_refuse_02b", "speaker": "death", "text": "The door, Loki." }
+    ],
+    [
+      { "id": "uv_refuse_03a", "speaker": "loki", "text": "Fair enough. The next invitation won't be his, and it won't ask." },
+      { "id": "uv_refuse_03b", "speaker": "death", "text": "Out." }
+    ],
+    [
+      { "id": "uv_refuse_04a", "speaker": "loki", "text": "Suit yourself. You're the first mortal to turn me down. They'll want to meet you." },
+      { "id": "uv_refuse_04b", "speaker": "death", "text": "The door, Loki." }
+    ]
   ],
 
   "sitting": [

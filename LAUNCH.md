@@ -99,10 +99,17 @@ already plays as; the server mints a custom token for it, which needs the
   for tracking**: Identifiers (User ID: the anonymous account ID), Usage
   Data (Product Interaction: the play statistics), User Content (Gameplay
   Content: hands and chips online). Purposes: App Functionality,
-  Analytics. No tracking; no third-party advertising.
+  Analytics. No tracking; no third-party advertising. **Once account
+  linking is built:** Contact Info (Email Address, if a player links Apple
+  or Google; App Functionality). **Once the Washington block is built
+  (Release 2):** Coarse Location (worked out from the IP address at the chip
+  store and not kept; App Functionality).
 - *Account deletion:* in the app (Settings), as Apple requires.
-- *Sign in with Apple:* not required while sign-in is anonymous or Game
-  Center; it becomes required if a third-party login (Google, email) is added.
+- *Sign in with Apple:* **required**, because account linking (ONLINE-PLAN.md,
+  the owner's call of 3 December 2026) offers Google; Apple's rule is that a
+  third-party login comes with Sign in with Apple (or an equivalent that
+  limits data to name and email and lets the email be hidden). Game Center
+  alone would not have needed it.
 - *Export compliance:* HTTPS only, so `ITSAppUsesNonExemptEncryption` NO.
 - *Content bought elsewhere:* the Steam characters show at iOS tables but
   cannot be chosen on iOS. Check the current App Review Guidelines (3.1.3)
@@ -118,7 +125,9 @@ already plays as; the server mints a custom token for it, which needs the
   higher, and Google's real-money gambling policy does not apply (no
   real money). Target audience: 18+ (not designed for children).
 - *Data safety form:* collected: Personal info / User IDs (the anonymous
-  account ID), App activity (in-app actions: hands played online; app
+  account ID; and Email address once a player links Google or Apple), and,
+  with the Washington block in Release 2, Location / Approximate location
+  (from the IP address at the chip store, not kept), App activity (in-app actions: hands played online; app
   interactions: the play statistics). Not shared with third parties.
   Encrypted in transit: yes. Users can request deletion: yes, in the app
   and at `/delete-account.html`.

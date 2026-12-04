@@ -83,7 +83,6 @@ async function play(table: TableData, seed: number, replay: Decision[] | null): 
     dialogue: DIALOGUE[table.id],
     mode: 'tour',
     seed,
-    playerName: 'Tester',
     respectTier: 0,
     respectPoints: 0,
     earnedMarks: [],

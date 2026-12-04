@@ -8,7 +8,7 @@
     "tone": "A drinking party that has argued itself into a question. Socrates is enjoying it, Leonidas is enduring it, Medusa is bored by it, the Cyclops has not followed it. The comedy is legends treating their own legends as ordinary.",
     "difficulty": "Second table. The contempt is sharper than at the White House: the player is not a guest here, they are an exhibit. It turns when the table starts arguing WITH the player instead of ABOUT them.",
     "dealer_plant": "The single 'the dealer arranged it' beat is at_plant_01 to at_plant_04. Do NOT add a second. It is also the only question Socrates ever declines to ask.",
-    "nickname": "Tier 1 is 'Nobody' — the false name Odysseus gave Polyphemus (Odyssey 9). It is the symposium's word for its test case, it is a running sore for the Cyclops, and Nobody -> {name} -> Hero is the answer to the table's question.",
+    "nickname": "The player is 'Stranger' at every tier; nobody renames them. The Odyssey runs under it: Odysseus was a stranger at every hearth, and the last stranger at the Cyclops's fire put out his eye.",
     "odysseus": "Arrives about 10 hands after the first elimination (tables/athens.json). Every line with speaker 'odysseus', and the cyclops_odysseus banter, fires only once he is seated. If the player clears the table first, champion_missed plays INSTEAD of champion_arrival / champion_headsup / champion_defeat's first line; Death's count line at_od_end_02 still closes the table.",
     "medusa": "Her tells are inverted in the data. No line explains this. Lines may hint that watching her face teaches the wrong lesson; none may say so outright.",
     "cyclops_eye": "Homer's Polyphemus is blinded by Odysseus. At this table the eye is scarred but works, and no line draws attention to it. He recognises Odysseus by VOICE on purpose, which reads correctly either way.",
@@ -18,16 +18,11 @@
     "sources": "Homer (Odyssey 9, 11, 12, 17), Plato (Symposium, Apology, Phaedo), Herodotus (6.106, 6.120, 7.220), Plutarch (Sayings of Spartans), Hesiod (Theogony), Ovid (Metamorphoses 4). Nothing from the film 300."
   },
 
-  "earned_names": {
-    "tier_1": "Nobody",
-    "tier_3": "Hero"
-  },
-
   "respect_tiers": {
     "0": "Contempt. The player is the question under discussion, not a person anyone speaks to.",
-    "1": "Grudging notice. Socrates names the test case 'Nobody'. The Cyclops objects.",
+    "1": "Grudging notice. Socrates allows that the test case is not nothing. The Cyclops remembers the last stranger at his fire.",
     "2": "Real address. They argue WITH the player now, not about them.",
-    "3": "Title. Earned. The question is answered: Hero. Socrates says it first — he asked the question."
+    "3": "Respect. Earned. The question is answered, against Socrates. He says so first — he asked the question."
   },
 
   "table_intro": [
@@ -362,22 +357,22 @@
       { "id": "at_p0_05", "speaker": "leonidas", "text": "[turns his shoulder to the player]", "type": "stage_direction" }
     ],
     "tier_1": [
-      { "id": "at_p1_01", "speaker": "socrates", "text": "Well. You are not nothing, it seems. Then let us call you Nobody, and see what Nobody can do.", "note": "The announcement. Speaks the nickname literally." },
-      { "id": "at_p1_02", "speaker": "cyclops", "text": "Nobody. Of all the names. I hate that name.", "note": "Odysseus told him his name was Nobody before blinding him (Odyssey 9)." },
+      { "id": "at_p1_01", "speaker": "socrates", "text": "Well. You are not nothing, it seems. A stranger who is not nothing: now there is a question worth the evening.", "note": "The announcement. The symposium's test case is not nothing after all." },
+      { "id": "at_p1_02", "speaker": "cyclops", "text": "The last stranger who sat at my fire put out my eye. I am watching you, Stranger. With the one I have left.", "note": "Odysseus came to his cave a stranger, told him his name was Nobody, and blinded him (Odyssey 9)." },
       { "id": "at_p1_03", "speaker": "leonidas", "text": "You stood when you were pushed. Barely. It is more than most Athenians manage." },
       { "id": "at_p1_04", "speaker": "medusa", "text": "You looked away at the right moment. Most people learn that too late." }
     ],
     "tier_2": [
-      { "id": "at_p2_01", "speaker": "socrates", "text": "{name}. I withdraw 'Nobody'. The evidence no longer supports it.", "note": "First use of the player's real name. Socrates named the test case, so he retires the name." },
+      { "id": "at_p2_01", "speaker": "socrates", "text": "Stranger. I said earlier that you were not nothing. I understated the case.", "note": "The tier's announcement. Socrates called the test case 'not nothing', so he is the one to revise it, with irony." },
       { "id": "at_p2_02", "speaker": "medusa", "text": "You don't flinch from me any more. Or stare. Either one would have been a mistake." },
       { "id": "at_p2_03", "speaker": "cyclops", "text": "You are small. But you are not soft." },
-      { "id": "at_p2_04", "speaker": "odysseus", "text": "I was Nobody once myself. It's an excellent place to start from.", "note": "Only if Odysseus is seated." }
+      { "id": "at_p2_04", "speaker": "odysseus", "text": "I was a stranger at every hearth between Troy and Ithaca. It's an excellent place to start from.", "note": "Only if Odysseus is seated." }
     ],
     "tier_3": [
-      { "id": "at_p3_01", "speaker": "socrates", "text": "Hero. The question is settled, and against me. I have always enjoyed being refuted.", "note": "Socrates gives the title because he asked the question. If he is already out, at_p3_04 (Odysseus) also opens with the title and can carry the announcement. Plato's Socrates says he would rather be refuted than refute (Gorgias)." },
+      { "id": "at_p3_01", "speaker": "socrates", "text": "Stranger. The question is settled, and against me. I have always enjoyed being refuted.", "note": "Socrates says it because he asked the question. If he is already out, at_p3_04 (Odysseus) can carry the announcement. Plato's Socrates says he would rather be refuted than refute (Gorgias)." },
       { "id": "at_p3_02", "speaker": "leonidas", "text": "In Sparta, praise is one word. Good." },
       { "id": "at_p3_03", "speaker": "medusa", "text": "Perseus had a mirror, and help. You had neither." },
-      { "id": "at_p3_04", "speaker": "odysseus", "text": "Hero. Careful. The next thing they do is send you somewhere far away for twenty years.", "note": "Only if Odysseus is seated." }
+      { "id": "at_p3_04", "speaker": "odysseus", "text": "Careful, Stranger. Once they start calling you a hero, the next thing they do is send you somewhere far away for twenty years.", "note": "Only if Odysseus is seated." }
     ]
   },
 

@@ -105,7 +105,7 @@ src/
                   stacked hands first; Game and the web boot both call it)
   content.ts      loads data/ and builds Personalities; the only file that
                   knows where content lives (explicit imports, see gotchas)
-  tour.ts         pure tour rules: unlocks, respect tiers, earned names
+  tour.ts         pure tour rules: unlocks, respect tiers, open tables
   director.ts     one sitting as the ROOM sees it: dialogue, respect flips,
                   marks, observations. Own seeded RNG. Event-driven.
   chatter.ts      callouts (what they say as they act) and needles, from
@@ -304,6 +304,10 @@ art-tools/
                   (the owner's call): built, front-on like Death's kit (two ferryman
                   draws rejected); death_avatar_parts/ is Death as a player
                   (built, three-quarter)
+  voice/          voice lines (README.md): voices.json, a written ElevenLabs
+                  Voice Design per speaker; voice.mjs (`npm run voice`) designs,
+                  picks and voices every callout and line into web/voice/ with a
+                  manifest. Not played by the game yet
   prompts/        generators for the two art-prompt files below
                   (characters.mjs + parts.mjs, rooms.mjs)
   rooms/          finished room art: table.webp (the one table every room
@@ -471,7 +475,14 @@ plus a first pass of Phase 7 and 9 *content*, all still without art:
   mute. All draft. None of this needs an ENGINE_VERSION bump.
 - **Respect:** per table, points from pots / showdowns / knockouts, tiers at
   4 / 10 / 18, heads-up with the champion forces tier 2, a win forces tier 3.
-  The name flip is always announced (toast + the tier's first line).
+  **The player is "Stranger" at every table and every tier** (the owner,
+  December 2026: the earned names "felt weird, not like you're earning
+  respect"). Nobody says the name the player signed; it stays on their
+  banner throughout. The arc is in how "Stranger" is said, from an
+  outsider's label to a name said with respect, and a tier is announced only
+  by its first line: no toast (the design doc records the cost). Lines write
+  "Stranger" out; check:data refuses `{name}`, `{nickname}` and `{title}`, so
+  no line can say the signed name (and every such line can now be voiced).
 - **The Ledger:** chosen from a sea, read over the whole screen (the owner:
   the swiped pages were "small and hard to read"; "like how the marks work").
   The Invited is every face at once, a group per table (a row per table on a
@@ -506,6 +517,17 @@ plus a first pass of Phase 7 and 9 *content*, all still without art:
   anyone a late arrival waits on, once per sitting, never when Loki is
   already seated. Once met, he can be dealt in at open tables. He is the
   sequel's teaser (design doc, SEQUEL SLOT): he foreshadows, never explains.
+  **With a chair EMPTY (ENGINE_VERSION 17; the owner's design)** nobody says
+  it: Loki appears in the empty chair ("Someone called?"), Death asks the
+  player "He was not invited. It is your table. Does he stay?", and the
+  player answers (Let him stay / Show him out; `onGuestOffer` in Game, the
+  answer kept in the save's `active.answers` so a resume replays it). Stay:
+  he sits with the average stack (an arrival, `cause: 'summoned'`), one of
+  the `stays` exchanges; out: one of `refused`, the chair stays empty. Both
+  pools hint at the sequel (Odin, "my brother", other gods). Blocked while
+  anyone is due a chair (`arrivalDue()`: a champion still to come, a
+  triggered return), which keeps him rare. Secret marks "Your Table" and
+  "Not Tonight" (`guest_answer`). check:loki forces both answers.
 - **Save/resume:** `npm run check:replay` is the exit test the plan asked
   for — save mid-hand, restore, play on, identical — and it passes on every
   table. Saved seats carry `ENGINE_VERSION`; see gotchas.
@@ -1199,9 +1221,6 @@ new art against that layout.
   with no player seat, so it understates real table length.
 - **Tightness saturates.** Above ~0.75 the dial barely moves VPIP; the
   quirks (`patient`, `calls_small`, `steal`) move it far more. Tune with them.
-- **An existing White House line genders the player** (`wh_p0_03`, "the look
-  of a man who has read about poker"). Every newer line avoids it; this one is
-  the owner's to change.
 - **No position awareness.** Tried with ENGINE 9 as part of skill and dropped
   (see above): still the most realistic thing missing, but not a difficulty
   lever in this engine.

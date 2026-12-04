@@ -38,7 +38,8 @@
     "desktop:build": "npm run build:app && electron-builder --config desktop/electron-builder.json",
     "desktop:win": "npm run build:app && electron-builder --config desktop/electron-builder.json --win",
     "desktop:mac": "npm run build:app && electron-builder --config desktop/electron-builder.json --mac",
-    "check:appcheck": "tsx server/test/appcheck-check.ts"
+    "check:appcheck": "tsx server/test/appcheck-check.ts",
+    "voice": "node art-tools/voice/voice.mjs"
   },
   "keywords": [],
   "author": "",

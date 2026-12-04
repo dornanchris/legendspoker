@@ -119,7 +119,9 @@ const TRIGGERS = new Set([
 ])
 const READS = new Set(['loose', 'tight', 'aggressive', 'passive', 'bluffed', 'folds_fast', 'thinks_long'])
 const PLACEHOLDER = /\{(\w+)\}/g
-const KNOWN_PLACEHOLDERS = new Set(['name', 'nickname', 'title', 'tell'])
+// The player is "Stranger" to everyone, written out: no line may fill in the
+// name they signed, a nickname or a title (the owner, December 2026).
+const KNOWN_PLACEHOLDERS = new Set(['tell'])
 /** Phrases that belong to someone else's copyright or to the wrong century. */
 const TRIPWIRES = [
   /i am spartacus/i, /this is sparta/i, /\bHAL\b/, /\bdave\b/i, /larry talbot/i,
@@ -202,14 +204,7 @@ for (const t of TABLES) {
       if (!d.player_directed?.[tier]?.length) err(w, `player_directed.${tier} is empty`)
     }
   }
-  if (!d.earned_names?.tier_1 || !d.earned_names?.tier_3) err(w, 'earned_names needs tier_1 and tier_3')
-  const t1 = d.player_directed?.tier_1?.[0]
-  const nick = d.earned_names?.tier_1 ?? ''
-  if (t1 && !t1.text.includes('{nickname}') && !(nick && t1.text.toLowerCase().includes(nick.toLowerCase()))) {
-    warn(w, 'the first tier_1 line never says the nickname: the flip goes unannounced')
-  }
-  const t2 = d.player_directed?.tier_2?.[0]
-  if (t2 && !t2.text.includes('{name}')) warn(w, 'the first tier_2 line does not use {name}: the flip to your real name goes unspoken')
+  if ((d as { earned_names?: unknown }).earned_names) err(w, 'earned_names: the player is "Stranger" at every tier now; write it into the lines')
   for (const id of fullCast(t)) if (!d.eliminated?.[id]?.length) err(w, `no eliminated lines for ${id}`)
   if (!d.player_busted?.length) err(w, 'no player_busted lines')
   if (!d.champion_defeat?.length) err(w, 'no champion_defeat lines')
@@ -399,12 +394,23 @@ for (const c of PEOPLE) {
   }
   all(u?.banishment, 'banishment', only('death'))
   all(u?.entrance, 'entrance', scene)
+  // The empty chair: he is simply in it, and Death asks the player.
+  all(u?.summon, 'summon', scene)
+  if (u?.summon?.length && !u.summon.some((l) => l.speaker === u.guest)) err(w, 'the guest never speaks when he appears')
+  if (u?.summon?.length && u.summon[u.summon.length - 1].speaker !== 'death') err(w, 'summon must end with Death asking the player whether he stays')
+  for (const sub of ['stays', 'refused'] as const) {
+    if (!u?.[sub]?.length) err(w, `${sub} is empty`)
+    ;(u?.[sub] ?? []).forEach((x, i) => {
+      all(x, `${sub}[${i}]`, scene)
+      if (x[0]?.speaker !== u.guest) err(w, `${sub}[${i}] must open with the guest`)
+    })
+  }
   if (u?.entrance?.length && !u.entrance.some((l) => l.speaker === u.guest)) err(w, 'the guest never speaks in his own entrance')
   ;(u?.sitting ?? []).forEach((x, i) => all(x, `sitting[${i}]`, scene))
   all(u?.busted, 'busted', only(u?.guest))
   all(u?.farewell_won, 'farewell_won', scene)
   all(u?.farewell_lost, 'farewell_lost', only(u?.guest))
-  for (const l of [...(u?.entrance ?? []), ...(u?.sitting ?? []).flat(), ...(u?.busted ?? []), ...(u?.farewell_won ?? []), ...(u?.farewell_lost ?? [])]) {
+  for (const l of [...(u?.entrance ?? []), ...(u?.summon ?? []), ...(u?.stays ?? []).flat(), ...(u?.refused ?? []).flat(), ...(u?.sitting ?? []).flat(), ...(u?.busted ?? []), ...(u?.farewell_won ?? []), ...(u?.farewell_lost ?? [])]) {
     if (l.trigger) err(w, `line ${l.id}: scene lines take no trigger`)
     if (PLACEHOLDER.test(l.text)) err(w, `line ${l.id}: the guest's scenes do not use the table's names`)
     PLACEHOLDER.lastIndex = 0

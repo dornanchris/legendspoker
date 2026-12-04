@@ -20,7 +20,6 @@ pass and never appears in the game.
 
 **Music.** Chamber strings and a parlour piano, stately and restrained, with a quiet march underneath at a walking tempo. **Ambience:** fire crackle, rain on tall sash windows, footsteps in a far corridor.
 
-**Earned names.** nobody → “tenderfoot” → *your name* → “Challenger”
 
 Buy-in 2000, blinds up every 9 hands.
 
@@ -142,7 +141,6 @@ In 1783 he resigned his commission to Congress when he could have kept it, and i
 
 **Music.** Double pipes and lyre over a slow hand drum, loose and a little wine-softened, at an unhurried walking pace; the pipes turn sly when the table starts to argue. **Ambience:** oil lamps guttering, wine ladled from the mixing bowl, crickets in the courtyard, pipes from a party down the street.
 
-**Earned names.** nobody → “Nobody” → *your name* → “Hero”
 
 Buy-in 2000, blinds up every 8 hands. Odysseus arrives after 1 elimination + 10 hands (missable), bringing the average stack.
 
@@ -290,7 +288,6 @@ In the Odyssey's first line Homer calls him polytropos, a man of many turns, and
 
 **Music.** A rowdy tavern band — fiddle, fife, hand-drum and stamping feet — lurching along at a drunken jig, dropping to a single low fiddle drone whenever the pot gets big. **Ambience:** surf in the cove, creaking timbers and rigging, rowdy laughter through the wall, a bottle rolling across floorboards, a ship's bell out on the water.
 
-**Earned names.** nobody → “powder monkey” → *your name* → “Commodore”
 
 Buy-in 2000, blinds up every 9 hands.
 
@@ -386,7 +383,7 @@ He built the legend on purpose. The General History of the Pyrates, published in
 
 | aggression | tightness | bluff | tilt | adaptivity | bet respect | skill | noise |
 |---|---|---|---|---|---|---|---|
-| .78 | .60 | .24 | .15 | .35 | .50 | .35 | .15 |
+| .68 | .60 | .18 | .15 | .35 | .50 | .45 | .15 |
 
 - Quirk: `steal` (chance 0.4, minEquity 0.32) — Raises unopened pots before the flop with a wide range.
 - Quirk: `charge` (minEquity 0.64, chance 0.35) — Facing a bet with a decent hand, raises rather than calls.
@@ -411,7 +408,6 @@ He built the legend on purpose. The General History of the Pyrates, published in
 
 **Music.** Harp and vielle over a low drone, stately and slow as a procession, with a single horn call when the stakes rise — warm and noble on top, faintly mournful underneath. **Ambience:** a great hearth fire, wind at a high window, a horse stamping in the yard, cups set down on oak, a far-off chapel bell.
 
-**Earned names.** nobody → “Beaumains” → *your name* → “Knight”
 
 Buy-in 2000, blinds up every 9 hands.
 
@@ -534,7 +530,6 @@ In Malory he pulls the sword from the stone as a boy, fetching one for his foste
 
 **Music.** A slow processional for low brass and frame drum, with a Renaissance lute figure drifting in and out: martial and courtly by turns, never hurried. **Ambience:** brazier crackle, a heavy chain shifting on stone, distant bells over the city, a far-off arena crowd, rising and falling, a pen scratching on parchment.
 
-**Earned names.** nobody → “tiro” → *your name* → “Imperator”
 
 Buy-in 2000, blinds up every 8 hands. Julius Caesar arrives after 1 elimination, bringing the average stack.
 
@@ -659,7 +654,7 @@ As a young man he was captured by Cilician pirates, who asked twenty talents for
 
 | aggression | tightness | bluff | tilt | adaptivity | bet respect | skill | noise |
 |---|---|---|---|---|---|---|---|
-| .72 | .66 | .26 | .05 | .60 | .70 | .60 | .30 |
+| .72 | .66 | .18 | .05 | .60 | .70 | .65 | .30 |
 
 - Quirk: `steal` (chance 0.5, minEquity 0.32) — Raises unopened pots before the flop with a wide range.
 - Quirk: `overbet` (minEquity 0.74, potFraction 1.4, chance 0.6) — With a strong hand, bets far more than the pot.
@@ -684,7 +679,6 @@ As a young man he was captured by Cilician pirates, who asked twenty talents for
 
 **Music.** An unaccompanied violin, restless and searching, over a low cello and the tick of a mantel clock: Victorian chamber music played by someone thinking about something else. **Ambience:** coal settling in the grate, hansom cab wheels on wet cobbles, a clock ticking on the mantel, a single violin string, plucked, street cries muffled by fog.
 
-**Earned names.** nobody → “Irregular” → *your name* → “Detective”
 
 Buy-in 2000, blinds up every 9 hands.
 
@@ -809,7 +803,6 @@ He never guesses — "a shocking habit," he says, "destructive to the logical fa
 
 **Music.** Slow strings in a courtly three-time over a low drone, with a cimbalom that enters only when the Count sits down, and distant wolves where the percussion would be. **Ambience:** a great hearth crackling, wolves, far off in the pass, wind worrying the shutters, water dripping somewhere in the stone, hooves pacing in the courtyard.
 
-**Earned names.** nobody → “lamb” → *your name* → “Hunter”
 
 Buy-in 2000, blinds up every 8 hands. Count Dracula arrives after 2 eliminations, bringing the average stack.
 
@@ -961,7 +954,6 @@ Stoker's Count is not a caped seducer. He is an old man dressed in black, with a
 
 **Music.** Slow and weightless: glass harmonica and soft electronic tones over a pulse like a sleeping heartbeat, which falters and stops when the room turns. **Ambience:** air handlers breathing, slightly out of step, the hull ticking as it turns into sunlight, a soft chime from nowhere in particular, a chip lifting off the felt and clicking back down, a deep, slow hum under everything.
 
-**Earned names.** nobody → “stowaway” → *your name* → “Commander”
 
 Buy-in 2000, blinds up every 8 hands. The AI arrives when The Robot is eliminated, bringing the average stack.
 
@@ -1108,7 +1100,6 @@ It is fond of its crew the way a house is fond of the people in it. It taught th
 
 **Music.** The tour's main theme at last in full — a slow, stately processional for full orchestra, the first four rooms' motifs passing through it in turn — grand and warm, and sounding very much like a finale. **Ambience:** a hush under a ceiling too high to see, surf on a beach, faintly, through one doorway, wind at a castle window, through another, chips clicking on felt, echoing upward, a heavy door settling in its frame.
 
-**Earned names.** nobody → “Lucky” → *your name* → “Champion”
 
 Buy-in 2000, blinds up every 8 hands.
 
@@ -1126,7 +1117,6 @@ Seats: George Washington, Odysseus, Blackbeard, King Arthur.
 
 **Music.** The same theme in its darkest arrangement — low brass, organ pedal, strings pressing a little faster than is comfortable, the last four rooms' motifs folded in — still grand, still sounding like the end of something. **Ambience:** a hush under a ceiling too high to see, a dog growling, three times over, through one doorway, hooves and cab wheels on wet cobbles, through another, a great fire settling in its hearth, a station's low hum from the fourth door.
 
-**Earned names.** nobody → “pretender” → *your name* → “Conqueror”
 
 Buy-in 2000, blinds up every 8 hands.
 
@@ -1138,13 +1128,12 @@ Seats: Julius Caesar, Sherlock Holmes, Count Dracula, The AI.
 
 **Hook.** Every champion on the tour has lost a table to you. There is one table left, down by the water, and one chair across from yours.
 
-**Room.** A plank-walled dock house on the near bank of a wide black river, at night, in a storm: one oil lamp on Death's table, two chairs, rain running down the windows. Through the glass, far out on the water, a ferryman's lantern is moving away from the shore with someone else aboard. No gold, no portraits, no crowd — a coil of rope, a boat hook on the wall, a door that never quite shuts.
+**Room.** A plank-walled dock house on the near bank of a wide black river, at night, in a storm: one oil lamp on Death's table, a chair either side of it and the dealer's between, rain running down the windows. Through the glass, far out on the water, a ferryman's lantern is moving away from the shore with someone else aboard. No gold, no portraits, no crowd — a coil of rope, a boat hook on the wall, a door that never quite shuts.
 
-**Entrance.** He is already seated when you come in through the ninth door — in a player's chair for the first time, forearms on the table in the lamplight, waiting.
+**Entrance.** He is already seated when you come in through the ninth door — in a player's chair for the first time, forearms on the table in the lamplight, waiting. In the dealer's place sits an angel with a book.
 
 **Music.** Almost nothing: one low cello, very slow, with long rests that the rain fills in — no percussion, no choir, and the tour's main theme conspicuously absent until, perhaps, the very last hand. **Ambience:** rain on the windows, wind worrying at a door that will not quite shut, the river pulling at the pilings, an oar, far out on the water, the lamp flame guttering.
 
-**Earned names.** nobody → “tourist” → *your name* → “Colleague”
 
 Buy-in 5000, blinds up every 12 hands.
 
@@ -1162,7 +1151,6 @@ Seats: Death.
 
 **Music.** A single high reed pipe over a low drone and a frame drum that quickens very slowly, as if toward a sunrise that never quite arrives. **Ambience:** a dry wind through the columns, spice crackling on embers, a single bird call, far up in the dawn, ash hissing as it lands on warm stone.
 
-**Earned names.** nobody → “fledgling” → *your name* → “Ashborn”
 
 Buy-in 5000, blinds up every 12 hands.
 
@@ -1180,7 +1168,7 @@ What makes him a person is that he is tired. He has done one job for longer than
 
 **At the table.** He deals. He has always dealt. He does not hurry the cards and has never misdealt them, and he watches every hand through to the end, as if it had something to do with him. People have looked for his tells. He has none. He remembers every hand he has ever dealt. He is at his most attentive when only two players are left, and he takes his time over the last card. He always has.
 
-No tells, no noise: the endpoint of the legibility curve. Quirks: `check_raise` (minEquity 0.75, chance 0.5) — Checks strength on the flop and turn, then raises when bet into.; `heads_up_pressure` (minEquity 0.6, chance 0.35) — Alone in a pot with one opponent, applies relentless pressure.; `punish_passivity` (foldRate 0.55, chance 0.5, potFraction 0.6) — Bets into a table that has been folding too often..
+No tells, no noise: the endpoint of the legibility curve. Quirks: `check_raise` (minEquity 0.75, chance 0.5) — Checks strength on the flop and turn, then raises when bet into.; `punish_passivity` (foldRate 0.55, chance 0.5, potFraction 0.6) — Bets into a table that has been folding too often..
 
 **Look.** Silhouette: tall, narrow, hooded — a black hooded robe with a deep purple lining, ragged at the hems, crossed with worn leather straps, and a gold skull brooch on a short chain at the collarbone. Face: a plain skull in the hood's shadow; no glowing eyes, no leer. Tired posture, forearms on the table. Prop: the deck, always in his long bone hands. He has no tells, so the hands only ever deal. **Prop:** The deck.
 
@@ -1261,9 +1249,8 @@ Later writers settled the part everyone remembers: that at the end of its long l
 
 | aggression | tightness | bluff | tilt | adaptivity | noise |
 |---|---|---|---|---|---|
-| .74 | .58 | .24 | .00 | .85 | .20 |
+| .65 | .58 | .12 | .00 | .85 | .20 |
 
-- Quirk: `heads_up_pressure` (chance 0.55) — Alone in a pot with one opponent, applies relentless pressure.
 - Quirk: `overbet` (minEquity 0.78, potFraction 1.3, chance 0.5) — With a strong hand, bets far more than the pot.
 - Tell (strong, 0.6): *the flames along its crest flare up*
 - Tell (bluffing, 0.58): *preens one wing, unhurried*

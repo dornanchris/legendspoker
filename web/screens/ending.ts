@@ -1,5 +1,4 @@
 import { STORY } from '../../src/content.js'
-import { fillLine } from '../../src/tour.js'
 import * as store from '../store.js'
 import { h, go } from '../dom.js'
 
@@ -11,8 +10,7 @@ import { h, go } from '../dom.js'
 export function endingScreen(root: HTMLElement): void {
   const save = store.get()
   if (!save.player || !save.tables.finale?.cleared) { go('/'); return }
-  const name = save.player.name
-  const paras = STORY.ending.paragraphs.map((p) => h('p', { class: 'reveal' }, fillLine(p, undefined, name)))
+  const paras = STORY.ending.paragraphs.map((p) => h('p', { class: 'reveal' }, p))
   const actions = h('div', { class: 'actions', hidden: true },
     h('button', { type: 'button', class: 'primary', onclick: () => go('/ledger') }, 'The Ledger'),
     h('button', { type: 'button', class: 'ghost', onclick: () => go('/') }, 'Title'))

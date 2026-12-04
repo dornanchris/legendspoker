@@ -71,8 +71,11 @@ export const SAVE_VERSION = 1
  *    counts with more rollouts; a skilled reader believes their read of the
  *    player as far as their skill; Death aggression 0.75, bluffs 0.1,
  *    adaptivity 1.
+ * 17: the uninvited guest at an empty chair: no one is shown out, he is
+ *    simply in it, and the player decides whether he stays (with an average
+ *    stack). Never while anyone is due a chair. The answer is saved.
  */
-export const ENGINE_VERSION = 16
+export const ENGINE_VERSION = 17
 
 export type Pace = 'unhurried' | 'normal' | 'brisk'
 export type DialogueLevel = 'all' | 'less' | 'story' | 'off'
@@ -187,6 +190,12 @@ export type ActiveTable = {
   chairs?: number[]
   seed: number
   decisions: SavedDecision[]
+  /**
+   * The player's answers when the uninvited guest appeared in an empty chair
+   * (true: he stays), in order. Replayed like the decisions. At most one a
+   * sitting today.
+   */
+  answers?: boolean[]
   startedAt: string
   /** Respect the sitting started from, so a replay starts from the same place. */
   respectTier: number
