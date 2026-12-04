@@ -17,6 +17,7 @@ import { firstName } from '../online/names.js'
 import { platform } from '../online/platform.js'
 import * as store from '../store.js'
 import { clockTime, giveUpOldSeat } from './online-words.js'
+import { keepAsk } from './online-keep.js'
 
 /** The Steam figures are claimed once a run. */
 let steamClaimed = false
@@ -44,6 +45,8 @@ export function onlineCard(close: () => void): Node[] {
   })
   const test = h('button', { type: 'button', class: 'ghost online-test', hidden: true }, 'Add 2,000 chips') as HTMLButtonElement
   const closeBtn = h('button', { type: 'button', class: 'ghost small panel-close', 'aria-label': 'Close', onclick: close }, '✕')
+  // "Keep your account", when the server says there is something to lose (online-keep.ts)
+  const keepSlot = h('div', { class: 'keep-slot' })
 
   let net: Net | null = null
   const showWallet = (wallet: number, atTables: number, toppedUp: number, nextTopUp: number) => {
@@ -54,7 +57,9 @@ export function onlineCard(close: () => void): Node[] {
         ? `Topped up to 2,000. Next top-up ${clockTime(nextTopUp)}.`
         : `Below 2,000? Topped up to 2,000 at ${clockTime(nextTopUp)}.`
   }
-  void (async () => {
+  /** The account, its chips and the ask; again after a link or a switch to another account. */
+  const load = async () => {
+    status.textContent = ''
     try {
       net = await connect()
       let w = await net.wallet()
@@ -70,7 +75,8 @@ export function onlineCard(close: () => void): Node[] {
       }
       showWallet(w.wallet, w.atTables, w.toppedUp, w.nextTopUp)
       test.hidden = !w.testing
-      void claimSteam(status, () => net)
+      keepSlot.replaceChildren(keepAsk(w, net, () => void load()) ?? '')
+      void claimSteam(status, () => net, () => void load())
     } catch (e) {
       if (!chips.isConnected) return
       chips.textContent = ''
@@ -79,7 +85,8 @@ export function onlineCard(close: () => void): Node[] {
         : 'Could not reach the online server. Check your connection and try again.'
       console.error(e)
     }
-  })()
+  }
+  void load()
   test.onclick = async () => {
     if (!net) return
     test.disabled = true
@@ -87,6 +94,7 @@ export function onlineCard(close: () => void): Node[] {
       const r = await net.addTestChips()
       const w = await net.wallet()
       showWallet(w.wallet, w.atTables, w.toppedUp, w.nextTopUp)
+      keepSlot.replaceChildren(keepAsk(w, net, () => void load()) ?? '')
       status.textContent = r.error ? `Could not add chips (${r.error}).` : 'Added 2,000 chips.'
     } catch (e) {
       status.textContent = 'Could not add chips just now.'
@@ -101,7 +109,7 @@ export function onlineCard(close: () => void): Node[] {
     h('p', { class: 'teaser' }, 'The legends stay home. Here you sit with people, wherever they are, and Death still deals.'),
     chips, topup,
     h('div', { class: 'panel-actions' }, find, start, join, test),
-    status, who,
+    status, keepSlot, who,
     h('p', { class: 'online-card-note' }, 'Play money only. Chips have no cash value and cannot be cashed out.'),
     id]
 }
@@ -112,7 +120,7 @@ export function onlineCard(close: () => void): Node[] {
  * figures if Steam says this account owns the game. Quiet when Steam is not
  * running or nothing is new.
  */
-async function claimSteam(status: HTMLElement, net: () => Net | null) {
+async function claimSteam(status: HTMLElement, net: () => Net | null, switched: () => void) {
   const desk = (window as any).legendsDesktop as { steamTicket?: () => Promise<{ ticket: string; kind: string } | null> } | undefined
   const n = net()
   if (steamClaimed || platform() !== 'steam' || !desk?.steamTicket || !n) return
@@ -122,7 +130,7 @@ async function claimSteam(status: HTMLElement, net: () => Net | null) {
     if (!t) return
     const r = await n.claimSteamItems(t.ticket, t.kind)
     if (r.granted?.length) status.textContent = `From the Steam edition: ${r.granted.map((id) => itemOf(id)?.name ?? id).join(', ')}. Choose them when you sit down.`
-    if (r.error === 'steam-claimed-elsewhere') offerSwitch(status, n, desk.steamTicket)
+    if (r.error === 'steam-claimed-elsewhere') offerSwitch(status, n, desk.steamTicket, switched)
   } catch (e) { console.warn('Steam figures not claimed', e) }
 }
 
@@ -131,7 +139,7 @@ async function claimSteam(status: HTMLElement, net: () => Net | null) {
  * another computer, say): offer to switch to it. The account on this device
  * is left as it is.
  */
-function offerSwitch(status: HTMLElement, net: Net, steamTicket: () => Promise<{ ticket: string; kind: string } | null>) {
+function offerSwitch(status: HTMLElement, net: Net, steamTicket: () => Promise<{ ticket: string; kind: string } | null>, switched: () => void) {
   const go2 = h('button', { type: 'button', class: 'ghost small' }, 'Switch to it') as HTMLButtonElement
   status.replaceChildren('Your Steam account already plays as another account here, with its own chips and figures. ', go2)
   go2.onclick = async () => {
@@ -142,6 +150,7 @@ function offerSwitch(status: HTMLElement, net: Net, steamTicket: () => Promise<{
       if (!r?.token) { status.textContent = 'Could not switch accounts just now.'; return }
       await switchAccount(r.token)
       status.textContent = 'Switched to the account your Steam account plays as.'
+      switched()
     } catch { status.textContent = 'Could not switch accounts just now.' }
   }
 }

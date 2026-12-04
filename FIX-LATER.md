@@ -130,6 +130,22 @@ the next game. Not KISS (their face paints are trademarks, rule 5).
   built** for the finale (`stranger`, `death_player`), the Stranger with baked
   masks tinted at load; online decides which clips play, and when.
 
+## Account linking leftovers (built 3 December 2026)
+
+- **The Sign in with Apple button** is a plain black button in the game's
+  type; App Review may ask for Apple's own button style (its logo and
+  wording). Check the current Human Interface Guidelines before submitting.
+- **The Steam build links only Steam.** Google or Apple there would need a
+  sign-in through the system browser (Electron cannot keep a popup's
+  sign-in safely); wait until someone asks.
+- **"Not now" is one setting per copy of the game**, not per account: two
+  accounts on one device (`?player=2` while testing) share it. Harmless for
+  players, who have one account a device.
+- **The beta figure's ask** (`beta`) waits on the Diver being granted
+  (`beta_tester`, not built yet); the ask already ranks it first.
+- **Deleting the online account in Settings** still asks with the browser's
+  own `confirm()`/`prompt()`; the linking dialogs use the game's `ask()`.
+
 ## The finale's new format (the owner's call; the design doc has it)
 
 - **DONE:** Pravuil, Death as a player and the Stranger are built; the Last

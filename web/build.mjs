@@ -29,6 +29,14 @@ const nativeFirebase = {
   ios: existsSync(here('../ios/App/App/GoogleService-Info.plist')) &&
     readFileSync(here('../ios/App/App.xcodeproj/project.pbxproj'), 'utf8').includes('GoogleService-Info.plist in Resources'),
   android: existsSync(here('../android/app/google-services.json')),
+  iosGoogle: false,
+}
+// Google sign-in on iOS (web/online/keep.ts) also needs the config file's
+// REVERSED_CLIENT_ID as a URL scheme in Info.plist: Google's SDK stops the
+// app without it. Offered only once both are there (OWNER-TODO.md).
+if (nativeFirebase.ios) {
+  const reversed = /<key>REVERSED_CLIENT_ID<\/key>\s*<string>([^<]+)<\/string>/.exec(readFileSync(here('../ios/App/App/GoogleService-Info.plist'), 'utf8'))?.[1]
+  nativeFirebase.iosGoogle = !!reversed && readFileSync(here('../ios/App/App/Info.plist'), 'utf8').includes(`<string>${reversed}</string>`)
 }
 
 const watch = process.argv.includes('--watch')
@@ -63,9 +71,10 @@ const opts = {
 }
 if (unlock) console.log('UNLOCK_ALL: a test build, everything open (web/unlock.ts)')
 if (process.env.APPCHECK_DEBUG) console.log('APPCHECK_DEBUG: a test build, App Check debug tokens (web/online/appcheck.ts)')
-for (const [os, ready] of Object.entries(nativeFirebase)) {
-  if (!ready) console.log(`App Check: off in the ${os} app (no Firebase config file yet; OWNER-TODO.md)`)
+for (const os of ['ios', 'android']) {
+  if (!nativeFirebase[os]) console.log(`App Check and account linking: off in the ${os} app (no Firebase config file yet; OWNER-TODO.md)`)
 }
+if (nativeFirebase.ios && !nativeFirebase.iosGoogle) console.log('Google sign-in: off in the ios app (its URL scheme is not in Info.plist yet; OWNER-TODO.md)')
 
 if (watch) {
   const ctx = await esbuild.context(opts)

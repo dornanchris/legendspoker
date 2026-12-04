@@ -18,6 +18,8 @@
  *   daily, reconcileWeekly, summaryWeekly   the scheduled jobs (daily.ts)
  *   mailAlert  an alert that should be mailed becomes a `mail` document
  *   deleteAccount  the player deletes their online account (account.ts)
+ *   linkToken, switchToken   keeping an account: the apps' native linking and
+ *                  the switch to a player's other account (links.ts)
  *   addTestChips   while online play is tested (testing.ts): 2,000 chips
  *   appCheckSteam  the Steam build's App Check token, from a Steam ticket
  *
@@ -47,6 +49,7 @@ import { track as countEvents } from './telemetry'
 import type { Action, Intent } from './hand'
 import { CATALOG_VERSION, DEFAULT_FIGURE } from './catalog'
 import { escrowTotal, nextReset, validId } from './ledger'
+import { askToKeep, keepFacts, linkedFrom, switchTarget } from './links'
 import { claimSteam, steamWebApi } from './store'
 import { TESTING, TEST_CHIPS } from './testing'
 import { actAt, createPrivate as startPrivate, dueTables, hereAt, joinPrivate as joinByCode, leaveAt, quickSeat as seatAt, tickAt } from './tables'
@@ -74,8 +77,10 @@ function id(v: unknown, what: string): string {
 export const wallet = onCall(PLAYER, async (req) => {
   const uid = who(req)
   const now = Date.now()
-  const r = await perform(db, uid, { kind: 'wallet' }, now)
+  const [r, facts] = await Promise.all([perform(db, uid, { kind: 'wallet' }, now), keepFacts(db, uid)])
   const granted = r.entries.filter((e) => e.kind === 'opening' || e.kind === 'topup')
+  // the sign-ins this account can be found again by, and whether to ask (links.ts)
+  const linked = linkedFrom(req.auth!.token, facts.steam)
   return {
     wallet: r.account.wallet,
     atTables: escrowTotal(r.account),
@@ -89,6 +94,8 @@ export const wallet = onCall(PLAYER, async (req) => {
     figure: r.account.figure ?? DEFAULT_FIGURE,
     catalog: CATALOG_VERSION,
     testing: TESTING,
+    linked,
+    ask: askToKeep(r.account, facts.hands, linked),
   }
 })
 
@@ -226,6 +233,28 @@ export const deleteAccount = onCall(PLAYER, async (req) => {
   await getAuth().deleteUser(uid).catch((e) => { if (e?.code !== 'auth/user-not-found') throw e })
   return { deleted: true }
 })
+
+/**
+ * Keeping an account, in the apps (links.ts): the native Firebase SDK signs
+ * in as this same account with this token, then links Game Center, Play
+ * Games, Apple or Google there. A custom token for one's own account gives
+ * nothing the caller does not have. Minting needs the functions' service
+ * account to hold "Service Account Token Creator" (OWNER-TODO.md).
+ */
+export const linkToken = onCall(PLAYER, async (req) => {
+  const uid = who(req)
+  return { token: await getAuth().createCustomToken(uid) }
+})
+
+/**
+ * The switch to a player's other account: a native sign-in found the
+ * credential already on it and proves it with that account's ID token
+ * (links.ts). No sign-in needed here (a new phone has none yet): the ID token
+ * is the proof. Nothing is merged; the account left behind stays as it is.
+ */
+export const switchToken = onCall(PLAYER, async (req) =>
+  switchTarget(db, req.data?.idToken, req.auth?.uid ?? null,
+    (t) => getAuth().verifyIdToken(t, true), (other) => getAuth().createCustomToken(other)))
 
 // ---- Analytics ------------------------------------------------------------------
 

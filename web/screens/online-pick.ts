@@ -27,6 +27,7 @@ import * as store from '../store.js'
 import { header } from './shared.js'
 import { colourPicker } from './settings.js'
 import { BUY_REFUSED, COLLECTION, REFUSED, clockTime, giveUpOldSeat, puppetOf, seatAs } from './online-words.js'
+import { keepAsk } from './online-keep.js'
 
 export type How = 'quick' | 'start' | 'join'
 
@@ -55,6 +56,8 @@ export function pickScreen(screen: HTMLElement, how: How, code: string, seated: 
   const colourRow = h('div', { class: 'pick-colour' }, colourPicker(() => show()))
   const grid = h('ul', { class: 'pick-grid', role: 'radiogroup', 'aria-label': 'Your figure' })
   const status = h('p', { class: 'pick-status', 'aria-live': 'polite' }, 'Connecting…')
+  // after a purchase: the first figure owned is something to lose (online-keep.ts)
+  const keepSlot = h('div', { class: 'keep-slot' })
   const random = h('button', { type: 'button', class: 'ghost pick-random' }, h('span', { 'aria-hidden': 'true' }, '⚄ '), 'Random') as HTMLButtonElement
   const sit = h('button', { type: 'button', class: 'primary pick-sit', disabled: true }, 'Sit down') as HTMLButtonElement
   const buy = h('button', { type: 'button', class: 'ghost', hidden: true }) as HTMLButtonElement
@@ -71,6 +74,7 @@ export function pickScreen(screen: HTMLElement, how: How, code: string, seated: 
         grid,
         h('div', { class: 'pick-actions' }, random, buy, topUp, sit),
         status,
+        keepSlot,
         h('p', { class: 'pick-note' }, me ? ['The others see you as ', h('b', null, me), ', drawn as this figure. It never shows them your cards.'] : 'How the others see you at the table. It never shows them your cards.')))))
 
   const has = (i: Item) => !!wallet && (wallet.testing || i.source === 'free' || (wallet.owned.includes(i.id) && wearable(i, here)))
@@ -160,7 +164,12 @@ export function pickScreen(screen: HTMLElement, how: How, code: string, seated: 
     if (!alive) return
     status.textContent = r.error ? (BUY_REFUSED[r.error] ?? `Could not buy ${item.name} (${r.error}).`) : `${item.name} is yours.`
     wallet = await net.wallet().catch(() => wallet)
+    if (!alive) return
     show()
+    if (!r.error && wallet) {
+      // linked, or switched to another account: the picker loads that account afresh
+      keepSlot.replaceChildren(keepAsk(wallet, net, () => { keepSlot.replaceChildren(); void load() }) ?? '')
+    }
   }
 
   topUp.onclick = async () => {
@@ -216,7 +225,7 @@ export function pickScreen(screen: HTMLElement, how: How, code: string, seated: 
     }
   }
 
-  void (async () => {
+  const load = async () => {
     try {
       net = await connect()
       // wake the table's functions while the player chooses: no cold start on sitting down
@@ -241,7 +250,8 @@ export function pickScreen(screen: HTMLElement, how: How, code: string, seated: 
       status.textContent = 'Could not reach the online server. Check your connection and try again.'
       console.error(e)
     }
-  })()
+  }
+  void load()
 
   const preview = figurePreview(canvas)
   show(true)
