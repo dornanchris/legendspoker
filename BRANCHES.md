@@ -51,7 +51,9 @@ what main lacks: `git branch -a --no-merged main`, or `git cherry -v main
   picker shows it only to owners after launch. `npm run check` and
   `check:emu` pass; tried in the browser against the emulators (picked, two
   Divers at a table, granted after one hand, "Keep your account" names it).
-  Not deployed, not on the phone. **The owner's test:** pick the Diver,
+  **Deployed to `legends-poker`** (5 December 2026, all 28 functions from
+  `c21c4469`, stakes included) and an unlocked Debug build of the branch is
+  on the owner's iPhone. **The owner's test:** pick the Diver,
   play a hand with a second device; the picker then says "yours to keep".
 
 ## Still to test (merged before the owner tried them)
