@@ -12,6 +12,8 @@
  * during an all-in neither make nor destroy chips; a hand settles once and
  * pays the right players (check:online does that 10,000 times); a player
  * whose screen stops checking in is taken off, even alone at a private table.
+ * Stakes: one pool per stake, blinds that never move, and a player who busts
+ * keeps the seat to buy back in, then is cashed out when the time runs out.
  */
 import { readFileSync } from 'node:fs'
 import { initializeApp } from 'firebase-admin/app'
@@ -21,9 +23,10 @@ import { doc, getDoc, setDoc } from 'firebase/firestore'
 import { type Account, type Entry, reconcile } from '../src/ledger'
 import type { Action, HandRecord, Intent, PublicHand } from '../src/hand'
 import {
-  type PrivateCards, type TableDoc, ABSENT_MS, BETWEEN_HANDS_MS, HANDS, PRESENCE, STATS, TABLES,
-  actAt, createPrivate, dueTables, hereAt, joinPrivate, leaveAt, quickSeat, tickAt, validCode,
+  type PrivateCards, type TableDoc, ABSENT_MS, BETWEEN_HANDS_MS, HANDS, PRESENCE, REBUY_MS, STATS, TABLES,
+  actAt, createPrivate, dueTables, hereAt, joinPrivate, leaveAt, quickSeat, rebuyAt, tickAt, validCode,
 } from '../src/tables'
+import { stakeOf } from '../src/stakes'
 import { ACCOUNTS, LEDGER, perform } from '../src/wallet'
 
 const PROJECT = 'demo-legendspoker'
@@ -414,6 +417,116 @@ console.log('tables: away')
   }
 }
 
+// ---- 10b. Stakes, fixed blinds, busting and buying back in ------------------------------
+
+console.log('tables: stakes and rebuys')
+{
+  /** One hand played as a shove and a call: the first to act goes all in, everyone calls. */
+  async function shoveHand(tid: string) {
+    for (let guard = 0; guard < 40; guard++) {
+      const t = await table(tid)
+      if (!t.hand || t.hand.result || t.closed) return t
+      clock += 1000
+      await here(tid)
+      const h = t.hand
+      const shoved = h.seats.some((x) => x && !x.folded && x.stack === 0)
+      const legal = h.legal!.actions
+      const a: Action = !shoved && legal.includes('raise') ? 'raise' : !shoved && legal.includes('bet') ? 'bet' : legal.includes('call') ? 'call' : 'check'
+      const r = await actAt(db, toActUid(t), tid, intent(h, a, a === 'raise' || a === 'bet' ? h.legal!.max! : undefined), clock)
+      if (r.error) { check(false, `a ${a} was refused: ${r.error}`); return t }
+    }
+    return table(tid)
+  }
+  /** Shove and call until someone is out of chips (a split or a double-up deals again). */
+  async function untilBust(tid: string) {
+    let t = await table(tid)
+    for (let k = 0; k < 30; k++) {
+      if (!t.hand || t.hand.result) t = await nextHand(tid)
+      t = await shoveHand(tid)
+      if (t.seats.some((x) => x && x.stack === 0)) return t
+    }
+    return t
+  }
+  const s10k = stakeOf('s10k')!, s50k = stakeOf('s50k')!
+  const [M, N, O] = ['umi', 'vik', 'wyn']
+  for (const uid of [M, N]) await perform(db, uid, { kind: 'grant', amount: 28_000, ref: `test-${uid}` }, clock)
+  const [rm, rn] = await Promise.all([
+    quickSeat(db, M, rid(), clock, 'gold', 'web', 'Max', s10k),
+    quickSeat(db, N, rid(), clock, 'violet', 'web', 'Ned', s10k),
+  ])
+  const S = rm.tableId!
+  let t = await table(S)
+  check(!!S && rn.tableId === S && t.stake === 's10k' && t.buyIn === 10_000 && t.smallBlind === 50 && t.bigBlind === 100,
+    `two at the 10,000 stake sit together: buy-in ${t.buyIn}, blinds ${t.smallBlind}/${t.bigBlind}`)
+  check((await account(M)).escrow[S] === 10_000 && (await account(M)).wallet === 20_000, 'the stake\'s buy-in came out of the wallet')
+  const ro = await quickSeat(db, O, rid(), clock)
+  check(!!ro.tableId && ro.tableId !== S && (await table(ro.tableId!)).stake === 's2k', 'quick play at the 2,000 stake never seats anyone at a 10,000 table')
+  await leaveAt(db, O, ro.tableId!, rid(), clock)
+  const poor = await quickSeat(db, O, rid(), clock, 'teal', 'web', 'Oli', s50k)
+  check(poor.error === 'insufficient' && poor.buyIn === 50_000, `short of the 50,000 stake: refused, and told its buy-in (${poor.error}, ${poor.buyIn})`)
+
+  // The blinds never move: ten hands at one table, every one 50/100.
+  const blinds = new Set<string>()
+  for (let k = 0; k < 10; k++) {
+    if (k) t = await nextHand(S)
+    t = await playOut(S, (x) => passive(x.hand!))
+    const rec = await record(t.handId!)
+    blinds.add(`${t.smallBlind}/${t.bigBlind} ${rec.smallBlind}/${rec.bigBlind} ${t.hand!.smallBlind}/${t.hand!.bigBlind}`)
+  }
+  check(t.handNo === 10 && blinds.size === 1 && [...blinds][0] === '50/100 50/100 50/100',
+    `ten hands, the blinds never climb (${[...blinds].join('; ')})`)
+
+  // Busted: the seat is held, no hand is dealt, and they buy back in.
+  t = await untilBust(S)
+  let loser = t.seats.find((x) => x && x.stack === 0)
+  check(!!loser && loser.bustedAt === clock && !t.closed && t.seated === 2, `${loser?.uid} busts: the seat is held, the table stays open`)
+  const L1 = loser!.uid, W1 = t.seats.find((x) => x && x !== loser)!.uid
+  check((await account(L1)).escrow[S] === 0, 'their escrow there is 0, still seated')
+  check(t.dueAt === loser!.bustedAt! + REBUY_MS, `the table is next due when the rebuy time runs out (${t.dueAt! - clock} ms)`)
+  const bustHand = t.handNo
+  t = await nextHand(S)
+  check(!t.closed && t.handNo === bustHand && t.seats.some((x) => x?.uid === L1) && !!t.hand!.result, 'after the pause, heads up with one busted: no new hand, the seat still held')
+  check((await rebuyAt(db, W1, S, rid(), clock)).error === 'not-busted', 'the winner cannot rebuy onto a stack in play')
+  check((await rebuyAt(db, 'nobody', S, rid(), clock)).error === 'not-seated', 'someone not at the table cannot rebuy')
+  const before = (await account(L1)).wallet
+  const rb = await rebuyAt(db, L1, S, rid(), clock)
+  t = await table(S)
+  loser = t.seats.find((x) => x?.uid === L1)!
+  const la = await account(L1)
+  check(!rb.error && loser.stack === 10_000 && loser.bustedAt === undefined && la.escrow[S] === 10_000 && la.wallet === before - 10_000,
+    `${L1} buys back in for 10,000 from the wallet (${rb.error ?? 'ok'}; wallet ${before} -> ${la.wallet})`)
+  check(!!t.hand && !t.hand.result && inHand(t) === 2, 'and a hand is dealt to both at once')
+  check((await entriesOf(L1)).filter((e) => e.kind === 'rebuy').length === 1, 'one rebuy entry in the ledger')
+
+  // Busted again and nobody buys back in: cashed out when the time runs out; heads up, the table closes.
+  t = await untilBust(S)
+  loser = t.seats.find((x) => x && x.stack === 0)!
+  const bust = loser.bustedAt!
+  clock = bust + REBUY_MS - 1000
+  await here(S)
+  await tickAt(db, S, clock)
+  t = await table(S)
+  check(!t.closed && t.seats.some((x) => x?.uid === loser!.uid), 'a second before the time runs out, the seat is still held')
+  clock = bust + REBUY_MS + 1
+  await here(S)
+  await tickAt(db, S, clock)
+  t = await table(S)
+  const [am, an] = await Promise.all([account(M), account(N)])
+  check(t.closed && t.seated === 0 && !(S in am.escrow) && !(S in an.escrow), 'the time runs out: the busted seat is cashed out, and heads up the table closes')
+  check(am.wallet + an.wallet === 2 * 30_000, `the two hold the 60,000 they brought between them (${am.wallet} + ${an.wallet})`)
+
+  // A private table at a stake: friends pay its buy-in, whatever the default.
+  await perform(db, O, { kind: 'grant', amount: 60_000, ref: `test-${O}` }, clock)
+  const p = await createPrivate(db, O, rid(), clock, 'ivory', 'web', 'Oli', s50k)
+  t = await table(p.tableId!)
+  check(!p.error && t.kind === 'private' && t.stake === 's50k' && t.buyIn === 50_000 && t.bigBlind === 500, `a private table at the 50,000 stake (${p.error ?? t.code})`)
+  const friend = await joinPrivate(db, M, p.code!, rid(), clock)
+  check(friend.error === (am.wallet >= 50_000 ? undefined : 'insufficient') && friend.buyIn === (friend.error ? 50_000 : undefined),
+    `a friend short of 50,000 is refused and told the table's buy-in (${friend.error ?? 'seated'}, ${friend.buyIn})`)
+  if (!friend.error) await leaveAt(db, M, p.tableId!, rid(), clock)
+  await leaveAt(db, O, p.tableId!, rid(), clock)
+}
+
 // ---- 11. End to end through the functions emulator ------------------------------------
 
 console.log('tables: functions')
@@ -447,6 +560,16 @@ console.log('tables: functions')
   check(!hi.body.result?.error && seen?.tableId === tid, 'tick with here: the check-in is written')
   const left = await call('leave', mover.idToken, { tableId: tid, requestId: 'e2e-leave' })
   check(!left.body.result?.error, 'leave: accepted')
+  const notBusted = await call('rebuy', other.idToken, { tableId: tid, requestId: 'e2e-rebuy' })
+  check(['not-busted', 'not-seated'].includes(notBusted.body.result?.error), `rebuy with chips in front of you: refused (${notBusted.body.result?.error})`)
+  const bogus = await call('quickSeat', u1.idToken, { requestId: 'e2e-3', stake: 's1m' })
+  check(bogus.status === 400, `a stake that does not exist: HTTP ${bogus.status}`)
+  const closed = await call('buyChips', u1.idToken, { pack: 'pack_10k', requestId: 'e2e-pack' })
+  check(closed.body.result?.error === 'store-closed', `buying chips with testing off: the store is closed (${closed.body.result?.error})`)
+  const noPack = await call('buyChips', u1.idToken, { pack: 'pack_free', requestId: 'e2e-pack2' })
+  check(noPack.status === 400, `a pack that is not sold: HTTP ${noPack.status}`)
+  const w = await call('wallet', u1.idToken, {})
+  check(w.body.result?.chipStore === 'closed', `the wallet says the chip store is closed (${w.body.result?.chipStore})`)
 }
 
 // ---- 12. The book reconciles ---------------------------------------------------------

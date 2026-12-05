@@ -1525,6 +1525,29 @@ blockquote cite { display: block; font-style: normal; font-family: var(--sans); 
 .map-panel .online-card-who b { color: #fdf3d8; }
 .map-panel .online-card-note { margin: 6px 0 0; font-size: .75rem; color: var(--faint); }
 .map-panel .online-id { margin: 4px 0 0; font-size: .68rem; }
+/* the stakes (server/src/stakes.ts): a buy-in each, blinds that never go up */
+.online-stakes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin: 12px 0 0; }
+.online-stake { display: grid; gap: 1px; justify-items: center; padding: 6px 2px; border-radius: 8px; cursor: pointer;
+  background: #ffffff0a; border: 1px solid #c9a22744; color: #e8dcc4; font: inherit; }
+.online-stake b { font: 600 .95rem var(--serif); color: #fdf3d8; }
+.online-stake small { font-size: .68rem; color: var(--dim); }
+.online-stake.on { background: #c9a22733; border-color: var(--gold); box-shadow: inset 0 0 0 1px #f3dc9a55; }
+.online-stake.short:not(.on) { opacity: .55; }
+.online-stake-note { margin: 5px 0 0; font-size: .78rem; color: var(--dim); }
+/* buying chips (online-store.ts): on the card, in the picker, over the table */
+.chip-store { display: grid; gap: 6px; margin: 8px 0 0; padding: 10px; border-radius: 10px; background: #00000033; border: 1px solid #c9a22744; text-align: left; }
+.chip-store h3 { margin: 0; font: 600 1rem var(--serif); color: var(--gold-soft); }
+.chip-packs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+.chip-pack { display: grid; justify-items: center; gap: 0; padding: 6px 4px; line-height: 1.2; }
+.chip-pack b { font: 600 1.05rem var(--serif); color: #fdf3d8; }
+.chip-pack span { font-size: .72rem; color: var(--dim); }
+.chip-pack small { font-size: .7rem; color: var(--gold-soft); }
+.chip-store-note { margin: 0; font-size: .72rem; color: var(--faint); }
+.store-slot:empty { display: none; }
+.online-store-box { max-width: 26rem; width: min(26rem, 92vw); max-height: 92%; overflow-y: auto; }
+.online-store-box .chip-store { margin: 0; }
+.pick-store { position: fixed; z-index: 40; }
+.online-table .controls .buttons button:disabled { opacity: .5; }
 .online-wait { display: grid; place-content: center; gap: 1rem; min-height: 60vh; text-align: center; }
 
 #app:has(.online-pick) { padding: 0; }

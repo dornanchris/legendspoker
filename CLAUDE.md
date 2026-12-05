@@ -170,6 +170,9 @@ web/
                   pick/quick|start|join/CODE), with Random
   screens/online-words.ts  what they say, seatAs() (colour + first name),
                   shareCode() (the phone's share sheet, else the clipboard)
+  screens/online-store.ts  the chip store (packs as buttons; free while
+                  testing, closed otherwise: no payment is connected) and
+                  stakeLine() ("Buy-in 10,000 · blinds 50/100")
   screens/online-keep.ts  "Keep your account": the ask (on the Online card
                   and after a purchase, only when the wallet says so,
                   "Not now" until there is more to lose) and its Settings
@@ -214,6 +217,10 @@ server/           the online backend, its own npm package (cd server; npm instal
                   idempotent by the entry id; writes a purchase's alert
   src/catalog.ts  the store's catalogue (versioned, stable ids, shared with
                   the client): the Stranger, five Fortune skins, three Steam
+  src/stakes.ts   the stakes (buy-in, FIXED blinds, 100 big blinds; one
+                  quick-play pool each) and the chip packs, shared with the
+                  client; a bust holds the seat REBUY_MS (tables.ts) to buy
+                  back in (`rebuy`); `buyChips` grants a pack only while testing
   src/store.ts    Steam grants from a ticket checked with Steam, one Steam
                   account per game account, an audit record per grant
   src/metrics.ts  analytics and fraud rules, PURE: the day's economy, who

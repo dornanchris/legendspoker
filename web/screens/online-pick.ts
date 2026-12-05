@@ -28,20 +28,22 @@ import { header } from './shared.js'
 import { colourPicker } from './settings.js'
 import { BUY_REFUSED, COLLECTION, REFUSED, clockTime, giveUpOldSeat, puppetOf, seatAs } from './online-words.js'
 import { keepAsk } from './online-keep.js'
+import { chipStore, stakeLine, stakeNamed } from './online-store.js'
 
 export type How = 'quick' | 'start' | 'join'
 
-const HOW: Record<How, [string, string]> = {
-  quick: ['Find a table', 'Up to five players · 2,000 chips · blinds 10/20'],
-  start: ['Start a private table', 'Friends join with its code · the same 2,000 buy-in'],
-  join: ['Join a private table', ''],
-}
+const HOW: Record<How, string> = { quick: 'Find a table', start: 'Start a private table', join: 'Join a private table' }
 
 /**
- * Draw the picker into `screen`. `seated` is called with the table once the
- * player has sat down; the caller shows the table. Returns a cleanup.
+ * Draw the picker into `screen`. `stakeId`: the stake chosen on the map's
+ * card (quick play and a new private table; a code's table has its own).
+ * `seated` is called with the table once the player has sat down; the caller
+ * shows the table. Returns a cleanup.
  */
-export function pickScreen(screen: HTMLElement, how: How, code: string, seated: (net: Net, tableId: string) => void): () => void {
+export function pickScreen(screen: HTMLElement, how: How, code: string, stakeId: string | undefined, seated: (net: Net, tableId: string) => void): () => void {
+  const stake = stakeNamed(stakeId)
+  /** What a seat costs here: the stake's buy-in, or a private table's once the server has said. */
+  let need = how === 'join' ? 0 : stake.buyIn
   let alive = true
   let net: Net | null = null
   let wallet: WalletView | null = null
@@ -63,8 +65,13 @@ export function pickScreen(screen: HTMLElement, how: How, code: string, seated: 
   const buy = h('button', { type: 'button', class: 'ghost', hidden: true }) as HTMLButtonElement
   // while online play is tested: short of a seat, top up here rather than on the map
   const topUp = h('button', { type: 'button', class: 'ghost', hidden: true }, 'Add 2,000 chips') as HTMLButtonElement
+  // short of a seat: chip packs (online-store.ts)
+  const buyChips = h('button', { type: 'button', class: 'ghost', hidden: true }, 'Buy chips') as HTMLButtonElement
+  // the packs open over the picker: the side column has no room for them on a phone
+  const storeSlot = h('div', { class: 'online-over pick-store', hidden: true })
   const me = firstName(store.get().player?.name ?? '') ?? ''
-  const [title, sub] = HOW[how]
+  const title = HOW[how]
+  const sub = how === 'quick' ? `Up to five players · ${stakeLine(stake)}` : how === 'start' ? `Friends join with its code · ${stakeLine(stake)}` : ''
   screen.replaceChildren(h('div', { class: 'screen online-pick' },
     header('Choose your figure', '/tour/online'),
     h('div', { class: 'pick-body' },
@@ -72,10 +79,11 @@ export function pickScreen(screen: HTMLElement, how: How, code: string, seated: 
       h('section', { class: 'pick-side' },
         h('p', { class: 'pick-for' }, h('b', null, title), ' · ', how === 'join' ? `table ${code}` : sub),
         grid,
-        h('div', { class: 'pick-actions' }, random, buy, topUp, sit),
+        h('div', { class: 'pick-actions' }, random, buy, topUp, buyChips, sit),
         status,
         keepSlot,
-        h('p', { class: 'pick-note' }, me ? ['The others see you as ', h('b', null, me), ', drawn as this figure. It never shows them your cards.'] : 'How the others see you at the table. It never shows them your cards.')))))
+        h('p', { class: 'pick-note' }, me ? ['The others see you as ', h('b', null, me), ', drawn as this figure. It never shows them your cards.'] : 'How the others see you at the table. It never shows them your cards.'))),
+    storeSlot))
 
   const has = (i: Item) => !!wallet && (wallet.testing || i.source === 'free' || (wallet.owned.includes(i.id) && wearable(i, here)))
   const tiles = new Map<string, HTMLButtonElement>()
@@ -112,6 +120,7 @@ export function pickScreen(screen: HTMLElement, how: How, code: string, seated: 
     const ok = !!wallet && has(item)
     sit.disabled = !ok || !net || clearing
     topUp.hidden = !wallet?.testing || wallet.atTables > 0 || wallet.wallet >= 2000
+    buyChips.hidden = !wallet || wallet.atTables > 0 || wallet.wallet >= need
     buy.hidden = ok || !wallet || item.source !== 'chips'
     if (!buy.hidden) {
       buy.textContent = `Buy for ${formatChips(item.price!)}`
@@ -172,6 +181,20 @@ export function pickScreen(screen: HTMLElement, how: How, code: string, seated: 
     }
   }
 
+  buyChips.onclick = () => {
+    if (!net) return
+    const said = h('p', { class: 'online-note', 'aria-live': 'polite' })
+    const close = h('button', { type: 'button', class: 'ghost', onclick: () => { storeSlot.hidden = true } }, 'Close')
+    storeSlot.replaceChildren(h('div', { class: 'online-over-box online-store-box' }, chipStore(net, wallet, (w) => {
+      wallet = w
+      if (!alive) return
+      status.textContent = w.wallet >= need ? `You have ${formatChips(w.wallet)}: enough for a seat.` : short(w)
+      if (w.wallet >= need) setTimeout(() => { storeSlot.hidden = true }, 900)
+      show()
+    }, (msg) => { said.textContent = msg }), said, close))
+    storeSlot.hidden = false
+  }
+
   topUp.onclick = async () => {
     if (!net) return
     topUp.disabled = true
@@ -202,16 +225,15 @@ export function pickScreen(screen: HTMLElement, how: How, code: string, seated: 
       }
       store.update((s) => { s.settings.onlineFigure = chosen })
       const asked = Date.now()
-      const r = how === 'start' ? await net.createPrivate(seatAs())
-        : how === 'join' ? await net.joinPrivate(code, seatAs()) : await net.quickSeat(seatAs())
+      const r = how === 'start' ? await net.createPrivate(seatAs(), stake.id)
+        : how === 'join' ? await net.joinPrivate(code, seatAs()) : await net.quickSeat(seatAs(), stake.id)
       if (!alive) return
       if (r.error) {
         const w = await net.wallet().catch(() => wallet!)
         wallet = w
+        if (r.error === 'insufficient') need = r.buyIn ?? need
         show()
-        status.textContent = r.error === 'insufficient'
-          ? `A seat costs 2,000 chips; you have ${formatChips(w.wallet)}. Below 2,000, you are topped up to 2,000 at ${clockTime(w.nextTopUp)}.`
-          : REFUSED[r.error] ?? `Could not sit down (${r.error}).`
+        status.textContent = r.error === 'insufficient' ? short(w) : REFUSED[r.error] ?? `Could not sit down (${r.error}).`
         sit.disabled = random.disabled = false
         return
       }
@@ -224,6 +246,10 @@ export function pickScreen(screen: HTMLElement, how: How, code: string, seated: 
       console.error(e)
     }
   }
+
+  /** What to say when a seat is out of reach: its price, the wallet, the ways to more. */
+  const short = (w: WalletView) => `A seat ${how === 'join' ? 'at that table ' : ''}costs ${formatChips(need)} chips; you have ${formatChips(w.wallet)}. `
+    + (w.wallet < 2000 ? `Below 2,000 you are topped up to 2,000 at ${clockTime(w.nextTopUp)}; or buy chips.` : 'Buy chips, or choose a smaller stake on the map.')
 
   const load = async () => {
     try {
@@ -243,7 +269,7 @@ export function pickScreen(screen: HTMLElement, how: How, code: string, seated: 
         clearing = false
         if (!alive) return
       }
-      status.textContent = wallet.wallet < 2000 ? `A seat costs 2,000 chips; you have ${formatChips(wallet.wallet)}.` : ''
+      status.textContent = wallet.wallet < need ? short(wallet) : ''
       show()
     } catch (e) {
       if (!alive) return
@@ -255,7 +281,11 @@ export function pickScreen(screen: HTMLElement, how: How, code: string, seated: 
 
   const preview = figurePreview(canvas)
   show(true)
-  const keys = (ev: KeyboardEvent) => { if (ev.key === 'Escape') go('/tour/online') }
+  const keys = (ev: KeyboardEvent) => {
+    if (ev.key !== 'Escape') return
+    if (!storeSlot.hidden) storeSlot.hidden = true
+    else go('/tour/online')
+  }
   document.addEventListener('keydown', keys)
   return () => {
     alive = false

@@ -27,6 +27,32 @@ owner settles them here.
   tracking prompts and consent screens, and the rule above stays: no ads.
   The block covers **chip purchases only** (decision 11): single-player and
   free online play stay open in Washington.
+- **Stakes, buying back in, and the store's flow** (the owner, 3 December
+  2026: "tables with different values of buy ins", blinds that never change,
+  and a player who busts can take more from their bankroll or buy more).
+  Built on `claude/online-stakes`:
+  - Four stakes (`server/src/stakes.ts`), each 100 big blinds, the blinds
+    FIXED for the table's life: 2,000 at 10/20, 10,000 at 50/100, 50,000 at
+    250/500, 250,000 at 1,250/2,500. Quick play keeps one pool per stake
+    (`stake` on the table; a Firestore index on open + stake + seated); a
+    private table is opened at a stake and friends pay its buy-in. An older
+    client that names no stake gets 2,000. The Online card picks the stake
+    and remembers it (`settings.onlineStake`).
+  - **Busting:** the seat is held 60 s between hands (`REBUY_MS`, `bustedAt`
+    on the seat). The player can buy back in for the table's buy-in from
+    their wallet (`rebuy`, a ledger `rebuy` entry, wallet to escrow), buy
+    chips first, or leave. The others play on meanwhile; heads up, the
+    table waits. When the time runs out the seat is given up, as a leave.
+  - **The top-up now counts a busted seat as empty:** a player whose only
+    chips are an empty seat is topped up (the ledger used to refuse while
+    any escrow entry stood, even at 0). Chips at another table still block it.
+  - **Chip packs, DISCONNECTED** (`buyChips`, `PACKS` in stakes.ts, the
+    store on the Online card, in the figure picker and at the table). No
+    Apple, Google or Steam purchase is wired. While `ONLINE_TESTING` is on,
+    a pack is granted free (a ledger `pack` entry, minted), so the whole flow
+    can be tried; with it off the server answers `store-closed` and the store
+    shows closed. Release 2 swaps the switch for a verified receipt.
+    Sizes and prices are proposals (decision 7).
 - **Account linking before the beta** (the owner, 3 December 2026): sign-in
   stays anonymous and frictionless; a player can link Game Center, Play
   Games, Sign in with Apple, Google or Steam (already built) to the SAME
@@ -581,7 +607,10 @@ extra chip sinks.
 5. Phantom launch bonus: how a 14-day window is checked on Steam.
 6. Victory characters need new concepts: "Rocky", "The Babe" and a 1980
    goalie break rule 5 (franchise, licensed name, a living player).
-7. Chip pack prices and sizes (Release 2), the 50K table, blinds.
+7. Chip pack prices and sizes (Release 2). PROPOSED (`server/src/stakes.ts`,
+   shown in the store marked "free while testing"): 10,000 for $0.99,
+   60,000 for $4.99, 130,000 for $9.99, 750,000 for $49.99. The stakes
+   above (2,000 to 250,000 buy-ins) are built and easy to change, ids stay.
 9. **Play statistics on by default?** The game sends anonymous counts
    (no cards, names or typed text) unless "Share play statistics" is
    turned off. Opt-out suits most regions; some (the EU's ePrivacy rules)

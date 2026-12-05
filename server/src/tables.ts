@@ -1,7 +1,9 @@
 /**
- * Online tables. Quick play at the 2,000-chip stake: up to five players a
+ * Online tables. Quick play at a chosen stake (stakes.ts: 2,000 to 250,000
+ * buy-ins, blinds fixed for the table's whole life): up to five players a
  * table, a hand dealt as soon as two are seated, newcomers dealt in from
- * the next hand.
+ * the next hand. A player who busts keeps the seat for REBUY_MS to buy back
+ * in from their wallet (or buy chips first), then is cashed out.
  *
  * Every request is ONE Firestore transaction with the same shape: load the
  * table, its current hand record and the seated players' accounts; apply
@@ -42,8 +44,9 @@
  */
 import { randomInt } from 'node:crypto'
 import { FieldValue, type Firestore, type Transaction } from 'firebase-admin/firestore'
-import { type Account, type Entry, type Request, MIN_BUY_IN, settle, step, validId } from './ledger'
+import { type Account, type Entry, type Request, settle, step, validId } from './ledger'
 import { figureFor, platformOf } from './catalog'
+import { type Stake, DEFAULT_STAKE } from './stakes'
 import { TESTING } from './testing'
 import type { HandSummary } from './metrics'
 import {
@@ -66,9 +69,13 @@ export const SUMMARIES = 'match_summaries'
 
 /** Chairs at a quick-play table. A hand needs two; the rest join between hands. */
 export const SEATS = 5
-/** 2,000 buys 100 big blinds. Blinds are an open decision (ONLINE-PLAN.md). */
-export const SMALL_BLIND = 10
-export const BIG_BLIND = 20
+/** The 2,000 stake's blinds (stakes.ts has every stake's): 100 big blinds. */
+export const SMALL_BLIND = DEFAULT_STAKE.smallBlind
+export const BIG_BLIND = DEFAULT_STAKE.bigBlind
+/** A player who busts keeps the seat this long to buy back in (`rebuyAt`),
+ *  long enough to buy a chip pack first; then they are cashed out. Hands go
+ *  on without them meanwhile. */
+export const REBUY_MS = 60_000
 /** The pause after a hand that went to a showdown, so everyone sees the cards
  *  turned over and who won. */
 export const BETWEEN_HANDS_MS = 5_000
@@ -84,13 +91,20 @@ export const ABSENT_MS = 90_000
 /** Something due this long ago and still not done: no screen is ticking the
  *  table (quick play passes it by; the sweep clears it). */
 const STALE_MS = 15_000
-export const LOBBY = 'quick-heads-up-2000'
+/** Quick play's lobby document for each stake: racing seatings at one stake
+ *  serialize on it. The 2,000 stake keeps the name it always had. */
+export const lobbyOf = (stake: Stake) => (stake.id === DEFAULT_STAKE.id ? 'quick-heads-up-2000' : `quick-${stake.id}`)
 
 /** `colour`: the Stranger's accent every screen draws this player in; `figure`:
  *  the catalogue figure they sit as, owned and wearable here (catalog.ts). Cosmetic.
  *  `name`: the first name they signed the invitation with (seatName), shown
  *  to everyone at the table; absent, the screens give them a guest name. */
-export type TableSeat = { uid: string; stack: number; leaving: boolean; timeouts: number; colour: Colour; figure?: string; name?: string }
+export type TableSeat = {
+  uid: string; stack: number; leaving: boolean; timeouts: number; colour: Colour; figure?: string; name?: string
+  /** When this seat lost its last chip: the seat is held for a rebuy until
+   *  bustedAt + REBUY_MS. Gone once they buy back in. */
+  bustedAt?: number
+}
 
 /** web/puppet/accent.ts ACCENTS: the colours a player may choose. Anything else is teal. */
 export const COLOURS = ['teal', 'crimson', 'gold', 'violet', 'ivory'] as const
@@ -116,6 +130,9 @@ export type TableDoc = {
    *  matched with strangers; real wallet chips all the same (the owner). */
   kind: 'quick' | 'private'
   code: string | null
+  /** The stake it was opened at (stakes.ts); its blinds and buy-in never
+   *  change. Tables from before stakes have none: they are the 2,000 stake. */
+  stake?: string
   size: number
   smallBlind: number
   bigBlind: number
@@ -163,9 +180,9 @@ type Ctx = {
   present: Set<string>
 }
 
-export function newTable(id: string, now: number, kind: TableDoc['kind'] = 'quick', code: string | null = null): TableDoc {
+export function newTable(id: string, now: number, kind: TableDoc['kind'] = 'quick', code: string | null = null, stake: Stake = DEFAULT_STAKE): TableDoc {
   return {
-    id, kind, code, size: SEATS, smallBlind: SMALL_BLIND, bigBlind: BIG_BLIND, buyIn: MIN_BUY_IN,
+    id, kind, code, stake: stake.id, size: SEATS, smallBlind: stake.smallBlind, bigBlind: stake.bigBlind, buyIn: stake.buyIn,
     seats: Array.from({ length: SEATS }, () => null), seated: 0, button: 0, handNo: 0,
     handId: null, settledHandId: null, hand: null, open: kind === 'quick', closed: false,
     dueAt: null, nextHandAt: null, version: 0, createdAt: now,
@@ -246,15 +263,21 @@ function ledger(ctx: Ctx, uid: string, r: Request): string | undefined {
   return out.error
 }
 
+/** A seat to cash out between hands: leaving, or busted with its rebuy time
+ *  run out (a busted seat from before rebuys has no time at all). */
+const gone = (ctx: Ctx, s: TableSeat) => s.leaving || (s.stack === 0 && !(s.bustedAt && ctx.now < s.bustedAt + REBUY_MS))
+
 function dueAt(ctx: Ctx): number | null {
   const t = ctx.table
   if (t.closed) return null
-  if (t.seats.some((s) => s && !live(ctx) && (s.leaving || s.stack === 0))) return ctx.now
+  if (t.seats.some((s) => s && !live(ctx) && gone(ctx, s))) return ctx.now
   // the first moment someone still seated has been gone too long
   const away = Math.min(...t.seats.flatMap((s) => (s && !s.leaving ? [(ctx.seen.get(s.uid) ?? 0) + ABSENT_MS] : [])))
   const ready = t.seats.filter((s) => s && s.stack > 0 && !s.leaving).length
   const next = live(ctx) ? t.hand!.deadline! + GRACE_MS : ready >= 2 ? t.nextHandAt ?? ctx.now : null
-  const due = Math.min(next ?? Infinity, away)
+  // a busted seat's rebuy time runs out between hands (cleanup waits for a hand to end)
+  const rebuys = live(ctx) ? [] : t.seats.flatMap((s) => (s && !s.leaving && s.stack === 0 && s.bustedAt ? [s.bustedAt + REBUY_MS] : []))
+  const due = Math.min(next ?? Infinity, away, ...rebuys)
   return Number.isFinite(due) ? due : null
 }
 
@@ -345,6 +368,8 @@ function settleHand(ctx: Ctx, v: PublicHand) {
     const seat = t.seats[i]!
     seat.stack = s.stack + res.net[i]
     if (ctx.accounts.get(s.uid)!.escrow[t.id] !== seat.stack) throw new Error(`settling ${rec.handId}: ${s.uid}'s seat and escrow disagree`)
+    // out of chips: the seat is held while they decide whether to buy back in
+    if (seat.stack === 0) seat.bustedAt = ctx.now
     // Only acting clears the count (move()): a hand someone never had to act
     // in leaves it as it was, or two players who are both gone would take
     // turns timing out once each, for ever.
@@ -364,9 +389,10 @@ function settleHand(ctx: Ctx, v: PublicHand) {
   cleanup(ctx)
 }
 
-/** Between hands: cash out whoever left, timed out or busted. A quick-play
- *  table that has played and is down to one player closes, and they are
- *  cashed out too (their client looks for a new table). A private table
+/** Between hands: cash out whoever left, timed out, or busted and let their
+ *  rebuy time run out. A quick-play table that has played and is down to one
+ *  player closes, and they are cashed out too (their client looks for a new
+ *  table); a busted seat still deciding counts as a player. A private table
  *  waits for friends with its code, and closes only when it is empty. */
 function cleanup(ctx: Ctx) {
   const t = ctx.table
@@ -380,7 +406,7 @@ function cleanup(ctx: Ctx) {
     t.seats[i] = null
     ctx.privates.set(s.uid, null)
   }
-  t.seats.forEach((s, i) => { if (s && (s.leaving || s.stack === 0)) out(i, 'auto') })
+  t.seats.forEach((s, i) => { if (s && gone(ctx, s)) out(i, 'auto') })
   const left = t.seats.filter(Boolean).length
   const done = t.kind === 'private' ? left === 0 : t.handNo > 0 && left < 2
   if (done && !t.closed) {
@@ -415,6 +441,24 @@ function tickTable(ctx: Ctx) {
   if (!live(ctx)) { cleanup(ctx); startIfReady(ctx) }
 }
 
+/** Busted, the seat still held: the table's buy-in from the wallet, and
+ *  dealt in from the next hand. Never onto a stack that still has chips. */
+function rebuyTable(ctx: Ctx, uid: string, requestId: string): string | undefined {
+  const t = ctx.table
+  const i = chairOf(t, uid)
+  if (i < 0 || t.closed) return 'not-seated'
+  const seat = t.seats[i]!
+  if (seat.leaving) return 'leaving'
+  if (seat.stack !== 0) return 'not-busted'
+  const err = ledger(ctx, uid, { kind: 'rebuy', table: t.id, amount: t.buyIn, requestId })
+  if (err) return err
+  seat.stack = t.buyIn
+  seat.timeouts = 0
+  delete seat.bustedAt
+  heard(ctx, uid)
+  if (!live(ctx)) startIfReady(ctx)
+}
+
 function leaveTable(ctx: Ctx, uid: string, requestId: string): string | undefined {
   const t = ctx.table
   const i = chairOf(t, uid)
@@ -437,7 +481,11 @@ function leaveTable(ctx: Ctx, uid: string, requestId: string): string | undefine
 
 /** `at`: the server's clock when it answered, so a screen can tell how far
  *  its own clock is off and call `tick` when something is really due. */
-export type Reply = { tableId?: string; error?: string; reconnected?: boolean; code?: string; at?: number }
+export type Reply = {
+  tableId?: string; error?: string; reconnected?: boolean; code?: string; at?: number
+  /** With 'insufficient': the buy-in that was asked (a private table's, say). */
+  buyIn?: number
+}
 
 async function onTable(db: Firestore, tableId: string, now: number, extra: string[], fn: (ctx: Ctx) => string | undefined | void): Promise<Reply> {
   if (!validId(tableId)) return { error: 'bad-request' }
@@ -459,21 +507,22 @@ async function onTable(db: Firestore, tableId: string, now: number, extra: strin
  * seating reads and writes the lobby document: two players racing to open
  * the first table collide there, and the one retried finds the other's.
  */
-export async function quickSeat(db: Firestore, uid: string, requestId: string, now = Date.now(), colour?: unknown, platform?: unknown, name?: unknown): Promise<Reply> {
+export async function quickSeat(db: Firestore, uid: string, requestId: string, now = Date.now(), colour?: unknown, platform?: unknown, name?: unknown, stake: Stake = DEFAULT_STAKE): Promise<Reply> {
   if (!validId(requestId)) return { error: 'bad-request' }
-  const lobbyRef = db.collection(LOBBIES).doc(LOBBY)
+  const lobbyRef = db.collection(LOBBIES).doc(lobbyOf(stake))
   return db.runTransaction(async (tx) => {
     const [, acct] = await tx.getAll(lobbyRef, db.collection(ACCOUNTS).doc(uid))
     const seatedAt = acct.exists ? Object.keys((acct.data() as Account).escrow)[0] : undefined
     if (seatedAt) return { tableId: seatedAt, reconnected: true }
-    const open = await tx.get(db.collection(TABLES).where('open', '==', true).orderBy('seated', 'desc').limit(5))
+    // one pool per stake (firestore.indexes.json: open, stake, seated)
+    const open = await tx.get(db.collection(TABLES).where('open', '==', true).where('stake', '==', stake.id).orderBy('seated', 'desc').limit(5))
     // Not a table nobody is keeping: something long due there means no screen
     // is ticking it, so its players are gone and the sweep will clear it.
     const kept = (t: TableDoc) => t.dueAt === null || t.dueAt > now - STALE_MS
     const found = open.docs.map((d) => d.data() as TableDoc).find((t) => !t.closed && t.seats.some((s) => !s) && kept(t))
-    const ctx = await load(tx, db, found ?? newTable(db.collection(TABLES).doc().id, now), [uid], now)
+    const ctx = await load(tx, db, found ?? newTable(db.collection(TABLES).doc().id, now, 'quick', null, stake), [uid], now)
     const error = sit(ctx, uid, requestId, colour, platform, name)
-    if (error) return { error }
+    if (error) return { error, buyIn: ctx.table.buyIn }
     startIfReady(ctx)
     save(tx, db, ctx)
     tx.set(lobbyRef, { lastTable: ctx.table.id, updatedAt: now })
@@ -487,12 +536,13 @@ const newCode = () => Array.from({ length: 6 }, () => CODE_LETTERS[randomInt(COD
 export const validCode = (c: unknown): c is string => typeof c === 'string' && new RegExp(`^[${CODE_LETTERS}]{6}$`).test(c)
 
 /**
- * A private table: the player sits down (real chips: the 2,000 buy-in from
- * their wallet, as at quick play) and gets a six-character code for their
- * friends. Never in the quick-play pool. A player already seated somewhere
- * is sent back there instead.
+ * A private table at a stake the player chooses: they sit down (real chips:
+ * the stake's buy-in from their wallet, as at quick play) and get a
+ * six-character code for their friends, who pay the same buy-in. Never in the
+ * quick-play pool. A player already seated somewhere is sent back there
+ * instead.
  */
-export async function createPrivate(db: Firestore, uid: string, requestId: string, now = Date.now(), colour?: unknown, platform?: unknown, name?: unknown): Promise<Reply> {
+export async function createPrivate(db: Firestore, uid: string, requestId: string, now = Date.now(), colour?: unknown, platform?: unknown, name?: unknown, stake: Stake = DEFAULT_STAKE): Promise<Reply> {
   if (!validId(requestId)) return { error: 'bad-request' }
   return db.runTransaction(async (tx) => {
     const acct = await tx.get(db.collection(ACCOUNTS).doc(uid))
@@ -504,17 +554,17 @@ export async function createPrivate(db: Firestore, uid: string, requestId: strin
       if (!(await tx.get(db.collection(CODES).doc(c))).exists) code = c
     }
     if (!code) return { error: 'try-again' }
-    const ctx = await load(tx, db, newTable(db.collection(TABLES).doc().id, now, 'private', code), [uid], now)
+    const ctx = await load(tx, db, newTable(db.collection(TABLES).doc().id, now, 'private', code, stake), [uid], now)
     const error = sit(ctx, uid, requestId, colour, platform, name)
-    if (error) return { error }
+    if (error) return { error, buyIn: ctx.table.buyIn }
     save(tx, db, ctx)
     tx.create(db.collection(CODES).doc(code), { tableId: ctx.table.id, createdAt: now })
     return { tableId: ctx.table.id, code }
   })
 }
 
-/** Join a private table by its code (any case). Same buy-in and rules as
- *  quick play: dealt in from the next hand. */
+/** Join a private table by its code (any case): its own stake's buy-in, and
+ *  dealt in from the next hand. */
 export async function joinPrivate(db: Firestore, uid: string, code: string, requestId: string, now = Date.now(), colour?: unknown, platform?: unknown, name?: unknown): Promise<Reply> {
   const c = typeof code === 'string' ? code.trim().toUpperCase() : ''
   if (!validId(requestId) || !validCode(c)) return { error: validId(requestId) ? 'no-table' : 'bad-request' }
@@ -528,7 +578,7 @@ export async function joinPrivate(db: Firestore, uid: string, code: string, requ
     if (!t || t.closed) return { error: 'no-table' }
     const ctx = await load(tx, db, t, [uid], now)
     const error = sit(ctx, uid, requestId, colour, platform, name)
-    if (error) return { tableId: t.id, error }
+    if (error) return { tableId: t.id, error, buyIn: t.buyIn }
     startIfReady(ctx)
     save(tx, db, ctx)
     return { tableId: t.id, code: c }
@@ -560,6 +610,10 @@ export async function hereAt(db: Firestore, uid: string, tableId: string, now = 
   if (!validId(tableId)) return
   await db.collection(PRESENCE).doc(uid).set({ tableId, at: now })
 }
+
+/** Buy back in after busting, while the seat is held (REBUY_MS). */
+export const rebuyAt = (db: Firestore, uid: string, tableId: string, requestId: string, now = Date.now()) =>
+  validId(requestId) ? onTable(db, tableId, now, [], (ctx) => rebuyTable(ctx, uid, requestId)) : Promise.resolve({ error: 'bad-request' })
 
 export const leaveAt = (db: Firestore, uid: string, tableId: string, requestId: string, now = Date.now()) =>
   validId(requestId) ? onTable(db, tableId, now, [], (ctx) => leaveTable(ctx, uid, requestId)) : Promise.resolve({ error: 'bad-request' })

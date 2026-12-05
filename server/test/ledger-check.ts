@@ -3,8 +3,8 @@
  *
  * 1. The spec's top-up examples and the window boundaries, by hand.
  * 2. A random run: thousands of requests (reads at jumping clocks, buy-ins,
- *    cash-outs, admin grants and corrections, figure purchases and choices,
- *    bad requests, and RETRIES of
+ *    rebuys, cash-outs, chip packs, admin grants and corrections, figure
+ *    purchases and choices, bad requests, and RETRIES of
  *    earlier requests under the same key) against an in-memory store that
  *    behaves as wallet.ts's transaction does. After every request the book
  *    must reconcile: wallets + escrow == minted - burned, and the log alone
@@ -18,9 +18,10 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
   type Account, type Entry, type Request, MIN_BUY_IN, TOP_UP_TO,
-  keyOf, nextReset, openAccount, reconcile, step, topUp, windowOf,
+  escrowTotal, keyOf, nextReset, openAccount, reconcile, settle, step, topUp, windowOf,
 } from '../src/ledger'
 import { FORTUNE, itemOf } from '../src/catalog'
+import { PACKS, STAKES } from '../src/stakes'
 
 let failures = 0
 const fail = (msg: string) => { failures++; if (failures <= 20) console.error('FAIL', msg) }
@@ -42,7 +43,8 @@ eq(topUp(acct({ wallet: 2000 }), T0).entries.length, 0, 'no top-up at 2,000')
 eq(topUp(acct({ wallet: 9000 }), T0).entries.length, 0, 'no top-up above 2,000')
 // Never while seated, even with an empty wallet; never with refund debt.
 eq(topUp(acct({ wallet: 0, escrow: { t1: 500 } }), T0).entries.length, 0, 'no top-up while seated')
-eq(topUp(acct({ wallet: 0, escrow: { t1: 0 } }), T0).entries.length, 0, 'no top-up while seated, even busted')
+eq(topUp(acct({ wallet: 0, escrow: { t1: 0 } }), T0).account.wallet, 2000, 'a busted seat holds nothing: topped up, to buy back in')
+eq(topUp(acct({ wallet: 0, escrow: { t1: 0, t2: 40 } }), T0).entries.length, 0, 'not with chips at another table')
 eq(topUp(acct({ wallet: 0, debt: 300 }), T0).entries.length, 0, 'no top-up with refund debt')
 // Once a window; the next window grants again; missed windows never stack.
 {
@@ -90,6 +92,39 @@ eq(new Date(nextReset(Date.UTC(2026, 11, 31, 18))).toISOString(), '2027-01-01T00
   eq([out.account.wallet, out.account.escrow], [5000, {}], 'cash-out returns the seat')
   eq(step(a, 'p', { kind: 'cashout', table: 't1', requestId: 'r2' }, T0).error, 'not-seated', 'cash-out unseated')
 }
+// Rebuys: only onto a busted seat (nothing left in its escrow), from the wallet.
+{
+  const a = acct({ wallet: 5000, escrow: { t1: 0 }, topUpWindow: windowOf(T0) })
+  const re = (r: Partial<Extract<Request, { kind: 'rebuy' }>>, who = a) =>
+    step(who, 'p', { kind: 'rebuy', table: 't1', amount: MIN_BUY_IN, requestId: 'r1', ...r }, T0)
+  eq([re({}).account.wallet, re({}).account.escrow], [3000, { t1: 2000 }], 'a rebuy refills the busted seat from the wallet')
+  eq(re({}).entries.map((e) => [e.kind, e.amount, e.from, e.to, e.ref]), [['rebuy', 2000, 'wallet', 'escrow:t1', 't1']], 'one rebuy entry')
+  eq(keyOf('p', { kind: 'rebuy', table: 't1', amount: 2000, requestId: 'r1' }), 'rebuy:p:r1', 'keyed by its request: a retry is a replay')
+  eq(re({}, re({}).account).error, 'not-busted', 'never onto a stack that has chips')
+  eq(re({}, acct({ wallet: 5000, escrow: { t1: 300 } })).error, 'not-busted', 'not to top up a short stack')
+  eq(re({ table: 't2' }).error, 'not-seated', 'only at the table they sit at')
+  eq(re({ amount: 1999 }).error, 'below-minimum', 'not below the smallest buy-in')
+  eq(re({ amount: 9000 }).error, 'insufficient', 'not more than the wallet')
+  eq(re({}, { ...a, debt: 5 }).error, 'refund-debt', 'not with refund debt')
+  // busted with an empty wallet and this window's top-up unused: the top-up pays for it
+  const broke = step(acct({ wallet: 0, escrow: { t1: 0 } }), 'p', { kind: 'rebuy', table: 't1', amount: 2000, requestId: 'r2' }, T0)
+  eq([broke.error, broke.account.wallet, broke.account.escrow, broke.entries.map((e) => e.kind)], [undefined, 0, { t1: 2000 }, ['topup', 'rebuy']], 'busted and broke: the top-up buys back in')
+}
+// Chip packs: minted into the wallet, keyed by the request.
+{
+  const a = acct({ wallet: 100, topUpWindow: windowOf(T0) })
+  const r = step(a, 'p', { kind: 'pack', pack: 'pack_60k', requestId: 'b1' }, T0)
+  eq([r.error, r.account.wallet, r.entries.map((e) => [e.kind, e.amount, e.from, e.to, e.ref])],
+    [undefined, 60_100, [['pack', 60_000, 'mint', 'wallet', 'pack_60k']]], 'a pack mints its chips into the wallet')
+  eq(keyOf('p', { kind: 'pack', pack: 'pack_60k', requestId: 'b1' }), 'pack:p:b1', 'keyed by its request (Release 2: the receipt)')
+  eq(step(a, 'p', { kind: 'pack', pack: 'pack_1m', requestId: 'b2' }, T0).error, 'bad-request', 'a pack that is not sold')
+  eq(step(acct({ wallet: 0, escrow: { t1: 2000 } }), 'p', { kind: 'pack', pack: 'pack_10k', requestId: 'b3' }, T0).account.escrow, { t1: 2000 }, 'bought while seated: the wallet only')
+}
+// Stakes: the smallest buy-in is the top-up, and each is 100 big blinds.
+eq(MIN_BUY_IN, TOP_UP_TO, 'a topped-up player can always sit at the smallest stake')
+for (const k of STAKES) eq([k.buyIn / k.bigBlind, k.bigBlind / k.smallBlind], [100, 2], `${k.id}: 100 big blinds, a small blind of half`)
+eq(new Set(PACKS.map((p) => p.id)).size, PACKS.length, 'pack ids are unique')
+
 // A refused request still keeps the top-up it triggered (the wallet was touched).
 {
   const r = step(acct({ wallet: 0 }), 'p', { kind: 'buyin', table: 't1', amount: 9000, requestId: 'r1' }, T0)
@@ -194,11 +229,34 @@ for (let i = 0; i < 20000; i++) {
   now += jump < 0.9 ? Math.floor(rand() * 20 * 60e3) : jump < 0.98 ? 12 * H : Math.floor(rand() * 96 * H)
   const uid = pick(players)
   const roll = rand()
+  if (roll > 0.97) {
+    // A hand where one player at a table loses every chip to another: a bust,
+    // so rebuys have busted seats to land on.
+    const t = pick(tables)
+    const at = [...store.accounts.values()].filter((a) => (a.escrow[t] ?? 0) > 0)
+    if (at.length >= 2) {
+      const [loser, winner] = [at[0], at[1]]
+      const out = settle(store.accounts, t, `h${n++}`, new Map([[loser.uid, -loser.escrow[t]], [winner.uid, loser.escrow[t]]]), now)
+      if ('error' in out) fail(`settling a bust: ${out.error}`)
+      else {
+        for (const e of out.entries) store.ledger.set(e.id, e)
+        for (const [id, a] of out.accounts) store.accounts.set(id, a)
+        counts.bust = (counts.bust ?? 0) + 1
+      }
+    }
+    continue
+  }
   let r: Request
   let p = uid
   if (roll < 0.1 && sent.length) [p, r] = pick(sent) // a retry, same key
   else if (roll < 0.35) r = { kind: 'wallet' }
-  else if (roll < 0.6) r = { kind: 'buyin', table: pick(tables), amount: pick([MIN_BUY_IN, 2500, 4000, 1500, 50000]), requestId: `q${n++}` }
+  else if (roll < 0.5) r = { kind: 'buyin', table: pick(tables), amount: pick([MIN_BUY_IN, 2500, 4000, 1500, 50000]), requestId: `q${n++}` }
+  else if (roll < 0.56) {
+    // mostly at a table the player has busted at
+    const busted = Object.keys(store.accounts.get(uid)?.escrow ?? {}).filter((t) => store.accounts.get(uid)!.escrow[t] === 0)
+    r = { kind: 'rebuy', table: busted.length && rand() < 0.8 ? pick(busted) : pick(tables), amount: pick([MIN_BUY_IN, 10_000, 1500]), requestId: `q${n++}` }
+  }
+  else if (roll < 0.6) r = { kind: 'pack', pack: pick([...PACKS.map((x) => x.id), 'nope']), requestId: `q${n++}` }
   else if (roll < 0.8) r = { kind: 'cashout', table: pick(tables), requestId: `q${n++}` }
   else if (roll < 0.86) r = { kind: 'grant', amount: pick([1, 100, 5000, 600_000, 3_000_000]), ref: `g${n++}` }
   else if (roll < 0.91) r = { kind: 'purchase', item: pick([...FORTUNE, 'card_shark', 'stranger']) }
@@ -214,7 +272,7 @@ for (let i = 0; i < 20000; i++) {
     for (const e of res.entries) {
       if (e.kind === 'topup') {
         const before = res.prior
-        if (before && (Object.keys(before.escrow).length || before.debt > 0)) fail(`top-up while seated or in debt: ${e.id}`)
+        if (before && (escrowTotal(before) > 0 || before.debt > 0)) fail(`top-up with chips at a table or in debt: ${e.id}`)
         if (e.walletAfter !== TOP_UP_TO) fail(`top-up did not land on exactly ${TOP_UP_TO}: ${e.id}`)
       }
     }
