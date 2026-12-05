@@ -24,37 +24,7 @@ what main lacks: `git branch -a --no-merged main`, or `git cherry -v main
 
 ## Open branches
 
-- **`claude/online-stakes`**: stage 2, checks pass (3 December 2026,
-  `ab1e3b91`, on main `108a870e`). Online tables at four stakes (buy-in
-  2,000 / 10,000 / 50,000 / 250,000, the blinds never go up); a bust holds
-  the seat 60 s to buy back in from the wallet, buy chips, or leave; the
-  chip store on the Online card, the figure picker and the table, with NO
-  payment connected (free while testing, closed otherwise); a busted seat
-  no longer blocks the top-up. `npm run check` and `cd server && npm run
-  check:emu` pass; played through in the browser against the emulators
-  (bust, buy a pack at the table, buy back in, the held seat running out).
-  **Deployed to `legends-poker`** (3 December 2026, the index and all 28
-  functions, from `3e15b56c`; that also put main's empty chairs, App Check
-  and account linking live), and an unlocked Debug build of the branch is
-  on the owner's iPhone. **The owner's test**, on the iPhone
-  and a second device (or the browser with `?emu&player=2`): on the Online
-  card pick 10,000 (blinds 50/100), Buy chips, Find a table; both sit;
-  go all in until one busts; the busted one sees "Out of chips", the
-  held-seat countdown and Buy back in / Buy chips / Leave; buy back in and
-  the next hand deals at 50/100. Let the countdown run out once: the seat
-  is given up and the chips come back.
-
-- **`claude/diver`**: stage 2, checks pass (3 December 2026, `c21c4469`,
-  built ON `claude/online-stakes`: merge that first). The beta testers'
-  Diver: the puppet (19 clips) and the server grant (`server/src/beta.ts`:
-  everyone dealt into a hand while testing, or before `BETA_UNTIL`); the
-  picker shows it only to owners after launch. `npm run check` and
-  `check:emu` pass; tried in the browser against the emulators (picked, two
-  Divers at a table, granted after one hand, "Keep your account" names it).
-  **Deployed to `legends-poker`** (5 December 2026, all 28 functions from
-  `c21c4469`, stakes included) and an unlocked Debug build of the branch is
-  on the owner's iPhone. **The owner's test:** pick the Diver,
-  play a hand with a second device; the picker then says "yours to keep".
+None: everything is in main.
 
 ## Still to test (merged before the owner tried them)
 
@@ -148,6 +118,16 @@ delete.
 
 ## Merged (the last two weeks)
 
+- `claude/diver`: the Diver, the beta testers' figure (the puppet and the
+  server grant, `server/src/beta.ts`), merged 5 December 2026
+  (`00133394`). The owner tested it on the iPhone: picked, played, "yours
+  to keep". Live on `legends-poker` since 5 December.
+- `claude/online-stakes`: online stakes (four buy-ins, blinds that never go
+  up), buying back in after a bust, and the chip store with no payment
+  connected, merged 5 December 2026 (`493dba28`). The owner tested it on
+  the iPhone. Live on `legends-poker` since 3 December. Its worktree
+  (`.claude/worktrees/online-stakes`, which also held `claude/diver`) was
+  removed on 5 December.
 - `claude/stranger-name`: the player is "Stranger" at every table, merged
   3 December 2026 (`7fca98c3`). It carried `claude/nice-kowalevski-dcf756`
   at `2b9efcc0`: the voice lines and Loki at an empty chair
