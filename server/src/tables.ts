@@ -48,6 +48,7 @@ import { type Account, type Entry, type Request, settle, step, validId } from '.
 import { figureFor, platformOf } from './catalog'
 import { type Stake, DEFAULT_STAKE } from './stakes'
 import { TESTING } from './testing'
+import { betaOpen, grantBeta } from './beta'
 import type { HandSummary } from './metrics'
 import {
   type HandRecord, type Intent, type PublicHand, GRACE_MS,
@@ -362,6 +363,13 @@ function settleHand(ctx: Ctx, v: PublicHand) {
   if ('error' in out) throw new Error(`settling ${rec.handId}: ${out.error}`)
   for (const uid of net.keys()) { ctx.accounts.set(uid, out.accounts.get(uid)!); ctx.touched.add(uid) }
   ctx.entries.push(...out.entries)
+  // the beta testers' figure: everyone dealt in, while testing or before the cutoff (beta.ts)
+  if (betaOpen(ctx.now, TESTING)) {
+    for (const uid of net.keys()) {
+      const g = grantBeta(ctx.accounts.get(uid)!, `hand:${rec.handId}`, ctx.now)
+      if (g) ctx.accounts.set(uid, g)
+    }
+  }
   const secs = activeSeconds(rec, res)
   rec.seats.forEach((s, i) => {
     if (!s) return

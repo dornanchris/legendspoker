@@ -1,0 +1,7 @@
+{
+ "note": "The master is the rest pose's own head: the copper helmet and its brass fittings, cut above the corselet. The character sheet's helmets and window pieces are unused (the window never changes). It talks with a nod.",
+ "master": "diver_parts/diver_face/diver_master.png",
+ "pieces": "diver_parts/diver_face/diver_face_%02d.png",
+ "layers": {},
+ "regions": {}
+}

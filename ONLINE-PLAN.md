@@ -77,7 +77,14 @@ owner settles them here.
   the glass, "went down first"; a full figure of its own (a recoloured
   Stranger was too easy to mistake), so other players ask how to get one.
   Prompts: `art-tools/diver_parts/POSES.md` (from online_cast.py). Cosmetic,
-  no tells (rule 3). Testers on Steam: a Playtest or
+  no tells (rule 3). **Built (3 December 2026, branch `claude/diver`):** the
+  puppet `diver` (19 clips, `art-tools/diver_parts/README.md`) and the grant
+  (`server/src/beta.ts`): the hand that settles grants it to everyone dealt
+  in while `ONLINE_TESTING` is on, or before `BETA_UNTIL` (an optional date
+  in the functions' .env, so a beta can also run with testing off). The
+  owned record names the hand. In the catalogue as `beta_tester`
+  (CATALOG_VERSION 2), `unlisted`: the picker shows it only to its owners
+  (and to everyone while testing); "Keep your account" names it first. Testers on Steam: a Playtest or
   keys rather than an emailed exe (unsigned, it warns on Windows, and links
   travel).
 

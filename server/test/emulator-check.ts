@@ -21,6 +21,7 @@ import { collection, doc, getDoc, getDocs, query, setDoc, updateDoc, where } fro
 import { type Account, type Entry, reconcile, windowOf } from '../src/ledger'
 import { ACCOUNTS, ALERTS, LEDGER, perform } from '../src/wallet'
 import { type SteamOwnership, GRANTS, claimSteam } from '../src/store'
+import { CATALOG_VERSION } from '../src/catalog'
 
 const PROJECT = 'demo-legendspoker'
 let failures = 0
@@ -164,7 +165,7 @@ console.log('functions')
   const claim = await fn('claimSteamItems', { ticket: 'ab'.repeat(16) })
   check(claim?.error === 'steam-not-configured', `Steam claims wait for the Steam app: ${JSON.stringify(claim)}`)
   const w = await fn('wallet', {})
-  check(JSON.stringify(w?.owned) === '[]' && w?.figure === 'stranger' && w?.catalog === 1, `the wallet says what is owned and worn: ${JSON.stringify(w)}`)
+  check(JSON.stringify(w?.owned) === '[]' && w?.figure === 'stranger' && w?.catalog === CATALOG_VERSION, `the wallet says what is owned and worn: ${JSON.stringify(w)}`)
 }
 
 // ---- 3. The book reconciles -------------------------------------------------

@@ -107,6 +107,8 @@ import leprechaunRig from '../art/leprechaun/rig.json'
 import leprechaunAnim from '../art/leprechaun/anim.json'
 import phantomRig from '../art/phantom/rig.json'
 import phantomAnim from '../art/phantom/anim.json'
+import diverRig from '../art/diver/rig.json'
+import diverAnim from '../art/diver/anim.json'
 import theMiserRig from '../art/the_miser/rig.json'
 import theMiserAnim from '../art/the_miser/anim.json'
 import pravuilRig from '../art/pravuil/rig.json'
@@ -243,6 +245,7 @@ export const PUPPETS: Record<string, CastEntry> = {
   gold_gentleman: { rig: goldGentlemanRig as unknown as RigData, anim: goldGentlemanAnim as unknown as AnimData, base: 'art/gold_gentleman/' },
   leprechaun: { rig: leprechaunRig as unknown as RigData, anim: leprechaunAnim as unknown as AnimData, base: 'art/leprechaun/' },
   phantom: { rig: phantomRig as unknown as RigData, anim: phantomAnim as unknown as AnimData, base: 'art/phantom/' },
+  diver: { rig: diverRig as unknown as RigData, anim: diverAnim as unknown as AnimData, base: 'art/diver/' },
   the_miser: { rig: theMiserRig as unknown as RigData, anim: theMiserAnim as unknown as AnimData, base: 'art/the_miser/' },
   // the Recording Angel, who deals the finale while Death plays (front-on, like Death's dealer kit)
   pravuil: { rig: pravuilRig as unknown as RigData, anim: pravuilAnim as unknown as AnimData, base: 'art/pravuil/' },

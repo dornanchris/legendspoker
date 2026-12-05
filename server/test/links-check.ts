@@ -12,11 +12,15 @@
  * 4. The game: every way it links is offered only where it works (an app
  *    without its Firebase config offers nothing; Google on iOS waits for its
  *    URL scheme), and the plugin is installed under its alias.
+ * 5. The beta figure (beta.ts): granted while testing or before the cutoff,
+ *    once, never to a deleted account; listed only to its owners; drawn.
  */
 import { readFileSync } from 'node:fs'
 import type { Firestore } from 'firebase-admin/firestore'
 import type { Account } from '../src/ledger'
 import { BETA_FIGURE, KEEP_CHIPS, KEEP_HANDS, askToKeep, keepReason, linkedFrom, switchTarget } from '../src/links'
+import { betaOpen, betaUntil, grantBeta } from '../src/beta'
+import { itemOf } from '../src/catalog'
 
 let failures = 0
 const check = (ok: boolean, what: string) => {
@@ -53,6 +57,29 @@ console.log('links: when to ask')
   check(askToKeep({ ...fresh, wallet: 90_000, owned: owned(['money_bags']) }, 500, ['google']) === null, 'never once something is linked')
   check(askToKeep({ ...fresh, wallet: 90_000 }, 500, ['steam']) === null, 'a Steam link counts')
   check(keepReason({ ...fresh, wallet: 90_000, closedAt: 1 }, 0) === null, 'a deleted account has nothing to keep')
+}
+
+// ---- 2b. The beta figure ------------------------------------------------------------
+
+console.log('links: the beta figure')
+{
+  const a: Account = { uid: 'b1', wallet: 2000, escrow: {}, debt: 0, topUpWindow: null, version: 3, owned: {} }
+  const T = Date.UTC(2027, 0, 1)
+  check(betaUntil(undefined) === 0 && betaUntil('') === 0 && betaUntil('soon') === 0, 'no cutoff, or one that does not parse: none')
+  check(betaUntil('2027-01-01T00:00:00Z') === T && betaUntil(String(T)) === T, 'a cutoff as an ISO date or in ms')
+  check(betaOpen(T + 1, true, 0), 'while testing: open')
+  check(betaOpen(T - 1, false, T) && !betaOpen(T, false, T) && !betaOpen(T + 1, false, 0), 'testing off: open only before the cutoff')
+  const g = grantBeta(a, 'hand:t1:7', 5)
+  check(!!g && g.owned![BETA_FIGURE].source === 'beta' && g.owned![BETA_FIGURE].ref === 'hand:t1:7', 'granted, naming the hand that granted it')
+  check(!!g && g.wallet === a.wallet && g.version === a.version, 'no chips move, and it rides on the settle\'s write')
+  check(grantBeta(g!, 'hand:t1:8', 6) === null, 'granted once only')
+  const both = grantBeta({ ...a, owned: { money_bags: { source: 'chips', at: 1, catalog: 1, ref: 'x' } } }, 'h', 1)
+  check(!!both?.owned?.money_bags && !!both.owned[BETA_FIGURE], 'figures already owned stay')
+  check(grantBeta({ ...a, closedAt: 1 }, 'h', 1) === null, 'never to a deleted account')
+  const item = itemOf(BETA_FIGURE)
+  check(!!item && item.unlisted === true && item.price === null && item.source === 'beta' && !item.steamOnly, 'in the catalogue: never sold, worn anywhere, listed only to its owners')
+  check(item?.puppet === 'diver' && read('../../web/puppet/cast.ts').includes("diver: { rig: diverRig"), 'drawn as the Diver (web/puppet/cast.ts)')
+  check(askToKeep({ wallet: 2000, escrow: {}, owned: g!.owned }, 1, []) === 'beta', 'once granted, the game asks to keep the account, first of all reasons')
 }
 
 // ---- 3. The switch -----------------------------------------------------------------
