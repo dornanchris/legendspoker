@@ -3,6 +3,11 @@
   "appName": "Legends Poker",
   "webDir": "dist",
   "backgroundColor": "#0f0d0c",
+  "server": {
+    "iosScheme": "capacitor",
+    "androidScheme": "https",
+    "hostname": "localhost"
+  },
   "ios": {
     "contentInset": "never",
     "backgroundColor": "#0f0d0c",

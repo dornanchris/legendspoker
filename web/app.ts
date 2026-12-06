@@ -74,7 +74,7 @@ function route() {
   cleanup = screen(root, params)
 }
 
-function boot() {
+async function boot() {
   // A game on the unpatched rules pays pots to the wrong player. Better not
   // to open at all than to deal one hand of that.
   try {
@@ -87,12 +87,16 @@ function boot() {
     lift()
     return
   }
-  store.load()
+  // The apps and the desktop keep the save outside the page (store.ts), so it
+  // is read before anything is drawn; the launch screen covers the wait.
+  await store.load()
   store.applySettings()
   window.addEventListener('hashchange', route)
   // Decisions are written as they are made; this only catches the habits
-  // noted since the last hand ended.
+  // noted since the last hand ended. An app sent to the background can be
+  // closed without a pagehide, so going out of sight flushes too.
   window.addEventListener('pagehide', () => store.flush())
+  document.addEventListener('visibilitychange', () => { if (document.hidden) store.flush() })
   // Browsers only let a page make sound after it has been touched, and iOS
   // quietly fails for good if you ask any earlier. Every tap and key press
   // offers; the first one opens the audio, later ones wake it after the OS

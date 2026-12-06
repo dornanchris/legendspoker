@@ -58,25 +58,23 @@ is done, and say so in the commit.
 
 ## Keeping the campaign save safe (the owner, 3 December 2026: "so an update doesn't kill progress")
 
-The save is one JSON string in the web view's localStorage (`web/store.ts`),
+The save was one JSON string in the web view's localStorage (`web/store.ts`),
 and that is fragile in ways a player would only find out by losing it:
-- **The origin is not pinned.** localStorage belongs to the page's origin
-  (Capacitor 8: `capacitor://localhost` on iOS, `https://localhost` on
-  Android, from its defaults; `file://` in Electron). A Capacitor upgrade that
-  changes a default, or a `server.hostname`/`androidScheme` set later, opens
-  the game on a new origin with an empty save. Capacitor 6 did exactly this
-  on Android (http to https). Pin both schemes in capacitor.config.json to
-  what installed builds use now, checked on a device first (a wrong pin is
-  itself the wipe).
-- **The phone may clear it.** Capacitor's docs warn that the OS can reclaim
-  web view storage. Move the save to `@capacitor/preferences` (UserDefaults /
-  SharedPreferences: native, kept by iCloud and Android backups), reading the
-  old localStorage copy once to migrate. `store.ts` was written for this
-  swap; Preferences is asynchronous, so boot loads the save before the title.
-- **The desktop save is keyed to the app's name.** Electron keeps localStorage
-  under its userData folder, named after the app; renaming it starts a fresh
-  save. Write the save as a plain JSON file through the preload bridge
-  instead, which is also what Steam Cloud can sync (LAUNCH.md).
+- ~~**The origin is not pinned.**~~ DONE (`claude/save-safe`): the `server`
+  block in capacitor.config.json pins `capacitor://localhost` on iOS and
+  `https://localhost` on Android, Capacitor 8.5.3's own defaults (checked in
+  its source; no build ever set another), so the old web view copy stays
+  readable whatever a later Capacitor defaults to. Never change that block.
+- ~~**The phone may clear it.**~~ DONE (`claude/save-safe`): the apps keep the
+  save in `@capacitor/preferences` (UserDefaults / SharedPreferences). The
+  first launch with no save there brings the localStorage copy across, once,
+  and leaves it untouched as a fallback for a version (drop that read in a
+  later release). Boot waits for the save before the title.
+- ~~**The desktop save is keyed to the app's name.**~~ DONE
+  (`claude/save-safe`): the desktop app writes `save.json` through the
+  preload bridge, in `com.cddevs.legendspoker` under the system's app data
+  folder (desktop/main.cjs), migrated from localStorage the same way. Steam
+  Cloud can sync that folder (LAUNCH.md).
 - **Then, once account linking is built, the save follows the account**
   (ONLINE-PLAN.md): a small document per account, written at a table's end,
   offered back on a new device ("Keep this device's save or the account's?").

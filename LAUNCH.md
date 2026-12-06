@@ -87,7 +87,10 @@ the page a Web API ticket (identity `legendspoker`) through
 account owns the game. Not yet run against Steam (no app id): try it with
 `"appId": 480` (Valve's test app) and the Steam client running, and the
 server's `STEAM_APP_ID`/`STEAM_WEB_API_KEY`. Later: Steam achievements
-from the ledger's marks, Steam Cloud for the save. **Steam account link:**
+from the ledger's marks, Steam Cloud for the save (desktop/main.cjs writes it
+as `save.json` in `com.cddevs.legendspoker` under the system's app data
+folder: Windows `%APPDATA%`, a Mac's Application Support; point Auto-Cloud
+there). **Steam account link:**
 a second computer's lobby offers to switch to the account the Steam account
 already plays as; the server mints a custom token for it, which needs the
 "Service Account Token Creator" role on the functions' service account.

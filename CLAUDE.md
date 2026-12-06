@@ -140,7 +140,10 @@ data/
   story.json      the invitation, the ending, the epigraph
 web/
   app.ts          boot + hash router (#/tour, #/ledger/..., works from file://)
-  store.ts        the Save in localStorage, guarded; live-only persistence
+  store.ts        the Save, guarded; live-only persistence. The apps keep it
+                  in native Preferences, the desktop in a file (preload
+                  bridge), a browser in localStorage; the apps' and desktop's
+                  old localStorage copy is brought across once, left as is
   online/         online play's client: config.ts (the real project,
                   legends-poker; ?emu or ?emu=HOST plays against the local
                   emulators; ?player=2 is a second account in one browser),
@@ -208,14 +211,17 @@ web/
   dist.mjs        assembles dist/ for the app: bundle, rooms, each puppet's
                   half/ and portrait (~120 MB of web/'s ~800; no bench)
 ios/              the Capacitor iOS project (Xcode, Swift Package Manager);
-                  landscape only. capacitor.config.json is at the root
+                  landscape only. capacitor.config.json is at the root;
+                  its `server` block PINS the apps' origins (never change it)
 android/          the Capacitor Android project (Android Studio); landscape
                   only. `npm run android` builds dist/, syncs and opens it
 desktop/          the Electron shell for Steam: loads dist/index.html from
                   disk, landscape window. `npm run desktop` runs it;
                   `npm run desktop:win|mac` packs it (electron-builder.json,
                   out/). steam.cjs + preload.cjs: a Steam Web API ticket for
-                  the Steam figures, once steam.json names the app id
+                  the Steam figures, once steam.json names the app id; and
+                  the campaign save, save.json in com.cddevs.legendspoker
+                  under the system's app data folder (main.cjs)
 ONLINE-PLAN.md    online play: build order, card-security rules, open decisions
 OWNER-TODO.md     the running list of what only the owner can do or decide
                   (images, accounts, devices, decisions): keep it current
@@ -1435,6 +1441,14 @@ new art against that layout.
   as each step plays). Work out what a step shows at EVENT time, draw it at
   STEP time. Reading event-time state inside a step, or step-time state
   while queueing, puts the next street's bets on the felt early.
+- **The apps' origins are pinned** (`server` in capacitor.config.json:
+  `capacitor://localhost`, `https://localhost`, Capacitor 8's defaults). The
+  save left localStorage for Preferences in December 2026, but the old copy
+  there is the fallback, and Firebase's sign-in is kept per origin too: a
+  changed scheme or hostname opens the app as a stranger to both.
+- **Erasing writes a fresh save, never deletes one** (store.ts): an empty
+  Preferences key or a missing save file brings the old localStorage copy
+  back across, which would undo the erase.
 - **Persist only LIVE hands.** During a resume replay the web layer records
   nothing (it was recorded the first time); marks earned in replay are
   written with earnMark, which dedups.

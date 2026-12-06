@@ -2,8 +2,9 @@
  * THE SAVE SCHEMA.
  *
  * Everything the game remembers between sessions, in one versioned object.
- * The browser keeps it in localStorage (web/store.ts); nothing here touches
- * storage, so node scripts can build and check saves too.
+ * web/store.ts keeps it (native Preferences in the apps, a file on the
+ * desktop, localStorage in a browser); nothing here touches storage, so node
+ * scripts can build and check saves too.
  *
  * MID-TABLE STATE IS A SEED PLUS A DECISION LOG. A table's deal, every bot
  * decision and every equity rollout come from one seeded RNG (src/rng.ts),
