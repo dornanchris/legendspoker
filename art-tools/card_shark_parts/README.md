@@ -11,6 +11,7 @@ A (actions), B (beats) and C (cosmetic loops). Puppet `card_shark`
     python3 art-tools/build/pose_boxes.py art-tools/card_shark_parts
     (poses_found.json's regs are set by hand: see below)
     python3 art-tools/build/own_master.py art-tools/card_shark_parts card_shark 205
+    python3 art-tools/card_shark_parts/eyes.py
     python3 art-tools/build/rig_from_spec.py art-tools/card_shark_parts/rig_spec.json
     python3 art-tools/pose_rig.py art-tools/card_shark_parts/pose_rig.json
     python3 art-tools/build/frames_sheet.py card_shark
@@ -22,11 +23,15 @@ A (actions), B (beats) and C (cosmetic loops). Puppet `card_shark`
 
 - **No tells (rule 3):** it acts out only what the player did; sheet C's six
   loops are its `fidgets`. `avatar` in anim.json: no character file, no cues.
-- **No face layers:** the master is the rest pose's own head (the shark's head,
-  the eyeshade and the fin behind it, cut above the collar); it nods to talk.
-  The character sheet draws eye pieces, unused: they are front-on, and the
-  three-quarter head would need a blink of its own (FIX-LATER.md). **No
-  accent:** fixed colours.
+- **A blink, and no other face layers:** the master is the rest pose's own
+  head (the shark's head, the eyeshade and the fin behind it, cut above the
+  collar); it nods to talk. The character sheet draws eye pieces, unused: they
+  are front-on, and the head is three-quarter. So `eyes.py` makes the blink
+  from the master itself, the Grey's way: the black ball painted out with the
+  skin round it (the shaded skin above the lid's line, the cheek below), the
+  lid's edge a dark line; shut, it runs corner to corner and joins the two
+  lash strokes the drawing already has. 41 half down, 42 shut; blinks at
+  JFK's and Loki's pace (`clips.py`). **No accent:** fixed colours.
 - **The Stranger's rig, measured again** (table line 362, the drawn rail's top).
 - **Placement.** The felt reaches both sides of every cell, so it gives no x.
   x is the agreement of a torso match, the tie knot's centre and a tie-and-vest

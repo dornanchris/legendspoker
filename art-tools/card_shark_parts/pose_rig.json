@@ -1,7 +1,7 @@
 {
  "id": "card_shark",
  "name": "The Card Shark",
- "note": "Polygons in the rest pose (A1) pixels. A Steam figure (owned with the Steam game, worn on Steam only; online avatar), drawn over the Stranger's own poses: a grey-blue shark gambler, a riverboat cardsharp: a green eyeshade, a cream shirt with red sleeve garters, a striped waistcoat, a red tie. The Stranger's rig, measured again on this drawing. No face layers (the master is the rest pose's own head; it nods); NO tells (rule 3): it acts out only what the player did, and sheet C's loops are fidgets. Fixed colours: no accent masks.",
+ "note": "Polygons in the rest pose (A1) pixels. A Steam figure (owned with the Steam game, worn on Steam only; online avatar), drawn over the Stranger's own poses: a grey-blue shark gambler, a riverboat cardsharp: a green eyeshade, a cream shirt with red sleeve garters, a striped waistcoat, a red tie. The Stranger's rig, measured again on this drawing. No face layers but a blink (the master is the rest pose's own head; eyes.py makes the blink from it; it nods); NO tells (rule 3): it acts out only what the player did, and sheet C's loops are fidgets. Fixed colours: no accent masks.",
  "sheets": {
   "A": "sources/poses_a.png",
   "B": "sources/poses_b.png",
