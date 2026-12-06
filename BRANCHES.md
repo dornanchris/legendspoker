@@ -118,6 +118,48 @@ what main lacks: `git branch -a --no-merged main`, or `git cherry -v main
   figure is open in the test build): Ledger, Your Account, Your figure, the
   Card Shark, then an open table with one opponent, where you are seen.
 
+- `claude/voice-prep` (1 commit, `757544ed`, 6 December 2026), stage 2,
+  **checks pass**: the voice tool ready for the first real run. ElevenLabs
+  now sends 128 kbps (kept in `art-tools/voice/raw/`), and every clip the
+  game gets goes through ffmpeg: the voice's effect, the silence trimmed
+  from both ends (60 ms kept), mono MP3 at 32 kbps (`defaults.finish` in
+  `voices.json`; changing it re-finishes from raw/ for free). `lines --go`
+  and `redo` stop before spending credit if ffmpeg is missing. New: `npm
+  run voice -- check`, free, runs a test tone through the trim and every
+  effect. `npm run check` passes; the tool was run end to end against a
+  mock ElevenLabs and a stand-in ffmpeg (design, pick, say, lines, the free
+  re-finish, redo, the refusals), **not yet with a real ffmpeg**. Tooling
+  only: nothing in the app changes. **Merge it before the first `--go`**:
+  the raw clips are hashed with the output format, so voicing on main
+  first and switching later would pay for every line twice. **To try:**
+  `brew install ffmpeg`, then `npm run voice -- check` on this branch:
+  every line about a second long and "ffmpeg is ready".
+- `claude/small-phone` (1 commit, `6f08c5a9`, 6 December 2026), stage 2,
+  **checks pass**: the final playtest's small-phone gaps. "Entered in the
+  ledger" toasts come one at a time (they stacked at a table's end, over
+  the faces); on a drawn room each is one slim line up in the ceiling,
+  clear of the Menu, the hand count and every head, sized with the table.
+  The table intro's buttons stay pinned to the bottom of a short screen
+  ("Take your seat" was just below the fold at 667x375), with smaller cast
+  portraits there. The uninvited guest's scene, played at 667x375 from a
+  forced six-seven, already showed one bubble at a time: CLAUDE.md's note
+  is closed. `npm run check` passes; seen in the browser (`?emu`) at
+  667x375 and 1920x1080. Web only. **To try:** on the iPhone, open any
+  table's intro (Take your seat is on screen without scrolling); earn a
+  mark at a table (the toast is a thin gold line at the top, never over a
+  face).
+- `claude/station-lens` (1 commit, `822625f0`, 6 December 2026), stage 2,
+  **checks pass**: the Station's ceiling lens (FIX-LATER.md). Its socket is
+  drawn at the very top of the backdrop, and a phone held sideways cuts the
+  top of the room off, so the open lens (the room watching for the AI)
+  never showed on the iPhone. A room piece may now `hang`: where the
+  ceiling is cut, the lens comes down to the top of what shows, over what
+  is left of its socket. `npm run check` passes; seen at 874x402 (the
+  iPhone's shape), 1920x969 and 667x375 (16:9, in its socket as before).
+  Web only, presentation only. **To try:** sit at the Station on the
+  iPhone before the AI takes its chair: a lit lens at the top centre, over
+  the Earth.
+
 ## Still to test (merged before the owner tried them)
 
 These went into main at the owner's word before their device tests, so
@@ -160,8 +202,6 @@ owner's iPhone, and their server parts are live on `legends-poker`:
   win a pot holding a six and a seven while a chair is empty; Loki appears
   and you choose. ENGINE_VERSION is now 17, so a table saved mid-sitting
   under 16 is released (with an explanation) rather than resumed.
-- **Voices:** before the first generation with `--go`, set the output to
-  32 kbps and trim the silences.
 - **App Check on the iPhone** (from `claude/firebase-apps`): `npm run ios`
   no longer prints "App Check: off in the ios app", and the app still
   opens and plays online; `npm run android` builds. It only counts tokens
