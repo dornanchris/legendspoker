@@ -20,7 +20,9 @@ sheet on white, each the components wholly inside its box (or, with "crop",
 everything inside it, cut where the box cuts; with "bright": [r, g], only
 the bright fire inside it: Camelot's hearth frames drew the whole fireplace;
 "flip" mirrors it; "keep_box" keeps the whole box, so a loop's frames cut
-at one size line up; "feather" softens the edge by that many px), written as PNGs
+at one size line up; "feather" softens the edge by that many px; "hang" lets a
+piece at the top of the picture come down into view when a short screen cuts
+the ceiling off), written as PNGs
 beside the backdrop, with where they stand in design space. `presence` names
 the piece shown until the table's late champion arrives and the one after;
 `loops` cycle frames (lamp flames) at each of their spots.
@@ -117,6 +119,8 @@ def cut_pieces():
         piece = {'img': name + '.png', 'aspect': round((r - l) / (b_ - t), 4)}
         if 'x' in p:
             piece.update(x=p['x'], bottom=p['bottom'], h=p['h'])
+        if p.get('hang'):                                  # hangs from the ceiling: comes down into view when a
+            piece['hang'] = True                           # short screen cuts the top of the room (the Station's lens)
         out[name] = piece
     res = {'pieces': out, 'presence': spec.get('presence'), 'loops': spec.get('loops', [])}
     for key in ('turn', 'acts'):                          # what the room does as its champion comes, and lines it acts
