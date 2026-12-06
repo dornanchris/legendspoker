@@ -10,8 +10,13 @@ per line, cut under fast-forward, the Dialogue and Sound settings) is the next s
 1. An ElevenLabs account on a paid plan (Starter or up: the free plan's audio may
    not be used commercially). The whole game is about 130,000 characters.
 2. Put the API key in the repo's `.env` (gitignored): `ELEVENLABS_API_KEY=sk_...`
-3. For the effects (the Robot, the Martian, Davy Jones...): ffmpeg on the PATH.
-   On Windows: `winget install ffmpeg`. Without it the clips are saved plain.
+3. ffmpeg on the PATH (required to voice lines: it trims the silence from both
+   ends of every clip, makes it mono MP3 at 32 kbps, and runs the effects for the
+   Robot, the Martian, Davy Jones...). On a Mac: `brew install ffmpeg`; on
+   Windows: `winget install ffmpeg`. Open a new terminal afterwards.
+4. `npm run voice -- check`: free, no ElevenLabs. It runs a test tone through the
+   trim and every voice's effect and prints each one's length (about a second
+   each). If it says "ffmpeg is ready", everything below will work.
 
 ## Casting a character
 
@@ -45,8 +50,11 @@ npm run voice -- status                  # every character at a glance
   put them in `data/`: they would show in the bubble.
 - **A bad take:** `npm run voice -- redo dracula/raise.1` asks for a new read of
   that line (each read comes out different). The keys are shown in listen.html.
-- **Changing an effect** (`fx` in `voices.json`) re-runs ffmpeg over the raw clips
-  in `raw/`, for no credit.
+- **Changing an effect** (`fx` in `voices.json`) or the finish (`defaults.finish`:
+  bitrate, sample rate, how much silence is trimmed) re-runs ffmpeg over the raw
+  clips in `raw/`, for no credit. ElevenLabs sends 128 kbps (`output_format`),
+  kept in `raw/`; the game gets 32 kbps mono, about 4 KB a second, so the whole
+  game's voices come to roughly 30-40 MB.
 
 Not voiced: stage directions (`[...]`), lines with `{name}`, `{nickname}`,
 `{title}` or `{tell}` (filled in at play time), and the mute: the Phoenix, the
