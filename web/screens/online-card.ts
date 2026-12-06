@@ -12,7 +12,7 @@
  * (giveUpOldSeat), its chips back in the wallet, before anything else.
  */
 import { itemOf } from '../../server/src/catalog'
-import { STAKES } from '../../server/src/stakes'
+import { STAKES, seatWith } from '../../server/src/stakes'
 import { formatChips, go, h } from '../dom.js'
 import { USE_EMULATORS } from '../online/config.js'
 import { type Net, type WalletView, connect, switchAccount } from '../online/net.js'
@@ -50,11 +50,15 @@ export function onlineCard(close: () => void): Node[] {
     STAKES.forEach((k, i) => {
       stakeBtns[i].classList.toggle('on', k === stake)
       stakeBtns[i].setAttribute('aria-checked', String(k === stake))
-      stakeBtns[i].classList.toggle('short', walletChips !== null && walletChips < k.buyIn)
+      stakeBtns[i].classList.toggle('short', walletChips !== null && !seatWith(k.buyIn, walletChips))
     })
-    stakeNote.textContent = walletChips !== null && walletChips < stake.buyIn
-      ? `${stakeLine(stake)}. You have ${formatChips(walletChips)}: buy chips, or choose a smaller stake.`
-      : `${stakeLine(stake)}. The blinds never go up.`
+    // at the smallest stake a wallet short of the buy-in sits with all it has
+    const sitWith = walletChips === null ? stake.buyIn : seatWith(stake.buyIn, walletChips)
+    stakeNote.textContent = !sitWith
+      ? `${stakeLine(stake)}. You have ${formatChips(walletChips!)}: buy chips, or choose a smaller stake.`
+      : sitWith < stake.buyIn
+        ? `${stakeLine(stake)}. You have ${formatChips(sitWith)}: you sit down with all of it.`
+        : `${stakeLine(stake)}. The blinds never go up.`
   }
   showStakes()
   const find = h('button', { type: 'button', class: 'primary', onclick: () => go(`/online/pick/quick/${stake.id}`) },

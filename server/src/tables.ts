@@ -310,7 +310,8 @@ function sit(ctx: Ctx, uid: string, requestId: string, colour: unknown = 'teal',
   const a = ctx.accounts.get(uid)!
   const shown = seatName(name)
   t.seats[chair] = {
-    uid, stack: t.buyIn, leaving: false, timeouts: 0, colour: colourOf(colour),
+    // the buy-in, or a short wallet's all at the smallest stake (stakes.ts)
+    uid, stack: a.escrow[t.id], leaving: false, timeouts: 0, colour: colourOf(colour),
     figure: figureFor(a.owned, a.figure, platformOf(platform), TESTING),
     ...(shown ? { name: shown } : {}),
   }
@@ -449,8 +450,9 @@ function tickTable(ctx: Ctx) {
   if (!live(ctx)) { cleanup(ctx); startIfReady(ctx) }
 }
 
-/** Busted, the seat still held: the table's buy-in from the wallet, and
- *  dealt in from the next hand. Never onto a stack that still has chips. */
+/** Busted, the seat still held: the table's buy-in from the wallet (at the
+ *  smallest stake, all of a wallet short of it), and dealt in from the next
+ *  hand. Never onto a stack that still has chips. */
 function rebuyTable(ctx: Ctx, uid: string, requestId: string): string | undefined {
   const t = ctx.table
   const i = chairOf(t, uid)
@@ -460,7 +462,7 @@ function rebuyTable(ctx: Ctx, uid: string, requestId: string): string | undefine
   if (seat.stack !== 0) return 'not-busted'
   const err = ledger(ctx, uid, { kind: 'rebuy', table: t.id, amount: t.buyIn, requestId })
   if (err) return err
-  seat.stack = t.buyIn
+  seat.stack = ctx.accounts.get(uid)!.escrow[t.id]
   seat.timeouts = 0
   delete seat.bustedAt
   heard(ctx, uid)

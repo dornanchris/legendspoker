@@ -223,7 +223,9 @@ server/           the online backend, its own npm package (cd server; npm instal
   src/stakes.ts   the stakes (buy-in, FIXED blinds, 100 big blinds; one
                   quick-play pool each) and the chip packs, shared with the
                   client; a bust holds the seat REBUY_MS (tables.ts) to buy
-                  back in (`rebuy`); `buyChips` grants a pack only while testing
+                  back in (`rebuy`); `buyChips` grants a pack only while testing;
+                  a wallet under 2,000 sits (or buys back in) at the smallest
+                  stake with all it has (`seatWith`; the owner)
   src/store.ts    Steam grants from a ticket checked with Steam, one Steam
                   account per game account, an audit record per grant
   src/metrics.ts  analytics and fraud rules, PURE: the day's economy, who

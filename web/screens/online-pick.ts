@@ -29,6 +29,7 @@ import { colourPicker } from './settings.js'
 import { BUY_REFUSED, COLLECTION, REFUSED, clockTime, giveUpOldSeat, puppetOf, seatAs } from './online-words.js'
 import { keepAsk } from './online-keep.js'
 import { chipStore, stakeLine, stakeNamed } from './online-store.js'
+import { seatWith } from '../../server/src/stakes'
 
 export type How = 'quick' | 'start' | 'join'
 
@@ -193,7 +194,7 @@ export function pickScreen(screen: HTMLElement, how: How, code: string, stakeId:
     storeSlot.replaceChildren(h('div', { class: 'online-over-box online-store-box' }, chipStore(net, wallet, (w) => {
       wallet = w
       if (!alive) return
-      status.textContent = w.wallet >= need ? `You have ${formatChips(w.wallet)}: enough for a seat.` : short(w)
+      status.textContent = w.wallet >= need ? `You have ${formatChips(w.wallet)}: enough for a seat.` : seatNote(w)
       if (w.wallet >= need) setTimeout(() => { storeSlot.hidden = true }, 900)
       show()
     }, (msg) => { said.textContent = msg }), said, close))
@@ -238,7 +239,7 @@ export function pickScreen(screen: HTMLElement, how: How, code: string, stakeId:
         wallet = w
         if (r.error === 'insufficient') need = r.buyIn ?? need
         show()
-        status.textContent = r.error === 'insufficient' ? short(w) : REFUSED[r.error] ?? `Could not sit down (${r.error}).`
+        status.textContent = r.error === 'insufficient' ? seatNote(w) : REFUSED[r.error] ?? `Could not sit down (${r.error}).`
         sit.disabled = random.disabled = false
         return
       }
@@ -255,6 +256,13 @@ export function pickScreen(screen: HTMLElement, how: How, code: string, stakeId:
   /** What to say when a seat is out of reach: its price, the wallet, the ways to more. */
   const short = (w: WalletView) => `A seat ${how === 'join' ? 'at that table ' : ''}costs ${formatChips(need)} chips; you have ${formatChips(w.wallet)}. `
     + (w.wallet < 2000 ? `Below 2,000 you are topped up to 2,000 at ${clockTime(w.nextTopUp)}; or buy chips.` : 'Buy chips, or choose a smaller stake on the map.')
+  /** Short of the buy-in: out of reach, or at the smallest stake a seat with
+   *  everything in the wallet (stakes.ts). Empty: the full buy-in is there. */
+  const seatNote = (w: WalletView) => {
+    if (!need || w.wallet >= need) return ''
+    const take = seatWith(need, w.wallet)
+    return take ? `You have ${formatChips(take)}: you sit down with all of it.` : short(w)
+  }
 
   const load = async () => {
     try {
@@ -274,7 +282,7 @@ export function pickScreen(screen: HTMLElement, how: How, code: string, stakeId:
         clearing = false
         if (!alive) return
       }
-      status.textContent = wallet.wallet < need ? short(wallet) : ''
+      status.textContent = seatNote(wallet)
       show()
     } catch (e) {
       if (!alive) return

@@ -20,10 +20,10 @@
  * log alone rebuilds every balance (`rebuild`). check:ledger holds both.
  */
 import { CATALOG_VERSION, FORTUNE, type Owned, type Platform, itemOf, owns, platformOf, wearable } from './catalog'
-import { STAKES, packOf } from './stakes'
+import { SMALLEST_BUY_IN, packOf, seatWith } from './stakes'
 
 /** The smallest buy-in at any table (stakes.ts): the top-up's 2,000. */
-export const MIN_BUY_IN = Math.min(...STAKES.map((s) => s.buyIn))
+export const MIN_BUY_IN = SMALLEST_BUY_IN
 /** The twice-daily top-up fills an empty-handed bankroll to exactly this. */
 export const TOP_UP_TO = 2000
 /** The first grant a new account receives. */
@@ -80,6 +80,8 @@ export type Entry = {
 /** What a client or the server asks the ledger to do for one account. */
 export type Request =
   | { kind: 'wallet' }
+  /** `amount` is the table's buy-in; at the smallest stake a wallet short of
+   *  it pays all it holds (`seatWith`). What was paid is the escrow. */
   | { kind: 'buyin'; table: string; amount: number; requestId: string }
   | { kind: 'cashout'; table: string; requestId: string }
   /** Busted at a table (nothing left in its escrow): buy back in from the
@@ -199,9 +201,11 @@ function act(a: Account, r: Request, now: number): Outcome {
       if (!chips(r.amount) || r.amount < MIN_BUY_IN) return refuse(a, 'below-minimum')
       if (a.debt > 0) return refuse(a, 'refund-debt')
       if (r.table in a.escrow) return refuse(a, 'already-seated')
-      if (a.wallet < r.amount) return refuse(a, 'insufficient')
-      const b: Account = { ...a, wallet: a.wallet - r.amount, escrow: { ...a.escrow, [r.table]: r.amount } }
-      return { account: b, entries: [entry(b, key, 'buyin', r.amount, 'wallet', `escrow:${r.table}`, r.table, now)] }
+      // at the smallest stake a short wallet sits with all it has (stakes.ts)
+      const take = seatWith(r.amount, a.wallet)
+      if (!take) return refuse(a, 'insufficient')
+      const b: Account = { ...a, wallet: a.wallet - take, escrow: { ...a.escrow, [r.table]: take } }
+      return { account: b, entries: [entry(b, key, 'buyin', take, 'wallet', `escrow:${r.table}`, r.table, now)] }
     }
     case 'cashout': {
       if (!validId(r.table) || !validId(r.requestId)) return refuse(a, 'bad-request')
@@ -221,9 +225,10 @@ function act(a: Account, r: Request, now: number): Outcome {
       if (!(r.table in a.escrow)) return refuse(a, 'not-seated')
       // only a seat with nothing left: never more chips onto a stack in play
       if (a.escrow[r.table] !== 0) return refuse(a, 'not-busted')
-      if (a.wallet < r.amount) return refuse(a, 'insufficient')
-      const b: Account = { ...a, wallet: a.wallet - r.amount, escrow: { ...a.escrow, [r.table]: r.amount } }
-      return { account: b, entries: [entry(b, key, 'rebuy', r.amount, 'wallet', `escrow:${r.table}`, r.table, now)] }
+      const take = seatWith(r.amount, a.wallet)
+      if (!take) return refuse(a, 'insufficient')
+      const b: Account = { ...a, wallet: a.wallet - take, escrow: { ...a.escrow, [r.table]: take } }
+      return { account: b, entries: [entry(b, key, 'rebuy', take, 'wallet', `escrow:${r.table}`, r.table, now)] }
     }
     case 'pack': {
       const pack = packOf(r.pack)

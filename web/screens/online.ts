@@ -55,6 +55,7 @@ import * as store from '../store.js'
 import { type How, pickScreen } from './online-pick.js'
 import { REFUSED, clockTime, puppetOf, seatAs, shareCode } from './online-words.js'
 import { chipStore } from './online-store.js'
+import { seatWith } from '../../server/src/stakes'
 import { cardEl } from './table.js'
 
 /** The room online tables are staged in: the tour's first, so it gives
@@ -1158,16 +1159,20 @@ export function onlineScreen(root: HTMLElement, params: string[]): () => void {
       bank = null
       net!.wallet().then((w) => { if (alive && bankFor === key) { bank = w; if (table) controls(table) } }).catch((e) => console.warn(e))
     }
-    const can = !!bank && bank.wallet >= t.buyIn
+    // at the smallest stake a wallet short of the buy-in buys back in with all it has
+    const take = bank ? seatWith(t.buyIn, bank.wallet) : 0
+    const can = take > 0
     const b = (label: string, cls: string, fn: () => void, disabled = false) =>
       h('button', { type: 'button', class: cls, onclick: fn, disabled }, label) as HTMLButtonElement
     els.prompt.replaceChildren(h('b', null, 'Out of chips. '), !bank
       ? 'Checking your wallet…'
-      : can
+      : take === t.buyIn
         ? `Buy back in for ${formatChips(t.buyIn)}? You have ${formatChips(bank.wallet)} in your wallet.`
+      : can
+        ? `Buy back in with the ${formatChips(take)} in your wallet?`
         : `Buying back in costs ${formatChips(t.buyIn)}; you have ${formatChips(bank.wallet)}.${bank.wallet < 2000 ? ` Topped up to 2,000 at ${clockTime(bank.nextTopUp)}.` : ''}`)
     els.buttons.append(
-      b(`Buy back in · ${formatChips(t.buyIn)}`, 'act-bet', () => void rebuy(), !can),
+      b(`Buy back in · ${formatChips(can ? take : t.buyIn)}`, 'act-bet', () => void rebuy(), !can),
       b('Buy chips', 'ghost', openStore, !bank),
       b('Leave the table', 'ghost', () => void leaveNow()),
     )
@@ -1176,6 +1181,7 @@ export function onlineScreen(root: HTMLElement, params: string[]): () => void {
   async function rebuy() {
     if (!net || !table) return
     const id = table.id
+    const take = bank ? seatWith(table.buyIn, bank.wallet) : 0
     for (const x of els.buttons.querySelectorAll('button')) (x as HTMLButtonElement).disabled = true
     try {
       const r = await net.rebuy(id)
@@ -1185,7 +1191,7 @@ export function onlineScreen(root: HTMLElement, params: string[]): () => void {
         if (table) controls(table)
       } else {
         sound.chips(8, 0.4)
-        notice(`Back in for ${formatChips(table?.buyIn ?? 0)}.`)
+        notice(take ? `Back in for ${formatChips(take)}.` : 'Back in.')
       }
     } catch (e) {
       notice('Could not reach the server; try again.')
