@@ -363,6 +363,15 @@
     "when": { "type": "met", "character": "jfk" }
   },
   {
+    "id": "the_other_half",
+    "title": "The Other Half",
+    "text": "One chair, two men. The first went out by the front door, and the second came in at the back, in the same coat. I had one name for the chair and now I have two. I have entered them on one line; it is what he would have wanted. Both of him.",
+    "hint": "An entry not yet written.",
+    "hidden": true,
+    "secret": true,
+    "when": { "type": "returned", "characters": ["jekyll", "hyde"] }
+  },
+  {
     "id": "from_the_ashes",
     "title": "From the Ashes",
     "text": "Second at every table on the tour, then first at the last of them, and then the bird itself, heads up, in the hour before dawn. It burned down to nothing and came back pleased with you. Nobody else has this entry.",

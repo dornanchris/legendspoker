@@ -539,7 +539,7 @@ plus a first pass of Phase 7 and 9 *content*, all still without art:
   question mark or a veil; the wax seal is pressed on the rim once written.
   Character pages (history, how they play in Death's voice,
   what YOU have seen them do in words, habits noted), venues, account,
-  house rules, and **marks** — 49 achievements framed as Death's entries,
+  house rules, and **marks** — 52 achievements framed as Death's entries,
   including some for levity (six-nine is "Nice"; the owner's call, and the
   one meme-adjacent joke the tone rules allow). A `secret` mark is neither
   listed nor counted until earned; `hidden` (older) lists it as a blank.
@@ -953,7 +953,10 @@ the player WINS a pot holding the same two ranks as the hand that knocked him
 out, whoever's hand that was (the player's or an AI's; ranks, not suits; a
 later win, never the knockout itself): `other` in both character files, an
 Arrival with `onHumanWinLike` + `afterArrivalOf` in game.ts, `npm run
-check:other` forces it both ways round. Jekyll is tight and apologetic (3000
+check:other` forces it both ways round. It is a pure surprise (the owner,
+December 2026: "excessively rare"): no line hints at it, and when it happens
+the secret mark "The Other Half" is written (a `returned` condition naming
+both). Jekyll is tight and apologetic (3000
 cash hands: VPIP 24, AF 0.4), Hyde loose and aggressive (VPIP 62, AF 2.1);
 `npm run sim` now runs a two-man chair's table twice, once with each. Both are
 built (`#/puppet/jekyll`, `#/puppet/hyde`, 24 clips each), the first gothic

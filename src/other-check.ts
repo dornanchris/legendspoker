@@ -83,6 +83,7 @@ type Run = {
   hands: { no: number; triggerWin: boolean; seatedAfter: number; tableOver: boolean }[]
   arrivals: { hand: number; seat: number; id: string }[]
   scene: string[]
+  marks: string[]
   chipsOk: boolean
 }
 
@@ -90,7 +91,7 @@ async function play(seed: number, replay: Decision[] | null = null): Promise<Run
   const cast = sittingSeats(table.seats, seed)
   const out: Run = {
     transcript: [], decisions: [], cast, ko: '', koHand: -1, championHand: -1,
-    hands: [], arrivals: [], scene: [], chipsOk: true,
+    hands: [], arrivals: [], scene: [], marks: [], chipsOk: true,
   }
   const run = new TableRun({
     table, dialogue: DIALOGUE[table.id], mode: 'tour', seed,
@@ -130,6 +131,7 @@ async function play(seed: number, replay: Decision[] | null = null): Promise<Run
     if (e.type === 'arrival' && e.id === other) {
       for (const b of beats) if (b.kind === 'line') out.scene.push(b.id)
     }
+    for (const b of beats) if (b.kind === 'mark') out.marks.push(b.id)
     for (const b of beats) out.transcript.push('  ' + JSON.stringify(b))
     if (e.type === 'handEnd') {
       const seated = e.stacks.filter((s) => s > 0).length - arrivedNow
@@ -204,6 +206,7 @@ for (let seed = 1; seed <= SEARCH && (found < 4 || Object.keys(byHalf).length < 
   if (v.seat === 0) fail(`seed ${seed}: ${other} took the player's chair`)
   if (v.hand < a.championHand) fail(`seed ${seed}: ${other} came back before ${champion} sat down`)
   if (!a.scene.length) fail(`seed ${seed}: no scene was played for ${other}`)
+  if (!a.marks.includes('the_other_half')) fail(`seed ${seed}: ${other} walked in and "The Other Half" was not written`)
   const b = await play(seed, a.decisions)
   const same = a.transcript.length === b.transcript.length && a.transcript.every((l, i) => l === b.transcript[i])
   if (!same) fail(`seed ${seed}: the decision log does not replay identically`)

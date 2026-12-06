@@ -63,6 +63,8 @@ const ART: Record<string, Art> = {
   sailboats: { kind: 'cards', cards: ['4h', '4c'] },
   // the bird itself, not its room
   from_the_ashes: { kind: 'face', id: 'phoenix' },
+  // the one who walked back in, whichever he was: Hyde, the coat too big
+  the_other_half: { kind: 'face', id: 'hyde' },
 }
 
 /** The second looks a mark is about: the one he came back in, the hat he earned. */
