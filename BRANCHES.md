@@ -35,6 +35,18 @@ what main lacks: `git branch -a --no-merged main`, or `git cherry -v main
   through the closing scene; beat any tour table's champion and they say
   their last line before they leave; at the Pyre the Phoenix still burns
   down at once (it has no line there).
+- `claude/admin-google-only` (1 commit, `0abe883f`, 5 December 2026),
+  stage 2, **checks pass**: the admin page needs no authenticator code (the
+  owner: "rely on Google accounts"); the admin claim and a Google sign-in
+  are enough. One switch, `REQUIRE_SECOND_FACTOR` in `server/src/admin.ts`,
+  off. Server typecheck and build, the root typecheck, `check:appcheck` and
+  `check:metrics` pass. `check:emu` was not run: the small-fixes session had
+  the emulator ports, and the emulators never asked for the code anyway.
+  Functions only; the page is unchanged. **Not deployed yet:** it takes the
+  five admin functions (`adminDashboard`, `adminPlayer`, `adminQueue`,
+  `adminResolve`, `adminAdjust`) deployed from this branch. **To try:**
+  once deployed, open https://legends-poker.web.app/admin/ in Safari or
+  Chrome, sign in with Google: the dashboard opens with no code asked.
 
 ## Still to test (merged before the owner tried them)
 
