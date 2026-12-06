@@ -24,7 +24,20 @@ what main lacks: `git branch -a --no-merged main`, or `git cherry -v main
 
 ## Open branches
 
-None: everything is in main.
+- **`claude/loki`**, stage 2 (checks pass), `26dec658`, from main at
+  `3999d20d`. Loki plays well now (bluffs less, believes bets, reads better,
+  check-raises, no river bluffs into players who never fold), and a reload
+  during his six-seven scene plays the scene again instead of skipping it.
+  ENGINE_VERSION 18: a table saved mid-sitting under 17 is released, not
+  resumed. `npm run check` passes; both reload cases were played in the
+  browser (`?emu`). To try:
+  - Win a pot holding a six and a seven while a chair is empty; when Death
+    asks whether Loki stays, close and reopen the app. The scene plays
+    again, then the question.
+  - Win one at a full table; after Loki takes the chair, close and reopen
+    before acting. Death's ruling and Loki's entrance play again.
+  - Play a few orbits with Loki seated (an open table, once he is met): he
+    should take pots off you, not hand them over.
 
 ## Still to test (merged before the owner tried them)
 
