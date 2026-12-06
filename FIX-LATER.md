@@ -267,7 +267,8 @@ the next game. Not KISS (their face paints are trademarks, rule 5).
   while anyone is due a chair (a champion still to come, a triggered return);
   the owner liked that it keeps him rare. The idea for later, if it is worth
   it: he sits anyway, and the newcomer bumps him ("You're in my seat"; the
-  Green Knight's return throwing him out), his chips changing hands.
-- **The six-seven scenes on a resume:** reloading at the guest's question (or
-  mid-banishment) skips the scene's lines; the question and its buttons still
-  show. Same gap as the banishment's (CLAUDE.md, known small gaps).
+  Green Knight's return throwing him out), his chips changing hands. Asked
+  again on 5 December 2026: not now, he stays rare (the owner).
+- ~~**The six-seven scenes on a resume**~~ DONE (5 December 2026): a reload
+  at the guest's question, or after a banishment before the player has acted
+  again, plays the scene's lines again (`scene` in web/screens/table.ts).

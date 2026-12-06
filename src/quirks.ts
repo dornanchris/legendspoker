@@ -115,9 +115,15 @@ export const QUIRKS: Record<string, { summary: string; make: Factory }> = {
 
   river_bluff: {
     summary: 'Checked to on the river with nothing, tells a story.',
-    make: ({ chance = 0.3, maxEquity = 0.35, potFraction = 0.75 }) => (ctx) => {
+    // A story needs someone who might believe it. With `minFoldRate`, only
+    // into players who fold to a bet at least that often (as this player
+    // reads them: ctx.opponentFoldRate); with `maxOpponents`, only into that
+    // few. Both off by default: a never-folder was bluffed 26-30% of the time
+    // (PLAYTEST.md), and the characters who do that keep doing it.
+    make: ({ chance = 0.3, maxEquity = 0.35, potFraction = 0.75, minFoldRate = 0, maxOpponents = 9 }) => (ctx) => {
       if (ctx.street !== 'river' || ctx.toCall > 0) return null
       if (ctx.strength > maxEquity) return null
+      if (ctx.numOpponents > maxOpponents || ctx.opponentFoldRate < minFoldRate) return null
       if (!ctx.legal.includes('bet')) return null
       if (ctx.rng() > chance) return null
       return {
