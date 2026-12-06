@@ -234,9 +234,27 @@ let gone = ''
   const g = await account(gone)
   check(!t.closed && t.seated === 4 && !t.seats.some((s) => s?.uid === gone), 'timed out twice: taken off; the table plays on with four')
   check(Object.keys(g.escrow).length === 0 && atTable(t) + g.wallet === 10000, `${gone}'s ${g.wallet} went back to the wallet; nothing lost`)
+  // short of 2,000 with this window's top-up used: they sit with all of it
   const short = await quickSeat(db, gone, rid(), clock)
-  check(g.wallet >= 2000 || short.error === 'insufficient', `short of a buy-in with this window's top-up used: no seat (${short.error ?? 'seated'})`)
+  const sat = short.tableId && !short.error ? (await table(short.tableId)).seats.find((s) => s?.uid === gone)?.stack : undefined
+  check(g.wallet ? sat === Math.min(g.wallet, 2000) : short.error === 'insufficient',
+    `back with ${g.wallet}: ${g.wallet ? `sits with ${Math.min(g.wallet, 2000)}` : 'no seat'} (${short.error ?? `seated with ${sat}`})`)
   if (!short.error) await leaveAt(db, gone, short.tableId!, rid(), clock)
+}
+{
+  // Exactly: 1,400 in the wallet, this window's top-up used. Quick play at
+  // the 2,000 stake seats them with 1,400; the 10,000 stake still refuses.
+  const P = 'pip'
+  await perform(db, P, { kind: 'wallet' }, clock)
+  await perform(db, P, { kind: 'correction', amount: 600, ref: 'test-pip' }, clock)
+  const big = await quickSeat(db, P, rid(), clock, undefined, undefined, undefined, stakeOf('s10k')!)
+  check(big.error === 'insufficient' && big.buyIn === 10_000, `1,400 at the 10,000 stake: refused (${big.error})`)
+  const r = await quickSeat(db, P, rid(), clock)
+  const seat = (await table(r.tableId!)).seats.find((s) => s?.uid === P)
+  const pa = await account(P)
+  check(!r.error && seat?.stack === 1400 && pa.wallet === 0 && pa.escrow[r.tableId!] === 1400,
+    `1,400 at the 2,000 stake: seated with 1,400, wallet 0 (${r.error ?? 'ok'}, stack ${seat?.stack})`)
+  await leaveAt(db, P, r.tableId!, rid(), clock)
 }
 
 // ---- 6. The pool fills the fullest table ---------------------------------------------

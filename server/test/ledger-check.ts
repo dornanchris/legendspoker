@@ -21,7 +21,7 @@ import {
   escrowTotal, keyOf, nextReset, openAccount, reconcile, settle, step, topUp, windowOf,
 } from '../src/ledger'
 import { FORTUNE, itemOf } from '../src/catalog'
-import { PACKS, STAKES } from '../src/stakes'
+import { PACKS, STAKES, seatWith } from '../src/stakes'
 
 let failures = 0
 const fail = (msg: string) => { failures++; if (failures <= 20) console.error('FAIL', msg) }
@@ -109,6 +109,31 @@ eq(new Date(nextReset(Date.UTC(2026, 11, 31, 18))).toISOString(), '2027-01-01T00
   // busted with an empty wallet and this window's top-up unused: the top-up pays for it
   const broke = step(acct({ wallet: 0, escrow: { t1: 0 } }), 'p', { kind: 'rebuy', table: 't1', amount: 2000, requestId: 'r2' }, T0)
   eq([broke.error, broke.account.wallet, broke.account.escrow, broke.entries.map((e) => e.kind)], [undefined, 0, { t1: 2000 }, ['topup', 'rebuy']], 'busted and broke: the top-up buys back in')
+}
+// Short of the smallest buy-in: sit (or buy back in) with everything in the
+// wallet (the owner, 5 December 2026). No chips are made; other stakes still
+// ask their whole buy-in.
+{
+  const used = { topUpWindow: windowOf(T0) }
+  const buy = (wallet: number, amount = MIN_BUY_IN, extra = {}) =>
+    step(acct({ wallet, ...used, ...extra }), 'p', { kind: 'buyin', table: 't1', amount, requestId: 'r1' }, T0)
+  const short = buy(1400)
+  eq([short.error, short.account.wallet, short.account.escrow, short.entries.map((e) => [e.kind, e.amount])],
+    [undefined, 0, { t1: 1400 }, [['buyin', 1400]]], 'under 2,000: sits with all 1,400')
+  eq(buy(1).account.escrow, { t1: 1 }, 'even one chip sits down')
+  eq(buy(0).error, 'insufficient', 'an empty wallet does not')
+  eq(buy(1400, 10_000).error, 'insufficient', 'a bigger stake still asks its whole buy-in')
+  eq(buy(9000, 10_000).error, 'insufficient', 'short of a bigger stake: refused, not a short seat')
+  eq(buy(1400, MIN_BUY_IN, { debt: 1 }).error, 'refund-debt', 'refund debt still blocks it')
+  const fresh = step(acct({ wallet: 1400 }), 'p', { kind: 'buyin', table: 't1', amount: MIN_BUY_IN, requestId: 'r1' }, T0)
+  eq([fresh.account.escrow, fresh.entries.map((e) => [e.kind, e.amount])], [{ t1: 2000 }, [['topup', 600], ['buyin', 2000]]],
+    'a window not yet used tops up first: the whole 2,000')
+  const re = step(acct({ wallet: 700, escrow: { t1: 0 }, ...used }), 'p', { kind: 'rebuy', table: 't1', amount: MIN_BUY_IN, requestId: 'r2' }, T0)
+  eq([re.error, re.account.wallet, re.account.escrow], [undefined, 0, { t1: 700 }], 'busted with 700: buys back in with 700')
+  eq(step(acct({ wallet: 700, escrow: { t1: 0 }, ...used }), 'p', { kind: 'rebuy', table: 't1', amount: 10_000, requestId: 'r2' }, T0).error,
+    'insufficient', 'not at a bigger stake')
+  eq([seatWith(2000, 5000), seatWith(2000, 1400), seatWith(2000, 0), seatWith(10_000, 9999), seatWith(10_000, 10_000)],
+    [2000, 1400, 0, 0, 10_000], 'seatWith: the buy-in, a short wallet at the smallest stake, else nothing')
 }
 // Chip packs: minted into the wallet, keyed by the request.
 {

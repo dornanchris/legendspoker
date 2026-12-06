@@ -10,7 +10,9 @@
  * record). Quick play keeps one pool per stake; a private table is opened at
  * a stake and friends who join pay its buy-in. Ids are stable: tables and the
  * client carry them. The smallest buy-in is the top-up's 2,000, so a
- * topped-up player can always sit somewhere.
+ * topped-up player can always sit somewhere, and a wallet short of it sits
+ * there with everything it holds (`seatWith`), never left waiting for the
+ * next top-up with chips it cannot use.
  *
  * PACKS are chips for money (Release 2, ONLINE-PLAN.md). Sizes and prices are
  * PROPOSED (open decision 7). The purchase is DISCONNECTED: no Apple, Google
@@ -28,6 +30,20 @@ export const STAKES: readonly Stake[] = [
   { id: 's50k', buyIn: 50_000, smallBlind: 250, bigBlind: 500 },
   { id: 's250k', buyIn: 250_000, smallBlind: 1_250, bigBlind: 2_500 },
 ]
+
+/** The smallest buy-in: the top-up's 2,000 (ledger-check holds them equal). */
+export const SMALLEST_BUY_IN = Math.min(...STAKES.map((s) => s.buyIn))
+
+/**
+ * What a wallet sits down with at a table of this buy-in: the buy-in, or, at
+ * the smallest stake, everything a wallet short of it holds (the owner, 5
+ * December 2026: "anyone under 2000 can sit down"; it closes the gap where
+ * someone who stood up with 1,400 waited up to twelve hours for a top-up).
+ * No chips are made: they sit with what they have. 0: they cannot sit. The
+ * ledger takes exactly this (ledger.ts), so the screens can say it first.
+ */
+export const seatWith = (buyIn: number, wallet: number): number =>
+  wallet >= buyIn ? buyIn : buyIn === SMALLEST_BUY_IN && wallet > 0 ? wallet : 0
 
 /** Where quick play seats a player who names no stake (an older client). */
 export const DEFAULT_STAKE = STAKES[0]
