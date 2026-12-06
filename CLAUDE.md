@@ -560,6 +560,17 @@ plus a first pass of Phase 7 and 9 *content*, all still without art:
   anyone is due a chair (`arrivalDue()`: a champion still to come, a
   triggered return), which keeps him rare. Secret marks "Your Table" and
   "Not Tonight" (`guest_answer`). check:loki forces both answers.
+  **A reload in the middle of either scene plays it again** (`scene` in
+  table.ts): the catch-up keeps the scene's lines, across the next deal for
+  a banishment, until a saved decision or answer comes after them.
+  **He plays well (ENGINE_VERSION 18; the owner: "kinda dog shit"):** still
+  loose and aggressive (VPIP ~54 heads up, AF ~3), but bluffs 0.3 (was
+  0.42), believes bets 0.8 (was 0.45), skill 0.76, check-raises, and tells
+  his river story only into one or two players who fold 35% of the time
+  (`river_bluff`'s `minFoldRate`, `maxOpponents`). Against scripted players
+  (cash, 5,000-10,000 hands a pairing): four-handed with three of Rome he
+  lost 131 bb/100 and now wins 72; with three of the White House he lost 91
+  and now breaks even; heads up he went from 18 to 45.
 - **Save/resume:** `npm run check:replay` is the exit test the plan asked
   for — save mid-hand, restore, play on, identical — and it passes on every
   table. Saved seats carry `ENGINE_VERSION`; see gotchas.
@@ -572,7 +583,7 @@ plus a first pass of Phase 7 and 9 *content*, all still without art:
   they READ, and it rises table by table: 0 at the White House, 0.15 Athens,
   0.3 Pirate Cove, 0.45 Camelot, 0.55 Rome, 0.62 Baker Street, 0.68
   Transylvania, 0.74 the Station; a champion 0.05 above their table; Loki
-  0.7; Death 1. At 0 a character plays exactly as ENGINE_VERSION 8 did. A
+  0.76; Death 1. At 0 a character plays exactly as ENGINE_VERSION 8 did. A
   skilled reader, in `game.ts` where equity is worked out:
   1. reads a bet in context (`readBet`): a first bet on the turn or river is
      a probe, far wider than its size says; barrels, flop raises, re-raises,
@@ -1240,8 +1251,7 @@ new art against that layout.
 - **Known small presentation gaps (final playtest):** the uninvited guest's
   scene is cramped at 667x375; "Entered in the ledger" toasts sit over the
   opponents' names for ~5s; at 667x375 the intro's "Take your seat" starts
-  just below the fold; reloading mid-way through the guest's scene restores
-  him but skips the scene without a log line.
+  just below the fold.
 - **Blind pace (the owner: "blinds need to go up sooner").** Levels last 8-9
   hands (12 at the finale), under two orbits five-handed; the first three
   orbits are still 100bb/67bb deep. With a scripted player seated, tables

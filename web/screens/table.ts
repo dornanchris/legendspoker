@@ -1229,6 +1229,7 @@ export function tableScreen(root: HTMLElement): () => void {
     if (replaying) {
       if (e.type === 'hand') replayBuffer = []
       replayBuffer.push(e)
+      if (sceneEvent(e)) scene.push({ e, beats: beats.filter((b) => b.kind === 'line') })
       // A mark earned in a hand whose record never reached the save (the app
       // closed first) is still earned.
       for (const b of beats) if (b.kind === 'mark') store.earnMark(b.id, table.id)
@@ -1247,16 +1248,33 @@ export function tableScreen(root: HTMLElement): () => void {
         if (own) { exitActs.set(e.seat, own); actedLines.add(b.id) }
       }
     }
+    presentWith(e, heard, false)
+    if (e.type === 'handEnd') recordLive()
+  }
+
+  /** An event and what was said with it, in the order the table sees them. */
+  function presentWith(e: HandEvent, heard: Beat[], instant: boolean) {
     // The uninvited guest: the cards are turned up BEFORE he is in the chair,
     // and shown out he has his say before he goes.
     const first = e.type === 'summoned' ? heard.filter((b) => b.kind === 'line' && UNINVITED.reveal.some((r) => r.id === b.id))
       : e.type === 'dismissed' ? heard.slice(0, 1)
       : []
     for (const b of first) presentBeat(b)
-    present(e, false)
+    present(e, instant)
     for (const b of heard) if (!first.includes(b)) presentBeat(b)
-    if (e.type === 'handEnd') recordLive()
   }
+
+  /**
+   * The six-seven scene, kept through a resume's catch-up. The catch-up says
+   * nothing, so a reload at the guest's question, or after he was shown in
+   * but before the player had acted again, used to lose every line of it.
+   * Kept across the next deal (a banishment comes between hands), and dropped
+   * once a saved decision or answer comes after it: the player saw it then.
+   */
+  let scene: { e: HandEvent; beats: Beat[] }[] = []
+  const sceneEvent = (e: HandEvent) =>
+    e.type === 'banished' || e.type === 'summoned' || e.type === 'dismissed' ||
+    (e.type === 'arrival' && (e.cause === 'banishment' || e.cause === 'summoned'))
 
   /** The permanent record, from hands played live only. */
   function recordLive() {
@@ -1897,6 +1915,7 @@ export function tableScreen(root: HTMLElement): () => void {
   let replayIndex = 0
   async function onHumanTurn(view: TurnView): Promise<Decision> {
     if (replaying && replayIndex < active!.decisions.length) {
+      scene = []
       const d = active!.decisions[replayIndex++]
       if (!view.legal.includes(d.action)) {
         // The replay has left the path it was saved on. Stop here rather than
@@ -1964,7 +1983,10 @@ export function tableScreen(root: HTMLElement): () => void {
   let answerIndex = 0
   async function onGuestOffer(): Promise<boolean> {
     const saved = active!.answers ?? []
-    if (replaying && answerIndex < saved.length) return saved[answerIndex++]
+    if (replaying && answerIndex < saved.length) {
+      scene = []
+      return saved[answerIndex++]
+    }
     if (replaying) finishReplay()
     setFF(false)
     await settled()
@@ -2184,7 +2206,20 @@ export function tableScreen(root: HTMLElement): () => void {
     const buffered = replayBuffer
     replayBuffer = []
     log('— you return to your seat —', 'head')
-    for (const e of buffered) present(e, true)
+    // The six-seven scene the player had not seen yet is played again, in its
+    // place: a banishment before this hand's deal, a question where it stands.
+    const kept = scene
+    scene = []
+    const talk = hearChatter()
+    const heard = (beats: Beat[]) => beats.filter((b) => talk || !(b.kind === 'line' && b.chatter))
+    for (const s of kept) if (!buffered.includes(s.e)) for (const b of heard(s.beats)) presentBeat(b)
+    for (const e of buffered) {
+      const s = kept.find((k) => k.e === e)
+      if (s) presentWith(e, heard(s.beats), true)
+      else present(e, true)
+    }
+    // Death's welcome back would talk over the scene.
+    if (kept.some((s) => s.beats.length)) return
     const back = pickDealer('resume')
     if (back) presentBeat({ kind: 'line', id: back.id, speaker: 'death', text: back.text, stage: false })
   }

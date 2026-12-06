@@ -74,8 +74,12 @@ export const SAVE_VERSION = 1
  * 17: the uninvited guest at an empty chair: no one is shown out, he is
  *    simply in it, and the player decides whether he stays (with an average
  *    stack). Never while anyone is due a chair. The answer is saved.
+ * 18: Loki made a real player (the owner: he was losing badly). Bluffs 0.3
+ *    (was 0.42), believes bets 0.8 (was 0.45), skill 0.76 (was 0.7), a
+ *    check-raise, and his river story only into one or two players who fold
+ *    (river_bluff's new minFoldRate and maxOpponents, off for everyone else).
  */
-export const ENGINE_VERSION = 17
+export const ENGINE_VERSION = 18
 
 export type Pace = 'unhurried' | 'normal' | 'brisk'
 export type DialogueLevel = 'all' | 'less' | 'story' | 'off'

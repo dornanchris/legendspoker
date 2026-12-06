@@ -1192,14 +1192,15 @@ Loki is the trickster of the Norse gods as the Poetic Edda and Snorri Sturluson'
 
 He once wagered his own head with a dwarf named Brokkr that Brokkr's brother could not forge three treasures as fine as three the gods already had. The gods judged that he had lost. He argued his way out of paying: the head was the dwarf's, he said, but not an inch of the neck. So Brokkr took his brother's awl and sewed Loki's lips shut instead. He is the father of Hel, who keeps a hall for the dead, of the wolf Fenrir and of the serpent that lies around the whole world, and the mother of Odin's eight-legged horse. He has no table on this tour. He did not ask for one.
 
-**At the table.** He plays a great many hands and raises most of the ones he plays, and a good share of what he bets he does not have. A pot nobody has opened is a pot lying about unattended, and he takes it. Checked to on the river, he will tell you a story. He learns a table quickly, and he fidgets more than anyone sitting at it. Very little of that means anything.
+**At the table.** He plays a great many hands and raises most of the ones he plays, and a good share of what he bets he does not have. A pot nobody has opened is a pot lying about unattended, and he takes it. Checked to on the river, he will tell you a story, though never to anyone who will not fold. With something real he checks, and waits for you to bet into it. He learns a table quickly, and he fidgets more than anyone sitting at it. Very little of that means anything.
 
 | aggression | tightness | bluff | tilt | adaptivity | noise |
 |---|---|---|---|---|---|
-| .78 | .55 | .42 | .25 | .85 | .55 |
+| .78 | .55 | .30 | .25 | .85 | .55 |
 
-- Quirk: `river_bluff` (chance 0.4) — Checked to on the river with nothing, tells a story.
+- Quirk: `river_bluff` (chance 0.4, minFoldRate 0.35, maxOpponents 2) — Checked to on the river with nothing, tells a story.
 - Quirk: `steal` (chance 0.45, minEquity 0.3) — Raises unopened pots before the flop with a wide range.
+- Quirk: `check_raise` (minEquity 0.72, chance 0.45) — Checks strength on the flop and turn, then raises when bet into.
 - Tell (bluffing, 0.45): *touches the old stitch-scars on his lips*
 - Tell (strong, 0.5): *smiles with only half his mouth*
 - Tell (weak, 0.4): *his eyes are a different colour for a moment*

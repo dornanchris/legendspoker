@@ -271,7 +271,9 @@ check:look); the cast's styles were checked with `npm run sim 3000 all`.
   stack, 2,626 had under 25% equity (the Green Knight 49% of his, Lancelot
   45%, Kidd 43%, the Cat 42%), partly by design (betRespect), partly a leak.
 - **Bluffs don't adapt to a station**: `river_bluff` never reads fold rate
-  (Loki, FDR, the Pope and Odysseus bluff a never-folder 26-30%).
+  (Loki, FDR, the Pope and Odysseus bluff a never-folder 26-30%). Loki now
+  does (ENGINE_VERSION 18: `minFoldRate`, `maxOpponents`); the other three
+  still don't.
 - **Calling-station dials make big preflop re-raises** (Roosevelt shoving 8-5
   offsuit from 175bb): the re-raise bar is equity only; add a strength floor.
 - `needle` min-bets junk hundreds of times a sitting (the AI, Socrates, the
