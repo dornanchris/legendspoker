@@ -27,12 +27,33 @@ what main lacks: `git branch -a --no-merged main`, or `git cherry -v main
 - **`claude/keep-ask`**, stage 2 (checks pass), from main at `045bfe65`.
   "Keep your account" is asked only when something would be lost: chips over
   the 2,000 top-up, or a figure (the owner's rule; it was 5,000 chips or 40
-  hands). Also records the owner's decisions of 5 December in the docs.
+  hands). Also records the owner's decisions of 5 December in the docs
+  (`053f50a6` adds the short-stack gap and the fraud flag's thresholds).
   check:links and every emulator suite pass. Server code: it takes effect
   only with a functions deploy (`cd server && firebase deploy --only
   functions --project live`). To try, after the deploy: a fresh account
   (`?player=N` in a browser, or a reinstall) sees no ask at 2,000 chips;
   win one pot and the Online card asks to keep the account.
+- **`claude/short-buyin`**, stage 2 (checks pass), `4a884b3b`, from main at
+  `0a209e5c`. Online: a wallet under 2,000 sits down at the smallest stake
+  (or buys back in after a bust) with everything it has, instead of waiting
+  up to 12 hours for the top-up (the owner's call). No chips are made; the
+  bigger stakes still ask their whole buy-in. check:ledger, `npm run check`
+  and every emulator suite pass. Server code: it takes effect only with a
+  functions deploy, and the screens with a new build. To try, after both:
+  play a few hands at the 2,000 stake, stand up with under 2,000, and the
+  Online card says "you sit down with all of it"; Find a table seats you
+  with that many. Bust and buy back in with under 2,000 in the wallet: the
+  button says the amount.
+- **`claude/other-half`**, stage 2 (checks pass), `7f72c450`, from main at
+  `0a209e5c`. Jekyll's exit line no longer hints that the other half comes
+  back ("If a small man in my coat..." is now a plain good night), and when
+  Hyde walks back in for Jekyll, or Jekyll for Hyde, Death writes a secret
+  mark, "The Other Half" (the owner: "excessively rare", so an achievement
+  and nothing more). No ENGINE_VERSION bump. `npm run check` passes,
+  check:other writes the mark in every seed it forces. To try: knock Jekyll
+  out at Transylvania and read his exit line; the return itself is too rare
+  to play for (check:other forces it).
 - **`claude/loki`**, stage 2 (checks pass), `26dec658`, from main at
   `3999d20d`. Loki plays well now (bluffs less, believes bets, reads better,
   check-raises, no river bluffs into players who never fold), and a reload
