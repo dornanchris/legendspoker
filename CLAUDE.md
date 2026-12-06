@@ -156,7 +156,9 @@ web/
                   Play Games / Apple / Google through the native plugin in
                   the apps, Steam's claim on desktop; a sign-in already on
                   another account offers the switch, never a merge;
-                  ?emu&idp=NAME fakes the provider, the pane opens no popups)
+                  ?emu&idp=NAME fakes the provider, the pane opens no popups;
+                  an app offers only the sign-ins listed in READY, set up
+                  and tried: none listed, no ask and no Settings entry)
   screens/online.ts  #/online: a table of two to five (quick play or a
                   private code). Draws what the server writes, sends intents,
                   ticks when dueAt passes; never works out a hand itself
@@ -238,8 +240,8 @@ server/           the online backend, its own npm package (cd server; npm instal
                   the player's data, then the sign-in
   src/links.ts    keeping an account, PURE but for two reads: what is
                   linked (the ID token's identities + Steam's claim), when
-                  to ask (beta figure > a figure > 5,000 chips > 40 hands;
-                  never new, never once linked), and the apps' switch
+                  to ask (beta figure > a figure > chips over the 2,000
+                  top-up; never new, never once linked), and the apps' switch
                   (switchToken: a native sign-in's ID token -> that
                   account's custom token)
   site/           Firebase Hosting: the public pages (privacy, terms,

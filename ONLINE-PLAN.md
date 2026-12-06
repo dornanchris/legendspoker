@@ -173,18 +173,20 @@ decision above, on every platform.
 - **What is linked and when to ask are the server's** (`server/src/links.ts`):
   the `wallet` call returns `linked` (from the ID token's verified
   identities, plus the Steam claim) and `ask`, the strongest reason there
-  is something to lose: the beta figure, then any figure owned, then 5,000
-  chips (wallet and tables), then 40 hands played online (the server's own
-  count). None for a new account, none once anything is linked. These
-  thresholds are PROPOSED constants (`KEEP_CHIPS`, `KEEP_HANDS`): the
-  owner's to change. The "few online sessions" of the decision are hands,
-  because the server counts hands and not sessions.
+  is something to lose: the beta figure, then any figure owned, then chips
+  over the top-up's 2,000 (wallet and tables, `KEEP_CHIPS`). None for a new
+  account, none once anything is linked. The owner's rule (5 December 2026): ask
+  only when there is something the player would lose, chips over the
+  top-up or a figure; hands played are no longer a reason (it was 5,000
+  chips or 40 hands).
 - **The ask** is a small box on the Online card and in the figure picker
   after a purchase; "Not now" puts it away until a stronger reason comes
   (`keepDismissed` in Settings). It blocks nothing. **Settings, "Keep your
-  account"**, always shows what is linked and the sign-ins this copy offers;
-  a copy that cannot link anything (an app without its Firebase config)
-  says so and offers none.
+  account"**, shows what is linked and the sign-ins this copy offers. An app
+  offers a sign-in only once its setup is done and tried (`READY` in
+  web/online/keep.ts; the owner, 5 December 2026); an app that can link
+  nothing yet, or has no Firebase config, shows neither the ask nor the
+  Settings entry.
 - **Tested** in the emulators: link keeps the uid, a second Google or Apple
   is refused (one of each), the refusal and switch, the account left behind
   untouched, every ask reason, the Steam claim counting as linked,
@@ -401,7 +403,7 @@ scans raw events.
   `web/online/telemetry.ts` queues them in localStorage and sends batches;
   off against the emulators (`?emu`) unless `?telemetry` is added too
   and whenever the player turns off **Share play statistics** in Settings
-  (on by default: open decision 9).
+  (on by default: decision 9, settled).
 - **Hands**: each settled hand writes `match_summaries/<hand>` (players,
   net, showdown, timeouts) in its own transaction: one document per hand,
   so tables never wait on a shared counter.
@@ -417,7 +419,8 @@ scans raw events.
   one winner) adds to `pair_flows/<a>__<b>`; ten or more hands, 20,000+
   chips and 90%+ one way raises `fraud_flags/transfer:<pair>` (open, with
   the evidence and how many hands were private) and a review alert.
-  PROPOSED thresholds (`FLAG_RULE` in metrics.ts); evidence, never a verdict.
+  The owner's thresholds (5 December 2026, kept as proposed; `FLAG_RULE`
+  in metrics.ts); evidence, never a verdict.
 - **Alerts** (`server/src/alerts.ts`): one document each, its id the thing
   it is about, so each fires once: ledger mismatch and a table that fails
   (urgent, mailed), all five Fortune skins and 10M chips (mailed),
@@ -598,8 +601,9 @@ extra chip sinks.
 
 ## Open decisions (the owner's)
 
-1. Reset times: 00:00 and 12:00 UTC proposed; what happens exactly on the
-   boundary.
+1. ~~Reset times~~ SETTLED (the owner, 5 December 2026): midnight and noon UTC,
+   as built (`RESET_HOURS_UTC`). On the boundary, as built: a window opens
+   exactly on the hour.
 2. ~~Private tables' chips~~ SETTLED (the owner): real wallet chips, the
    same buy-in as quick play. The cost: two accounts at a private table can
    pass chips on purpose (chip dumping), which free-play chips would have
@@ -609,25 +613,30 @@ extra chip sinks.
 3. Bots in public seats: none at launch (two-human minimum) unless the
    population needs them; if ever, labelled legends with no tells and a
    house bankroll.
-4. Fortune and Steam characters: online avatars only, or also playable in the
-   campaign (which needs dials, quirks and tells)?
-5. Phantom launch bonus: how a 14-day window is checked on Steam.
+4. ~~Fortune and Steam characters in the campaign?~~ SETTLED (the owner,
+   5 December 2026): no. They are online exclusives, never in the campaign.
+5. Phantom launch bonus: how a 14-day window is checked on Steam. The
+   window's dates wait (the owner, 5 December 2026): they depend on when launch is
+   and how much hype builds up.
 6. Victory characters need new concepts: "Rocky", "The Babe" and a 1980
    goalie break rule 5 (franchise, licensed name, a living player).
-7. Chip pack prices and sizes (Release 2). PROPOSED (`server/src/stakes.ts`,
+7. Chip pack prices and sizes (Release 2). Not a priority yet (the owner,
+   5 December 2026): set from research into market prices nearer the time. PROPOSED
+   for now (`server/src/stakes.ts`,
    shown in the store marked "free while testing"): 10,000 for $0.99,
    60,000 for $4.99, 130,000 for $9.99, 750,000 for $49.99. The stakes
    above (2,000 to 250,000 buy-ins) are built and easy to change, ids stay.
-9. **Play statistics on by default?** The game sends anonymous counts
-   (no cards, names or typed text) unless "Share play statistics" is
-   turned off. Opt-out suits most regions; some (the EU's ePrivacy rules)
-   may want opt-in. The privacy policy (Phase G) must say which.
-8. **The short-stack gap** (found by check:emu). The minimum buy-in and the
-   top-up are both 2,000, so a player who cashes out with 1 to 1,999 chips
-   cannot sit down again until the next window, up to 12 hours. As built
-   (it is what the specs say). Options: let anyone below 2,000 buy in with
-   everything they have; top up whenever a player cannot afford the buy-in
-   (more chips enter the game); or keep it.
+9. ~~Play statistics on by default?~~ SETTLED (the owner, 5 December 2026): on by
+   default, with "Share play statistics" in Settings to turn them off, as
+   built. The privacy policy says so; the qualified read of it should still
+   check the EU's ePrivacy rules (some readings want opt-in there).
+8. ~~The short-stack gap~~ SETTLED (the owner, 5 December 2026): "anyone
+   under 2000 can sit down". The minimum buy-in and the top-up are both
+   2,000, so a player who cashed out with 1 to 1,999 chips could not sit
+   down again until the next window, up to 12 hours. Now, at the smallest
+   stake, a wallet short of the buy-in sits down (or buys back in) with
+   everything it has; no chips are made (`seatWith` in stakes.ts, branch
+   `claude/short-buyin`).
 10. ~~Charge a player who goes away?~~ SETTLED (the owner, 2 December
     2026): no fee. A player taken off for being away (or timing out twice)
     loses only the blinds and the hands folded for them, and gets the rest

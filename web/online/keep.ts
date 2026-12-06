@@ -53,14 +53,34 @@ export const PROVIDER_NAME: Record<LinkProvider, string> = {
 }
 
 /**
+ * The apps' sign-ins whose setup is DONE and tried on a device (OWNER-TODO.md,
+ * "Account linking": the Firebase console, the stores, Xcode and Play). An
+ * app offers a sign-in only once it is listed here. One that is not set up
+ * fails when tapped, and while online play is tested every tester owns the
+ * Diver, so every tester would be asked to keep the account with nothing
+ * that works (the owner, 5 December 2026: hide it until they are set up).
+ * With none listed, an app shows no ask and no Settings entry. Add each as
+ * its setup is finished: Game Center on the iPhone is the quickest; Steam
+ * once `desktop/steam.json` has the app id.
+ */
+export const READY: Record<'ios' | 'android' | 'steam', readonly LinkProvider[]> = {
+  ios: [],
+  android: [],
+  steam: [],
+}
+const ready = (where: keyof typeof READY, all: LinkProvider[]) => all.filter((p) => READY[where].includes(p))
+
+/**
  * The sign-ins this copy of the game can link, platform's own first. Apple's
- * rule: an iOS app that offers Google offers Sign in with Apple too (it does,
- * always). An app without its Firebase config offers none.
+ * rule: an iOS app that offers Google offers Sign in with Apple too (list
+ * both in READY). An app without its Firebase config offers none, and an app
+ * offers only what READY says is set up. The browser is not gated: it is for
+ * the emulators (`?idp=`) and not handed to players.
  */
 export function providersHere(where = platform()): LinkProvider[] {
-  if (where === 'steam') return ['steam']
-  if (where === 'ios') return NATIVE.ios ? ['gamecenter', 'apple', ...(NATIVE.iosGoogle ? ['google' as const] : [])] : []
-  if (where === 'android') return NATIVE.android ? ['playgames', 'google', 'apple'] : []
+  if (where === 'steam') return ready('steam', ['steam'])
+  if (where === 'ios') return NATIVE.ios ? ready('ios', ['gamecenter', 'apple', ...(NATIVE.iosGoogle ? ['google' as const] : [])]) : []
+  if (where === 'android') return NATIVE.android ? ready('android', ['playgames', 'google', 'apple']) : []
   return ['google', 'apple']
 }
 

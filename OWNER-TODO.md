@@ -33,17 +33,17 @@ A running list, kept while you sleep. The newest items are at the bottom of each
 
 - [x] **Chip packs stay; Washington is geo-blocked** (your call, 3 December 2026). No ads.
 - [x] **Account linking before the beta, asked only when there is something to lose** (your call, 3 December 2026). Game Center, Play Games, Apple, Google, Steam. **Built** (3 December 2026, merged into main the same day, not deployed): your steps are in "Account linking" below.
-- [ ] **When to ask to keep the account:** I set the beta figure, any figure owned, 5,000 chips (wallet and table), or 40 online hands, whichever comes first, and never before anything is at stake or once something is linked. "Not now" puts it away until there is more to lose. Keep these, or other numbers? (`KEEP_CHIPS`, `KEEP_HANDS` in `server/src/links.ts`.)
+- [x] **When to ask to keep the account** (your call, 5 December 2026): only when there is something to lose: chips over the 2,000 top-up (wallet and table), or a figure owned (the Diver first). Hands played no longer count. **Built** on branch `claude/keep-ask` (not merged, not deployed): it takes effect once the functions are deployed.
 - [x] **A beta tester figure: the Diver**, granted on the server to anyone who plays online while testing is on, kept after launch (3 December 2026). **Built** from your four images (branch `claude/diver`, not merged; deployed 5 December 2026): see "Waiting on you to look".
 - [x] **11. The Washington block: chip purchases only** (your call, 3 December 2026); the campaign and free online play stay. The gaming lawyer confirms before Release 2.
 
-- [ ] **8. The short-stack gap.** A player leaving a table with 1 to 1,999 chips can't sit again for up to 12 hours. I recommend letting anyone below 2,000 buy in with everything they have (no new chips enter the game). (A player who busts at a table is now topped up as though their wallet were empty, so busting no longer locks anyone out.)
-- [ ] **7. Chip pack sizes and prices.** I put in 10,000 for $0.99, 60,000 for $4.99, 130,000 for $9.99 and 750,000 for $49.99, and the four stakes above. Keep them, or other numbers? (`server/src/stakes.ts`.)
-- [ ] **4. The Fortune and Steam figures:** online only (cheap: no dials or tells), or also playable in the campaign?
-- [ ] **9. Play statistics:** on by default with an off switch, or opt-in (some EU readings want opt-in)? The privacy policy has to say which.
-- [ ] **5. The Phantom's launch bonus window** (dates). Until it's set, no one gets the Phantom.
-- [ ] **1. Top-up times:** 00:00 and 12:00 UTC are built. Keep them?
-- [ ] **The fraud flag's thresholds:** 10+ hands, 20,000+ chips, 90%+ one way between two accounts. Keep them?
+- [x] **8. The short-stack gap** (your call, 5 December 2026): anyone under 2,000 sits down at the smallest stake (or buys back in) with everything they have; no new chips enter the game. **Built** on branch `claude/short-buyin` (not merged, not deployed).
+- [ ] **7. Chip pack sizes and prices: later** (your call, 5 December 2026): not a priority; set them from research into market prices nearer the time. Placeholders stay in `server/src/stakes.ts`.
+- [x] **4. The Fortune and Steam figures** (your call, 5 December 2026): online exclusives, never in the campaign.
+- [x] **9. Play statistics** (your call, 5 December 2026): on by default, with the off switch in Settings, as built. The privacy policy says so; the qualified read should still check the EU.
+- [ ] **5. The Phantom's launch bonus window: later** (your call, 5 December 2026): it depends on when launch is and how much hype builds up. Until it's set, no one gets the Phantom.
+- [x] **1. Top-up times** (your call, 5 December 2026): midnight and noon UTC, as built.
+- [x] **The fraud flag's thresholds** (your call, 5 December 2026): kept as built: 10+ hands, 20,000+ chips, 90%+ one way between two accounts raises a flag for a person to look at.
 
 ## Accounts and setup (only you can)
 
@@ -91,7 +91,8 @@ What it is: a player's online account stays anonymous, and they can link Google,
 - [ ] **Sign in with Apple** (needs the $99 Apple Developer account): in the Apple Developer site, Certificates, Identifiers & Profiles: on the App ID `com.cddevs.legendspoker`, tick Sign in with Apple. Make a Services ID (for example `com.cddevs.legendspoker.signin`), tick Sign in with Apple on it, and configure it with the domain `legends-poker.firebaseapp.com` and the return URL `https://legends-poker.firebaseapp.com/__/auth/handler`. Make a Key with Sign in with Apple ticked and download its `.p8` file (once only). Then Firebase console → Authentication → Sign-in method → Apple: enable it, with the Services ID, your Team ID `3UPB73492K`, the Key ID and the `.p8` file's contents. In Xcode: Signing & Capabilities → + Capability → Sign in with Apple. Android signs in with Apple through the same web flow, so this one setup covers it too.
 - [ ] **Game Center** (iPhone): in App Store Connect, the app → Services → Game Center: turn it on. In Xcode: Signing & Capabilities → + Capability → Game Center. Firebase's side is done: the iOS app is registered and Game Center is enabled (3 December 2026).
 - [ ] **Play Games** (Android): in Play Console → Play Games Services → Setup and management → Configuration: create the Play Games Services project for the game, using the Google Cloud project `legends-poker`. Add an Android credential (the package `com.cddevs.legendspoker` and its SHA-1s, as for Google) and a Web server credential: choose the OAuth "Web client (auto created by Google Service)" that Firebase made. Publish the Play Games configuration (testers first). Then Firebase console → Authentication → Sign-in method → Play Games: enable it, with that web client's ID and secret (Google Cloud console → APIs & Services → Credentials). Add your Google account as a Play Games tester while it is unpublished.
-- [ ] **Try it on a phone:** sign in to Game Center (iPhone Settings) or Play Games first. Open Online on the map, add test chips past 5,000, and the card asks to keep the account; or open Settings → Keep your account. Link, then on a second phone (or after deleting and reinstalling the app) sign in the same way: it should offer the first account back. Tell me what each sign-in says if one fails.
+- [ ] **Hidden in the apps until set up** (your call, 5 December 2026): an app offers a sign-in only once it is listed in `READY` in `web/online/keep.ts`, and with none listed it shows no ask and no Settings entry (all empty for now, so testers are never asked with buttons that fail). When you finish a sign-in's setup above, tell me (or add it there yourself, e.g. `ios: ['gamecenter']`) and rebuild that app; then try it as below.
+- [ ] **Try it on a phone:** sign in to Game Center (iPhone Settings) or Play Games first. Open Online on the map, add test chips past 2,000, and the card asks to keep the account; or open Settings → Keep your account. Link, then on a second phone (or after deleting and reinstalling the app) sign in the same way: it should offer the first account back. Tell me what each sign-in says if one fails.
 - [ ] **The Steam build** offers only Steam for now (its link is the Steam claim, built before). Google or Apple on the Steam build would need a sign-in through the system browser; say if you want it.
 
 ## Devices and tests (only you can)
@@ -107,6 +108,7 @@ What it is: a player's online account stays anonymous, and they can link Google,
 - [ ] **The online figures still to draw:** check the figures session's list below; it knows which images have arrived.
 - [ ] **Steam store art:** header 920x430, small 462x174, main 1232x706, vertical 748x896, library 600x900, hero 3840x1240, logo 1280x720. Google: feature graphic 1024x500.
 - [ ] **The human edit pass on the draft dialogue** (owed since before Phase 5).
+- [x] **Pravuil at the finale** (your call, 5 December 2026): he never speaks.
 
 ## From the online figures session
 

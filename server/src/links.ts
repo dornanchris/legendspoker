@@ -28,9 +28,8 @@
  */
 import type { Firestore } from 'firebase-admin/firestore'
 import { BETA_FIGURE } from './catalog'
-import type { Account } from './ledger'
+import { type Account, TOP_UP_TO } from './ledger'
 import { STEAM_CLAIMS } from './store'
-import { STATS } from './tables'
 import { ACCOUNTS } from './wallet'
 
 export type LinkProvider = 'google' | 'apple' | 'gamecenter' | 'playgames' | 'steam'
@@ -44,14 +43,17 @@ export const FIREBASE_PROVIDERS: Readonly<Record<string, Exclude<LinkProvider, '
 }
 
 /** Why the game asks, strongest first. */
-export type KeepReason = 'beta' | 'figure' | 'chips' | 'hands'
+export type KeepReason = 'beta' | 'figure' | 'chips'
 
 /** The beta testers' figure (ONLINE-PLAN.md: the Diver), granted by the server (beta.ts). */
 export { BETA_FIGURE }
-/** Chips worth keeping, wallet and table together: well over the 2,000 the top-up gives back for nothing. PROPOSED. */
-export const KEEP_CHIPS = 5000
-/** "A few online sessions": hands played, as the server counts them from real hands. PROPOSED. */
-export const KEEP_HANDS = 40
+/**
+ * Chips worth keeping, wallet and table together: anything over the 2,000
+ * the top-up gives back for nothing. Asked only when there is something the
+ * player would lose: chips over that, or a figure (the owner, 5 December
+ * 2026; hands played are not a reason, nothing is lost with them).
+ */
+export const KEEP_CHIPS = TOP_UP_TO
 
 /** The sign-ins an ID token says its account has (`firebase.identities`), and Steam's claim. */
 export function linkedFrom(token: unknown, steam: boolean): LinkProvider[] {
@@ -68,30 +70,25 @@ export function linkedFrom(token: unknown, steam: boolean): LinkProvider[] {
 }
 
 /** What this account would lose with its device, if anything. */
-export function keepReason(a: Pick<Account, 'wallet' | 'escrow' | 'owned' | 'closedAt'>, handsPlayed: number): KeepReason | null {
+export function keepReason(a: Pick<Account, 'wallet' | 'escrow' | 'owned' | 'closedAt'>): KeepReason | null {
   if (a.closedAt) return null
   const owned = Object.keys(a.owned ?? {})
   if (owned.includes(BETA_FIGURE)) return 'beta'
   if (owned.length) return 'figure'
   const chips = a.wallet + Object.values(a.escrow ?? {}).reduce((n, v) => n + v, 0)
-  if (chips >= KEEP_CHIPS) return 'chips'
-  if (handsPlayed >= KEEP_HANDS) return 'hands'
+  if (chips > KEEP_CHIPS) return 'chips'
   return null
 }
 
 /** Whether to ask now: something to lose and nothing linked to find it again by. */
-export function askToKeep(a: Pick<Account, 'wallet' | 'escrow' | 'owned' | 'closedAt'>, handsPlayed: number, linked: readonly LinkProvider[]): KeepReason | null {
-  return linked.length ? null : keepReason(a, handsPlayed)
+export function askToKeep(a: Pick<Account, 'wallet' | 'escrow' | 'owned' | 'closedAt'>, linked: readonly LinkProvider[]): KeepReason | null {
+  return linked.length ? null : keepReason(a)
 }
 
-/** The facts the wallet reply needs beyond the account: hands played and a Steam link. */
-export async function keepFacts(db: Firestore, uid: string): Promise<{ hands: number; steam: boolean }> {
-  const [stats, claims] = await Promise.all([
-    db.collection(STATS).doc(uid).get(),
-    db.collection(STEAM_CLAIMS).where('uid', '==', uid).limit(1).get(),
-  ])
-  const hands = Number(stats.data()?.handsPlayed ?? 0)
-  return { hands: Number.isFinite(hands) ? hands : 0, steam: !claims.empty }
+/** The fact the wallet reply needs beyond the account: a Steam link. */
+export async function keepFacts(db: Firestore, uid: string): Promise<{ steam: boolean }> {
+  const claims = await db.collection(STEAM_CLAIMS).where('uid', '==', uid).limit(1).get()
+  return { steam: !claims.empty }
 }
 
 /** What Firebase Auth says about an ID token (the Admin SDK's verifyIdToken). */

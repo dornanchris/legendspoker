@@ -4,13 +4,14 @@
  *
  * - The ASK (`keepAsk`): a small box on the map's Online card, and in the
  *   figure picker after a purchase, only when the server says there is
- *   something to lose (a figure owned, the beta Diver, chips worth keeping,
- *   a good few hands) and nothing is linked. "Not now" puts it away until
+ *   something to lose (a figure owned, the beta Diver, chips over the
+ *   top-up's 2,000) and nothing is linked. "Not now" puts it away until
  *   there is more to lose. Never a wall: it blocks nothing, and a new account
  *   has nothing to lose, so it never shows before the first hand.
- * - SETTINGS (`keepSection`): always there, with what is linked and the
- *   sign-ins this copy offers; on a device with no online account, the same
- *   buttons find the account a sign-in already has.
+ * - SETTINGS (`keepSection`): what is linked and the sign-ins this copy
+ *   offers; on a device with no online account, the same buttons find the
+ *   account a sign-in already has. Hidden, like the ask, in an app none of
+ *   whose sign-ins is set up yet (READY in web/online/keep.ts).
  *
  * A sign-in that already belongs to another account offers the switch,
  * asked plainly, saying what is left behind. Nothing is ever merged.
@@ -22,7 +23,7 @@ import { type KeepReason, type LinkProvider, type Net, type WalletView, connect,
 import * as store from '../store.js'
 
 /** Strongest first: "Not now" holds until a stronger reason comes along. */
-const STRENGTH: KeepReason[] = ['beta', 'figure', 'chips', 'hands']
+const STRENGTH: KeepReason[] = ['beta', 'figure', 'chips']
 
 export const KEEP_REFUSED: Record<KeepError, string> = {
   'email-elsewhere': 'That email address already belongs to another online account, linked by another sign-in. Sign in with that one to switch to it.',
@@ -40,8 +41,7 @@ function stake(w: WalletView): string {
   switch (w.ask) {
     case 'beta': return 'The Diver went down with this account, and it stays with it.'
     case 'figure': return figures.length === 1 ? `${figures[0]} is yours, kept with this account.` : 'Your figures are kept with this account.'
-    case 'chips': return `${formatChips(w.wallet + w.atTables)} chips are kept with this account.`
-    default: return 'You have played a good few hands online with this account.'
+    default: return `${formatChips(w.wallet + w.atTables)} chips are kept with this account.`
   }
 }
 
@@ -54,7 +54,8 @@ export function keepAsk(w: WalletView, net: Net, changed: () => void): HTMLEleme
   const offered = providersHere()
   if (!w.ask || !offered.length) return null
   const put = store.get().settings.keepDismissed as KeepReason | undefined
-  if (put && STRENGTH.indexOf(w.ask) >= STRENGTH.indexOf(put)) return null
+  // (a "Not now" to a reason there is no longer, the old "hands", holds nothing back)
+  if (put && STRENGTH.includes(put) && STRENGTH.indexOf(w.ask) >= STRENGTH.indexOf(put)) return null
   const box = h('div', { class: 'keep-box', role: 'group', 'aria-label': 'Keep your account' })
   const later = h('button', { type: 'button', class: 'ghost small keep-later' }, 'Not now')
   later.onclick = () => {
@@ -73,6 +74,8 @@ export function keepAsk(w: WalletView, net: Net, changed: () => void): HTMLEleme
  *  `changed` runs after a link, a sign-in or a switch (Settings redraws the account's ID). */
 export function keepSection(changed?: () => void): HTMLElement {
   const slot = h('div', { class: 'setting stacked keep-setting' }, h('b', null, 'Keep your account'), h('small', null, 'Looking…'))
+  // nothing this copy can link yet (an app whose sign-ins are not set up): no entry at all
+  if (!providersHere().length) { slot.hidden = true; return slot }
   const again = () => { void fill(); changed?.() }
   const fill = async () => {
     const offered = providersHere()

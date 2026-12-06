@@ -22,10 +22,9 @@ the Phoenix).
 3. **How the player gets called names** (FIX-LATER.md, "Game and words"):
    the earned names by tier, and `wh_p0_03`, the one line that genders the
    player.
-4. **The finale's open questions** (FIX-LATER.md, "The finale's new format"):
-   Pravuil never speaks (the dealer's bubble is unused there); the ending
-   keeps "the ledger on the bench by the door" as Death's own. The owner's
-   call on both.
+4. **The finale's open question** (FIX-LATER.md, "The finale's new format"):
+   the ending keeps "the ledger on the bench by the door" as Death's own.
+   Settled on 5 December 2026: Pravuil never speaks (the owner).
 5. **Jekyll's exit line** hints at the other half's return; cut it if the
    return should be a pure surprise (FIX-LATER.md).
 

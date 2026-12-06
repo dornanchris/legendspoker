@@ -24,7 +24,8 @@ copy to paste and forms to fill, all DRAFT for the owner to edit. Every
 1. Fill every highlighted placeholder in `server/site/*.html`: developer
    name, contact email, dates, store links, age ratings. Have the privacy
    policy and terms read by someone qualified for where you publish
-   (open decision 9: statistics on by default, or opt-in in the EU).
+   (play statistics are on by default, the owner's call on 5 December 2026: ask
+   whether the EU needs them opt-in).
 2. The real Firebase project (`ONLINE-PLAN.md`, Phase F's setup), then
    deploy: `cd server && npx firebase deploy` (functions, rules, indexes,
    hosting).

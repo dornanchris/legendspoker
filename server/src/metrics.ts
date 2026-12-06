@@ -145,8 +145,8 @@ export function addTransfer(f: PairFlow | undefined, t: { from: string; to: stri
 /**
  * The review rule (the fraud spec: "repeated one-sided transfers"): many
  * hands between the same two accounts, most of the chips going one way.
- * PROPOSED thresholds; a flag is evidence for a person to look at, never
- * an automatic verdict.
+ * The owner's thresholds (5 December 2026, kept as proposed); a flag is
+ * evidence for a person to look at, never an automatic verdict.
  */
 export const FLAG_RULE = { minHands: 10, minChips: 20_000, oneWay: 0.9 }
 

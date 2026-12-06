@@ -152,10 +152,11 @@ the next game. Not KISS (their face paints are trademarks, rule 5).
   directions and the ending's first line reworded; Death introduces him
   ("Pravuil keeps the books. Someone has to witness this."). The ferryman stays
   out on the river.
-- **Still open:** Pravuil never speaks, so the dealer's speech bubble is unused
-  at the finale; Death's lines show in his seat's bubble. The ending text keeps
-  "the ledger on the bench by the door" as Death's own (Pravuil's book goes
-  with him): the owner may want one or the other.
+- **Settled (5 December 2026, the owner): Pravuil never speaks.** The dealer's speech
+  bubble stays unused at the finale; Death's lines show in his seat's bubble.
+  **Still open:** the ending text keeps "the ledger on the bench by the door"
+  as Death's own (Pravuil's book goes with him): the owner may want one or
+  the other.
 - **Pravuil's rest head** keeps a faint grey edge along the hair inside the
   halo (`angel_parts/halo.py` clears the sheet's white disc); invisible at
   table size.

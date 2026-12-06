@@ -106,7 +106,7 @@ export const wallet = onCall(PLAYER, async (req) => {
     // the chip store: no payment is wired up yet (stakes.ts); while testing, packs are free
     chipStore: TESTING ? 'testing' : 'closed',
     linked,
-    ask: askToKeep(r.account, facts.hands, linked),
+    ask: askToKeep(r.account, linked),
   }
 })
 
