@@ -309,6 +309,14 @@ blockquote cite { display: block; font-style: normal; font-family: var(--sans); 
 .intro-screen .room { color: #bfb39e; font-size: .95rem; }
 .intro-lines { min-height: 3.2em; margin: 12px 0; cursor: pointer; }
 .intro-screen .hook { font-family: var(--serif); font-size: 1.02rem; }
+/* The chair is always in reach: on a short screen Death's words can run past the
+   fold, so the buttons stay pinned to the bottom and the words scroll under them
+   (a screen they fit on never sees the difference). */
+.intro-screen .intro-body > .actions {
+  position: sticky; bottom: 0; z-index: 2;
+  padding: 10px 0 calc(8px + env(safe-area-inset-bottom));
+  background: linear-gradient(to bottom, rgb(15 13 12 / 0), var(--bg) 12px);
+}
 .cast-row { list-style: none; padding: 0; margin: 10px 0; display: flex; gap: 14px; flex-wrap: wrap; }
 .cast-row li { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: .8rem; color: var(--dim); min-width: 64px; }
 .cast-row li button { display: flex; flex-direction: column; align-items: center; gap: 4px; }
@@ -928,6 +936,12 @@ blockquote cite { display: block; font-style: normal; font-family: var(--sans); 
 .toast b { color: var(--gold-soft); font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; }
 .toast.mark { border-color: #e2c86a; }
 .toast.leaving { opacity: 0; transition: opacity .5s; }
+/* On a drawn room: one slim line up in the ceiling, clear of every face (a
+   tell is read there) and of the Menu and the hand count beside it. */
+.felt.staged .toasts { top: calc(6px + var(--safe-t)); width: auto; max-width: 54%; }
+.felt.staged .toast { display: flex; gap: .6em; align-items: baseline; padding: .25em .9em; font-size: calc(.8rem * var(--s2, 1)); white-space: nowrap; overflow: hidden; }
+.felt.staged .toast b { font-size: .82em; }
+.felt.staged .toast span { overflow: hidden; text-overflow: ellipsis; }
 
 
 /* ---------------------------------------------------------------- the table's menu
@@ -1205,6 +1219,11 @@ blockquote cite { display: block; font-style: normal; font-family: var(--sans); 
   :root.large-text { font-size: 15px; }
   .screen { padding: 6px 14px 12px; }
   .screen-bar { padding: 2px 0 6px; margin-bottom: 8px; }
+  .intro-lines { margin: 8px 0; }
+  .intro-screen ul.cast-row { margin: 6px 0; gap: 10px; }
+  .intro-screen ul.cast-row li { min-width: 52px; }
+  .intro-screen ul.cast-row .portrait, .intro-screen ul.cast-row .medallion { width: 42px; height: 42px; }
+  .intro-screen .intro-body > .actions { margin-top: 4px; }
   .felt { gap: 3px; padding: 5px 10px 5px; }
   .seat { padding: 4px 6px; }
   .seat .hand-row { min-height: 30px; margin: 3px 0 2px; }

@@ -884,14 +884,25 @@ export function tableScreen(root: HTMLElement): () => void {
     return until
   }
 
+  // Toasts come one at a time (the playtest: several stacked at a table's end and
+  // lay over the faces, where the tells are). A queue of them each gets a shorter
+  // turn; the log keeps every one.
+  const toastsWaiting: [string, string, string][] = []
+  let toastUp = false
   function toast(title: string, body: string, cls = '') {
+    toastsWaiting.push([title, body, cls])
+    if (!toastUp) nextToast()
+  }
+  function nextToast() {
+    const next = toastsWaiting.shift()
+    toastUp = !!next
+    if (!next) return
+    const [title, body, cls] = next
     const t = h('div', { class: `toast ${cls}` }, h('b', null, title), body ? h('span', null, body) : null)
     els.toasts.append(t)
-    // Never bury the table: three at a time, oldest out first. The log keeps
-    // every one of them.
-    while (els.toasts.children.length > 3) els.toasts.firstElementChild!.remove()
-    later(() => t.classList.add('leaving'), 4200)
-    later(() => t.remove(), 4800)
+    const ms = toastsWaiting.length ? 2400 : 4200
+    later(() => t.classList.add('leaving'), ms)
+    later(() => { t.remove(); nextToast() }, ms + 600)
   }
 
   // ------------------------------------------------------------ dialogue
