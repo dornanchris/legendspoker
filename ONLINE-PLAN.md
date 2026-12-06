@@ -652,8 +652,8 @@ extra chip sinks.
    2,000, so a player who cashed out with 1 to 1,999 chips could not sit
    down again until the next window, up to 12 hours. Now, at the smallest
    stake, a wallet short of the buy-in sits down (or buys back in) with
-   everything it has; no chips are made (`seatWith` in stakes.ts, branch
-   `claude/short-buyin`).
+   everything it has; no chips are made (`seatWith` in stakes.ts; live
+   since 5 December 2026).
 10. ~~Charge a player who goes away?~~ SETTLED (the owner, 2 December
     2026): no fee. A player taken off for being away (or timing out twice)
     loses only the blinds and the hands folded for them, and gets the rest

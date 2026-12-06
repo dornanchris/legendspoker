@@ -24,74 +24,40 @@ what main lacks: `git branch -a --no-merged main`, or `git cherry -v main
 
 ## Open branches
 
-- **`claude/keep-ask`**, stage 2 (checks pass), from main at `045bfe65`.
-  "Keep your account" is asked only when something would be lost: chips over
-  the 2,000 top-up, or a figure (the owner's rule; it was 5,000 chips or 40
-  hands). Also records the owner's decisions of 5 December in the docs
-  (`053f50a6` adds the short-stack gap and the fraud flag's thresholds).
-  `819add97`: in the apps the ask and its Settings entry stay hidden until
-  a sign-in is set up and listed in `READY` (web/online/keep.ts; all empty
-  now), so testers are never asked with buttons that fail.
-  check:links and every emulator suite pass. **Deployed to `legends-poker`
-  on 5 December 2026** (from `test/2026-12-05`, with `claude/short-buyin`).
-  To try: in a browser, a
-  fresh account (`?player=N`) sees no ask at 2,000 chips; win one pot and
-  the Online card asks to keep the account. In a new phone build, play a
-  hand (you get the Diver): no ask, and no "Keep your account" in Settings.
-- **`claude/topup-reminders`**, stage 2 (checks pass), `ec9fc2e4`, from main
-  at `0fe45366`. A phone notification at the next top-up (midnight or noon
-  UTC) while your chips, wallet and table together, are under 2,000: "Your
-  chips are back up to 2,000. A seat is waiting." Local to the phone
-  (`@capacitor/local-notifications`): no server change, no deploy. Asked
-  once on the Online card the first time you are short, and switched in
-  Settings; the browser and the Steam build show nothing. Typecheck,
-  `web/online/remind-check.ts` and an iOS build (xcodebuild) pass; not run
-  on a phone yet. It adds an npm package: on the PC, `npm install` before
-  building. To try (iPhone or Android build of it): drop under 2,000 at a
-  table and leave; the Online card offers the reminder; say yes and allow
-  notifications; close the app; it arrives at 5 am or 5 pm your time, and a
-  tap opens Online. Settings has "Top-up reminders".
-- **`claude/short-buyin`**, stage 2 (checks pass), `4a884b3b`, from main at
-  `0a209e5c`. Online: a wallet under 2,000 sits down at the smallest stake
-  (or buys back in after a bust) with everything it has, instead of waiting
-  up to 12 hours for the top-up (the owner's call). No chips are made; the
-  bigger stakes still ask their whole buy-in. check:ledger, `npm run check`
-  and every emulator suite pass. **Deployed to `legends-poker` on 5
-  December 2026** (from `test/2026-12-05`), and in the iPhone's test build.
-  To try:
-  play a few hands at the 2,000 stake, stand up with under 2,000, and the
-  Online card says "you sit down with all of it"; Find a table seats you
-  with that many. Bust and buy back in with under 2,000 in the wallet: the
-  button says the amount.
-- **`claude/other-half`**, stage 2 (checks pass), `7f72c450`, from main at
-  `0a209e5c`. Jekyll's exit line no longer hints that the other half comes
-  back ("If a small man in my coat..." is now a plain good night), and when
-  Hyde walks back in for Jekyll, or Jekyll for Hyde, Death writes a secret
-  mark, "The Other Half" (the owner: "excessively rare", so an achievement
-  and nothing more). No ENGINE_VERSION bump. `npm run check` passes,
-  check:other writes the mark in every seed it forces. To try: knock Jekyll
-  out at Transylvania and read his exit line; the return itself is too rare
-  to play for (check:other forces it).
-- **`claude/loki`**, stage 2 (checks pass), `26dec658`, from main at
-  `3999d20d`. Loki plays well now (bluffs less, believes bets, reads better,
-  check-raises, no river bluffs into players who never fold), and a reload
-  during his six-seven scene plays the scene again instead of skipping it.
-  ENGINE_VERSION 18: a table saved mid-sitting under 17 is released, not
-  resumed. `npm run check` passes; both reload cases were played in the
-  browser (`?emu`). The unlocked test build is on the owner's iPhone (5
-  December 2026; again in `test/2026-12-05`). To try:
-  - Win a pot holding a six and a seven while a chair is empty; when Death
-    asks whether Loki stays, close and reopen the app. The scene plays
-    again, then the question.
-  - Win one at a full table; after Loki takes the chair, close and reopen
-    before acting. Death's ruling and Loki's entrance play again.
-  - Play a few orbits with Loki seated (an open table, once he is met): he
-    should take pots off you, not hand them over.
+None: everything is in main (5 December 2026).
 
 ## Still to test (merged before the owner tried them)
 
 These went into main at the owner's word before their device tests, so
 the tests are kept here until done. Tick each off by deleting it.
+
+The five merged on 5 December 2026 are all in the test build on the
+owner's iPhone, and their server parts are live on `legends-poker`:
+
+- **Loki** (from `claude/loki`): win a pot holding a six and a seven while
+  a chair is empty; when Death asks whether Loki stays, close and reopen
+  the app: the scene plays again, then the question. Win one at a full
+  table, and after Loki takes the chair close and reopen before acting:
+  Death's ruling and Loki's entrance play again. With Loki seated (an open
+  table, once met) he should take pots off you, not hand them over.
+  ENGINE_VERSION 18: a table saved mid-sitting under 17 is released.
+- **Keep your account** (from `claude/keep-ask`): in the apps, play a hand
+  (you get the Diver): no ask, and no "Keep your account" in Settings,
+  until a sign-in is set up and listed in `READY` (web/online/keep.ts). In
+  a browser, a fresh account (`?player=N`) sees no ask at 2,000 chips; win
+  one pot and the Online card asks.
+- **Under 2,000, sit with everything** (from `claude/short-buyin`): stand up
+  from the 2,000 table with under 2,000; the Online card says "you sit
+  down with all of it" and Find a table seats you with that many. Bust and
+  buy back in with under 2,000 in the wallet: the button says the amount.
+- **Jekyll's exit line** (from `claude/other-half`): knock him out at
+  Transylvania: a plain good night, no hint of Hyde. "The Other Half" (the
+  return) is too rare to play for; check:other forces it.
+- **Top-up reminders** (from `claude/topup-reminders`): drop under 2,000 at
+  a table and leave; the Online card offers the reminder; say yes, allow
+  notifications, close the app; it arrives at the next top-up (5 am or
+  5 pm your time) and a tap opens Online. Settings has "Top-up reminders".
+  Android too, from the PC (`npm install` first: it adds a package).
 
 - **"Stranger"** (from `claude/stranger-name`): play a table until the room
   warms to you: no "Respect" toast, and the line that marks it says
@@ -137,13 +103,9 @@ last 2 GB.
 
 - `test/2026-12-05` (local only): main at `8fd06738` + `claude/loki` +
   `claude/keep-ask` + `claude/short-buyin` + `claude/other-half` +
-  `claude/topup-reminders`. The unlocked Debug build of it was installed on
-  the owner's iPhone on 5 December 2026, and the functions were deployed
-  from it the same day (all emulator suites passed on it first), so
-  everything in it can be tried. **The live functions now hold
-  `claude/keep-ask` and `claude/short-buyin`, which main does not:** do not
-  deploy the functions from main until both are merged, or the live server
-  goes back to the old ask and refuses a seat under 2,000.
+  `claude/topup-reminders`. Installed on the owner's iPhone and the
+  functions deployed from it on 5 December 2026. Everything in it is now in
+  main (the same code): the branch can be deleted.
 - `test/2026-12-03` (local only): main at `85cb7fdd` + `claude/stranger-name`
   + `claude/firebase-apps`. A Debug build of it was installed on the
   owner's iPhone on 3 December 2026. Everything in it is now in main: the
@@ -183,6 +145,14 @@ delete.
   another way: superseded.
 
 ## Merged (the last two weeks)
+
+- `claude/loki`, `claude/keep-ask`, `claude/short-buyin`,
+  `claude/other-half` and `claude/topup-reminders`: merged 5 December 2026
+  at the owner's word, before their device tests (`ad4a7f8e`, `cd1460b0`,
+  `8052ae2a`, `d268fef0`, `c962cbd4`); `npm run check` passes on main, and
+  every emulator suite passed on the same code. The functions on
+  `legends-poker` were deployed from that code the same day. The tests are
+  under "Still to test" above.
 
 - `claude/diver`: the Diver, the beta testers' figure (the puppet and the
   server grant, `server/src/beta.ts`), merged 5 December 2026

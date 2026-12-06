@@ -25,8 +25,9 @@ the Phoenix).
 4. **The finale's open question** (FIX-LATER.md, "The finale's new format"):
    the ending keeps "the ledger on the bench by the door" as Death's own.
    Settled on 5 December 2026: Pravuil never speaks (the owner).
-5. **Jekyll's exit line** hints at the other half's return; cut it if the
-   return should be a pure surprise (FIX-LATER.md).
+5. ~~**Jekyll's exit line**~~ DONE (the owner, 5 December 2026): the hint
+   is cut; the return stays a pure surprise with a secret mark, "The Other
+   Half".
 
 ## Game
 
