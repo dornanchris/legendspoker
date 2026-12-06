@@ -29,8 +29,9 @@ export const TOP_UP_TO = 2000
 /** The first grant a new account receives. */
 export const OPENING_GRANT = 2000
 /**
- * The top-up windows open at these UTC hours, exactly on the hour.
- * PROPOSED (ONLINE-PLAN.md, open decision 1): change here and nowhere else.
+ * The top-up windows open at these UTC hours, exactly on the hour: midnight
+ * and noon (the owner, 5 December 2026; ONLINE-PLAN.md, decision 1). Change here and
+ * nowhere else.
  */
 export const RESET_HOURS_UTC: readonly number[] = [0, 12]
 

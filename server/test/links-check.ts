@@ -18,7 +18,7 @@
 import { readFileSync } from 'node:fs'
 import type { Firestore } from 'firebase-admin/firestore'
 import type { Account } from '../src/ledger'
-import { BETA_FIGURE, KEEP_CHIPS, KEEP_HANDS, askToKeep, keepReason, linkedFrom, switchTarget } from '../src/links'
+import { BETA_FIGURE, KEEP_CHIPS, askToKeep, keepReason, linkedFrom, switchTarget } from '../src/links'
 import { betaOpen, betaUntil, grantBeta } from '../src/beta'
 import { itemOf } from '../src/catalog'
 
@@ -47,16 +47,18 @@ console.log('links: when to ask')
 {
   const fresh: Pick<Account, 'wallet' | 'escrow' | 'owned' | 'closedAt'> = { wallet: 2000, escrow: {}, owned: {} }
   const owned = (ids: string[]) => Object.fromEntries(ids.map((id) => [id, { source: 'chips' as const, at: 0, catalog: 1, ref: 'x' }]))
-  check(askToKeep(fresh, 0, []) === null, 'a new account: never asked (no wall before the first hand)')
-  check(askToKeep({ ...fresh, wallet: KEEP_CHIPS - 1 }, KEEP_HANDS - 1, []) === null, 'just under the chips and hands: not asked')
-  check(askToKeep({ ...fresh, wallet: KEEP_CHIPS }, 0, []) === 'chips', `${KEEP_CHIPS} chips: asked`)
-  check(askToKeep({ ...fresh, wallet: KEEP_CHIPS - 2000, escrow: { t1: 2000 } }, 0, []) === 'chips', 'chips at a table count')
-  check(askToKeep(fresh, KEEP_HANDS, []) === 'hands', `${KEEP_HANDS} hands: asked`)
-  check(askToKeep({ ...fresh, owned: owned(['money_bags']) }, 0, []) === 'figure', 'the first figure owned: asked')
-  check(askToKeep({ ...fresh, wallet: 90_000, owned: owned(['money_bags', BETA_FIGURE]) }, 500, []) === 'beta', 'the beta figure is the strongest reason')
-  check(askToKeep({ ...fresh, wallet: 90_000, owned: owned(['money_bags']) }, 500, ['google']) === null, 'never once something is linked')
-  check(askToKeep({ ...fresh, wallet: 90_000 }, 500, ['steam']) === null, 'a Steam link counts')
-  check(keepReason({ ...fresh, wallet: 90_000, closedAt: 1 }, 0) === null, 'a deleted account has nothing to keep')
+  check(KEEP_CHIPS === 2000, 'chips worth keeping: anything over the top-up (2,000)')
+  check(askToKeep(fresh, []) === null, 'a new account: never asked (no wall before the first hand)')
+  check(askToKeep({ ...fresh, wallet: KEEP_CHIPS }, []) === null, 'exactly the top-up: nothing to lose, not asked')
+  check(askToKeep({ ...fresh, wallet: 0 }, []) === null, 'busted, nothing owned: not asked')
+  check(askToKeep({ ...fresh, wallet: KEEP_CHIPS + 1 }, []) === 'chips', 'one chip over the top-up: asked')
+  check(askToKeep({ ...fresh, wallet: 1000, escrow: { t1: 1500 } }, []) === 'chips', 'chips at a table count')
+  check(askToKeep({ ...fresh, wallet: 0, escrow: { t1: 2000 } }, []) === null, 'exactly a top-up sat at a table: not asked')
+  check(askToKeep({ ...fresh, wallet: 0, owned: owned(['money_bags']) }, []) === 'figure', 'the first figure owned: asked, chips or not')
+  check(askToKeep({ ...fresh, wallet: 90_000, owned: owned(['money_bags', BETA_FIGURE]) }, []) === 'beta', 'the beta figure is the strongest reason')
+  check(askToKeep({ ...fresh, wallet: 90_000, owned: owned(['money_bags']) }, ['google']) === null, 'never once something is linked')
+  check(askToKeep({ ...fresh, wallet: 90_000 }, ['steam']) === null, 'a Steam link counts')
+  check(keepReason({ ...fresh, wallet: 90_000, closedAt: 1 }) === null, 'a deleted account has nothing to keep')
 }
 
 // ---- 2b. The beta figure ------------------------------------------------------------
@@ -79,7 +81,7 @@ console.log('links: the beta figure')
   const item = itemOf(BETA_FIGURE)
   check(!!item && item.unlisted === true && item.price === null && item.source === 'beta' && !item.steamOnly, 'in the catalogue: never sold, worn anywhere, listed only to its owners')
   check(item?.puppet === 'diver' && read('../../web/puppet/cast.ts').includes("diver: { rig: diverRig"), 'drawn as the Diver (web/puppet/cast.ts)')
-  check(askToKeep({ wallet: 2000, escrow: {}, owned: g!.owned }, 1, []) === 'beta', 'once granted, the game asks to keep the account, first of all reasons')
+  check(askToKeep({ wallet: 2000, escrow: {}, owned: g!.owned }, []) === 'beta', 'once granted, the game asks to keep the account, first of all reasons')
 }
 
 // ---- 3. The switch -----------------------------------------------------------------
