@@ -24,6 +24,15 @@ what main lacks: `git branch -a --no-merged main`, or `git cherry -v main
 
 ## Open branches
 
+- **`claude/keep-ask`**, stage 2 (checks pass), from main at `045bfe65`.
+  "Keep your account" is asked only when something would be lost: chips over
+  the 2,000 top-up, or a figure (the owner's rule; it was 5,000 chips or 40
+  hands). Also records the owner's decisions of 5 December in the docs.
+  check:links and every emulator suite pass. Server code: it takes effect
+  only with a functions deploy (`cd server && firebase deploy --only
+  functions --project live`). To try, after the deploy: a fresh account
+  (`?player=N` in a browser, or a reinstall) sees no ask at 2,000 chips;
+  win one pot and the Online card asks to keep the account.
 - **`claude/loki`**, stage 2 (checks pass), `26dec658`, from main at
   `3999d20d`. Loki plays well now (bluffs less, believes bets, reads better,
   check-raises, no river bluffs into players who never fold), and a reload
@@ -76,12 +85,7 @@ the tests are kept here until done. Tick each off by deleting it.
     the iPhone (with Hide my email, then Continue with Apple on Android);
     Game Center on the iPhone (signed in to Game Center first); Play Games
     on Android as a tester. A Steam account is never asked.
-  - Decision owed: the ask appears at 5,000 chips or 40 hands
-    (`KEEP_CHIPS`, `KEEP_HANDS` in server/src/links.ts), proposals waiting
-    for the owner's yes.
-- **Deploy the functions** (`cd server && firebase deploy --only functions
-  --project live`): linking needs it on a phone, and the Steam app id
-  rides along. Nothing new is deployed yet.
+  - The ask's rule is now the owner's (`claude/keep-ask`).
 
 ## Test builds
 
