@@ -118,22 +118,6 @@ what main lacks: `git branch -a --no-merged main`, or `git cherry -v main
   figure is open in the test build): Ledger, Your Account, Your figure, the
   Card Shark, then an open table with one opponent, where you are seen.
 
-- `claude/voice-prep` (1 commit, `757544ed`, 6 December 2026), stage 2,
-  **checks pass**: the voice tool ready for the first real run. ElevenLabs
-  now sends 128 kbps (kept in `art-tools/voice/raw/`), and every clip the
-  game gets goes through ffmpeg: the voice's effect, the silence trimmed
-  from both ends (60 ms kept), mono MP3 at 32 kbps (`defaults.finish` in
-  `voices.json`; changing it re-finishes from raw/ for free). `lines --go`
-  and `redo` stop before spending credit if ffmpeg is missing. New: `npm
-  run voice -- check`, free, runs a test tone through the trim and every
-  effect. `npm run check` passes; the tool was run end to end against a
-  mock ElevenLabs and a stand-in ffmpeg (design, pick, say, lines, the free
-  re-finish, redo, the refusals), **not yet with a real ffmpeg**. Tooling
-  only: nothing in the app changes. **Merge it before the first `--go`**:
-  the raw clips are hashed with the output format, so voicing on main
-  first and switching later would pay for every line twice. **To try:**
-  `brew install ffmpeg`, then `npm run voice -- check` on this branch:
-  every line about a second long and "ffmpeg is ready".
 - `claude/small-phone` (1 commit, `6f08c5a9`, 6 December 2026), stage 2,
   **checks pass**: the final playtest's small-phone gaps. "Entered in the
   ledger" toasts come one at a time (they stacked at a table's end, over
@@ -168,6 +152,11 @@ the tests are kept here until done. Tick each off by deleting it.
 The five merged on 5 December 2026 are all in the test build on the
 owner's iPhone, and their server parts are live on `legends-poker`:
 
+- **Voices** (from `claude/voice-prep`, merged 6 December 2026): `brew
+  install ffmpeg`, then `npm run voice -- check`: every line about a second
+  long and "ffmpeg is ready". It was tested only against a mock ElevenLabs
+  and a stand-in ffmpeg, so the first real `say` is the real test: the clip
+  starts at once (no breath of silence) and ends cleanly.
 - **Loki** (from `claude/loki`): win a pot holding a six and a seven while
   a chair is empty; when Death asks whether Loki stays, close and reopen
   the app: the scene plays again, then the question. Win one at a full
@@ -288,6 +277,11 @@ delete.
   another way: superseded.
 
 ## Merged (the last two weeks)
+
+- `claude/voice-prep`: the voice tool's finish (every clip trimmed, mono
+  32 kbps; `npm run voice -- check`), merged 6 December 2026 at the
+  owner's word (`b11588db`), before the first real voice run, which it had
+  to precede. Tooling only. Its test is under "Still to test" above.
 
 - `claude/loki`, `claude/keep-ask`, `claude/short-buyin`,
   `claude/other-half` and `claude/topup-reminders`: merged 5 December 2026
