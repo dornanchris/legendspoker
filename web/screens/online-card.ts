@@ -20,6 +20,7 @@ import { firstName } from '../online/names.js'
 import { platform } from '../online/platform.js'
 import * as store from '../store.js'
 import { clockTime, giveUpOldSeat } from './online-words.js'
+import { reminderAsk } from './online-remind.js'
 import { keepAsk } from './online-keep.js'
 import { chipStore, stakeLine, stakeNamed } from './online-store.js'
 
@@ -77,6 +78,8 @@ export function onlineCard(close: () => void): Node[] {
   const closeBtn = h('button', { type: 'button', class: 'ghost small panel-close', 'aria-label': 'Close', onclick: close }, '✕')
   // "Keep your account", when the server says there is something to lose (online-keep.ts)
   const keepSlot = h('div', { class: 'keep-slot' })
+  // a top-up reminder on the phone, asked once the first time the chips are short (online-remind.ts)
+  const remindSlot = h('div', { class: 'keep-slot' })
 
   let net: Net | null = null
   let lastWallet: WalletView | null = null
@@ -111,6 +114,7 @@ export function onlineCard(close: () => void): Node[] {
       test.hidden = !w.testing
       buyChips.disabled = false
       keepSlot.replaceChildren(keepAsk(w, net, () => void load()) ?? '')
+      remindSlot.replaceChildren(reminderAsk(w) ?? '')
       void claimSteam(status, () => net, () => void load())
     } catch (e) {
       if (!chips.isConnected) return
@@ -140,6 +144,7 @@ export function onlineCard(close: () => void): Node[] {
       lastWallet = w
       showWallet(w.wallet, w.atTables, w.toppedUp, w.nextTopUp)
       keepSlot.replaceChildren(keepAsk(w, net, () => void load()) ?? '')
+      remindSlot.replaceChildren(reminderAsk(w) ?? '')
       status.textContent = r.error ? `Could not add chips (${r.error}).` : 'Added 2,000 chips.'
     } catch (e) {
       status.textContent = 'Could not add chips just now.'
@@ -155,7 +160,7 @@ export function onlineCard(close: () => void): Node[] {
     chips, topup,
     stakes, stakeNote,
     h('div', { class: 'panel-actions' }, find, start, join, buyChips, test),
-    status, storeSlot, keepSlot, who,
+    status, storeSlot, keepSlot, remindSlot, who,
     h('p', { class: 'online-card-note' }, 'Play money only. Chips have no cash value and cannot be cashed out.'),
     id]
 }

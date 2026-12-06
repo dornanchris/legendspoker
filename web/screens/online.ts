@@ -55,6 +55,7 @@ import * as store from '../store.js'
 import { type How, pickScreen } from './online-pick.js'
 import { REFUSED, clockTime, puppetOf, seatAs, shareCode } from './online-words.js'
 import { chipStore } from './online-store.js'
+import { noteStack, remindersHere } from '../online/remind'
 import { cardEl } from './table.js'
 
 /** The room online tables are staged in: the tour's first, so it gives
@@ -327,8 +328,12 @@ export function onlineScreen(root: HTMLElement, params: string[]): () => void {
     els.over.hidden = true
     stageFailed = false
     net!.here(tableId).catch((e) => console.warn(e))
+    // the wallet after the buy-in, for the top-up reminder (remind.ts): then the stack as it changes
+    if (remindersHere()) net!.wallet().catch((e) => console.warn(e))
     watching.push(net!.watchTable(tableId, (t) => {
       table = t
+      const seat = t?.seats.find((s) => s?.uid === net!.uid)
+      if (seat) noteStack(seat.stack)
       if (t) stakeId = t.stake ?? stakeId
       if (t) seatNames(t.seats).forEach((name, i) => { if (t.seats[i]) shownAs.set(t.seats[i]!.uid, name) })
       if (t?.hand && pending && (t.hand.handId !== pending.handId || t.hand.version > pending.version || t.hand.result)) pending = null

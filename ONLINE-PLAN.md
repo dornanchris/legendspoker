@@ -198,6 +198,23 @@ decision above, on every platform.
   phone. The Sign in with Apple button may need Apple's own style for
   review.
 
+**Top-up reminders (the owner, 5 December 2026: "notifications when users'
+chips get topped off", so players come back).** A LOCAL notification set on
+the phone (`@capacitor/local-notifications`; `web/online/remind.ts`): no
+server, no push keys, no device tokens stored. While the player's chips,
+wallet and table together, are under the top-up's 2,000 (and no refund
+debt), one reminder is set for the next window, midnight or noon UTC:
+"Your chips are back up to 2,000. A seat is waiting." A tap opens Online.
+It is kept current from every wallet read and the table screen's own stack,
+taken down at 2,000 or more, and never repeated: the top-up does not stack.
+Asked once, on the Online card, the first time the player is short ("Remind
+me" brings up the phone's permission prompt; "No thanks" is final), and
+switched in Settings. The iPhone and Android apps only (the Steam build and
+the browser are not running when it would fire). Android shows a spade in
+the status bar (`ic_stat_spade`) and is never asked for exact alarms: a few
+minutes late is fine. `npx tsx web/online/remind-check.ts` checks when it is
+set; what the phone does with it needs a phone.
+
 **C. The server-run heads-up table.** The hand logic split from the AI so the
 server can import it. Clients send intents (hand ID, action, amount, expected
 version, request ID); the server checks seat, turn, deadline, legal size and

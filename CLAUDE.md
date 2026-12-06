@@ -87,7 +87,9 @@ story, it's noise on an already-busy landscape screen.
 
 **The one exception is ONLINE play (the owner, November 2026):** play-money
 chips, a twice-daily top-up to 2,000, chip packs (Release 2) and cosmetic
-characters bought with chips exist there and only there (`ONLINE-PLAN.md`).
+characters bought with chips exist there and only there (`ONLINE-PLAN.md`),
+and so does one phone notification, a reminder when the top-up is due (the
+owner, December 2026; `web/online/remind.ts`).
 Everything else on this list stays out of online too: no chat, no emote
 button, no leaderboards, no XP. The campaign never sees chips or a store.
 
@@ -151,6 +153,9 @@ web/
                   appcheck.ts (App Check: App Attest / Play Integrity through
                   the native plugin, a Steam-ticket token on desktop,
                   reCAPTCHA Enterprise in a browser; off under ?emu),
+                  remind.ts (the top-up reminder: a LOCAL notification at
+                  the next window while the chips are under 2,000; the apps
+                  only; fed by every wallet read and the table's stack),
                   keep.ts (keeping the account: Google and Apple linked
                   onto the anonymous user in a browser, Game Center /
                   Play Games / Apple / Google through the native plugin in
@@ -177,6 +182,8 @@ web/
                   and after a purchase, only when the wallet says so,
                   "Not now" until there is more to lose) and its Settings
                   entry (what is linked; the sign-ins this copy offers)
+  screens/online-remind.ts  the top-up reminder's ask (once, on the Online
+                  card, the first time the chips are short) and its switch
   screens/        title, invitation, map+intro, open (the open table's
                   chairs), table, results, ledger, settings+about, ending.
                   table.ts keeps the 3b presentation queue

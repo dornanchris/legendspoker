@@ -24,6 +24,7 @@ import type { PrivateCards, Reply, TableDoc } from '../../server/src/tables'
 import { startAppCheck } from './appcheck'
 import { EMULATOR_PORTS, PROJECT, REGION, USE_EMULATORS, emulatorHost, playerSlot } from './config'
 import { platform } from './platform'
+import { noteWallet } from './remind'
 
 export type { KeepReason, LinkProvider, PrivateCards, TableDoc }
 
@@ -198,7 +199,8 @@ async function open(): Promise<Net> {
   const seatArgs = (as: SeatAs) => ({ colour: as.colour, name: as.name, platform: platform(), requestId: requestId() })
   return {
     uid,
-    wallet: () => call<WalletView>('wallet')({}),
+    // every read keeps the top-up reminder current (remind.ts)
+    wallet: () => call<WalletView>('wallet')({}).then((w) => { noteWallet(w); return w }),
     quickSeat: (as, stake) => call<Reply>('quickSeat')({ ...seatArgs(as), stake }),
     createPrivate: (as, stake) => call<Reply>('createPrivate')({ ...seatArgs(as), stake }),
     joinPrivate: (code, as) => call<Reply>('joinPrivate')({ code, ...seatArgs(as) }),
