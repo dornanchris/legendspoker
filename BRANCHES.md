@@ -42,11 +42,14 @@ what main lacks: `git branch -a --no-merged main`, or `git cherry -v main
   off. Server typecheck and build, the root typecheck, `check:appcheck` and
   `check:metrics` pass. `check:emu` was not run: the small-fixes session had
   the emulator ports, and the emulators never asked for the code anyway.
-  Functions only; the page is unchanged. **Not deployed yet:** it takes the
-  five admin functions (`adminDashboard`, `adminPlayer`, `adminQueue`,
-  `adminResolve`, `adminAdjust`) deployed from this branch. **To try:**
-  once deployed, open https://legends-poker.web.app/admin/ in Safari or
-  Chrome, sign in with Google: the dashboard opens with no code asked.
+  Functions only; the page is unchanged. **Deployed to `legends-poker` on
+  5 December 2026** from this branch: the five admin functions only
+  (`adminDashboard`, `adminPlayer`, `adminQueue`, `adminResolve`,
+  `adminAdjust`), the rest left as they were. Checked: the dashboard opens
+  in the browser pane, signed in with Google, no code asked. **To try:**
+  open https://legends-poker.web.app/admin/ in Safari or Chrome and sign
+  in with Google. OWNER-TODO.md's admin line on main already matches the
+  branch's, so the merge is clean.
 - `claude/save-safe` (1 commit, `0f89894c`, 5 December 2026), stage 2,
   **checks pass**: the campaign save kept safe (FIX-LATER.md). The apps'
   origins are pinned in capacitor.config.json (Capacitor's own defaults);
