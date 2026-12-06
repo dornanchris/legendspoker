@@ -30,7 +30,8 @@ what main lacks: `git branch -a --no-merged main`, or `git cherry -v main
   during his six-seven scene plays the scene again instead of skipping it.
   ENGINE_VERSION 18: a table saved mid-sitting under 17 is released, not
   resumed. `npm run check` passes; both reload cases were played in the
-  browser (`?emu`). To try:
+  browser (`?emu`). The unlocked test build is on the owner's iPhone (5
+  December 2026). To try:
   - Win a pot holding a six and a seven while a chair is empty; when Death
     asks whether Loki stays, close and reopen the app. The scene plays
     again, then the question.
