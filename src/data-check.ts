@@ -428,6 +428,7 @@ for (const m of MARKS) {
   if (!CONDITION_TYPES.has(m.when?.type)) err(w, `unknown condition "${m.when?.type}"`)
   if (m.when?.table && !TABLES.some((t) => t.id === m.when.table)) err(w, `unknown table "${m.when.table}"`)
   if (m.when?.character && !CHARACTERS[m.when.character]) err(w, `unknown character "${m.when.character}"`)
+  for (const c of m.when?.characters ?? []) if (!CHARACTERS[c]) err(w, `unknown character "${c}"`)
   if (m.when) for (const e of conditionErrors(m.when)) err(w, e)
   if (m.when?.type === 'met' && !m.when.character) err(w, '"met" needs a character')
   // Earned by meeting a guest, it would be a blank line hinting at him.

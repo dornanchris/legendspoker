@@ -563,7 +563,10 @@ export class TableRun {
     // The other half of a two-man chair (Hyde for the Jekyll who fell): the
     // fallen one's scene, at any table.
     const half = [...this.sat].find((id) => id !== e.id && CHARACTERS[id]?.other?.character === e.id)
-    if (half) return this.onReturn(half, CHARACTERS[half]!.other!.lines)
+    if (half) {
+      this.h.returned.push(e.id)
+      return this.onReturn(half, CHARACTERS[half]!.other!.lines)
+    }
     if (this.mode === 'open') return []
     const beats: Beat[] = []
     // The entrance is a scene: play it in order, and stop at the first line

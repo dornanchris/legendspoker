@@ -117,8 +117,11 @@ function handCondition(w: MarkCondition, h: HandFacts): boolean {
       return h.lostShowdownRank !== null && holeMatches(w, h.hole)
     case 'split_pot':
       return h.splitPot
-    case 'returned':
-      return w.character ? h.returned.includes(w.character) : h.returned.length > 0
+    case 'returned': {
+      // `characters`: any of them (the other half of a two-man chair)
+      const who: string[] | null = w.characters ?? (w.character ? [w.character] : null)
+      return who ? h.returned.some((id) => who.includes(id)) : h.returned.length > 0
+    }
     case 'all_in_win':
       return h.allInWon
     case 'knockout':

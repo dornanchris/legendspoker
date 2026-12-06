@@ -231,9 +231,10 @@ the next game. Not KISS (their face paints are trademarks, rule 5).
 - ~~**Jekyll and Hyde take Frankenstein's Monster's seat at Transylvania**~~
   DONE (ENGINE_VERSION 13; CLAUDE.md has how). Settled as proposed: ranks
   only, the hand that beat him whoever played it, and only a LATER win (the
-  knockout itself never counts). Still open: Jekyll's exit line "If a small
-  man in my coat should come asking for my chair..." hints at the return;
-  cut it if the return should be a pure surprise. Hyde's sheets drew him
+  knockout itself never counts). Jekyll's exit line that hinted at the
+  return ("If a small man in my coat...") is cut: the return is a pure
+  surprise with a secret mark, "The Other Half" (the owner, 5 December
+  2026). Hyde's sheets drew him
   Jekyll's size (built at 0.88). Jekyll's B5 decoy drew one hairy hand
   (it gives the tell away a little; reroll if it shows in play). The rules
   as asked:
