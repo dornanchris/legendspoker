@@ -78,7 +78,7 @@ what main lacks: `git branch -a --no-merged main`, or `git cherry -v main
   ENGINE_VERSION 18: a table saved mid-sitting under 17 is released, not
   resumed. `npm run check` passes; both reload cases were played in the
   browser (`?emu`). The unlocked test build is on the owner's iPhone (5
-  December 2026). To try:
+  December 2026; again in `test/2026-12-05`). To try:
   - Win a pot holding a six and a seven while a chair is empty; when Death
     asks whether Loki stays, close and reopen the app. The scene plays
     again, then the question.
@@ -134,6 +134,15 @@ checkout (switch to the test branch, build, switch back to main): a new
 worktree costs 2-4 GB, and on 3 December the Mac's disk was down to its
 last 2 GB.
 
+- `test/2026-12-05` (local only): main at `8fd06738` + `claude/loki` +
+  `claude/keep-ask` + `claude/short-buyin` + `claude/other-half` +
+  `claude/topup-reminders`. The unlocked Debug build of it was installed on
+  the owner's iPhone on 5 December 2026. The functions are NOT deployed, so
+  against the live server: keep-ask's new rule and short-buyin's seat with
+  under 2,000 do not work yet (the card says "you sit down with all of it",
+  the old server refuses). The app-only parts can be tried now: no "Keep
+  your account" anywhere, the top-up reminder, Loki and his reload fix,
+  Jekyll's line.
 - `test/2026-12-03` (local only): main at `85cb7fdd` + `claude/stranger-name`
   + `claude/firebase-apps`. A Debug build of it was installed on the
   owner's iPhone on 3 December 2026. Everything in it is now in main: the
