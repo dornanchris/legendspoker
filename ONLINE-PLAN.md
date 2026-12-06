@@ -417,7 +417,8 @@ scans raw events.
   one winner) adds to `pair_flows/<a>__<b>`; ten or more hands, 20,000+
   chips and 90%+ one way raises `fraud_flags/transfer:<pair>` (open, with
   the evidence and how many hands were private) and a review alert.
-  PROPOSED thresholds (`FLAG_RULE` in metrics.ts); evidence, never a verdict.
+  The owner's thresholds (5 December 2026, kept as proposed; `FLAG_RULE`
+  in metrics.ts); evidence, never a verdict.
 - **Alerts** (`server/src/alerts.ts`): one document each, its id the thing
   it is about, so each fires once: ledger mismatch and a table that fails
   (urgent, mailed), all five Fortune skins and 10M chips (mailed),
@@ -627,12 +628,13 @@ extra chip sinks.
    default, with "Share play statistics" in Settings to turn them off, as
    built. The privacy policy says so; the qualified read of it should still
    check the EU's ePrivacy rules (some readings want opt-in there).
-8. **The short-stack gap** (found by check:emu). The minimum buy-in and the
-   top-up are both 2,000, so a player who cashes out with 1 to 1,999 chips
-   cannot sit down again until the next window, up to 12 hours. As built
-   (it is what the specs say). Options: let anyone below 2,000 buy in with
-   everything they have; top up whenever a player cannot afford the buy-in
-   (more chips enter the game); or keep it.
+8. ~~The short-stack gap~~ SETTLED (the owner, 5 December 2026): "anyone
+   under 2000 can sit down". The minimum buy-in and the top-up are both
+   2,000, so a player who cashed out with 1 to 1,999 chips could not sit
+   down again until the next window, up to 12 hours. Now, at the smallest
+   stake, a wallet short of the buy-in sits down (or buys back in) with
+   everything it has; no chips are made (`seatWith` in stakes.ts, branch
+   `claude/short-buyin`).
 10. ~~Charge a player who goes away?~~ SETTLED (the owner, 2 December
     2026): no fee. A player taken off for being away (or timing out twice)
     loses only the blinds and the hands folded for them, and gets the rest

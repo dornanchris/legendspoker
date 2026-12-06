@@ -37,13 +37,13 @@ A running list, kept while you sleep. The newest items are at the bottom of each
 - [x] **A beta tester figure: the Diver**, granted on the server to anyone who plays online while testing is on, kept after launch (3 December 2026). **Built** from your four images (branch `claude/diver`, not merged; deployed 5 December 2026): see "Waiting on you to look".
 - [x] **11. The Washington block: chip purchases only** (your call, 3 December 2026); the campaign and free online play stay. The gaming lawyer confirms before Release 2.
 
-- [ ] **8. The short-stack gap.** A player leaving a table with 1 to 1,999 chips can't sit again for up to 12 hours. I recommend letting anyone below 2,000 buy in with everything they have (no new chips enter the game). (A player who busts at a table is now topped up as though their wallet were empty, so busting no longer locks anyone out.)
+- [x] **8. The short-stack gap** (your call, 5 December 2026): anyone under 2,000 sits down at the smallest stake (or buys back in) with everything they have; no new chips enter the game. **Built** on branch `claude/short-buyin` (not merged, not deployed).
 - [ ] **7. Chip pack sizes and prices: later** (your call, 5 December 2026): not a priority; set them from research into market prices nearer the time. Placeholders stay in `server/src/stakes.ts`.
 - [x] **4. The Fortune and Steam figures** (your call, 5 December 2026): online exclusives, never in the campaign.
 - [x] **9. Play statistics** (your call, 5 December 2026): on by default, with the off switch in Settings, as built. The privacy policy says so; the qualified read should still check the EU.
 - [ ] **5. The Phantom's launch bonus window: later** (your call, 5 December 2026): it depends on when launch is and how much hype builds up. Until it's set, no one gets the Phantom.
 - [x] **1. Top-up times** (your call, 5 December 2026): midnight and noon UTC, as built.
-- [ ] **The fraud flag's thresholds:** 10+ hands, 20,000+ chips, 90%+ one way between two accounts. Keep them?
+- [x] **The fraud flag's thresholds** (your call, 5 December 2026): kept as built: 10+ hands, 20,000+ chips, 90%+ one way between two accounts raises a flag for a person to look at.
 
 ## Accounts and setup (only you can)
 
