@@ -29,11 +29,15 @@ what main lacks: `git branch -a --no-merged main`, or `git cherry -v main
   the 2,000 top-up, or a figure (the owner's rule; it was 5,000 chips or 40
   hands). Also records the owner's decisions of 5 December in the docs
   (`053f50a6` adds the short-stack gap and the fraud flag's thresholds).
+  `819add97`: in the apps the ask and its Settings entry stay hidden until
+  a sign-in is set up and listed in `READY` (web/online/keep.ts; all empty
+  now), so testers are never asked with buttons that fail.
   check:links and every emulator suite pass. Server code: it takes effect
   only with a functions deploy (`cd server && firebase deploy --only
-  functions --project live`). To try, after the deploy: a fresh account
-  (`?player=N` in a browser, or a reinstall) sees no ask at 2,000 chips;
-  win one pot and the Online card asks to keep the account.
+  functions --project live`). To try, after the deploy: in a browser, a
+  fresh account (`?player=N`) sees no ask at 2,000 chips; win one pot and
+  the Online card asks to keep the account. In a new phone build, play a
+  hand (you get the Diver): no ask, and no "Keep your account" in Settings.
 - **`claude/short-buyin`**, stage 2 (checks pass), `4a884b3b`, from main at
   `0a209e5c`. Online: a wallet under 2,000 sits down at the smallest stake
   (or buys back in after a bust) with everything it has, instead of waiting
