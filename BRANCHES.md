@@ -71,6 +71,52 @@ what main lacks: `git branch -a --no-merged main`, or `git cherry -v main
   packed app: they share one save.json, so the first of them to open after
   this takes its own old progress across), and look for
   `%APPDATA%\com.cddevs.legendspoker\save.json`.
+- `claude/delete-ask` (1 commit, `283bcbe4`, 5 December 2026), stage 2,
+  **checks pass**: deleting the online account in Settings asks in the
+  game's own panel (`ask()`, as the linking dialogs do), twice: "Delete it",
+  then "Last chance: this cannot be undone", "Keep it" either time. It was
+  the browser's `confirm()` and a typed-DELETE `prompt()`, the last native
+  dialogs in the game. The button stays off while asking and the second
+  question waits 400 ms, so a double tap cannot answer both. `npm run check`
+  passes; checked in the browser against the emulators (`?emu`): "Keep it"
+  leaves the account, a double click on the first "Delete it" stops at the
+  second question, and "Delete for good" deleted the account. Web only; in
+  `test/2026-12-05b` on the owner's iPhone. **To try:** on the iPhone,
+  Settings, Delete my online account: the game's own panel, not a system
+  alert with the app's name over it; answer "Keep it" (twice, to see both)
+  unless you mean to lose your chips and the Diver. To see a real deletion,
+  use a throwaway account in a browser (`?emu&player=9` against the
+  emulators).
+- `claude/privacy-name` (1 commit, `b4a11410`, 5 December 2026), stage 2,
+  **checks pass**: the privacy policy DRAFT says the first name you signed
+  with is shown to the other players at an online table (OWNER-TODO.md): a
+  section of its own ("Your name at an online table": sent when you sit
+  down, shown on your seat and in what the table says, kept with the seat
+  and gone when you leave, changed in Settings, a guest name if what you
+  signed is not a name), a line in the short version, and the campaign
+  paragraph no longer says the name never leaves the device. Support asks
+  for "the name the player was shown under", not "the guest name";
+  `LAUNCH.md`'s App Privacy label and data safety answers list Name.
+  `npm run check` passes (no code changed). In `test/2026-12-05b`, but
+  nothing in the app changes. **Not deployed.** **To try:** read
+  `server/site/privacy.html`, or `cd server && npm run emulators` and open
+  http://127.0.0.1:5002/privacy.html (the hosting emulator serves the
+  draft). It goes live with your next hosting deploy, with the other
+  placeholders.
+- `claude/card-shark-blink` (1 commit, `aeebb072`, 5 December 2026),
+  stage 2, **checks pass**: the Card Shark blinks (FIX-LATER.md). Its
+  sheet's eye pieces are front-on, so `card_shark_parts/eyes.py` makes the
+  lid from its own head, the Grey's way: half down and shut, the shut lid's
+  line joining the two lash strokes the drawing has; every 2.4-5.8 s, now
+  and then twice. The rig was rebuilt (every existing image came out the
+  same) and the half-size copies added. `npm run check` and the puppet audit
+  pass; on the bench (`#/puppet/card_shark`, `?emu`) open, half and shut sit
+  on the head, and it blinked seven times in 30 s on its own. Art only; in
+  `test/2026-12-05b` on the owner's iPhone. **To try:** on a computer,
+  `npm run web` and open `http://localhost:5173/?emu#/puppet/card_shark`:
+  Hold half and closed, then watch it blink at rest. On the iPhone (every
+  figure is open in the test build): Ledger, Your Account, Your figure, the
+  Card Shark, then an open table with one opponent, where you are seen.
 
 ## Still to test (merged before the owner tried them)
 
