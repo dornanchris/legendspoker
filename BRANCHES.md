@@ -32,9 +32,9 @@ what main lacks: `git branch -a --no-merged main`, or `git cherry -v main
   `819add97`: in the apps the ask and its Settings entry stay hidden until
   a sign-in is set up and listed in `READY` (web/online/keep.ts; all empty
   now), so testers are never asked with buttons that fail.
-  check:links and every emulator suite pass. Server code: it takes effect
-  only with a functions deploy (`cd server && firebase deploy --only
-  functions --project live`). To try, after the deploy: in a browser, a
+  check:links and every emulator suite pass. **Deployed to `legends-poker`
+  on 5 December 2026** (from `test/2026-12-05`, with `claude/short-buyin`).
+  To try: in a browser, a
   fresh account (`?player=N`) sees no ask at 2,000 chips; win one pot and
   the Online card asks to keep the account. In a new phone build, play a
   hand (you get the Diver): no ask, and no "Keep your account" in Settings.
@@ -56,8 +56,9 @@ what main lacks: `git branch -a --no-merged main`, or `git cherry -v main
   (or buys back in after a bust) with everything it has, instead of waiting
   up to 12 hours for the top-up (the owner's call). No chips are made; the
   bigger stakes still ask their whole buy-in. check:ledger, `npm run check`
-  and every emulator suite pass. Server code: it takes effect only with a
-  functions deploy, and the screens with a new build. To try, after both:
+  and every emulator suite pass. **Deployed to `legends-poker` on 5
+  December 2026** (from `test/2026-12-05`), and in the iPhone's test build.
+  To try:
   play a few hands at the 2,000 stake, stand up with under 2,000, and the
   Online card says "you sit down with all of it"; Find a table seats you
   with that many. Bust and buy back in with under 2,000 in the wallet: the
@@ -137,12 +138,12 @@ last 2 GB.
 - `test/2026-12-05` (local only): main at `8fd06738` + `claude/loki` +
   `claude/keep-ask` + `claude/short-buyin` + `claude/other-half` +
   `claude/topup-reminders`. The unlocked Debug build of it was installed on
-  the owner's iPhone on 5 December 2026. The functions are NOT deployed, so
-  against the live server: keep-ask's new rule and short-buyin's seat with
-  under 2,000 do not work yet (the card says "you sit down with all of it",
-  the old server refuses). The app-only parts can be tried now: no "Keep
-  your account" anywhere, the top-up reminder, Loki and his reload fix,
-  Jekyll's line.
+  the owner's iPhone on 5 December 2026, and the functions were deployed
+  from it the same day (all emulator suites passed on it first), so
+  everything in it can be tried. **The live functions now hold
+  `claude/keep-ask` and `claude/short-buyin`, which main does not:** do not
+  deploy the functions from main until both are merged, or the live server
+  goes back to the old ask and refuses a seat under 2,000.
 - `test/2026-12-03` (local only): main at `85cb7fdd` + `claude/stranger-name`
   + `claude/firebase-apps`. A Debug build of it was installed on the
   owner's iPhone on 3 December 2026. Everything in it is now in main: the
