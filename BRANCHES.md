@@ -47,6 +47,27 @@ what main lacks: `git branch -a --no-merged main`, or `git cherry -v main
   `adminResolve`, `adminAdjust`) deployed from this branch. **To try:**
   once deployed, open https://legends-poker.web.app/admin/ in Safari or
   Chrome, sign in with Google: the dashboard opens with no code asked.
+- `claude/save-safe` (1 commit, `0f89894c`, 5 December 2026), stage 2,
+  **checks pass**: the campaign save kept safe (FIX-LATER.md). The apps'
+  origins are pinned in capacitor.config.json (Capacitor's own defaults);
+  the apps keep the save in native Preferences and the desktop app in
+  `save.json` (`com.cddevs.legendspoker` in the system's app data folder),
+  each bringing the old localStorage copy across on its first launch and
+  leaving that copy as it was. A browser keeps localStorage. Adds a package
+  (`@capacitor/preferences`) and a Swift package. `npm run check` passes and
+  `npm run build:app` builds; the browser and desktop paths were run in
+  Electron with `?emu` (the old save brought across, the file read over the
+  old copy, a change written, the old copy untouched, Forget everything not
+  undone by a relaunch). The Preferences path has not run on a device.
+  **To try:** on the iPhone, install this build OVER the current one (do
+  NOT delete the app first: that wipes both copies and proves nothing),
+  check your campaign is all there (name, tables, ledger, marks), play a
+  hand or change a setting, close the app fully, reopen it, and check
+  again. Android the same, from the PC (`npm install` first). The desktop
+  app the same, run the way you ran it before (`npm run desktop` or the
+  packed app: they share one save.json, so the first of them to open after
+  this takes its own old progress across), and look for
+  `%APPDATA%\com.cddevs.legendspoker\save.json`.
 
 ## Still to test (merged before the owner tried them)
 
