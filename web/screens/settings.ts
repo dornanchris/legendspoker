@@ -9,6 +9,7 @@ import { SITE_URL } from '../online/config.js'
 import { deleteAccount, existingAccount } from '../online/net.js'
 import { firstName } from '../online/names.js'
 import { keepSection } from './online-keep.js'
+import { reminderSetting } from './online-remind.js'
 
 type Flag = 'reduceMotion' | 'fastForward' | 'largeText' | 'sound' | 'log' | 'shareStats'
 
@@ -117,6 +118,7 @@ export function settingsScreen(root: HTMLElement): void {
       canLog() ? toggle('Log', LOG_HINT, 'log') : null,
       keep,
       account,
+      reminderSetting(),
       toggle('Share play statistics', 'Anonymous counts of how the game is played (tables tried, time played), so it can be balanced. Never your cards or anything personal.', 'shareStats'),
       save.player ? h('div', { class: 'setting stacked danger-zone' }, h('b', null, 'Start over'),
         h('small', null, 'Tear up the invitation and begin again from the first table.'), erase) : null)))

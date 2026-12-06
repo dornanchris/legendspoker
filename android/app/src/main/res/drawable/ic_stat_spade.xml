@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The status-bar icon for the top-up reminder (web/online/remind.ts): a
+     plain spade, white on clear, as Android draws small icons. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M12,2C9,6 4,9 4,13C4,15.8 6.2,17.5 8.5,17.5C9.6,17.5 10.6,17 11.2,16.3C11,18.2 10.2,19.8 8.5,21L15.5,21C13.8,19.8 13,18.2 12.8,16.3C13.4,17 14.4,17.5 15.5,17.5C17.8,17.5 20,15.8 20,13C20,9 15,6 12,2Z" />
+</vector>

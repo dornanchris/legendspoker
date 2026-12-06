@@ -47,6 +47,7 @@ import { formatChips, go, h } from '../dom.js'
 import { centre, chipCount, chipDisc, drawPile, drawTower, flightColours, flipOver, fly, type Pt } from '../fx.js'
 import { type Net, type PrivateCards, type TableDoc, connect } from '../online/net.js'
 import { seatNames } from '../online/names.js'
+import { noteStack, remindersHere } from '../online/remind.js'
 import * as telemetry from '../online/telemetry.js'
 import { PUPPETS, ROOMS } from '../puppet/cast.js'
 import { DEALER, PRIO, type Prio, type SeatSpot, Stage } from '../puppet/stage.js'
@@ -328,8 +329,12 @@ export function onlineScreen(root: HTMLElement, params: string[]): () => void {
     els.over.hidden = true
     stageFailed = false
     net!.here(tableId).catch((e) => console.warn(e))
+    // the wallet after the buy-in, for the top-up reminder (remind.ts): then the stack as it changes
+    if (remindersHere()) net!.wallet().catch((e) => console.warn(e))
     watching.push(net!.watchTable(tableId, (t) => {
       table = t
+      const seat = t?.seats.find((s) => s?.uid === net!.uid)
+      if (seat) noteStack(seat.stack)
       if (t) stakeId = t.stake ?? stakeId
       if (t) seatNames(t.seats).forEach((name, i) => { if (t.seats[i]) shownAs.set(t.seats[i]!.uid, name) })
       if (t?.hand && pending && (t.hand.handId !== pending.handId || t.hand.version > pending.version || t.hand.result)) pending = null

@@ -28,6 +28,7 @@ A running list, kept while you sleep. The newest items are at the bottom of each
 - [x] **The Share plugin is synced** into the iOS and Android projects (`@capacitor/share`, 2 December 2026); `npm install` on the PC fetches it.
 - [ ] **The privacy policy should say** that the first name you signed with is shown to the other players at an online table.
 - [ ] **Rebuild the apps** so they talk to the real project: done for your iPhone (the unlocked test build) and the desktop app on the Mac (2 December 2026); Android is next, from the PC (`npm install`, then `npm run android`). Then open Online on two devices and play a hand.
+- [ ] **Top-up reminders (5 December 2026, branch `claude/topup-reminders`, not merged):** a note on the phone at the next top-up (5 am or 5 pm your time) while your chips are under 2,000; asked once on the Online card the first time you are short, and switched in Settings. No server change and no deploy: it is in the app, so it needs a new build (`npm run ios`; on the PC `npm install`, then `npm run android`). To try: drop under 2,000 at a table, leave, and the Online card offers it; say yes, allow notifications, close the app, and wait for the next top-up.
 
 ## Decisions (each is in `ONLINE-PLAN.md`, "Open decisions")
 

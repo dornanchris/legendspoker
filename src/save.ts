@@ -132,6 +132,12 @@ export type Settings = {
   /** The online stake last chosen on the map's Online card
    *  (server/src/stakes.ts). Presentation only: it opens the card on it. */
   onlineStake?: string
+  /**
+   * A phone notification at the next top-up while the player's chips are
+   * under 2,000 (web/online/remind.ts). Undefined: never asked (the Online
+   * card asks once); false: no. The apps only. Presentation only.
+   */
+  topUpReminders?: boolean
 }
 
 export type TableRecord = {

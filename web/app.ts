@@ -13,6 +13,8 @@ import { onlineScreen } from './screens/online.js'
 import * as sound from './sound.js'
 import { assertPatchedEngine } from '../src/engine-guard.js'
 import * as telemetry from './online/telemetry.js'
+import { initReminders } from './online/remind.js'
+import { go } from './dom.js'
 
 /**
  * The shell: one hash router over plain screens.
@@ -101,6 +103,8 @@ function boot() {
   route()
   lift()
   telemetry.track('session_start')
+  // a tap on a top-up reminder opens Online (web/online/remind.ts; the apps only)
+  initReminders(go)
 }
 
 /** How long the launch screen stays at least: one shuffle of Death's, from the first paint. */
