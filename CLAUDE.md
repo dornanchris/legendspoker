@@ -156,7 +156,9 @@ web/
                   Play Games / Apple / Google through the native plugin in
                   the apps, Steam's claim on desktop; a sign-in already on
                   another account offers the switch, never a merge;
-                  ?emu&idp=NAME fakes the provider, the pane opens no popups)
+                  ?emu&idp=NAME fakes the provider, the pane opens no popups;
+                  an app offers only the sign-ins listed in READY, set up
+                  and tried: none listed, no ask and no Settings entry)
   screens/online.ts  #/online: a table of two to five (quick play or a
                   private code). Draws what the server writes, sends intents,
                   ticks when dueAt passes; never works out a hand itself

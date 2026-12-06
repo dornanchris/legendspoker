@@ -136,6 +136,11 @@ console.log('links: the game')
   check(/if \(where === 'ios'\) return NATIVE\.ios \?/.test(keep) && /if \(where === 'android'\) return NATIVE\.android \?/.test(keep),
     'an app built without its Firebase config offers no sign-in (the plugin would stop the iOS app)')
   check(/NATIVE\.iosGoogle \?/.test(keep) && read('../../web/build.mjs').includes('REVERSED_CLIENT_ID'), "Google on iOS waits for its URL scheme in Info.plist")
+  check(["ready('ios'", "ready('android'", "ready('steam'"].every((s) => keep.includes(s)),
+    'each app offers only the sign-ins READY says are set up (none: no ask, no Settings entry)')
+  check(/if \(!providersHere\(\)\.length\) \{ slot\.hidden = true/.test(read('../../web/screens/online-keep.ts')) &&
+    /if \(!w\.ask \|\| !offered\.length\) return null/.test(read('../../web/screens/online-keep.ts')),
+    'with nothing to offer, neither the ask nor the Settings entry shows')
   const index = read('../src/index.ts')
   check(/export const linkToken = onCall\(PLAYER/.test(index) && /export const switchToken = onCall\(PLAYER/.test(index), 'both new callables take PLAYER')
   check(/'linkToken'/.test(keep) && /'switchToken'/.test(keep), 'the game calls them by their real names')

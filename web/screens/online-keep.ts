@@ -8,9 +8,10 @@
  *   top-up's 2,000) and nothing is linked. "Not now" puts it away until
  *   there is more to lose. Never a wall: it blocks nothing, and a new account
  *   has nothing to lose, so it never shows before the first hand.
- * - SETTINGS (`keepSection`): always there, with what is linked and the
- *   sign-ins this copy offers; on a device with no online account, the same
- *   buttons find the account a sign-in already has.
+ * - SETTINGS (`keepSection`): what is linked and the sign-ins this copy
+ *   offers; on a device with no online account, the same buttons find the
+ *   account a sign-in already has. Hidden, like the ask, in an app none of
+ *   whose sign-ins is set up yet (READY in web/online/keep.ts).
  *
  * A sign-in that already belongs to another account offers the switch,
  * asked plainly, saying what is left behind. Nothing is ever merged.
@@ -73,6 +74,8 @@ export function keepAsk(w: WalletView, net: Net, changed: () => void): HTMLEleme
  *  `changed` runs after a link, a sign-in or a switch (Settings redraws the account's ID). */
 export function keepSection(changed?: () => void): HTMLElement {
   const slot = h('div', { class: 'setting stacked keep-setting' }, h('b', null, 'Keep your account'), h('small', null, 'Looking…'))
+  // nothing this copy can link yet (an app whose sign-ins are not set up): no entry at all
+  if (!providersHere().length) { slot.hidden = true; return slot }
   const again = () => { void fill(); changed?.() }
   const fill = async () => {
     const offered = providersHere()

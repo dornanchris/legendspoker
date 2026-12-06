@@ -182,9 +182,11 @@ decision above, on every platform.
 - **The ask** is a small box on the Online card and in the figure picker
   after a purchase; "Not now" puts it away until a stronger reason comes
   (`keepDismissed` in Settings). It blocks nothing. **Settings, "Keep your
-  account"**, always shows what is linked and the sign-ins this copy offers;
-  a copy that cannot link anything (an app without its Firebase config)
-  says so and offers none.
+  account"**, shows what is linked and the sign-ins this copy offers. An app
+  offers a sign-in only once its setup is done and tried (`READY` in
+  web/online/keep.ts; the owner, 5 December 2026); an app that can link
+  nothing yet, or has no Firebase config, shows neither the ask nor the
+  Settings entry.
 - **Tested** in the emulators: link keeps the uid, a second Google or Apple
   is refused (one of each), the refusal and switch, the account left behind
   untouched, every ask reason, the Steam claim counting as linked,
