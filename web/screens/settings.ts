@@ -1,7 +1,7 @@
 import { STORY } from '../../src/content.js'
 import type { Pace, DialogueLevel, Settings } from '../../src/save.js'
 import * as store from '../store.js'
-import { h, go, ask } from '../dom.js'
+import { h, go, ask, sleep } from '../dom.js'
 import { header } from './shared.js'
 import * as sound from '../sound.js'
 import { ACCENTS, type AccentName } from '../puppet/accent.js'
@@ -158,9 +158,16 @@ function onlineAccount(): HTMLElement {
     const status = h('small', { 'aria-live': 'polite' })
     const del = h('button', { type: 'button', class: 'danger' }, 'Delete my online account') as HTMLButtonElement
     del.addEventListener('click', async () => {
-      if (!confirm('Delete your online account? Your chips and every figure you own are gone for good. Your campaign on this device is not touched.')) return
-      if (prompt('Type DELETE to delete your online account.') !== 'DELETE') return
+      // Asked twice in the game's own panel. The button stays off between
+      // the two, and the second waits a beat, so a double tap on the first
+      // "Delete" lands on nothing instead of on the second.
       del.disabled = true
+      let sure = await ask('Delete your online account? Your chips and every figure you own are gone for good. Your campaign on this device is not touched.', 'Delete it', 'Keep it')
+      if (sure) {
+        await sleep(400)
+        sure = await ask('Last chance: this cannot be undone. Delete your online account for good?', 'Delete for good', 'Keep it')
+      }
+      if (!sure) { del.disabled = false; return }
       status.textContent = 'Deleting…'
       const r = await deleteAccount().catch(() => ({ error: 'offline' }))
       if (r.error) {
