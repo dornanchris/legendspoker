@@ -147,6 +147,17 @@ checkout (switch to the test branch, build, switch back to main): a new
 worktree costs 2-4 GB, and on 3 December the Mac's disk was down to its
 last 2 GB.
 
+- `test/2026-12-05b` (local only): main at `da8a6b0d` +
+  `claude/finale-exit` + `claude/admin-google-only` + `claude/save-safe` +
+  `claude/card-shark-blink` + `claude/privacy-name` + `claude/delete-ask`,
+  merged with no conflicts. `npm run check` passes on it (the one warning,
+  FDR's long callout, is older). An unlocked Debug build (`build:test`, every
+  table and figure open, its save under `legends-poker/save-unlocked`) was
+  installed OVER the old test build on the owner's iPhone on 5 December
+  2026, so its first launch is the save migration's test. Nothing deployed
+  from it (the admin functions went out from their own branch). The owner's
+  tests are in each branch's entry. Adds `@capacitor/preferences`: on the PC,
+  `npm install` before an Android build of it.
 - `test/2026-12-05` (local only): main at `8fd06738` + `claude/loki` +
   `claude/keep-ask` + `claude/short-buyin` + `claude/other-half` +
   `claude/topup-reminders`. Installed on the owner's iPhone and the
