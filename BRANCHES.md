@@ -24,7 +24,17 @@ what main lacks: `git branch -a --no-merged main`, or `git cherry -v main
 
 ## Open branches
 
-None: everything is in main (5 December 2026).
+- `claude/finale-exit` (1 commit, `a38db57a`, 5 December 2026), stage 2,
+  **checks pass**: the beaten champion stays in the chair for the closing
+  scene. Death used to fade on his knockout and say his whole last scene
+  from an empty chair; every champion said their defeat line the same way.
+  Typecheck and `check:replay` pass; checked in the browser with `?emu`:
+  Death stays through "Your deal." and his two lines after it, and fades as
+  "He gets up, slowly, and goes out into the rain" is shown. Web only, no
+  server change. **To try:** beat Death at the finale and watch his chair
+  through the closing scene; beat any tour table's champion and they say
+  their last line before they leave; at the Pyre the Phoenix still burns
+  down at once (it has no line there).
 
 ## Still to test (merged before the owner tried them)
 
