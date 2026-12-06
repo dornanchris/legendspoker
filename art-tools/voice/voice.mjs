@@ -10,6 +10,7 @@
 //   npm run voice -- lines dracula --go    voice it: web/voice/dracula/*.mp3 + manifest.json
 //   npm run voice -- redo dracula/raise.1  a new take of one line (keys are in listen.html)
 //   npm run voice -- status                every character: designed, picked, lines voiced
+//   npm run voice -- check                 ffmpeg ready? a test tone through the trim and every fx (free)
 //   npm run voice -- page                  rebuild listen.html (done after every command)
 //
 // lines takes: a speaker id, several, or all; --callouts or --dialogue for one kind;
@@ -25,9 +26,12 @@
 //
 // Every clip is hashed from what makes it (text, voice, model, settings): unchanged
 // lines are skipped, edited ones redone. The raw clip is kept in raw/ (gitignored), so
-// changing a voice's fx re-runs ffmpeg and costs nothing.
+// changing a voice's fx, or the finish (defaults.finish: bitrate, trim), re-runs ffmpeg
+// and costs nothing. ffmpeg is required to voice lines: every clip is trimmed and
+// made mono MP3 (32 kbps by default) for the game.
 
 import fs from 'node:fs'
+import os from 'node:os'
 import path from 'node:path'
 import crypto from 'node:crypto'
 import { spawnSync } from 'node:child_process'
@@ -190,26 +194,81 @@ async function tts(voiceId, text, speaker) {
   }, { binary: true })
 }
 
-// ------------------------------------------------------------------ fx
+// ------------------------------------------------------------------ finishing
+
+// Every clip the game plays is finished by ffmpeg: the voice's fx, the silence trimmed
+// from both ends (ElevenLabs leaves a breath of air around a line, and a callout is
+// short), then mono MP3 at FINISH's bitrate. The raw clip stays in raw/ at full
+// quality, so changing any of this re-finishes for free.
+const FINISH = { bitrate: '32k', sample_rate: 24000, trim_db: -50, keep_ms: 60, ...(DEF.finish ?? {}) }
+const INSTALL = 'Mac: brew install ffmpeg    Windows: winget install ffmpeg    (then open a new terminal)'
 
 let ffmpegChecked = null
 function hasFfmpeg() {
   if (ffmpegChecked === null) ffmpegChecked = spawnSync('ffmpeg', ['-version'], { stdio: 'ignore' }).status === 0
   return ffmpegChecked
 }
+const needFfmpeg = (why) => { if (!hasFfmpeg()) die(`ffmpeg is needed ${why}, and it is not on the PATH.\n  ${INSTALL}`) }
 
-/** Copy `src` to `dest`, through the voice's ffmpeg filter if it has one. */
+function ffmpeg(args, dest) {
+  const r = spawnSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', ...args], { encoding: 'utf8' })
+  if (r.status !== 0) die(`ffmpeg failed on ${path.basename(dest)}:\n${r.stderr}`)
+}
+
+/** `src` as the game plays it: through the voice's fx, the silences trimmed, mono MP3. */
 function finish(src, dest, fx) {
   fs.mkdirSync(path.dirname(dest), { recursive: true })
-  if (!fx) { fs.copyFileSync(src, dest); return }
   if (!hasFfmpeg()) {
-    console.warn(`  ffmpeg not found: ${path.basename(dest)} saved without its fx`)
+    console.warn(`  ffmpeg not found: ${path.basename(dest)} copied as it came (no fx, no trim)`)
     fs.copyFileSync(src, dest)
     return
   }
-  const filter = fx.includes('[') ? ['-filter_complex', fx] : ['-af', fx]
-  const r = spawnSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-i', src, ...filter, '-ac', '1', '-b:a', '64k', dest], { encoding: 'utf8' })
-  if (r.status !== 0) die(`ffmpeg failed on ${dest}:\n${r.stderr}`)
+  let input = src
+  const tmp = path.join(os.tmpdir(), `legends-voice-${process.pid}.wav`) // never left in web/voice/
+  if (fx) {
+    // A pass of its own, so a filter graph with [labels] works as well as a plain chain.
+    ffmpeg(['-i', src, ...(fx.includes('[') ? ['-filter_complex', fx] : ['-af', fx]), tmp], dest)
+    input = tmp
+  }
+  const trim = `silenceremove=start_periods=1:start_threshold=${FINISH.trim_db}dB:start_silence=${FINISH.keep_ms / 1000}`
+  ffmpeg(['-i', input, '-af', `${trim},areverse,${trim},areverse`,
+    '-ac', '1', '-ar', String(FINISH.sample_rate), '-c:a', 'libmp3lame', '-b:a', FINISH.bitrate, dest], dest)
+  if (input === tmp) fs.rmSync(tmp, { force: true })
+}
+
+/** Seconds and kbps of a finished clip, by ffprobe (installed with ffmpeg); null without it. */
+function probe(file) {
+  const r = spawnSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration,bit_rate', '-of', 'csv=p=0', file], { encoding: 'utf8' })
+  if (r.status !== 0) return null
+  const [duration, rate] = r.stdout.trim().split(',').map(Number)
+  return { duration, kbps: Math.round(rate / 1000) }
+}
+
+/** No ElevenLabs, no credit: a test tone through the trim and every voice's fx. */
+function check() {
+  needFfmpeg('for the voices')
+  const dir = path.join(PREVIEWS, '_check')
+  fs.mkdirSync(dir, { recursive: true })
+  const tone = path.join(dir, 'tone.wav')
+  // Half a second of silence, a second of tone, half a second of silence: two seconds,
+  // which the trim should bring down to about one.
+  ffmpeg(['-f', 'lavfi', '-t', '0.5', '-i', 'anullsrc=r=44100:cl=mono',
+    '-f', 'lavfi', '-i', 'sine=frequency=220:sample_rate=44100:duration=1',
+    '-f', 'lavfi', '-t', '0.5', '-i', 'anullsrc=r=44100:cl=mono',
+    '-filter_complex', '[0:a][1:a][2:a]concat=n=3:v=0:a=1', tone], tone)
+  const voices = [['(plain)', null], ...Object.entries(CONFIG.voices).filter(([, v]) => v.fx).map(([id, v]) => [id, v.fx])]
+  let bad = 0
+  console.log(`A two-second test tone (a second of it silence), finished as the game's clips are: ${FINISH.bitrate}bps mono.`)
+  for (const [id, fx] of voices) {
+    const out = path.join(dir, `${id.replace(/\W/g, '')}.mp3`)
+    finish(tone, out, fx)
+    const p = probe(out)
+    const ok = !p || (p.duration > 0.9 && p.duration < 1.6)
+    if (!ok) bad++
+    console.log(`  ${id.padEnd(14)} ${p ? `${p.duration.toFixed(2)} s, ${p.kbps} kbps` : 'made (no ffprobe to measure it)'}${ok ? '' : '   <- expected about 1 s'}`)
+  }
+  console.log(bad ? `\n${bad} came out the wrong length: look at the fx or trim_db in voices.json.`
+    : `\nffmpeg is ready. The clips are in art-tools/voice/previews/_check/ if you want to hear the fx.`)
 }
 
 // ------------------------------------------------------------------ commands
@@ -236,7 +295,7 @@ async function design(id, { lines }) {
     const n = start + i + 1
     const file = path.join(dir, `${n}.mp3`)
     fs.writeFileSync(file, Buffer.from(p.audio_base_64, 'base64'))
-    if (v.fx) finish(file, path.join(dir, `${n}.fx.mp3`), v.fx)
+    if (v.fx && hasFfmpeg()) finish(file, path.join(dir, `${n}.fx.mp3`), v.fx)
     return { n, generated_voice_id: p.generated_voice_id }
   })
   round.rounds.push({ at: new Date().toISOString(), description: describe(id), text, previews: kept })
@@ -301,7 +360,7 @@ async function voiceLines(args, { lines }, onlyKeys = null) {
     const voiceId = pickedId(l.speaker)
     if (!voiceId) { unpicked.add(v.id); continue }
     const rawHash = hash([l.say, voiceId, DEF.tts_model, settingsFor(l.speaker), DEF.output_format])
-    const finalHash = hash([rawHash, v.fx ?? ''])
+    const finalHash = hash([rawHash, v.fx ?? '', FINISH])
     const have = manifest[l.speaker]?.[l.key]
     if (have?.hash === finalHash && fs.existsSync(path.join(OUT, have.file))) continue
     plan.push({ ...l, voiceId, fx: v.fx, rawHash, finalHash })
@@ -316,7 +375,9 @@ async function voiceLines(args, { lines }, onlyKeys = null) {
   if (needsApi.length > spend.length) console.log(`  --limit holds back ${needsApi.length - spend.length} more.`)
   for (const [why, n] of Object.entries(skipped)) console.log(`  not voiced: ${n} (${why})`)
   if (unpicked.size) console.log(`  waiting on a picked voice: ${[...unpicked].join(', ')}`)
+  if (doing.length && !hasFfmpeg()) console.log(`  ffmpeg is not on the PATH: --go will stop until it is (${INSTALL})`)
   if (!go) { if (doing.length) console.log('Dry run. Add --go to make them.'); return }
+  if (doing.length) needFfmpeg('to finish the clips (fx, trim, mono MP3), before any credit is spent')
 
   let done = 0
   for (const p of doing) {
@@ -434,6 +495,7 @@ switch (cmd) {
   case 'lines': await voiceLines(args, ctx); break
   case 'redo': if (!args.length) die('npm run voice -- redo dracula/raise.1 [more...]'); await redo(args, ctx); break
   case 'status': status(ctx); break
+  case 'check': check(); break
   case 'page': break
   default:
     console.log(fs.readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(1, 16).map((l) => l.replace(/^\/\/ ?/, '')).join('\n'))

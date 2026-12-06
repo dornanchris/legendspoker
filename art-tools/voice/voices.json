@@ -1,6 +1,7 @@
 {
   "_note": [
     "The voice designs: one per speaker in data/. Read by art-tools/voice/voice.mjs (README.md beside it).",
+    "defaults.output_format is what ElevenLabs sends (kept in raw/ at full quality); defaults.finish is what the game gets: mono MP3 at that bitrate and sample rate, the silence under trim_db dB cut from both ends but keep_ms. Changing finish re-finishes every clip from raw/ for no credit.",
     "description: what ElevenLabs Voice Design is asked for (20-1000 characters). Never name a real person or an actor: describe the voice (ASSETS.md, rule 5 for sound).",
     "sample: what the previews read (100-1000 characters). Left out, it is built from the character's own callouts.",
     "fx: an ffmpeg filter run over every clip after generation (raw clips are kept, so changing fx costs no credits).",
@@ -10,7 +11,8 @@
   "defaults": {
     "tts_model": "eleven_v3",
     "design_model": "eleven_ttv_v3",
-    "output_format": "mp3_44100_64",
+    "output_format": "mp3_44100_128",
+    "finish": { "bitrate": "32k", "sample_rate": 24000, "trim_db": -50, "keep_ms": 60 },
     "settings": { "stability": 0.5 },
     "quality": "Studio-quality close-mic recording, clean and dry, no music, no background noise, no room echo."
   },
