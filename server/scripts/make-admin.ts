@@ -9,9 +9,10 @@
  * Credentials: `gcloud auth application-default login` once, or
  * GOOGLE_APPLICATION_CREDENTIALS pointing at a service account key that is
  * never committed. Against the emulators, set FIREBASE_AUTH_EMULATOR_HOST.
- * The account must have signed in to the admin page once (Google sign-in),
- * and then sets up its second factor there; production refuses admin calls
- * without one. Sign out and in again for the claim to take effect.
+ * The account must have signed in to the admin page once (Google sign-in).
+ * Sign out and in again for the claim to take effect. (While
+ * REQUIRE_SECOND_FACTOR in src/admin.ts is on, it also sets up an
+ * authenticator app there; production refuses admin calls without one.)
  */
 import { initializeApp } from 'firebase-admin/app'
 import { getAuth } from 'firebase-admin/auth'
