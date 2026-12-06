@@ -38,6 +38,19 @@ what main lacks: `git branch -a --no-merged main`, or `git cherry -v main
   fresh account (`?player=N`) sees no ask at 2,000 chips; win one pot and
   the Online card asks to keep the account. In a new phone build, play a
   hand (you get the Diver): no ask, and no "Keep your account" in Settings.
+- **`claude/topup-reminders`**, stage 2 (checks pass), `ec9fc2e4`, from main
+  at `0fe45366`. A phone notification at the next top-up (midnight or noon
+  UTC) while your chips, wallet and table together, are under 2,000: "Your
+  chips are back up to 2,000. A seat is waiting." Local to the phone
+  (`@capacitor/local-notifications`): no server change, no deploy. Asked
+  once on the Online card the first time you are short, and switched in
+  Settings; the browser and the Steam build show nothing. Typecheck,
+  `web/online/remind-check.ts` and an iOS build (xcodebuild) pass; not run
+  on a phone yet. It adds an npm package: on the PC, `npm install` before
+  building. To try (iPhone or Android build of it): drop under 2,000 at a
+  table and leave; the Online card offers the reminder; say yes and allow
+  notifications; close the app; it arrives at 5 am or 5 pm your time, and a
+  tap opens Online. Settings has "Top-up reminders".
 - **`claude/short-buyin`**, stage 2 (checks pass), `4a884b3b`, from main at
   `0a209e5c`. Online: a wallet under 2,000 sits down at the smallest stake
   (or buys back in after a bust) with everything it has, instead of waiting
