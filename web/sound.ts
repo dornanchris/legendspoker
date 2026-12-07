@@ -61,6 +61,10 @@ export function unlock(): void {
     limit.attack.value = 0.002
     limit.release.value = 0.12
     master.connect(limit).connect(ctx.destination)
+    // Said in the console (an app's debug build shows it in the device log):
+    // whether the phone is letting the game make sound at all.
+    console.info(`[sound] audio ${ctx.state}`)
+    ctx.addEventListener('statechange', () => console.info(`[sound] audio ${ctx!.state}`))
     // One second of white noise, read from a random offset each time.
     noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate)
     const d = noise.getChannelData(0)
@@ -68,7 +72,9 @@ export function unlock(): void {
     // The table's recorded sounds: small, and wanted from the first deal.
     for (const key of Object.keys(TABLE)) void load(`table/${key}`)
   }
-  if (ctx.state === 'suspended') void ctx.resume().catch(() => {})
+  // iOS has a state of its own, 'interrupted' (a call, the lock screen,
+  // another app's sound), and may leave it there: wake anything not running.
+  if (ctx.state !== 'running' && ctx.state !== 'closed') void ctx.resume().catch(() => {})
 }
 
 /** 0 is silent. From settings; takes effect at once. */
@@ -100,7 +106,7 @@ function load(path: string): Promise<AudioBuffer | null> {
       .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
       .then((data) => ctx!.decodeAudioData(data))
       .then((buf) => { loaded.set(path, buf); return buf })
-      .catch(() => { loading.delete(path); return null })
+      .catch((err) => { loading.delete(path); console.warn(`[sound] ${path} did not load: ${err}`); return null })
     loading.set(path, p)
   }
   return p
@@ -133,6 +139,10 @@ export function clipMs(speaker: string, key: string): number {
 /** The line being spoken: one voice at a time, so a new line stops the last. */
 let speaking: { src?: AudioBufferSourceNode; el?: HTMLAudioElement } | null = null
 let lineToken = 0
+/** Said once in the console: a line was ready but the audio was not. */
+let heldSaid = false
+/** The first few lines said are noted in the console too. */
+let spoken = 0
 
 /**
  * Say a line in its recorded voice, if it has one: returns the clip's length
@@ -154,7 +164,12 @@ export function say(speaker: string, key: string): number {
   }
   void load(path).then((buf) => {
     const c = live()
+    if (buf && !c && !heldSaid) {
+      heldSaid = true
+      console.info(`[sound] ${path} not played: audio ${ctx?.state}${document.hidden ? ', page hidden' : ''}`)
+    }
     if (!buf || !c || token !== lineToken) return
+    if (spoken++ < 3) console.info(`[sound] said ${path}`)
     speaking = { src: playBuffer(c, buf, c.currentTime, 1) }
   })
   return ms
