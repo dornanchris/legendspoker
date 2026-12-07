@@ -152,6 +152,8 @@
     },
     "phoenix": { "mute": true },
 
+    "table": { "mute": true, "about": "Not a speaker: the table's own sounds, checks, folds, chips and cards (sounds.json). The game plays them in place of its made-up ones." },
+
     "loki": {
       "description": "A Norse trickster god among the gods, ageless, in his thirties. A silver-tongued, playful and sly voice with a faint Scandinavian lilt, quick and charming, laughing at his own jokes, mischievous and a little dangerous, never quite serious."
     }

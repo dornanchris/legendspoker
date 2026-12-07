@@ -13,6 +13,7 @@
 //   npm run voice -- retire dracula        every line voiced? then delete his voice on ElevenLabs to free its slot
 //   npm run voice -- check                 ffmpeg ready? a test tone through the trim and every fx (free)
 //   npm run voice -- page                  rebuild listen.html (done after every command)
+//   npm run voice -- index                 rewrite web/voice/index.json, the game's list (done after every lines run)
 //
 // lines takes: a speaker id, several, or all; --callouts or --dialogue for one kind;
 // --limit N to stop after N characters of text. Nothing is spent without --go.
@@ -49,6 +50,7 @@ const PREVIEWS = path.join(HERE, 'previews')
 const PICKED = path.join(HERE, 'picked.json')
 const OVERRIDES = path.join(HERE, 'overrides.json')
 const MANIFEST = path.join(OUT, 'manifest.json')
+const INDEX = path.join(OUT, 'index.json') // what the game imports: speaker -> line key -> the clip's length (ms)
 const API = process.env.ELEVENLABS_API_BASE ?? 'https://api.elevenlabs.io' // the base can point at a mock for testing
 
 const readJson = (f, fallback) => (fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : fallback)
@@ -100,6 +102,11 @@ function allLines() {
     for (const v of Object.values(o)) walk(v)
   }
   for (const f of fs.readdirSync(path.join(DATA, 'dialogue')).sort()) walk(readJson(path.join(DATA, 'dialogue', f)))
+  // Sounds nobody says (sounds.json's "table": a check's knock, a fold, chips): lines of their own.
+  for (const [group, list] of Object.entries(SOUNDS)) {
+    if (group.startsWith('_') || characters[group]) continue
+    for (const key of Object.keys(list)) lines.push({ speaker: group, key, text: `[${key}]`, kind: 'sounds', stage: true })
+  }
 
   const overrides = readJson(OVERRIDES, {})
   for (const l of lines) {
@@ -266,8 +273,12 @@ function finish(src, dest, fx) {
     input = tmp
   }
   const trim = `silenceremove=start_periods=1:start_threshold=${FINISH.trim_db}dB:start_silence=${FINISH.keep_ms / 1000}`
-  ffmpeg(['-i', input, '-af', `${trim},areverse,${trim},areverse`,
+  const out = (af) => ffmpeg(['-i', input, ...af,
     '-ac', '1', '-ar', String(FINISH.sample_rate), '-c:a', 'libmp3lame', '-b:a', FINISH.bitrate, dest], dest)
+  out(['-af', `${trim},areverse,${trim},areverse`])
+  // A sound quieter than the trim's threshold all through (a soft sniff) is
+  // trimmed to nothing: keep it whole instead.
+  if (!(probe(dest)?.duration > 0.15)) out([])
   if (input === tmp) fs.rmSync(tmp, { force: true })
 }
 
@@ -277,6 +288,28 @@ function probe(file) {
   if (r.status !== 0) return null
   const [duration, rate] = r.stdout.trim().split(',').map(Number)
   return { duration, kbps: Math.round(rate / 1000) }
+}
+
+/**
+ * web/voice/index.json, bundled into the game: which lines have a clip, and how
+ * long each is (the bubble stays up and the mouth moves for that long). The
+ * lengths are kept in the manifest as `ms`, measured once by ffprobe.
+ */
+function writeIndex() {
+  const manifest = readJson(MANIFEST, {})
+  const index = {}
+  let measured = 0
+  for (const [speaker, keys] of Object.entries(manifest)) {
+    for (const [key, e] of Object.entries(keys)) {
+      if (!e.ms) {
+        const p = probe(path.join(OUT, e.file))
+        if (p?.duration) { e.ms = Math.round(p.duration * 1000); measured++ }
+      }
+      if (e.ms) (index[speaker] ??= {})[key] = e.ms
+    }
+  }
+  if (measured) writeJson(MANIFEST, manifest)
+  writeJson(INDEX, index)
 }
 
 /** No ElevenLabs, no credit: a test tone through the trim and every voice's fx. */
@@ -395,7 +428,7 @@ async function voiceLines(args, { lines }, onlyKeys = null) {
     if (want && !want.has(l.speaker)) continue
     if (kind && l.kind !== kind) continue
     if (onlyKeys && !onlyKeys.has(`${l.speaker}/${l.key}`)) continue
-    const v = voiceOf(l.speaker)
+    const v = voiceOf(l.speaker) ?? (l.sound ? { id: l.speaker, mute: true } : null)
     if (!v) { skipped[`no design for "${l.speaker}"`] = (skipped[`no design for "${l.speaker}"`] ?? 0) + 1; continue }
     if (v.mute && !l.sound) { skipped.mute = (skipped.mute ?? 0) + 1; continue }
     if (l.skip) { skipped[l.skip] = (skipped[l.skip] ?? 0) + 1; continue }
@@ -457,6 +490,7 @@ async function voiceLines(args, { lines }, onlyKeys = null) {
     }
   }
   save()
+  writeIndex()
 }
 
 /** A new take of each line named (speaker/key): ElevenLabs gives a different read each time. */
@@ -534,7 +568,7 @@ function page({ lines }) {
     const said = Object.entries(manifest[id] ?? {}).map(([key, m]) =>
       `<div class="ln"><audio controls preload="none" src="../../web/voice/${esc(m.file)}"></audio><span><code>${esc(key)}</code> ${esc(m.text)}</span></div>`).join('')
     const todo = lines.filter((l) => l.speaker === id && !l.skip && (!v.mute || l.sound)).length
-    const about = v.mute ? 'Mute: sound effects for his stage directions (sounds.json).' : v.description
+    const about = v.about ?? (v.mute ? 'Mute: sound effects for his stage directions (sounds.json).' : v.description)
     parts.push(`<section><h2>${esc(id)}</h2><p class="d">${esc(about)}</p>
       ${v.mute ? '' : previews || `<p class="none">No previews yet: <code>npm run voice -- design ${id}</code></p>`}
       <details><summary>Lines voiced: ${Object.keys(manifest[id] ?? {}).length} of ${todo}</summary>${said}</details></section>`)
@@ -586,8 +620,9 @@ switch (cmd) {
   case 'retire': if (!args.length) die('npm run voice -- retire dracula [more...]'); await retire(args, ctx); break
   case 'status': status(ctx); break
   case 'check': check(); break
+  case 'index': writeIndex(); break
   case 'page': break
   default:
-    console.log(fs.readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(1, 17).map((l) => l.replace(/^\/\/ ?/, '')).join('\n'))
+    console.log(fs.readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(1, 18).map((l) => l.replace(/^\/\/ ?/, '')).join('\n'))
 }
 page(ctx)

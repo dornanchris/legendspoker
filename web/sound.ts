@@ -1,5 +1,13 @@
 /**
- * THE SOUND LAYER: cards and chips, synthesised.
+ * THE SOUND LAYER: cards and chips, and the voices.
+ *
+ * The table's sounds are RECORDED where art-tools/voice made them
+ * (web/voice/table/: a few takes of each, one picked at random and nudged in
+ * pitch), and SYNTHESISED otherwise: before the clips have loaded, and when
+ * the page opens from disk, where a browser will not fetch them. The voices
+ * (web/voice/<speaker>/<line>.mp3) play through the same volume.
+ *
+ * What follows was written for the synthesised sounds:
  *
  * No files. Every sound is built from noise and a few sine partials at the
  * moment it plays, which buys three things on a $0 budget: nothing to
@@ -14,6 +22,8 @@
  *
  * Presentation side only. Draws from Math.random, never the game RNG.
  */
+
+import CLIPS from './voice/index.json'
 
 type Ctx = AudioContext
 
@@ -55,6 +65,8 @@ export function unlock(): void {
     noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate)
     const d = noise.getChannelData(0)
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1
+    // The table's recorded sounds: small, and wanted from the first deal.
+    for (const key of Object.keys(TABLE)) void load(`table/${key}`)
   }
   if (ctx.state === 'suspended') void ctx.resume().catch(() => {})
 }
@@ -63,6 +75,104 @@ export function unlock(): void {
 export function setVolume(v: number): void {
   volume = Math.max(0, Math.min(1, v))
   if (master && ctx) master.gain.setTargetAtTime(volume, ctx.currentTime, 0.02)
+}
+
+// ------------------------------------------------------------------ recordings
+
+/** Every clip art-tools/voice made: speaker -> line key -> its length in ms (web/voice/index.json). */
+const INDEX = CLIPS as Record<string, Record<string, number>>
+const TABLE = INDEX.table ?? {}
+/** The takes of each table sound by kind: knock -> ['knock.0', ...]. */
+const TAKES: Record<string, string[]> = {}
+for (const key of Object.keys(TABLE)) (TAKES[key.split('.')[0]] ??= []).push(key)
+
+const loading = new Map<string, Promise<AudioBuffer | null>>()
+const loaded = new Map<string, AudioBuffer>()
+/** A page opened from disk cannot fetch: then the voices go through <audio> and the table stays synthesised. */
+let cannotFetch = typeof location !== 'undefined' && location.protocol === 'file:'
+
+const clipUrl = (path: string) => `voice/${path}.mp3`
+
+function load(path: string): Promise<AudioBuffer | null> {
+  let p = loading.get(path)
+  if (!p) {
+    p = !ctx || cannotFetch ? Promise.resolve(null) : fetch(clipUrl(path))
+      .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
+      .then((data) => ctx!.decodeAudioData(data))
+      .then((buf) => { loaded.set(path, buf); return buf })
+      .catch(() => { loading.delete(path); return null })
+    loading.set(path, p)
+  }
+  return p
+}
+
+function playBuffer(c: Ctx, buf: AudioBuffer, when: number, gain: number, rate = 1): AudioBufferSourceNode {
+  const src = c.createBufferSource()
+  src.buffer = buf
+  src.playbackRate.value = rate
+  const g = c.createGain()
+  g.gain.value = gain
+  src.connect(g).connect(master!)
+  src.start(when)
+  return src
+}
+
+/** A recorded take of a table sound, if one has loaded: true when it played. */
+function take(kind: string, c: Ctx, when: number, gain: number): boolean {
+  const ready = (TAKES[kind] ?? []).map((k) => loaded.get(`table/${k}`)).filter((b): b is AudioBuffer => !!b)
+  if (!ready.length) return false
+  playBuffer(c, ready[Math.floor(Math.random() * ready.length)], when, gain, jitter(1, 0.04))
+  return true
+}
+
+/** How long a line's clip is (ms), 0 if it has none. `speaker` as the clips name him (a second look by the one he is a look of). */
+export function clipMs(speaker: string, key: string): number {
+  return INDEX[speaker]?.[key] ?? 0
+}
+
+/** The line being spoken: one voice at a time, so a new line stops the last. */
+let speaking: { src?: AudioBufferSourceNode; el?: HTMLAudioElement } | null = null
+let lineToken = 0
+
+/**
+ * Say a line in its recorded voice, if it has one: returns the clip's length
+ * (ms), 0 if there is none. Never sped up: fast-forward cuts it (hush).
+ */
+export function say(speaker: string, key: string): number {
+  const ms = clipMs(speaker, key)
+  if (!ms) return 0
+  hush()
+  if (!ctx || volume === 0) return ms
+  const token = ++lineToken
+  const path = `${speaker}/${key}`
+  if (cannotFetch) {
+    const el = new Audio(clipUrl(path))
+    el.volume = volume
+    speaking = { el }
+    void el.play().catch(() => {})
+    return ms
+  }
+  void load(path).then((buf) => {
+    const c = live()
+    if (!buf || !c || token !== lineToken) return
+    speaking = { src: playBuffer(c, buf, c.currentTime, 1) }
+  })
+  return ms
+}
+
+/** Stop the line being spoken (fast-forward, leaving the table). */
+export function hush(): void {
+  lineToken++
+  if (!speaking) return
+  try { speaking.src?.stop() } catch {}
+  speaking.el?.pause()
+  speaking = null
+}
+
+/** Load a speaker's clips ahead (a table's cast, as it sits down), so the first word is not late. */
+export function preload(speaker: string, kinds: (key: string) => boolean = () => true): void {
+  if (!ctx || cannotFetch) return
+  for (const key of Object.keys(INDEX[speaker] ?? {})) if (kinds(key)) void load(`${speaker}/${key}`)
 }
 
 /** The context, if sound can play right now. */
@@ -137,6 +247,7 @@ const at = (c: Ctx, inSec: number) => c.currentTime + Math.max(0, inSec)
 export function deal(inSec = 0): void {
   const c = live()
   if (!c) return
+  if (take('deal', c, at(c, inSec), 0.45)) return
   const t = at(c, inSec)
   hiss(c, t, { filter: 'bandpass', freq: jitter(2600, 0.2), to: jitter(4200, 0.15), q: 0.9, gain: 0.32, attack: 0.008, decay: jitter(0.07, 0.25) })
   hiss(c, t + 0.07, { filter: 'lowpass', freq: 900, gain: 0.18, decay: 0.03 })
@@ -146,6 +257,7 @@ export function deal(inSec = 0): void {
 export function flip(inSec = 0): void {
   const c = live()
   if (!c) return
+  if (take('flip', c, at(c, inSec), 0.5)) return
   const t = at(c, inSec)
   hiss(c, t, { filter: 'highpass', freq: jitter(2400, 0.15), gain: 0.3, decay: 0.014 })
   hiss(c, t + 0.028, { filter: 'bandpass', freq: jitter(1500, 0.2), q: 1.4, gain: 0.34, decay: jitter(0.05, 0.2) })
@@ -155,6 +267,7 @@ export function flip(inSec = 0): void {
 export function shuffle(inSec = 0): void {
   const c = live()
   if (!c) return
+  if (take('shuffle', c, at(c, inSec), 0.6)) return
   const t = at(c, inSec)
   const riffle = 0.42
   const n = 30
@@ -181,6 +294,7 @@ export function tick(inSec = 0): void {
 export function chips(n: number, inSec = 0): void {
   const c = live()
   if (!c) return
+  if (take(n <= 3 ? 'chips_small' : n <= 8 ? 'chips_mid' : 'chips_big', c, at(c, inSec), 0.7)) return
   const count = Math.max(1, Math.min(14, Math.round(n)))
   let t = at(c, inSec)
   for (let i = 0; i < count; i++) {
@@ -194,6 +308,7 @@ export function chips(n: number, inSec = 0): void {
 export function knock(inSec = 0): void {
   const c = live()
   if (!c) return
+  if (take('knock', c, at(c, inSec), 0.8)) return
   const t = at(c, inSec)
   const gap = rand(0.1, 0.13)
   for (const [dt, g] of [[0, 1], [gap, 0.75]] as const) {
@@ -206,6 +321,7 @@ export function knock(inSec = 0): void {
 export function muck(inSec = 0): void {
   const c = live()
   if (!c) return
+  if (take('muck', c, at(c, inSec), 0.7)) return
   const t = at(c, inSec)
   hiss(c, t, { filter: 'bandpass', freq: jitter(2400, 0.15), to: 800, q: 0.6, gain: 0.2, attack: 0.03, decay: jitter(0.16, 0.2) })
 }
@@ -214,6 +330,7 @@ export function muck(inSec = 0): void {
 export function sweep(n: number, inSec = 0): void {
   const c = live()
   if (!c) return
+  if (take('sweep', c, at(c, inSec), 0.6)) return
   const t = at(c, inSec)
   hiss(c, t, { filter: 'bandpass', freq: 1300, to: 2600, q: 0.7, gain: 0.14, attack: 0.04, decay: 0.22 })
   chips(Math.min(6, 2 + n), inSec + 0.2)

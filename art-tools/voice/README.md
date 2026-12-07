@@ -2,8 +2,14 @@
 
 Every character's voice is designed with ElevenLabs Voice Design from a written
 description (`voices.json`), then every callout and dialogue line is voiced in it
-by `voice.mjs`. The game does not play them yet: wiring playback (an `<audio>`
-per line, cut under fast-forward, the Dialogue and Sound settings) is the next step.
+by `voice.mjs`. The game plays them (`web/sound.ts`): a line's clip starts as its
+bubble goes up, the bubble and the mouth last as long as the clip, one voice at a
+time, cut (never sped up) under fast-forward, silent with Sound off and wherever
+the Dialogue setting hides the line. `web/voice/index.json`, rewritten after every
+`lines` run (or `npm run voice -- index`), tells the game which clips exist and how
+long each is; it is bundled, the clips are fetched (and copied into dist/).
+`sounds.json`'s "table" holds the table's own sounds (a check's knock, a fold,
+chips, cards), played in place of the synthesised ones.
 
 ## Setup, once
 
