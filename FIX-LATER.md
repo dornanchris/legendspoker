@@ -161,6 +161,25 @@ the next game. Not KISS (their face paints are trademarks, rule 5).
   halo (`angel_parts/halo.py` clears the sheet's white disc); invisible at
   table size.
 
+## Voices (the owner, 6 December 2026: "Make a note of it")
+
+- **Five characters are quieter than the rest.** Medusa, Davy Jones, Merlin,
+  Lancelot and Javert have every line and callout voiced, but not the plain
+  words (`data/basic.json`: "Fold.", "I call."), apart from the few they
+  already said word for word: their voices were retired (deleted on
+  ElevenLabs to free a slot) before the plain words were written. Stand-in
+  clones of their own clips worked for Washington, JFK, Leonidas and the
+  Cyclops, then ElevenLabs asked to verify Medusa's (by reading aloud: not
+  ours to do) and blocked the next ("may violate our Terms of Service"), so
+  cloning stopped. The owner: leave them for now. The fix is a new designed
+  voice for each and every one of their lines voiced again in it (about
+  5,000 characters each): next month's credits, or a Pro plan.
+- **Narration's voice was retired** for the stand-ins' slot (its 11 lines
+  are voiced). A changed narration line needs a new narration voice.
+- **The 29 voices held** are kept for new takes and for lines the dialogue
+  edit pass changes. Before voicing anything for a retired character, say
+  so: it waits on a new voice (art-tools/voice/README.md).
+
 ## Room and puppet leftovers (the last build)
 
 - **The Card Shark never blinks:** it has eyes (Money Bags and Dr. Diamonds
