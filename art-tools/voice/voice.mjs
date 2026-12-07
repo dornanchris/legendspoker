@@ -11,6 +11,8 @@
 //   npm run voice -- redo dracula/raise.1  a new take of one line (keys are in listen.html)
 //   npm run voice -- status                every character: designed, picked, lines voiced
 //   npm run voice -- retire dracula        every line voiced? then delete his voice on ElevenLabs to free its slot
+//   npm run voice -- clone dracula         a retired voice's stand-in, cloned from its own clips, for lines it lacks
+//   npm run voice -- drop dracula          delete a stand-in that cannot be used (ElevenLabs asked to verify it)
 //   npm run voice -- check                 ffmpeg ready? a test tone through the trim and every fx (free)
 //   npm run voice -- page                  rebuild listen.html (done after every command)
 //   npm run voice -- index                 rewrite web/voice/index.json, the game's list (done after every lines run)
@@ -19,7 +21,8 @@
 // --limit N to stop after N characters of text. Nothing is spent without --go.
 // The key is ELEVENLABS_API_KEY, from the environment or the repo's .env (gitignored).
 //
-// What is voiced: every callout (data/characters/*.json) and every dialogue line
+// What is voiced: every callout (data/characters/*.json), the plain words of
+// data/basic.json for every character who speaks, and every dialogue line
 // (data/dialogue/*.json) with a speaker. Not voiced: stage directions ([...]), lines
 // that fill in {name}/{nickname}/{title}/{tell} at play time, mute speakers.
 // The mute make no speech, but sounds.json gives a stage direction of theirs a
@@ -66,6 +69,7 @@ const DEF = CONFIG.defaults
 // ------------------------------------------------------------------ the lines
 
 const STAGE = /^\s*\[[^\]]*\]\s*$/
+const BASIC = readJson(path.join(DATA, 'basic.json'), {})
 const FILLED = /\{(name|nickname|title|tell)\}/
 
 /** What is said aloud: bracketed directions cut, whitespace tidied. '' if nothing. */
@@ -83,6 +87,11 @@ function allLines() {
     characters[c.id] = c
     for (const [pool, list] of Object.entries(c.callouts ?? {})) {
       list.forEach((text, i) => lines.push({ speaker: c.id, key: `${pool}.${i}`, text, kind: 'callouts' }))
+    }
+    // The plain words ("I call."), for whoever speaks when they act: not one whose own words are all gestures.
+    for (const [action, list] of Object.entries(BASIC)) {
+      if (action.startsWith('_') || !c.callouts?.[action]?.some((t) => !STAGE.test(t))) continue
+      list.forEach((text, i) => lines.push({ speaker: c.id, key: `basic_${action}.${i}`, text, kind: 'callouts' }))
     }
   }
   const walk = (o) => {
@@ -243,6 +252,14 @@ async function soundEffect({ text, seconds }) {
 // short), then mono MP3 at FINISH's bitrate. The raw clip stays in raw/ at full
 // quality, so changing any of this re-finishes for free.
 const FINISH = { bitrate: '32k', sample_rate: 24000, trim_db: -50, keep_ms: 60, ...(DEF.finish ?? {}) }
+/**
+ * The plain words ("I call.") are cut at their first real pause: a take of two words
+ * often trails a breath or a second of room, which kept the voice busy and swallowed
+ * the next word said at the table. Part of their finished hash, so a change re-finishes them.
+ */
+const FIRST_WORDS = { pause_s: 0.3, quiet_db: -35, keep_s: 0.08 }
+const firstWordsOnly = (key) => key.startsWith('basic_')
+const finalHashOf = (key, rawHash, fx) => hash(firstWordsOnly(key) ? [rawHash, fx ?? '', FINISH, FIRST_WORDS] : [rawHash, fx ?? '', FINISH])
 const INSTALL = 'Mac: brew install ffmpeg    Windows: winget install ffmpeg    (then open a new terminal)'
 
 let ffmpegChecked = null
@@ -258,7 +275,7 @@ function ffmpeg(args, dest) {
 }
 
 /** `src` as the game plays it: through the voice's fx, the silences trimmed, mono MP3. */
-function finish(src, dest, fx) {
+function finish(src, dest, fx, { firstWords = false } = {}) {
   fs.mkdirSync(path.dirname(dest), { recursive: true })
   if (!hasFfmpeg()) {
     console.warn(`  ffmpeg not found: ${path.basename(dest)} copied as it came (no fx, no trim)`)
@@ -280,6 +297,18 @@ function finish(src, dest, fx) {
   // trimmed to nothing: keep it whole instead.
   if (!(probe(dest)?.duration > 0.15)) out([])
   if (input === tmp) fs.rmSync(tmp, { force: true })
+  if (firstWords) cutAtFirstPause(dest)
+}
+
+/** Keep a clip only up to its first pause (FIRST_WORDS), if anything follows it. */
+function cutAtFirstPause(file) {
+  const r = spawnSync('ffmpeg', ['-hide_banner', '-i', file, '-af', `silencedetect=noise=${FIRST_WORDS.quiet_db}dB:d=${FIRST_WORDS.pause_s}`, '-f', 'null', '-'], { encoding: 'utf8' })
+  const start = Number((r.stderr.match(/silence_start: ([\d.]+)/) ?? [])[1])
+  const length = probe(file)?.duration ?? 0
+  if (!(start > 0.15) || start + FIRST_WORDS.keep_s >= length) return
+  const tmp = path.join(os.tmpdir(), `legends-voice-cut-${process.pid}.mp3`)
+  ffmpeg(['-i', file, '-t', (start + FIRST_WORDS.keep_s).toFixed(3), '-c:a', 'libmp3lame', '-b:a', FINISH.bitrate, '-ac', '1', '-ar', String(FINISH.sample_rate), tmp], file)
+  fs.renameSync(tmp, file)
 }
 
 /** Seconds and kbps of a finished clip, by ffprobe (installed with ffmpeg); null without it. */
@@ -443,11 +472,17 @@ async function voiceLines(args, { lines }, onlyKeys = null) {
     const voiceId = pickedId(l.speaker)
     if (!voiceId) { unpicked.add(v.id); continue }
     const rawHash = hash([l.say, voiceId, DEF.tts_model, settingsFor(l.speaker), DEF.output_format])
-    const finalHash = hash([rawHash, v.fx ?? '', FINISH])
+    const finalHash = finalHashOf(l.key, rawHash, v.fx)
     const have = manifest[l.speaker]?.[l.key]
     if (have?.hash === finalHash && fs.existsSync(path.join(OUT, have.file))) continue
-    if (retired(l.speaker) && !fs.existsSync(path.join(RAW, l.speaker, `${rawHash}.mp3`))) { gone.add(v.id); continue }
-    plan.push({ ...l, voiceId, fx: v.fx, rawHash, finalHash })
+    // A retired voice speaks a line it lacks through its stand-in (clone), if it has one. The
+    // hash stays its own voice's: the stand-in stands for it, and its other clips stay current.
+    let by = voiceId
+    if (retired(l.speaker) && !fs.existsSync(path.join(RAW, l.speaker, `${rawHash}.mp3`))) {
+      by = readJson(PICKED, {})[v.id]?.stand_in
+      if (!by) { gone.add(v.id); continue }
+    }
+    plan.push({ ...l, voiceId: by, fx: v.fx, rawHash, finalHash })
   }
 
   const needsApi = plan.filter((p) => !fs.existsSync(path.join(RAW, p.speaker, `${p.rawHash}.mp3`)))
@@ -462,7 +497,7 @@ async function voiceLines(args, { lines }, onlyKeys = null) {
   if (needsApi.length > spend.length) console.log(`  --limit holds back ${needsApi.length - spend.length} more.`)
   for (const [why, n] of Object.entries(skipped)) console.log(`  not voiced: ${n} (${why})`)
   if (unpicked.size) console.log(`  waiting on a picked voice: ${[...unpicked].join(', ')}`)
-  if (gone.size) console.log(`  waiting on a retired voice (README.md: bringing one back): ${[...gone].join(', ')}`)
+  if (gone.size) console.log(`  waiting on a retired voice (npm run voice -- clone <id>; README.md): ${[...gone].join(', ')}`)
   if (doing.length && !hasFfmpeg()) console.log(`  ffmpeg is not on the PATH: --go will stop until it is (${INSTALL})`)
   if (!go) { if (doing.length) console.log('Dry run. Add --go to make them.'); return }
   if (doing.length) needFfmpeg('to finish the clips (fx, trim, mono MP3), before any credit is spent')
@@ -482,7 +517,7 @@ async function voiceLines(args, { lines }, onlyKeys = null) {
       fs.writeFileSync(raw, p.sound ? await soundEffect(p.sound) : await tts(p.voiceId, p.say, p.speaker))
     }
     const file = `${p.speaker}/${p.key}.mp3`
-    finish(raw, path.join(OUT, file), p.fx)
+    finish(raw, path.join(OUT, file), p.fx, { firstWords: firstWordsOnly(p.key) })
     ;(made[p.speaker] ??= {})[p.key] = { file, hash: p.finalHash, raw: p.rawHash, text: p.text }
     if (++done % 10 === 0 || done === doing.length) {
       save() // saved as it goes: an interrupted run loses nothing
@@ -514,18 +549,84 @@ async function retire(ids, { lines }) {
   for (const id of ids) {
     const p = picked[id]
     if (!p) die(`${id} has no picked voice.`)
-    if (p.retired) { console.log(`${id} was retired on ${p.retired.slice(0, 10)}.`); continue }
+    if (p.retired && !p.stand_in) { console.log(`${id} was retired on ${p.retired.slice(0, 10)}.`); continue }
     const v = voiceOf(id)
     const todo = lines.filter((l) => !l.skip && voiceOf(l.speaker)?.id === id).filter((l) => {
       const rawHash = hash([l.say, p.voice_id, DEF.tts_model, settingsFor(l.speaker), DEF.output_format])
       const have = manifest[l.speaker]?.[l.key]
-      return !(have?.hash === hash([rawHash, v.fx ?? '', FINISH]) && fs.existsSync(path.join(OUT, have.file)))
+      return !(have?.hash === finalHashOf(l.key, rawHash, v.fx) && fs.existsSync(path.join(OUT, have.file)))
     })
     if (todo.length) die(`${id}: ${todo.length} lines are not voiced yet, so the voice is still needed: npm run voice -- lines ${id} --go`)
+    if (p.stand_in) {
+      // Retired already: it is the stand-in that goes.
+      await call(`/v1/voices/${p.stand_in}`, undefined, { method: 'DELETE' })
+      console.log(`${id}: every line voiced; its stand-in ${p.stand_in} deleted on ElevenLabs, a slot freed.`)
+      delete p.stand_in
+      delete p.stand_in_since
+      writeJson(PICKED, picked)
+      continue
+    }
     await call(`/v1/voices/${p.voice_id}`, undefined, { method: 'DELETE' })
     p.retired = new Date().toISOString()
     writeJson(PICKED, picked)
     console.log(`${id}: every line voiced; voice ${p.voice_id} deleted on ElevenLabs, a slot freed.`)
+  }
+}
+
+/**
+ * A STAND-IN for a retired voice: an Instant Voice Clone made from that voice's own clips
+ * (raw/: our own designed voice, never a person's), so it can speak the lines it lacks.
+ * It takes a slot; `retire <id>` deletes it again once every line is voiced.
+ */
+async function clone(ids) {
+  needFfmpeg('to measure the clips the clone is made from')
+  const picked = readJson(PICKED, {})
+  const manifest = readJson(MANIFEST, {})
+  for (const id of ids) {
+    const p = picked[id]
+    if (!p) die(`${id} has no picked voice.`)
+    if (!p.retired) die(`${id} is not retired: its own voice is still on ElevenLabs.`)
+    if (p.stand_in) { console.log(`${id} has a stand-in already (${p.stand_in}).`); continue }
+    // Its own takes, longest first, to about two minutes (ElevenLabs asks for one to two).
+    const takes = []
+    for (const [speaker, keys] of Object.entries(manifest)) {
+      if (voiceOf(speaker)?.id !== id) continue
+      for (const e of Object.values(keys)) {
+        const f = e.raw && path.join(RAW, speaker, `${e.raw}.mp3`)
+        if (f && fs.existsSync(f)) takes.push({ f, s: probe(f)?.duration ?? 0 })
+      }
+    }
+    takes.sort((a, b) => b.s - a.s)
+    const use = []
+    let total = 0
+    for (const t of takes) { if (total >= 120 || use.length >= 25) break; use.push(t.f); total += t.s }
+    if (total < 30) die(`${id}: only ${Math.round(total)} s of its own clips in raw/, too little to clone from.`)
+    const form = new FormData()
+    form.append('name', `${CONFIG.voices[id]?.name ?? id} (stand-in)`)
+    form.append('description', `Stand-in for the retired designed voice of ${id}, cloned from its own clips.`)
+    form.append('remove_background_noise', 'false')
+    for (const f of use) form.append('files', new Blob([fs.readFileSync(f)], { type: 'audio/mpeg' }), path.basename(f))
+    const res = await fetch(API + '/v1/voices/add', { method: 'POST', headers: { 'xi-api-key': apiKey() }, body: form })
+    if (!res.ok) die(`ElevenLabs /v1/voices/add failed: ${res.status}\n${(await res.text()).slice(0, 800)}`)
+    const { voice_id: standIn } = await res.json()
+    p.stand_in = standIn
+    p.stand_in_since = new Date().toISOString()
+    writeJson(PICKED, picked)
+    console.log(`${id}: stand-in ${standIn}, cloned from ${use.length} of its clips (${Math.round(total)} s). Next: npm run voice -- lines ${id} --go, then retire ${id} to delete it.`)
+  }
+}
+
+/** Delete a stand-in whatever is left unvoiced: ElevenLabs may refuse one (it asks for the voice to be verified by reading aloud, which is not ours to do). */
+async function drop(ids) {
+  const picked = readJson(PICKED, {})
+  for (const id of ids) {
+    const p = picked[id]
+    if (!p?.stand_in) { console.log(`${id} has no stand-in.`); continue }
+    await call(`/v1/voices/${p.stand_in}`, undefined, { method: 'DELETE' })
+    console.log(`${id}: stand-in ${p.stand_in} deleted on ElevenLabs, a slot freed.`)
+    delete p.stand_in
+    delete p.stand_in_since
+    writeJson(PICKED, picked)
   }
 }
 
@@ -618,6 +719,8 @@ switch (cmd) {
   case 'lines': await voiceLines(args, ctx); break
   case 'redo': if (!args.length) die('npm run voice -- redo dracula/raise.1 [more...]'); await redo(args, ctx); break
   case 'retire': if (!args.length) die('npm run voice -- retire dracula [more...]'); await retire(args, ctx); break
+  case 'clone': if (!args.length) die('npm run voice -- clone dracula [more...]'); await clone(args); break
+  case 'drop': if (!args.length) die('npm run voice -- drop dracula [more...]'); await drop(args); break
   case 'status': status(ctx); break
   case 'check': check(); break
   case 'index': writeIndex(); break

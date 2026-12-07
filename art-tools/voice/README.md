@@ -80,7 +80,8 @@ dialogue), `npm run voice -- retire leonidas` deletes it on ElevenLabs and frees
 its slot. It refuses while any line is still unvoiced. While picks wait for a
 slot, `held.json` keeps them (the owner's choices), and goes once all are saved.
 In December 2026 Washington, JFK, Leonidas, the Cyclops, Medusa, Davy Jones,
-Merlin, Lancelot and Javert were retired, every line of theirs voiced. Then
+Merlin, Lancelot and Javert were retired, every line of theirs voiced (and later
+narration, for a slot: below). Then
 (6 December, the owner's word, 91,652 credits left) everyone else's dialogue was
 voiced too, 1,487 lines and about 76,651 characters: every line of the game now has
 its clip (3,183 with the table's and the mute's sounds), but for stage directions
@@ -97,6 +98,30 @@ voice), or make an Instant Voice Clone in ElevenLabs from its own clips in `raw/
 (it is our own made voice, not a person's) and put its id in `picked.json` as
 `voice_id`, dropping `retired` (every line is voiced again in it, the same way). Retire the
 characters with the fewest lines first: they cost least to voice again.
+
+## Plain words, and stand-ins for retired voices
+
+`data/basic.json` holds the plain words anyone says as they act ("Fold.", "I call.");
+every character who speaks gets them, keyed `basic_<action>.<n>`, and they are cut at
+their first pause when finished (`FIRST_WORDS`: a take of two words often trailed a
+second of breath, which kept the voice busy and swallowed the next word).
+
+A retired voice cannot speak a new line. `npm run voice -- clone <id>` makes a
+STAND-IN: an Instant Voice Clone of that voice from its own clips in raw/ (our own
+designed voice, never a person's), used only for the lines it lacks (their hash stays
+the voice's own, so its other clips stay current); `retire <id>` deletes it again once
+every line is voiced, and `drop <id>` deletes one that cannot be used. It needs a free
+slot: narration's voice was retired for one (6 December 2026, its 11 lines voiced).
+
+**ElevenLabs does not always allow it.** On 6 December 2026 stand-ins for Washington,
+JFK, Leonidas and the Cyclops worked; Medusa's was flagged ("This voice requires
+verification": someone would have to read a prompt aloud to prove it is their own
+voice, which is not ours to do), and the next, Davy Jones's, was refused outright ("This
+voice may violate our Terms of Service and has been blocked"). Cloning was stopped
+there. Do not try again without the owner's word. So Medusa, Davy Jones, Merlin,
+Lancelot and Javert have only the plain words they already said word for word in their
+own callouts; the game skips a plain word that has no clip. Giving them the rest means
+a new designed voice for each, and every one of their lines voiced again in it.
 
 ## Noises for the mute
 

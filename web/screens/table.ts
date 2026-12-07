@@ -3,7 +3,7 @@ import { HUMAN } from '../../src/personality.js'
 import type { Action, Decision } from '../../src/decide.js'
 import type { Card } from '../../src/equity.js'
 import { mulberry32 } from '../../src/rng.js'
-import { CHARACTERS, DIALOGUE, DEALER, TABLE_BY_ID, UNINVITED, personality, arrivalRules, banishmentFor, tellLine, ledgerId, type Line } from '../../src/content.js'
+import { BASIC, CHARACTERS, DIALOGUE, DEALER, TABLE_BY_ID, UNINVITED, personality, arrivalRules, banishmentFor, tellLine, ledgerId, type Line, type CalloutAction } from '../../src/content.js'
 import { TableRun, type Beat } from '../../src/director.js'
 import { CALLOUT_ACTIONS, RERAISED } from '../../src/chatter.js'
 import { applyOutcome, type TableOutcome } from '../../src/tour.js'
@@ -585,8 +585,8 @@ export function tableScreen(root: HTMLElement): () => void {
   /** How long a line's recorded voice is (ms), 0 if it has none. A second look speaks in the voice of the one he is a look of. */
   const clipOf = (speaker: string, key: string | null | undefined) => (key ? sound.clipMs(ledgerId(speaker), key) : 0)
   /** Its recorded voice, as its bubble goes up: never in a resume's catch-up, cut under fast-forward. */
-  /** Speak a line's clip. A callout is `minor`: it never cuts off a line still being said. */
-  const voice = (speaker: string, key: string | null | undefined, minor = false) => { if (key && !replaying && !ff) sound.say(ledgerId(speaker), key, minor) }
+  /** Speak a line's clip, as far as its rank lets it interrupt (sound.SAY: a line, a callout, a plain word). */
+  const voice = (speaker: string, key: string | null | undefined, rank: sound.SayRank = sound.SAY.line) => { if (key && !replaying && !ff) sound.say(ledgerId(speaker), key, rank) }
   /** A line's bubble: up for its usual time, or as long as its voice takes. */
   function lineBubble(el: HTMLElement, base: number, clip: number) {
     const ms = Math.max(base, clip ? clip + 300 : 0)
@@ -627,6 +627,10 @@ export function tableScreen(root: HTMLElement): () => void {
 
   /** A callout's key in "acts": its pool and its place in the speaker's own list of them. */
   function calloutKey(b: Extract<Beat, { kind: 'callout' }>): string | null {
+    if (b.basic) {
+      const n = BASIC[b.action as CalloutAction]?.indexOf(b.text) ?? -1
+      return n < 0 ? null : `basic_${b.action}.${n}`
+    }
     const lines = (CHARACTERS[b.speaker]?.callouts as Record<string, string[] | undefined> | undefined)?.[b.action]
     const n = lines?.indexOf(b.text) ?? -1
     return n < 0 ? null : `${b.action}.${n}`
@@ -1063,13 +1067,15 @@ export function tableScreen(root: HTMLElement): () => void {
       if (ff) return
       const ui = seatUI.get(seatIds.indexOf(b.speaker))
       if (!ui) return
+      const key = calloutKey(b)
+      // its recorded voice (or a mute one's noise), if it has one: the bubble stays up as long as it takes
+      const clip = clipOf(b.speaker, key)
+      // A plain word ("I call.") is there to be HEARD: not said without its clip, nor over someone speaking.
+      if (b.basic && (!clip || !sound.audible() || sound.busy())) return
       for (const el of els.opponents.querySelectorAll('.callout.show')) el.classList.remove('show')
       const el = ui.root.querySelector<HTMLElement>('.callout') ?? h('div', { class: 'callout', 'aria-hidden': 'true' })
       if (!el.parentElement) ui.root.append(el)
       const text = b.stage ? b.text.replace(/^\[|\]$/g, '') : `“${b.text}”`
-      const key = calloutKey(b)
-      // its recorded voice (or a mute one's noise), if it has one: the bubble stays up as long as it takes
-      const clip = clipOf(b.speaker, key)
       const ms = Math.max(Math.round(calloutTime(text) * paceScale), clip ? clip + 250 : 0)
       // It rides on the action, whose drawing may hide the moving head: the
       // mouth waits for the head to come back (Face.heldBack), within the bubble's time.
@@ -1088,7 +1094,7 @@ export function tableScreen(root: HTMLElement): () => void {
       // waited for it. Do not stack two bubbles on one chair.
       ui.say.classList.remove('show')
       showBubble(el, ms)
-      voice(b.speaker, key, true)
+      voice(b.speaker, key, b.basic ? sound.SAY.word : sound.SAY.callout)
     }, 0)
   }
 

@@ -1805,6 +1805,83 @@
       "raw": "68630afb18",
       "text": "He will tell them about you. I would rather he had not been here to see it.",
       "ms": 6060
+    },
+    "basic_fold.0": {
+      "file": "death/basic_fold.0.mp3",
+      "hash": "93144b5d06",
+      "raw": "aabebac970",
+      "text": "Fold.",
+      "ms": 699
+    },
+    "basic_fold.1": {
+      "file": "death/basic_fold.1.mp3",
+      "hash": "83a67853b1",
+      "raw": "acb535a62c",
+      "text": "I fold.",
+      "ms": 982
+    },
+    "basic_check.0": {
+      "file": "death/basic_check.0.mp3",
+      "hash": "1d4952849a",
+      "raw": "7897f06133",
+      "text": "Check.",
+      "ms": 788
+    },
+    "basic_check.1": {
+      "file": "death/basic_check.1.mp3",
+      "hash": "97a10df06b",
+      "raw": "3dc0189789",
+      "text": "I check.",
+      "ms": 889
+    },
+    "basic_call.0": {
+      "file": "death/basic_call.0.mp3",
+      "hash": "6ccac0b3ed",
+      "raw": "9acc14a1f0",
+      "text": "Call.",
+      "ms": 730
+    },
+    "basic_call.1": {
+      "file": "death/basic_call.1.mp3",
+      "hash": "bc987b6fee",
+      "raw": "b9b94a7ed1",
+      "text": "I call.",
+      "ms": 1222
+    },
+    "basic_bet.0": {
+      "file": "death/basic_bet.0.mp3",
+      "hash": "668533f0a2",
+      "raw": "b955b997d6",
+      "text": "Bet.",
+      "ms": 636
+    },
+    "basic_bet.1": {
+      "file": "death/basic_bet.1.mp3",
+      "hash": "f2aaa1aaeb",
+      "raw": "3b56af680d",
+      "text": "I bet.",
+      "ms": 845
+    },
+    "basic_raise.0": {
+      "file": "death/basic_raise.0.mp3",
+      "hash": "6675c70f84",
+      "raw": "e630d3b0d6",
+      "text": "Raise.",
+      "ms": 902
+    },
+    "basic_raise.1": {
+      "file": "death/basic_raise.1.mp3",
+      "hash": "2af2adbef4",
+      "raw": "63c911f5e1",
+      "text": "I raise.",
+      "ms": 902
+    },
+    "basic_all_in.0": {
+      "file": "death/basic_all_in.0.mp3",
+      "hash": "8e5631ac48",
+      "raw": "1b00c5e852",
+      "text": "All in.",
+      "ms": 647
     }
   },
   "arthur": {
@@ -2570,6 +2647,83 @@
       "raw": "605dc71630",
       "text": "Six. Seven.",
       "ms": 2342
+    },
+    "basic_fold.0": {
+      "file": "arthur/basic_fold.0.mp3",
+      "hash": "f90a009b48",
+      "raw": "a576b395d5",
+      "text": "Fold.",
+      "ms": 648
+    },
+    "basic_fold.1": {
+      "file": "arthur/basic_fold.1.mp3",
+      "hash": "33c642d094",
+      "raw": "ed882b19f7",
+      "text": "I fold.",
+      "ms": 771
+    },
+    "basic_check.0": {
+      "file": "arthur/basic_check.0.mp3",
+      "hash": "af2755a7bb",
+      "raw": "9e99ec6534",
+      "text": "Check.",
+      "ms": 566
+    },
+    "basic_check.1": {
+      "file": "arthur/basic_check.1.mp3",
+      "hash": "efbb18c8a1",
+      "raw": "970b98b0e8",
+      "text": "I check.",
+      "ms": 568
+    },
+    "basic_call.0": {
+      "file": "arthur/basic_call.0.mp3",
+      "hash": "6312e6be78",
+      "raw": "4e562a8182",
+      "text": "Call.",
+      "ms": 483
+    },
+    "basic_call.1": {
+      "file": "arthur/basic_call.1.mp3",
+      "hash": "d6f0753c87",
+      "raw": "1e12cf8b2c",
+      "text": "I call.",
+      "ms": 539
+    },
+    "basic_bet.0": {
+      "file": "arthur/basic_bet.0.mp3",
+      "hash": "228bb03271",
+      "raw": "4904d5d6b6",
+      "text": "Bet.",
+      "ms": 475
+    },
+    "basic_bet.1": {
+      "file": "arthur/basic_bet.1.mp3",
+      "hash": "6d38e6ecc9",
+      "raw": "8bafd57cf9",
+      "text": "I bet.",
+      "ms": 742
+    },
+    "basic_raise.0": {
+      "file": "arthur/basic_raise.0.mp3",
+      "hash": "8b5fd8f031",
+      "raw": "6120fd52b0",
+      "text": "Raise.",
+      "ms": 577
+    },
+    "basic_raise.1": {
+      "file": "arthur/basic_raise.1.mp3",
+      "hash": "90301b70dd",
+      "raw": "2d1259fa91",
+      "text": "I raise.",
+      "ms": 742
+    },
+    "basic_all_in.0": {
+      "file": "arthur/basic_all_in.0.mp3",
+      "hash": "ba7f4e4839",
+      "raw": "aa63be53b6",
+      "text": "All in.",
+      "ms": 540
     }
   },
   "blackbeard": {
@@ -3377,6 +3531,83 @@
       "raw": "3a0af7701f",
       "text": "Six. Seven.",
       "ms": 2742
+    },
+    "basic_fold.0": {
+      "file": "blackbeard/basic_fold.0.mp3",
+      "hash": "dd4af80998",
+      "raw": "eb0158db92",
+      "text": "Fold.",
+      "ms": 800
+    },
+    "basic_fold.1": {
+      "file": "blackbeard/basic_fold.1.mp3",
+      "hash": "1afe0a5621",
+      "raw": "0fc6bc8423",
+      "text": "I fold.",
+      "ms": 982
+    },
+    "basic_check.0": {
+      "file": "blackbeard/basic_check.0.mp3",
+      "hash": "043b74e5d1",
+      "raw": "fe0c53e58b",
+      "text": "Check.",
+      "ms": 564
+    },
+    "basic_check.1": {
+      "file": "blackbeard/basic_check.1.mp3",
+      "hash": "11ecea02d2",
+      "raw": "50473033db",
+      "text": "I check.",
+      "ms": 976
+    },
+    "basic_call.0": {
+      "file": "blackbeard/basic_call.0.mp3",
+      "hash": "0bc266c155",
+      "raw": "05e9e593b0",
+      "text": "Call.",
+      "ms": 648
+    },
+    "basic_call.1": {
+      "file": "blackbeard/basic_call.1.mp3",
+      "hash": "fa6ca7ca0a",
+      "raw": "6ba9a905f8",
+      "text": "I call.",
+      "ms": 638
+    },
+    "basic_bet.0": {
+      "file": "blackbeard/basic_bet.0.mp3",
+      "hash": "84b6dcd62b",
+      "raw": "3081fc20bd",
+      "text": "Bet.",
+      "ms": 604
+    },
+    "basic_bet.1": {
+      "file": "blackbeard/basic_bet.1.mp3",
+      "hash": "8228fdbab4",
+      "raw": "9bcf039c67",
+      "text": "I bet.",
+      "ms": 1096
+    },
+    "basic_raise.0": {
+      "file": "blackbeard/basic_raise.0.mp3",
+      "hash": "187e6f5e1f",
+      "raw": "c312ddc0a9",
+      "text": "Raise.",
+      "ms": 982
+    },
+    "basic_raise.1": {
+      "file": "blackbeard/basic_raise.1.mp3",
+      "hash": "8a3f0c2d51",
+      "raw": "55be9121c9",
+      "text": "I raise.",
+      "ms": 1134
+    },
+    "basic_all_in.0": {
+      "file": "blackbeard/basic_all_in.0.mp3",
+      "hash": "0a0885814d",
+      "raw": "e5110e23e0",
+      "text": "All in.",
+      "ms": 1014
     }
   },
   "caesar": {
@@ -4191,6 +4422,83 @@
       "raw": "023c7e2722",
       "text": "Six. Seven.",
       "ms": 1942
+    },
+    "basic_fold.0": {
+      "file": "caesar/basic_fold.0.mp3",
+      "hash": "925f4fecb2",
+      "raw": "b805bb5e6a",
+      "text": "Fold.",
+      "ms": 582
+    },
+    "basic_fold.1": {
+      "file": "caesar/basic_fold.1.mp3",
+      "hash": "d9f20d0f12",
+      "raw": "1aec87d597",
+      "text": "I fold.",
+      "ms": 707
+    },
+    "basic_check.0": {
+      "file": "caesar/basic_check.0.mp3",
+      "hash": "1ad31d4007",
+      "raw": "a09dab69d8",
+      "text": "Check.",
+      "ms": 502
+    },
+    "basic_check.1": {
+      "file": "caesar/basic_check.1.mp3",
+      "hash": "49afcd06da",
+      "raw": "622375d136",
+      "text": "I check.",
+      "ms": 843
+    },
+    "basic_call.0": {
+      "file": "caesar/basic_call.0.mp3",
+      "hash": "19860ae89d",
+      "raw": "74dda50ec9",
+      "text": "Call.",
+      "ms": 662
+    },
+    "basic_call.1": {
+      "file": "caesar/basic_call.1.mp3",
+      "hash": "9f57d3806f",
+      "raw": "866e7d1f6d",
+      "text": "I call.",
+      "ms": 861
+    },
+    "basic_bet.0": {
+      "file": "caesar/basic_bet.0.mp3",
+      "hash": "aa59f2aec8",
+      "raw": "926df07752",
+      "text": "Bet.",
+      "ms": 662
+    },
+    "basic_bet.1": {
+      "file": "caesar/basic_bet.1.mp3",
+      "hash": "430449b423",
+      "raw": "56eda1e78f",
+      "text": "I bet.",
+      "ms": 899
+    },
+    "basic_raise.0": {
+      "file": "caesar/basic_raise.0.mp3",
+      "hash": "45704fb470",
+      "raw": "dcb9daa6d9",
+      "text": "Raise.",
+      "ms": 623
+    },
+    "basic_raise.1": {
+      "file": "caesar/basic_raise.1.mp3",
+      "hash": "82bfb8eac1",
+      "raw": "2c613a67c2",
+      "text": "I raise.",
+      "ms": 872
+    },
+    "basic_all_in.0": {
+      "file": "caesar/basic_all_in.0.mp3",
+      "hash": "b857de1682",
+      "raw": "93ae57e4be",
+      "text": "All in.",
+      "ms": 1040
     }
   },
   "cheshire_cat": {
@@ -4648,6 +4956,83 @@
       "raw": "cb8f1e0df6",
       "text": "Six. Seven.",
       "ms": 2698
+    },
+    "basic_fold.0": {
+      "file": "cheshire_cat/basic_fold.0.mp3",
+      "hash": "106a70a5d1",
+      "raw": "3ad104be0d",
+      "text": "Fold.",
+      "ms": 742
+    },
+    "basic_fold.1": {
+      "file": "cheshire_cat/basic_fold.1.mp3",
+      "hash": "25bf625f2e",
+      "raw": "7bc01a2a73",
+      "text": "I fold.",
+      "ms": 1302
+    },
+    "basic_check.0": {
+      "file": "cheshire_cat/basic_check.0.mp3",
+      "hash": "fc97a76ea9",
+      "raw": "084f64c239",
+      "text": "Check.",
+      "ms": 639
+    },
+    "basic_check.1": {
+      "file": "cheshire_cat/basic_check.1.mp3",
+      "hash": "e7733676a0",
+      "raw": "fa8c7ceae8",
+      "text": "I check.",
+      "ms": 706
+    },
+    "basic_call.0": {
+      "file": "cheshire_cat/basic_call.0.mp3",
+      "hash": "dd84c757e9",
+      "raw": "8ea37781e9",
+      "text": "Call.",
+      "ms": 872
+    },
+    "basic_call.1": {
+      "file": "cheshire_cat/basic_call.1.mp3",
+      "hash": "7430edf5ab",
+      "raw": "6cfd65bdc3",
+      "text": "I call.",
+      "ms": 785
+    },
+    "basic_bet.0": {
+      "file": "cheshire_cat/basic_bet.0.mp3",
+      "hash": "1f6d498ebf",
+      "raw": "6b737d54b8",
+      "text": "Bet.",
+      "ms": 677
+    },
+    "basic_bet.1": {
+      "file": "cheshire_cat/basic_bet.1.mp3",
+      "hash": "f6555dfc3c",
+      "raw": "a83cf25771",
+      "text": "I bet.",
+      "ms": 1046
+    },
+    "basic_raise.0": {
+      "file": "cheshire_cat/basic_raise.0.mp3",
+      "hash": "db7a15a96b",
+      "raw": "2b0062d747",
+      "text": "Raise.",
+      "ms": 918
+    },
+    "basic_raise.1": {
+      "file": "cheshire_cat/basic_raise.1.mp3",
+      "hash": "e4538a33e6",
+      "raw": "7bc3fb39e5",
+      "text": "I raise.",
+      "ms": 740
+    },
+    "basic_all_in.0": {
+      "file": "cheshire_cat/basic_all_in.0.mp3",
+      "hash": "46f0789aec",
+      "raw": "fb8564d181",
+      "text": "All in.",
+      "ms": 785
     }
   },
   "cyclops": {
@@ -5126,6 +5511,83 @@
       "raw": "7bf38a2152",
       "text": "Six. Seven.",
       "ms": 2234
+    },
+    "basic_check.0": {
+      "file": "cyclops/basic_check.0.mp3",
+      "hash": "699b04403e",
+      "raw": "8d39c6482c",
+      "text": "Check.",
+      "ms": 679
+    },
+    "basic_call.0": {
+      "file": "cyclops/basic_call.0.mp3",
+      "hash": "8b7007223f",
+      "raw": "6ebbd75a51",
+      "text": "Call.",
+      "ms": 710
+    },
+    "basic_fold.0": {
+      "file": "cyclops/basic_fold.0.mp3",
+      "hash": "9865b9798c",
+      "raw": "905a57ab59",
+      "text": "Fold.",
+      "ms": 833
+    },
+    "basic_fold.1": {
+      "file": "cyclops/basic_fold.1.mp3",
+      "hash": "be78795308",
+      "raw": "46a101f4e3",
+      "text": "I fold.",
+      "ms": 1272
+    },
+    "basic_check.1": {
+      "file": "cyclops/basic_check.1.mp3",
+      "hash": "3b54c78756",
+      "raw": "51cad9b2b0",
+      "text": "I check.",
+      "ms": 1253
+    },
+    "basic_call.1": {
+      "file": "cyclops/basic_call.1.mp3",
+      "hash": "f16d944447",
+      "raw": "2c83db4f96",
+      "text": "I call.",
+      "ms": 1207
+    },
+    "basic_bet.0": {
+      "file": "cyclops/basic_bet.0.mp3",
+      "hash": "dfa8f1ff04",
+      "raw": "4f3e7d92ce",
+      "text": "Bet.",
+      "ms": 659
+    },
+    "basic_bet.1": {
+      "file": "cyclops/basic_bet.1.mp3",
+      "hash": "ef18d2f9bd",
+      "raw": "4d77f677da",
+      "text": "I bet.",
+      "ms": 1061
+    },
+    "basic_raise.0": {
+      "file": "cyclops/basic_raise.0.mp3",
+      "hash": "0e06d777ff",
+      "raw": "b7ef3b1ffa",
+      "text": "Raise.",
+      "ms": 1113
+    },
+    "basic_raise.1": {
+      "file": "cyclops/basic_raise.1.mp3",
+      "hash": "424bda97eb",
+      "raw": "3ea5aaae28",
+      "text": "I raise.",
+      "ms": 1559
+    },
+    "basic_all_in.0": {
+      "file": "cyclops/basic_all_in.0.mp3",
+      "hash": "038befd877",
+      "raw": "139154c37b",
+      "text": "All in.",
+      "ms": 1170
     }
   },
   "davy_jones": {
@@ -5534,6 +5996,20 @@
       "raw": "a270098782",
       "text": "Six. Seven.",
       "ms": 2582
+    },
+    "basic_check.0": {
+      "file": "davy_jones/basic_check.0.mp3",
+      "hash": "6986ebcb40",
+      "raw": "4be0626bcb",
+      "text": "Check.",
+      "ms": 676
+    },
+    "basic_call.0": {
+      "file": "davy_jones/basic_call.0.mp3",
+      "hash": "5e78ee8906",
+      "raw": "395e0cdc99",
+      "text": "Call.",
+      "ms": 944
     }
   },
   "fdr": {
@@ -6040,6 +6516,83 @@
       "raw": "c7c0645c6e",
       "text": "Six. Seven.",
       "ms": 2342
+    },
+    "basic_fold.0": {
+      "file": "fdr/basic_fold.0.mp3",
+      "hash": "dca8bd9cb5",
+      "raw": "3f72c8a6c8",
+      "text": "Fold.",
+      "ms": 600
+    },
+    "basic_fold.1": {
+      "file": "fdr/basic_fold.1.mp3",
+      "hash": "c6cb39f036",
+      "raw": "68742a0445",
+      "text": "I fold.",
+      "ms": 982
+    },
+    "basic_check.0": {
+      "file": "fdr/basic_check.0.mp3",
+      "hash": "006dc9a2e5",
+      "raw": "3ee6df6b70",
+      "text": "Check.",
+      "ms": 662
+    },
+    "basic_check.1": {
+      "file": "fdr/basic_check.1.mp3",
+      "hash": "ddb7c23011",
+      "raw": "62ea639f64",
+      "text": "I check.",
+      "ms": 582
+    },
+    "basic_call.0": {
+      "file": "fdr/basic_call.0.mp3",
+      "hash": "589eab06d1",
+      "raw": "138e873467",
+      "text": "Call.",
+      "ms": 582
+    },
+    "basic_call.1": {
+      "file": "fdr/basic_call.1.mp3",
+      "hash": "3f43e5c6ae",
+      "raw": "5bcfc24302",
+      "text": "I call.",
+      "ms": 662
+    },
+    "basic_bet.0": {
+      "file": "fdr/basic_bet.0.mp3",
+      "hash": "91e4cb5a93",
+      "raw": "39aa20a430",
+      "text": "Bet.",
+      "ms": 502
+    },
+    "basic_bet.1": {
+      "file": "fdr/basic_bet.1.mp3",
+      "hash": "ffddc4327f",
+      "raw": "d7f593db45",
+      "text": "I bet.",
+      "ms": 662
+    },
+    "basic_raise.0": {
+      "file": "fdr/basic_raise.0.mp3",
+      "hash": "efb8e88a96",
+      "raw": "778ce27673",
+      "text": "Raise.",
+      "ms": 742
+    },
+    "basic_raise.1": {
+      "file": "fdr/basic_raise.1.mp3",
+      "hash": "7bdf0089f1",
+      "raw": "1308cf49f3",
+      "text": "I raise.",
+      "ms": 902
+    },
+    "basic_all_in.0": {
+      "file": "fdr/basic_all_in.0.mp3",
+      "hash": "50ac199ee9",
+      "raw": "2dffb44360",
+      "text": "All in.",
+      "ms": 902
     }
   },
   "green_knight": {
@@ -6511,6 +7064,83 @@
       "raw": "5a0c2d2e02",
       "text": "Six. Seven.",
       "ms": 2357
+    },
+    "basic_fold.0": {
+      "file": "green_knight/basic_fold.0.mp3",
+      "hash": "3a5f96c9d0",
+      "raw": "dbb116578a",
+      "text": "Fold.",
+      "ms": 742
+    },
+    "basic_fold.1": {
+      "file": "green_knight/basic_fold.1.mp3",
+      "hash": "b8a64cd70a",
+      "raw": "cce3992935",
+      "text": "I fold.",
+      "ms": 972
+    },
+    "basic_check.0": {
+      "file": "green_knight/basic_check.0.mp3",
+      "hash": "65d7f78466",
+      "raw": "c78046ca37",
+      "text": "Check.",
+      "ms": 626
+    },
+    "basic_check.1": {
+      "file": "green_knight/basic_check.1.mp3",
+      "hash": "9469d83506",
+      "raw": "4e58dd1c10",
+      "text": "I check.",
+      "ms": 959
+    },
+    "basic_call.0": {
+      "file": "green_knight/basic_call.0.mp3",
+      "hash": "5318a4fa7e",
+      "raw": "1d20cad30a",
+      "text": "Call.",
+      "ms": 771
+    },
+    "basic_call.1": {
+      "file": "green_knight/basic_call.1.mp3",
+      "hash": "cc87386015",
+      "raw": "7483bb6012",
+      "text": "I call.",
+      "ms": 879
+    },
+    "basic_bet.0": {
+      "file": "green_knight/basic_bet.0.mp3",
+      "hash": "fbfe61c8bb",
+      "raw": "504ad0ac4c",
+      "text": "Bet.",
+      "ms": 502
+    },
+    "basic_bet.1": {
+      "file": "green_knight/basic_bet.1.mp3",
+      "hash": "8dbb3d571d",
+      "raw": "19de24e4ad",
+      "text": "I bet.",
+      "ms": 982
+    },
+    "basic_raise.0": {
+      "file": "green_knight/basic_raise.0.mp3",
+      "hash": "0d27ce02dd",
+      "raw": "4a822d4d2f",
+      "text": "Raise.",
+      "ms": 662
+    },
+    "basic_raise.1": {
+      "file": "green_knight/basic_raise.1.mp3",
+      "hash": "775c39dda0",
+      "raw": "46fecb6c11",
+      "text": "I raise.",
+      "ms": 1022
+    },
+    "basic_all_in.0": {
+      "file": "green_knight/basic_all_in.0.mp3",
+      "hash": "f24b383e17",
+      "raw": "ee9863b016",
+      "text": "All in.",
+      "ms": 868
     }
   },
   "hyde": {
@@ -6989,6 +7619,83 @@
       "raw": "513cf69dd8",
       "text": "Six. Seven.",
       "ms": 2294
+    },
+    "basic_fold.0": {
+      "file": "hyde/basic_fold.0.mp3",
+      "hash": "7baa1616ab",
+      "raw": "3570cb9510",
+      "text": "Fold.",
+      "ms": 662
+    },
+    "basic_fold.1": {
+      "file": "hyde/basic_fold.1.mp3",
+      "hash": "f1175e690c",
+      "raw": "5dbb3efb19",
+      "text": "I fold.",
+      "ms": 1276
+    },
+    "basic_check.0": {
+      "file": "hyde/basic_check.0.mp3",
+      "hash": "f01e40ebae",
+      "raw": "9550ea39cf",
+      "text": "Check.",
+      "ms": 527
+    },
+    "basic_check.1": {
+      "file": "hyde/basic_check.1.mp3",
+      "hash": "483d361929",
+      "raw": "0fd6f6cb59",
+      "text": "I check.",
+      "ms": 977
+    },
+    "basic_call.0": {
+      "file": "hyde/basic_call.0.mp3",
+      "hash": "d254440948",
+      "raw": "9f24d9accd",
+      "text": "Call.",
+      "ms": 817
+    },
+    "basic_call.1": {
+      "file": "hyde/basic_call.1.mp3",
+      "hash": "f6fb4a18be",
+      "raw": "173614f8d0",
+      "text": "I call.",
+      "ms": 796
+    },
+    "basic_bet.0": {
+      "file": "hyde/basic_bet.0.mp3",
+      "hash": "96fd653971",
+      "raw": "f4064b584b",
+      "text": "Bet.",
+      "ms": 591
+    },
+    "basic_bet.1": {
+      "file": "hyde/basic_bet.1.mp3",
+      "hash": "ea93806b94",
+      "raw": "9093321beb",
+      "text": "I bet.",
+      "ms": 1222
+    },
+    "basic_raise.0": {
+      "file": "hyde/basic_raise.0.mp3",
+      "hash": "7347797a9b",
+      "raw": "7d81d283c7",
+      "text": "Raise.",
+      "ms": 897
+    },
+    "basic_raise.1": {
+      "file": "hyde/basic_raise.1.mp3",
+      "hash": "111c262c27",
+      "raw": "0a1aa49677",
+      "text": "I raise.",
+      "ms": 1197
+    },
+    "basic_all_in.0": {
+      "file": "hyde/basic_all_in.0.mp3",
+      "hash": "c8a7cb0728",
+      "raw": "719fe5f768",
+      "text": "All in.",
+      "ms": 662
     }
   },
   "javert": {
@@ -7474,6 +8181,13 @@
       "raw": "e8be4fef16",
       "text": "Six. Seven.",
       "ms": 1942
+    },
+    "basic_check.0": {
+      "file": "javert/basic_check.0.mp3",
+      "hash": "e8344bd781",
+      "raw": "be56e907e3",
+      "text": "Check.",
+      "ms": 562
     }
   },
   "jekyll": {
@@ -7959,6 +8673,83 @@
       "raw": "6e00c81535",
       "text": "Six. Seven.",
       "ms": 1942
+    },
+    "basic_fold.0": {
+      "file": "jekyll/basic_fold.0.mp3",
+      "hash": "251537cfd7",
+      "raw": "9e9b1ae85a",
+      "text": "Fold.",
+      "ms": 538
+    },
+    "basic_fold.1": {
+      "file": "jekyll/basic_fold.1.mp3",
+      "hash": "18258c8e6c",
+      "raw": "8ed2247d30",
+      "text": "I fold.",
+      "ms": 782
+    },
+    "basic_check.0": {
+      "file": "jekyll/basic_check.0.mp3",
+      "hash": "9c1e699603",
+      "raw": "3af23e7081",
+      "text": "Check.",
+      "ms": 470
+    },
+    "basic_check.1": {
+      "file": "jekyll/basic_check.1.mp3",
+      "hash": "1fd45cd3a7",
+      "raw": "743a57f0e2",
+      "text": "I check.",
+      "ms": 629
+    },
+    "basic_call.0": {
+      "file": "jekyll/basic_call.0.mp3",
+      "hash": "c312a22d9d",
+      "raw": "eaabb24269",
+      "text": "Call.",
+      "ms": 572
+    },
+    "basic_call.1": {
+      "file": "jekyll/basic_call.1.mp3",
+      "hash": "a81a240b12",
+      "raw": "8b6ea488af",
+      "text": "I call.",
+      "ms": 617
+    },
+    "basic_bet.0": {
+      "file": "jekyll/basic_bet.0.mp3",
+      "hash": "dfc0e0eb55",
+      "raw": "fb24a8c15c",
+      "text": "Bet.",
+      "ms": 398
+    },
+    "basic_bet.1": {
+      "file": "jekyll/basic_bet.1.mp3",
+      "hash": "3a36b7754b",
+      "raw": "8d61e8ff14",
+      "text": "I bet.",
+      "ms": 743
+    },
+    "basic_raise.0": {
+      "file": "jekyll/basic_raise.0.mp3",
+      "hash": "8aa0e3c745",
+      "raw": "bd27eb4ee8",
+      "text": "Raise.",
+      "ms": 685
+    },
+    "basic_raise.1": {
+      "file": "jekyll/basic_raise.1.mp3",
+      "hash": "caf5ed50e9",
+      "raw": "9fb7440d8b",
+      "text": "I raise.",
+      "ms": 679
+    },
+    "basic_all_in.0": {
+      "file": "jekyll/basic_all_in.0.mp3",
+      "hash": "742f9577fa",
+      "raw": "5040267b2e",
+      "text": "All in.",
+      "ms": 591
     }
   },
   "jfk": {
@@ -8339,6 +9130,83 @@
       "raw": "996039215d",
       "text": "Six. Seven.",
       "ms": 1222
+    },
+    "basic_check.0": {
+      "file": "jfk/basic_check.0.mp3",
+      "hash": "1a959d443a",
+      "raw": "77574c7ad7",
+      "text": "Check.",
+      "ms": 567
+    },
+    "basic_call.0": {
+      "file": "jfk/basic_call.0.mp3",
+      "hash": "cfc6bd5fa6",
+      "raw": "04e97205ab",
+      "text": "Call.",
+      "ms": 422
+    },
+    "basic_bet.0": {
+      "file": "jfk/basic_bet.0.mp3",
+      "hash": "1745d00e62",
+      "raw": "fd326d537e",
+      "text": "Bet.",
+      "ms": 489
+    },
+    "basic_fold.0": {
+      "file": "jfk/basic_fold.0.mp3",
+      "hash": "6540bddf77",
+      "raw": "d2603eb1d4",
+      "text": "Fold.",
+      "ms": 661
+    },
+    "basic_fold.1": {
+      "file": "jfk/basic_fold.1.mp3",
+      "hash": "d970df104c",
+      "raw": "571965c407",
+      "text": "I fold.",
+      "ms": 773
+    },
+    "basic_check.1": {
+      "file": "jfk/basic_check.1.mp3",
+      "hash": "e02e41ad9d",
+      "raw": "af54940d65",
+      "text": "I check.",
+      "ms": 682
+    },
+    "basic_call.1": {
+      "file": "jfk/basic_call.1.mp3",
+      "hash": "ad2cc75f72",
+      "raw": "282d33f6de",
+      "text": "I call.",
+      "ms": 657
+    },
+    "basic_bet.1": {
+      "file": "jfk/basic_bet.1.mp3",
+      "hash": "e4d47ae86a",
+      "raw": "efddf9b52e",
+      "text": "I bet.",
+      "ms": 731
+    },
+    "basic_raise.0": {
+      "file": "jfk/basic_raise.0.mp3",
+      "hash": "963c57c970",
+      "raw": "7659e623da",
+      "text": "Raise.",
+      "ms": 741
+    },
+    "basic_raise.1": {
+      "file": "jfk/basic_raise.1.mp3",
+      "hash": "ebe2feac4c",
+      "raw": "86d0bae366",
+      "text": "I raise.",
+      "ms": 819
+    },
+    "basic_all_in.0": {
+      "file": "jfk/basic_all_in.0.mp3",
+      "hash": "0c035983d6",
+      "raw": "1a6bf9c254",
+      "text": "All in.",
+      "ms": 677
     }
   },
   "kidd": {
@@ -8845,6 +9713,83 @@
       "raw": "8d7978fcef",
       "text": "Six. Seven.",
       "ms": 1849
+    },
+    "basic_fold.0": {
+      "file": "kidd/basic_fold.0.mp3",
+      "hash": "0d562db6ea",
+      "raw": "e7d2906721",
+      "text": "Fold.",
+      "ms": 641
+    },
+    "basic_fold.1": {
+      "file": "kidd/basic_fold.1.mp3",
+      "hash": "bb8a2a78d5",
+      "raw": "3355171251",
+      "text": "I fold.",
+      "ms": 920
+    },
+    "basic_check.0": {
+      "file": "kidd/basic_check.0.mp3",
+      "hash": "f4e726e2db",
+      "raw": "ef4209b3f2",
+      "text": "Check.",
+      "ms": 537
+    },
+    "basic_check.1": {
+      "file": "kidd/basic_check.1.mp3",
+      "hash": "745ae85f7c",
+      "raw": "fb03bfa602",
+      "text": "I check.",
+      "ms": 624
+    },
+    "basic_call.0": {
+      "file": "kidd/basic_call.0.mp3",
+      "hash": "b345d2cdb1",
+      "raw": "d0cc2c31e0",
+      "text": "Call.",
+      "ms": 837
+    },
+    "basic_call.1": {
+      "file": "kidd/basic_call.1.mp3",
+      "hash": "1dc86eb258",
+      "raw": "b99ccdb63f",
+      "text": "I call.",
+      "ms": 891
+    },
+    "basic_bet.0": {
+      "file": "kidd/basic_bet.0.mp3",
+      "hash": "0737e76532",
+      "raw": "a642cbda26",
+      "text": "Bet.",
+      "ms": 651
+    },
+    "basic_bet.1": {
+      "file": "kidd/basic_bet.1.mp3",
+      "hash": "8f6c198388",
+      "raw": "948a679e54",
+      "text": "I bet.",
+      "ms": 964
+    },
+    "basic_raise.0": {
+      "file": "kidd/basic_raise.0.mp3",
+      "hash": "d33b694c4b",
+      "raw": "4f07ae6d72",
+      "text": "Raise.",
+      "ms": 662
+    },
+    "basic_raise.1": {
+      "file": "kidd/basic_raise.1.mp3",
+      "hash": "5c6357efa6",
+      "raw": "c94e584b76",
+      "text": "I raise.",
+      "ms": 902
+    },
+    "basic_all_in.0": {
+      "file": "kidd/basic_all_in.0.mp3",
+      "hash": "1e6a0eb66d",
+      "raw": "4aed849ac6",
+      "text": "All in.",
+      "ms": 844
     }
   },
   "lancelot": {
@@ -9773,6 +10718,83 @@
       "raw": "9e7bf4fc3e",
       "text": "Six. Seven.",
       "ms": 1542
+    },
+    "basic_fold.0": {
+      "file": "leonidas/basic_fold.0.mp3",
+      "hash": "36f691ed5d",
+      "raw": "582ca361ac",
+      "text": "Fold.",
+      "ms": 889
+    },
+    "basic_check.0": {
+      "file": "leonidas/basic_check.0.mp3",
+      "hash": "ae0ffd75a6",
+      "raw": "e894512465",
+      "text": "Check.",
+      "ms": 649
+    },
+    "basic_call.0": {
+      "file": "leonidas/basic_call.0.mp3",
+      "hash": "6b44d9bfd5",
+      "raw": "67cc885689",
+      "text": "Call.",
+      "ms": 648
+    },
+    "basic_bet.0": {
+      "file": "leonidas/basic_bet.0.mp3",
+      "hash": "6aec5203dd",
+      "raw": "cdcdae7e71",
+      "text": "Bet.",
+      "ms": 587
+    },
+    "basic_raise.0": {
+      "file": "leonidas/basic_raise.0.mp3",
+      "hash": "7f8ad602b7",
+      "raw": "9856210e41",
+      "text": "Raise.",
+      "ms": 773
+    },
+    "basic_fold.1": {
+      "file": "leonidas/basic_fold.1.mp3",
+      "hash": "262e818e75",
+      "raw": "7261e39fbc",
+      "text": "I fold.",
+      "ms": 844
+    },
+    "basic_check.1": {
+      "file": "leonidas/basic_check.1.mp3",
+      "hash": "3c653e07dc",
+      "raw": "3ea78b8c84",
+      "text": "I check.",
+      "ms": 897
+    },
+    "basic_call.1": {
+      "file": "leonidas/basic_call.1.mp3",
+      "hash": "929acb04ba",
+      "raw": "a9527c2857",
+      "text": "I call.",
+      "ms": 734
+    },
+    "basic_bet.1": {
+      "file": "leonidas/basic_bet.1.mp3",
+      "hash": "1946a98ae6",
+      "raw": "b98404f5a3",
+      "text": "I bet.",
+      "ms": 722
+    },
+    "basic_raise.1": {
+      "file": "leonidas/basic_raise.1.mp3",
+      "hash": "61eb737b30",
+      "raw": "6ec89e686b",
+      "text": "I raise.",
+      "ms": 755
+    },
+    "basic_all_in.0": {
+      "file": "leonidas/basic_all_in.0.mp3",
+      "hash": "ad96cba6af",
+      "raw": "1cb51307ea",
+      "text": "All in.",
+      "ms": 837
     }
   },
   "lincoln": {
@@ -10356,6 +11378,83 @@
       "raw": "5197ca418e",
       "text": "Six. Seven.",
       "ms": 2422
+    },
+    "basic_fold.0": {
+      "file": "lincoln/basic_fold.0.mp3",
+      "hash": "cd6e922c6f",
+      "raw": "bdf1bce044",
+      "text": "Fold.",
+      "ms": 645
+    },
+    "basic_fold.1": {
+      "file": "lincoln/basic_fold.1.mp3",
+      "hash": "5b536d68bc",
+      "raw": "62a3b3184a",
+      "text": "I fold.",
+      "ms": 662
+    },
+    "basic_check.0": {
+      "file": "lincoln/basic_check.0.mp3",
+      "hash": "b561f78043",
+      "raw": "a245c9b558",
+      "text": "Check.",
+      "ms": 662
+    },
+    "basic_check.1": {
+      "file": "lincoln/basic_check.1.mp3",
+      "hash": "70214ba8d9",
+      "raw": "c450c6df81",
+      "text": "I check.",
+      "ms": 662
+    },
+    "basic_call.0": {
+      "file": "lincoln/basic_call.0.mp3",
+      "hash": "4b235d73c2",
+      "raw": "04497b2ba4",
+      "text": "Call.",
+      "ms": 653
+    },
+    "basic_call.1": {
+      "file": "lincoln/basic_call.1.mp3",
+      "hash": "4629f43b3e",
+      "raw": "5dd7d4df83",
+      "text": "I call.",
+      "ms": 753
+    },
+    "basic_bet.0": {
+      "file": "lincoln/basic_bet.0.mp3",
+      "hash": "2c83fd8da3",
+      "raw": "37e6e4a977",
+      "text": "Bet.",
+      "ms": 570
+    },
+    "basic_bet.1": {
+      "file": "lincoln/basic_bet.1.mp3",
+      "hash": "78aa516199",
+      "raw": "a1e7a79526",
+      "text": "I bet.",
+      "ms": 902
+    },
+    "basic_raise.0": {
+      "file": "lincoln/basic_raise.0.mp3",
+      "hash": "bc294277f2",
+      "raw": "ff405437ee",
+      "text": "Raise.",
+      "ms": 796
+    },
+    "basic_raise.1": {
+      "file": "lincoln/basic_raise.1.mp3",
+      "hash": "f61e603398",
+      "raw": "d6b689e262",
+      "text": "I raise.",
+      "ms": 637
+    },
+    "basic_all_in.0": {
+      "file": "lincoln/basic_all_in.0.mp3",
+      "hash": "72196da743",
+      "raw": "04591af2d1",
+      "text": "All in.",
+      "ms": 662
     }
   },
   "medusa": {
@@ -10764,6 +11863,34 @@
       "raw": "1037f282f7",
       "text": "Six. Seven.",
       "ms": 3302
+    },
+    "basic_check.0": {
+      "file": "medusa/basic_check.0.mp3",
+      "hash": "ef0be84610",
+      "raw": "96c08846e8",
+      "text": "Check.",
+      "ms": 612
+    },
+    "basic_call.0": {
+      "file": "medusa/basic_call.0.mp3",
+      "hash": "7374ce6509",
+      "raw": "38af1baf0f",
+      "text": "Call.",
+      "ms": 568
+    },
+    "basic_bet.0": {
+      "file": "medusa/basic_bet.0.mp3",
+      "hash": "3314a3e4d3",
+      "raw": "c63735afaa",
+      "text": "Bet.",
+      "ms": 704
+    },
+    "basic_raise.1": {
+      "file": "medusa/basic_raise.1.mp3",
+      "hash": "833a1da1e8",
+      "raw": "dc739ef668",
+      "text": "I raise.",
+      "ms": 951
     }
   },
   "merlin": {
@@ -11249,6 +12376,20 @@
       "raw": "8822c1e47a",
       "text": "Six. Seven.",
       "ms": 3302
+    },
+    "basic_check.0": {
+      "file": "merlin/basic_check.0.mp3",
+      "hash": "65869283ac",
+      "raw": "93cf037949",
+      "text": "Check.",
+      "ms": 1009
+    },
+    "basic_raise.1": {
+      "file": "merlin/basic_raise.1.mp3",
+      "hash": "1a787e519b",
+      "raw": "2c067b84f5",
+      "text": "I raise.",
+      "ms": 1302
     }
   },
   "odysseus": {
@@ -11979,6 +13120,83 @@
       "raw": "c92941b9ee",
       "text": "Six. Seven.",
       "ms": 1691
+    },
+    "basic_fold.0": {
+      "file": "odysseus/basic_fold.0.mp3",
+      "hash": "2e7ef1cbee",
+      "raw": "19d653e1ab",
+      "text": "Fold.",
+      "ms": 478
+    },
+    "basic_fold.1": {
+      "file": "odysseus/basic_fold.1.mp3",
+      "hash": "7848cbd5a1",
+      "raw": "ab08f156a8",
+      "text": "I fold.",
+      "ms": 676
+    },
+    "basic_check.0": {
+      "file": "odysseus/basic_check.0.mp3",
+      "hash": "6d4a4dc791",
+      "raw": "ec2f187ee9",
+      "text": "Check.",
+      "ms": 506
+    },
+    "basic_check.1": {
+      "file": "odysseus/basic_check.1.mp3",
+      "hash": "fe22a67ac8",
+      "raw": "af94560143",
+      "text": "I check.",
+      "ms": 582
+    },
+    "basic_call.0": {
+      "file": "odysseus/basic_call.0.mp3",
+      "hash": "adc06a01b3",
+      "raw": "886ff1d55e",
+      "text": "Call.",
+      "ms": 549
+    },
+    "basic_call.1": {
+      "file": "odysseus/basic_call.1.mp3",
+      "hash": "c5879431aa",
+      "raw": "62c6d96d7c",
+      "text": "I call.",
+      "ms": 568
+    },
+    "basic_bet.0": {
+      "file": "odysseus/basic_bet.0.mp3",
+      "hash": "51a617eb70",
+      "raw": "22d7752377",
+      "text": "Bet.",
+      "ms": 496
+    },
+    "basic_bet.1": {
+      "file": "odysseus/basic_bet.1.mp3",
+      "hash": "74da425bbd",
+      "raw": "7e22e9380a",
+      "text": "I bet.",
+      "ms": 722
+    },
+    "basic_raise.0": {
+      "file": "odysseus/basic_raise.0.mp3",
+      "hash": "d2a74ec359",
+      "raw": "7a130feb86",
+      "text": "Raise.",
+      "ms": 502
+    },
+    "basic_raise.1": {
+      "file": "odysseus/basic_raise.1.mp3",
+      "hash": "20255b94bb",
+      "raw": "0ed58eb5ce",
+      "text": "I raise.",
+      "ms": 582
+    },
+    "basic_all_in.0": {
+      "file": "odysseus/basic_all_in.0.mp3",
+      "hash": "7c66fecfbd",
+      "raw": "e68cc3ff08",
+      "text": "All in.",
+      "ms": 534
     }
   },
   "pope": {
@@ -12492,6 +13710,83 @@
       "raw": "dbfb13d04b",
       "text": "Six. Seven.",
       "ms": 1702
+    },
+    "basic_fold.0": {
+      "file": "pope/basic_fold.0.mp3",
+      "hash": "0a3494a89a",
+      "raw": "5e0f524ed4",
+      "text": "Fold.",
+      "ms": 668
+    },
+    "basic_fold.1": {
+      "file": "pope/basic_fold.1.mp3",
+      "hash": "817bf5faa3",
+      "raw": "1ce2272bef",
+      "text": "I fold.",
+      "ms": 696
+    },
+    "basic_check.0": {
+      "file": "pope/basic_check.0.mp3",
+      "hash": "f3caf44003",
+      "raw": "a7cffb9907",
+      "text": "Check.",
+      "ms": 501
+    },
+    "basic_check.1": {
+      "file": "pope/basic_check.1.mp3",
+      "hash": "08d9813aca",
+      "raw": "7f04bfe509",
+      "text": "I check.",
+      "ms": 797
+    },
+    "basic_call.0": {
+      "file": "pope/basic_call.0.mp3",
+      "hash": "7187b9c4d4",
+      "raw": "acbedea8ed",
+      "text": "Call.",
+      "ms": 462
+    },
+    "basic_call.1": {
+      "file": "pope/basic_call.1.mp3",
+      "hash": "c71ebeb1f6",
+      "raw": "69257ca013",
+      "text": "I call.",
+      "ms": 768
+    },
+    "basic_bet.0": {
+      "file": "pope/basic_bet.0.mp3",
+      "hash": "870c181e34",
+      "raw": "3a8d67bc7b",
+      "text": "Bet.",
+      "ms": 502
+    },
+    "basic_bet.1": {
+      "file": "pope/basic_bet.1.mp3",
+      "hash": "c934be61ac",
+      "raw": "cb2c581ab5",
+      "text": "I bet.",
+      "ms": 742
+    },
+    "basic_raise.0": {
+      "file": "pope/basic_raise.0.mp3",
+      "hash": "e2bf27df3d",
+      "raw": "fe362b4910",
+      "text": "Raise.",
+      "ms": 742
+    },
+    "basic_raise.1": {
+      "file": "pope/basic_raise.1.mp3",
+      "hash": "0d07c6d148",
+      "raw": "33703de3f5",
+      "text": "I raise.",
+      "ms": 841
+    },
+    "basic_all_in.0": {
+      "file": "pope/basic_all_in.0.mp3",
+      "hash": "64a009fd0a",
+      "raw": "130cc511c5",
+      "text": "All in.",
+      "ms": 621
     }
   },
   "roosevelt": {
@@ -13138,6 +14433,83 @@
       "raw": "13ded5fe35",
       "text": "Six. Seven.",
       "ms": 1746
+    },
+    "basic_fold.0": {
+      "file": "roosevelt/basic_fold.0.mp3",
+      "hash": "8d2fdbec99",
+      "raw": "064ce6e816",
+      "text": "Fold.",
+      "ms": 730
+    },
+    "basic_fold.1": {
+      "file": "roosevelt/basic_fold.1.mp3",
+      "hash": "82a9cf5907",
+      "raw": "6073aaa712",
+      "text": "I fold.",
+      "ms": 1062
+    },
+    "basic_check.0": {
+      "file": "roosevelt/basic_check.0.mp3",
+      "hash": "dde513af57",
+      "raw": "899ad65a5c",
+      "text": "Check.",
+      "ms": 516
+    },
+    "basic_check.1": {
+      "file": "roosevelt/basic_check.1.mp3",
+      "hash": "a85cf9bf1d",
+      "raw": "c697b05785",
+      "text": "I check.",
+      "ms": 662
+    },
+    "basic_call.0": {
+      "file": "roosevelt/basic_call.0.mp3",
+      "hash": "e09e85cec7",
+      "raw": "79bd081eb2",
+      "text": "Call.",
+      "ms": 683
+    },
+    "basic_call.1": {
+      "file": "roosevelt/basic_call.1.mp3",
+      "hash": "ddce741c93",
+      "raw": "28e128b874",
+      "text": "I call.",
+      "ms": 662
+    },
+    "basic_bet.0": {
+      "file": "roosevelt/basic_bet.0.mp3",
+      "hash": "5bc03d039c",
+      "raw": "5fdbdcb0a3",
+      "text": "Bet.",
+      "ms": 577
+    },
+    "basic_bet.1": {
+      "file": "roosevelt/basic_bet.1.mp3",
+      "hash": "d89fae1eb5",
+      "raw": "26de7e8a3f",
+      "text": "I bet.",
+      "ms": 971
+    },
+    "basic_raise.0": {
+      "file": "roosevelt/basic_raise.0.mp3",
+      "hash": "040484c4e6",
+      "raw": "497b7de4b7",
+      "text": "Raise.",
+      "ms": 742
+    },
+    "basic_raise.1": {
+      "file": "roosevelt/basic_raise.1.mp3",
+      "hash": "72b34b9afc",
+      "raw": "e47391bdf5",
+      "text": "I raise.",
+      "ms": 1029
+    },
+    "basic_all_in.0": {
+      "file": "roosevelt/basic_all_in.0.mp3",
+      "hash": "14e785f103",
+      "raw": "c2b20888b0",
+      "text": "All in.",
+      "ms": 656
     }
   },
   "scipio": {
@@ -13630,6 +15002,83 @@
       "raw": "867bab0fa0",
       "text": "Six. Seven.",
       "ms": 2182
+    },
+    "basic_fold.0": {
+      "file": "scipio/basic_fold.0.mp3",
+      "hash": "64757bcf9b",
+      "raw": "f76bcf2621",
+      "text": "Fold.",
+      "ms": 562
+    },
+    "basic_fold.1": {
+      "file": "scipio/basic_fold.1.mp3",
+      "hash": "099d9fa124",
+      "raw": "6836f77276",
+      "text": "I fold.",
+      "ms": 662
+    },
+    "basic_check.0": {
+      "file": "scipio/basic_check.0.mp3",
+      "hash": "8ba9de1f96",
+      "raw": "8f0eedc343",
+      "text": "Check.",
+      "ms": 517
+    },
+    "basic_check.1": {
+      "file": "scipio/basic_check.1.mp3",
+      "hash": "1789a65aaf",
+      "raw": "9bdc4f7cbc",
+      "text": "I check.",
+      "ms": 765
+    },
+    "basic_call.0": {
+      "file": "scipio/basic_call.0.mp3",
+      "hash": "8238553cdb",
+      "raw": "d5b196ee0e",
+      "text": "Call.",
+      "ms": 488
+    },
+    "basic_call.1": {
+      "file": "scipio/basic_call.1.mp3",
+      "hash": "fa3767fc19",
+      "raw": "dfba5a85a6",
+      "text": "I call.",
+      "ms": 660
+    },
+    "basic_bet.0": {
+      "file": "scipio/basic_bet.0.mp3",
+      "hash": "4d34156360",
+      "raw": "7a625103e2",
+      "text": "Bet.",
+      "ms": 534
+    },
+    "basic_bet.1": {
+      "file": "scipio/basic_bet.1.mp3",
+      "hash": "6e493c43c0",
+      "raw": "a49b9534f2",
+      "text": "I bet.",
+      "ms": 592
+    },
+    "basic_raise.0": {
+      "file": "scipio/basic_raise.0.mp3",
+      "hash": "b7dc34fd87",
+      "raw": "f7217d1c0d",
+      "text": "Raise.",
+      "ms": 582
+    },
+    "basic_raise.1": {
+      "file": "scipio/basic_raise.1.mp3",
+      "hash": "0e1177dc7d",
+      "raw": "afc1ebf386",
+      "text": "I raise.",
+      "ms": 662
+    },
+    "basic_all_in.0": {
+      "file": "scipio/basic_all_in.0.mp3",
+      "hash": "0bc6f1cb25",
+      "raw": "214d609d08",
+      "text": "All in.",
+      "ms": 680
     }
   },
   "sherlock": {
@@ -14479,6 +15928,83 @@
       "raw": "c35169027b",
       "text": "Six. Seven.",
       "ms": 2780
+    },
+    "basic_fold.0": {
+      "file": "sherlock/basic_fold.0.mp3",
+      "hash": "22a770d1e6",
+      "raw": "b0953ccced",
+      "text": "Fold.",
+      "ms": 658
+    },
+    "basic_fold.1": {
+      "file": "sherlock/basic_fold.1.mp3",
+      "hash": "ccc55dde90",
+      "raw": "1822894108",
+      "text": "I fold.",
+      "ms": 650
+    },
+    "basic_check.0": {
+      "file": "sherlock/basic_check.0.mp3",
+      "hash": "f9ef9ecdcb",
+      "raw": "4c449fe15f",
+      "text": "Check.",
+      "ms": 535
+    },
+    "basic_check.1": {
+      "file": "sherlock/basic_check.1.mp3",
+      "hash": "b6a50e69fb",
+      "raw": "95cc48063b",
+      "text": "I check.",
+      "ms": 577
+    },
+    "basic_call.0": {
+      "file": "sherlock/basic_call.0.mp3",
+      "hash": "5380921150",
+      "raw": "128afd44dc",
+      "text": "Call.",
+      "ms": 515
+    },
+    "basic_call.1": {
+      "file": "sherlock/basic_call.1.mp3",
+      "hash": "ab3b9bdc24",
+      "raw": "807cc2edbd",
+      "text": "I call.",
+      "ms": 648
+    },
+    "basic_bet.0": {
+      "file": "sherlock/basic_bet.0.mp3",
+      "hash": "7989b955bf",
+      "raw": "7b490ee734",
+      "text": "Bet.",
+      "ms": 506
+    },
+    "basic_bet.1": {
+      "file": "sherlock/basic_bet.1.mp3",
+      "hash": "eb884c4746",
+      "raw": "761dde6bc7",
+      "text": "I bet.",
+      "ms": 727
+    },
+    "basic_raise.0": {
+      "file": "sherlock/basic_raise.0.mp3",
+      "hash": "04ca8da3eb",
+      "raw": "538404f477",
+      "text": "Raise.",
+      "ms": 662
+    },
+    "basic_raise.1": {
+      "file": "sherlock/basic_raise.1.mp3",
+      "hash": "f40a7544f1",
+      "raw": "d9bbec8a97",
+      "text": "I raise.",
+      "ms": 662
+    },
+    "basic_all_in.0": {
+      "file": "sherlock/basic_all_in.0.mp3",
+      "hash": "002627734b",
+      "raw": "01689ae67c",
+      "text": "All in.",
+      "ms": 635
     }
   },
   "silver": {
@@ -14950,6 +16476,83 @@
       "raw": "d6379e8497",
       "text": "Six. Seven.",
       "ms": 2102
+    },
+    "basic_fold.0": {
+      "file": "silver/basic_fold.0.mp3",
+      "hash": "83375f360c",
+      "raw": "49b772ea37",
+      "text": "Fold.",
+      "ms": 1222
+    },
+    "basic_fold.1": {
+      "file": "silver/basic_fold.1.mp3",
+      "hash": "ababfe7bef",
+      "raw": "611b469b28",
+      "text": "I fold.",
+      "ms": 1165
+    },
+    "basic_check.0": {
+      "file": "silver/basic_check.0.mp3",
+      "hash": "968426574a",
+      "raw": "1084f79075",
+      "text": "Check.",
+      "ms": 659
+    },
+    "basic_check.1": {
+      "file": "silver/basic_check.1.mp3",
+      "hash": "77d26a6328",
+      "raw": "ba37896aa8",
+      "text": "I check.",
+      "ms": 700
+    },
+    "basic_call.0": {
+      "file": "silver/basic_call.0.mp3",
+      "hash": "b59b31739c",
+      "raw": "affe64d529",
+      "text": "Call.",
+      "ms": 662
+    },
+    "basic_call.1": {
+      "file": "silver/basic_call.1.mp3",
+      "hash": "0e993b90b1",
+      "raw": "95fc45488e",
+      "text": "I call.",
+      "ms": 779
+    },
+    "basic_bet.0": {
+      "file": "silver/basic_bet.0.mp3",
+      "hash": "650db6a779",
+      "raw": "67c62723d5",
+      "text": "Bet.",
+      "ms": 636
+    },
+    "basic_bet.1": {
+      "file": "silver/basic_bet.1.mp3",
+      "hash": "c3f2be30c8",
+      "raw": "f5c2fb4cfb",
+      "text": "I bet.",
+      "ms": 662
+    },
+    "basic_raise.0": {
+      "file": "silver/basic_raise.0.mp3",
+      "hash": "fc88ebe403",
+      "raw": "de9b605e60",
+      "text": "Raise.",
+      "ms": 988
+    },
+    "basic_raise.1": {
+      "file": "silver/basic_raise.1.mp3",
+      "hash": "0b871bbbf4",
+      "raw": "2597c21ba1",
+      "text": "I raise.",
+      "ms": 951
+    },
+    "basic_all_in.0": {
+      "file": "silver/basic_all_in.0.mp3",
+      "hash": "dbbbf832ae",
+      "raw": "ef9c5efdc0",
+      "text": "All in.",
+      "ms": 1135
     }
   },
   "socrates": {
@@ -15435,6 +17038,83 @@
       "raw": "15e03459f8",
       "text": "Six. Seven.",
       "ms": 2662
+    },
+    "basic_fold.0": {
+      "file": "socrates/basic_fold.0.mp3",
+      "hash": "9627577403",
+      "raw": "dab6cb9d88",
+      "text": "Fold.",
+      "ms": 1062
+    },
+    "basic_fold.1": {
+      "file": "socrates/basic_fold.1.mp3",
+      "hash": "f945a2df08",
+      "raw": "0a85343fa6",
+      "text": "I fold.",
+      "ms": 1116
+    },
+    "basic_check.0": {
+      "file": "socrates/basic_check.0.mp3",
+      "hash": "2d2d25297d",
+      "raw": "652af64c01",
+      "text": "Check.",
+      "ms": 629
+    },
+    "basic_check.1": {
+      "file": "socrates/basic_check.1.mp3",
+      "hash": "298487198c",
+      "raw": "404e01beae",
+      "text": "I check.",
+      "ms": 662
+    },
+    "basic_call.0": {
+      "file": "socrates/basic_call.0.mp3",
+      "hash": "d09ffd41de",
+      "raw": "f1bc84ed0e",
+      "text": "Call.",
+      "ms": 902
+    },
+    "basic_call.1": {
+      "file": "socrates/basic_call.1.mp3",
+      "hash": "fa79e6dc0d",
+      "raw": "62d07c823b",
+      "text": "I call.",
+      "ms": 854
+    },
+    "basic_bet.0": {
+      "file": "socrates/basic_bet.0.mp3",
+      "hash": "8dad5b9cf9",
+      "raw": "0d9b47de0d",
+      "text": "Bet.",
+      "ms": 607
+    },
+    "basic_bet.1": {
+      "file": "socrates/basic_bet.1.mp3",
+      "hash": "a2e24c6407",
+      "raw": "193ef6ff49",
+      "text": "I bet.",
+      "ms": 905
+    },
+    "basic_raise.0": {
+      "file": "socrates/basic_raise.0.mp3",
+      "hash": "b308b607a8",
+      "raw": "417b7363b6",
+      "text": "Raise.",
+      "ms": 967
+    },
+    "basic_raise.1": {
+      "file": "socrates/basic_raise.1.mp3",
+      "hash": "55251c5ec9",
+      "raw": "28e90c9623",
+      "text": "I raise.",
+      "ms": 897
+    },
+    "basic_all_in.0": {
+      "file": "socrates/basic_all_in.0.mp3",
+      "hash": "3cc318002f",
+      "raw": "49e75a1a5b",
+      "text": "All in.",
+      "ms": 1284
     }
   },
   "spartacus": {
@@ -15969,6 +17649,83 @@
       "raw": "979302f574",
       "text": "Six. Seven.",
       "ms": 1862
+    },
+    "basic_fold.0": {
+      "file": "spartacus/basic_fold.0.mp3",
+      "hash": "850a50a041",
+      "raw": "aae03e77ec",
+      "text": "Fold.",
+      "ms": 582
+    },
+    "basic_fold.1": {
+      "file": "spartacus/basic_fold.1.mp3",
+      "hash": "b9577f0196",
+      "raw": "7889bdf386",
+      "text": "I fold.",
+      "ms": 665
+    },
+    "basic_check.0": {
+      "file": "spartacus/basic_check.0.mp3",
+      "hash": "b06f3edc5f",
+      "raw": "442a087606",
+      "text": "Check.",
+      "ms": 543
+    },
+    "basic_check.1": {
+      "file": "spartacus/basic_check.1.mp3",
+      "hash": "06c08c06c3",
+      "raw": "7b5b3164a8",
+      "text": "I check.",
+      "ms": 723
+    },
+    "basic_call.0": {
+      "file": "spartacus/basic_call.0.mp3",
+      "hash": "2f5b6419fc",
+      "raw": "7ce5906cd3",
+      "text": "Call.",
+      "ms": 478
+    },
+    "basic_call.1": {
+      "file": "spartacus/basic_call.1.mp3",
+      "hash": "9e17bc81a2",
+      "raw": "ac7817ec32",
+      "text": "I call.",
+      "ms": 601
+    },
+    "basic_bet.0": {
+      "file": "spartacus/basic_bet.0.mp3",
+      "hash": "a6cae57ee6",
+      "raw": "2296cc3062",
+      "text": "Bet.",
+      "ms": 475
+    },
+    "basic_bet.1": {
+      "file": "spartacus/basic_bet.1.mp3",
+      "hash": "e70feb0e30",
+      "raw": "01f16fd51f",
+      "text": "I bet.",
+      "ms": 830
+    },
+    "basic_raise.0": {
+      "file": "spartacus/basic_raise.0.mp3",
+      "hash": "453da0e9ca",
+      "raw": "dda0e8f40a",
+      "text": "Raise.",
+      "ms": 662
+    },
+    "basic_raise.1": {
+      "file": "spartacus/basic_raise.1.mp3",
+      "hash": "665a62396c",
+      "raw": "a5f937c9b2",
+      "text": "I raise.",
+      "ms": 732
+    },
+    "basic_all_in.0": {
+      "file": "spartacus/basic_all_in.0.mp3",
+      "hash": "8e7fdf8972",
+      "raw": "bedba3e9c8",
+      "text": "All in.",
+      "ms": 902
     }
   },
   "van_helsing": {
@@ -16524,6 +18281,83 @@
       "raw": "5b3764eb79",
       "text": "Six. Seven.",
       "ms": 2262
+    },
+    "basic_fold.0": {
+      "file": "van_helsing/basic_fold.0.mp3",
+      "hash": "0bcbd35fc9",
+      "raw": "c41bf5f91b",
+      "text": "Fold.",
+      "ms": 804
+    },
+    "basic_fold.1": {
+      "file": "van_helsing/basic_fold.1.mp3",
+      "hash": "b83cc47b17",
+      "raw": "d2ee4700dc",
+      "text": "I fold.",
+      "ms": 662
+    },
+    "basic_check.0": {
+      "file": "van_helsing/basic_check.0.mp3",
+      "hash": "585b68840e",
+      "raw": "576c5e82b6",
+      "text": "Check.",
+      "ms": 613
+    },
+    "basic_check.1": {
+      "file": "van_helsing/basic_check.1.mp3",
+      "hash": "cbfebef424",
+      "raw": "058dc9e5a2",
+      "text": "I check.",
+      "ms": 864
+    },
+    "basic_call.0": {
+      "file": "van_helsing/basic_call.0.mp3",
+      "hash": "03135899b4",
+      "raw": "eddba308c9",
+      "text": "Call.",
+      "ms": 582
+    },
+    "basic_call.1": {
+      "file": "van_helsing/basic_call.1.mp3",
+      "hash": "68688dcf62",
+      "raw": "176a2cd54f",
+      "text": "I call.",
+      "ms": 865
+    },
+    "basic_bet.0": {
+      "file": "van_helsing/basic_bet.0.mp3",
+      "hash": "6caf9e740d",
+      "raw": "31ec26908c",
+      "text": "Bet.",
+      "ms": 598
+    },
+    "basic_bet.1": {
+      "file": "van_helsing/basic_bet.1.mp3",
+      "hash": "2020d68f8b",
+      "raw": "6c1b98b40f",
+      "text": "I bet.",
+      "ms": 662
+    },
+    "basic_raise.0": {
+      "file": "van_helsing/basic_raise.0.mp3",
+      "hash": "92b52d3bba",
+      "raw": "8c46ae857a",
+      "text": "Raise.",
+      "ms": 742
+    },
+    "basic_raise.1": {
+      "file": "van_helsing/basic_raise.1.mp3",
+      "hash": "d9a9b5ecf5",
+      "raw": "747654b20d",
+      "text": "I raise.",
+      "ms": 982
+    },
+    "basic_all_in.0": {
+      "file": "van_helsing/basic_all_in.0.mp3",
+      "hash": "efea0603c4",
+      "raw": "38932a50a1",
+      "text": "All in.",
+      "ms": 806
     }
   },
   "washington": {
@@ -17163,6 +18997,83 @@
       "raw": "e426a6c800",
       "text": "Six. Seven.",
       "ms": 2022
+    },
+    "basic_check.0": {
+      "file": "washington/basic_check.0.mp3",
+      "hash": "4ea7e9d648",
+      "raw": "28c6dcaea4",
+      "text": "Check.",
+      "ms": 582
+    },
+    "basic_call.0": {
+      "file": "washington/basic_call.0.mp3",
+      "hash": "fd6f1cb276",
+      "raw": "42cc4a03f3",
+      "text": "Call.",
+      "ms": 731
+    },
+    "basic_bet.0": {
+      "file": "washington/basic_bet.0.mp3",
+      "hash": "a6e8c17ca3",
+      "raw": "fbccf6176b",
+      "text": "Bet.",
+      "ms": 733
+    },
+    "basic_raise.0": {
+      "file": "washington/basic_raise.0.mp3",
+      "hash": "5baccbf768",
+      "raw": "3e7cc8946c",
+      "text": "Raise.",
+      "ms": 912
+    },
+    "basic_raise.1": {
+      "file": "washington/basic_raise.1.mp3",
+      "hash": "b4018f5803",
+      "raw": "9a9d6a99be",
+      "text": "I raise.",
+      "ms": 1062
+    },
+    "basic_fold.0": {
+      "file": "washington/basic_fold.0.mp3",
+      "hash": "a0f84b7930",
+      "raw": "6ef5586828",
+      "text": "Fold.",
+      "ms": 691
+    },
+    "basic_fold.1": {
+      "file": "washington/basic_fold.1.mp3",
+      "hash": "8a02aac53c",
+      "raw": "45134be2d9",
+      "text": "I fold.",
+      "ms": 742
+    },
+    "basic_check.1": {
+      "file": "washington/basic_check.1.mp3",
+      "hash": "2bef44137a",
+      "raw": "3144eaf884",
+      "text": "I check.",
+      "ms": 662
+    },
+    "basic_call.1": {
+      "file": "washington/basic_call.1.mp3",
+      "hash": "e898e8fb5c",
+      "raw": "2d6954b410",
+      "text": "I call.",
+      "ms": 739
+    },
+    "basic_bet.1": {
+      "file": "washington/basic_bet.1.mp3",
+      "hash": "46b8e51cdd",
+      "raw": "31404632f7",
+      "text": "I bet.",
+      "ms": 742
+    },
+    "basic_all_in.0": {
+      "file": "washington/basic_all_in.0.mp3",
+      "hash": "2ec44edf7b",
+      "raw": "287974cc2f",
+      "text": "All in.",
+      "ms": 502
     }
   },
   "wolf_man": {
@@ -17662,6 +19573,83 @@
       "raw": "a9d1a937ad",
       "text": "Six. Seven.",
       "ms": 3062
+    },
+    "basic_fold.0": {
+      "file": "wolf_man/basic_fold.0.mp3",
+      "hash": "72a05f4a6d",
+      "raw": "a5decab273",
+      "text": "Fold.",
+      "ms": 863
+    },
+    "basic_fold.1": {
+      "file": "wolf_man/basic_fold.1.mp3",
+      "hash": "9d6a43efc9",
+      "raw": "59742b2126",
+      "text": "I fold.",
+      "ms": 1051
+    },
+    "basic_check.0": {
+      "file": "wolf_man/basic_check.0.mp3",
+      "hash": "e9a72ab1fa",
+      "raw": "5891bb92e9",
+      "text": "Check.",
+      "ms": 705
+    },
+    "basic_check.1": {
+      "file": "wolf_man/basic_check.1.mp3",
+      "hash": "9aa604f591",
+      "raw": "1220e8a18b",
+      "text": "I check.",
+      "ms": 688
+    },
+    "basic_call.0": {
+      "file": "wolf_man/basic_call.0.mp3",
+      "hash": "a917d74a7c",
+      "raw": "533803e8d5",
+      "text": "Call.",
+      "ms": 730
+    },
+    "basic_call.1": {
+      "file": "wolf_man/basic_call.1.mp3",
+      "hash": "f8db76a649",
+      "raw": "b2e64917ca",
+      "text": "I call.",
+      "ms": 811
+    },
+    "basic_bet.0": {
+      "file": "wolf_man/basic_bet.0.mp3",
+      "hash": "55cd687324",
+      "raw": "fb021fa409",
+      "text": "Bet.",
+      "ms": 613
+    },
+    "basic_bet.1": {
+      "file": "wolf_man/basic_bet.1.mp3",
+      "hash": "fc4fcb1cab",
+      "raw": "5b1c7a0ca7",
+      "text": "I bet.",
+      "ms": 740
+    },
+    "basic_raise.0": {
+      "file": "wolf_man/basic_raise.0.mp3",
+      "hash": "f05a7fc47e",
+      "raw": "9256a59787",
+      "text": "Raise.",
+      "ms": 748
+    },
+    "basic_raise.1": {
+      "file": "wolf_man/basic_raise.1.mp3",
+      "hash": "84a9c542bc",
+      "raw": "9e20be4f92",
+      "text": "I raise.",
+      "ms": 879
+    },
+    "basic_all_in.0": {
+      "file": "wolf_man/basic_all_in.0.mp3",
+      "hash": "439f77d6b4",
+      "raw": "96ab4236a9",
+      "text": "All in.",
+      "ms": 947
     }
   },
   "cerberus": {
@@ -18797,6 +20785,83 @@
       "raw": "174b81f987",
       "text": "Six. Seven.",
       "ms": 1884
+    },
+    "basic_fold.0": {
+      "file": "astronaut/basic_fold.0.mp3",
+      "hash": "28d2510f22",
+      "raw": "2ccf80d20f",
+      "text": "Fold.",
+      "ms": 540
+    },
+    "basic_fold.1": {
+      "file": "astronaut/basic_fold.1.mp3",
+      "hash": "fbc86e1e2e",
+      "raw": "b311c639e7",
+      "text": "I fold.",
+      "ms": 716
+    },
+    "basic_check.0": {
+      "file": "astronaut/basic_check.0.mp3",
+      "hash": "328dbec07f",
+      "raw": "90ec3d4965",
+      "text": "Check.",
+      "ms": 516
+    },
+    "basic_check.1": {
+      "file": "astronaut/basic_check.1.mp3",
+      "hash": "8adbab3036",
+      "raw": "ed0ba30513",
+      "text": "I check.",
+      "ms": 662
+    },
+    "basic_call.0": {
+      "file": "astronaut/basic_call.0.mp3",
+      "hash": "c60284383b",
+      "raw": "50bae8616e",
+      "text": "Call.",
+      "ms": 570
+    },
+    "basic_call.1": {
+      "file": "astronaut/basic_call.1.mp3",
+      "hash": "8392deb7fc",
+      "raw": "86d3efeded",
+      "text": "I call.",
+      "ms": 582
+    },
+    "basic_bet.0": {
+      "file": "astronaut/basic_bet.0.mp3",
+      "hash": "7a673e124a",
+      "raw": "799b933b65",
+      "text": "Bet.",
+      "ms": 480
+    },
+    "basic_bet.1": {
+      "file": "astronaut/basic_bet.1.mp3",
+      "hash": "9ee0c611d0",
+      "raw": "95d835c561",
+      "text": "I bet.",
+      "ms": 685
+    },
+    "basic_raise.0": {
+      "file": "astronaut/basic_raise.0.mp3",
+      "hash": "9d663dce60",
+      "raw": "12a62ac53a",
+      "text": "Raise.",
+      "ms": 658
+    },
+    "basic_raise.1": {
+      "file": "astronaut/basic_raise.1.mp3",
+      "hash": "744938c028",
+      "raw": "a376d8d616",
+      "text": "I raise.",
+      "ms": 755
+    },
+    "basic_all_in.0": {
+      "file": "astronaut/basic_all_in.0.mp3",
+      "hash": "d8dea05597",
+      "raw": "87b129e7f0",
+      "text": "All in.",
+      "ms": 773
     }
   },
   "dracula": {
@@ -19569,6 +21634,83 @@
       "raw": "2b216059db",
       "text": "Six. Seven.",
       "ms": 1702
+    },
+    "basic_fold.0": {
+      "file": "dracula/basic_fold.0.mp3",
+      "hash": "29b859a9e0",
+      "raw": "3fde8eba87",
+      "text": "Fold.",
+      "ms": 642
+    },
+    "basic_fold.1": {
+      "file": "dracula/basic_fold.1.mp3",
+      "hash": "8927d905a9",
+      "raw": "1996987798",
+      "text": "I fold.",
+      "ms": 718
+    },
+    "basic_check.0": {
+      "file": "dracula/basic_check.0.mp3",
+      "hash": "bf2145103a",
+      "raw": "da5d68908f",
+      "text": "Check.",
+      "ms": 618
+    },
+    "basic_check.1": {
+      "file": "dracula/basic_check.1.mp3",
+      "hash": "6be0294762",
+      "raw": "a3d75b6b2e",
+      "text": "I check.",
+      "ms": 762
+    },
+    "basic_call.0": {
+      "file": "dracula/basic_call.0.mp3",
+      "hash": "ad2b3f363f",
+      "raw": "aad85a0fe9",
+      "text": "Call.",
+      "ms": 531
+    },
+    "basic_call.1": {
+      "file": "dracula/basic_call.1.mp3",
+      "hash": "fc7f349d7e",
+      "raw": "319a85eb24",
+      "text": "I call.",
+      "ms": 636
+    },
+    "basic_bet.0": {
+      "file": "dracula/basic_bet.0.mp3",
+      "hash": "f1b914069c",
+      "raw": "7b3a57aebb",
+      "text": "Bet.",
+      "ms": 624
+    },
+    "basic_bet.1": {
+      "file": "dracula/basic_bet.1.mp3",
+      "hash": "5f6eaabe94",
+      "raw": "397f0df4b4",
+      "text": "I bet.",
+      "ms": 728
+    },
+    "basic_raise.0": {
+      "file": "dracula/basic_raise.0.mp3",
+      "hash": "84a1cd06f9",
+      "raw": "3fedb7eae7",
+      "text": "Raise.",
+      "ms": 633
+    },
+    "basic_raise.1": {
+      "file": "dracula/basic_raise.1.mp3",
+      "hash": "395cb5873a",
+      "raw": "bbc39712c3",
+      "text": "I raise.",
+      "ms": 670
+    },
+    "basic_all_in.0": {
+      "file": "dracula/basic_all_in.0.mp3",
+      "hash": "519dc799a4",
+      "raw": "0a35b3a7a6",
+      "text": "All in.",
+      "ms": 721
     }
   },
   "grey_alien": {
@@ -19956,6 +22098,83 @@
       "raw": "d4e304b211",
       "text": "Six. Seven.",
       "ms": 2418
+    },
+    "basic_fold.0": {
+      "file": "grey_alien/basic_fold.0.mp3",
+      "hash": "4b83a90a53",
+      "raw": "37ea7dc8c0",
+      "text": "Fold.",
+      "ms": 853
+    },
+    "basic_fold.1": {
+      "file": "grey_alien/basic_fold.1.mp3",
+      "hash": "4f8c1918d3",
+      "raw": "bac0dec241",
+      "text": "I fold.",
+      "ms": 874
+    },
+    "basic_check.0": {
+      "file": "grey_alien/basic_check.0.mp3",
+      "hash": "d9d25cd660",
+      "raw": "d6f3b461fa",
+      "text": "Check.",
+      "ms": 818
+    },
+    "basic_check.1": {
+      "file": "grey_alien/basic_check.1.mp3",
+      "hash": "3b0e87bb76",
+      "raw": "e3ae39e0b4",
+      "text": "I check.",
+      "ms": 832
+    },
+    "basic_call.0": {
+      "file": "grey_alien/basic_call.0.mp3",
+      "hash": "72a17c9596",
+      "raw": "3dea29be2e",
+      "text": "Call.",
+      "ms": 604
+    },
+    "basic_call.1": {
+      "file": "grey_alien/basic_call.1.mp3",
+      "hash": "8309c564b0",
+      "raw": "87526b9acf",
+      "text": "I call.",
+      "ms": 847
+    },
+    "basic_bet.0": {
+      "file": "grey_alien/basic_bet.0.mp3",
+      "hash": "5eeef26e13",
+      "raw": "89a31b7bf6",
+      "text": "Bet.",
+      "ms": 962
+    },
+    "basic_bet.1": {
+      "file": "grey_alien/basic_bet.1.mp3",
+      "hash": "375ef1474f",
+      "raw": "d6d22affba",
+      "text": "I bet.",
+      "ms": 1125
+    },
+    "basic_raise.0": {
+      "file": "grey_alien/basic_raise.0.mp3",
+      "hash": "7dbe1c28b2",
+      "raw": "2f29d79022",
+      "text": "Raise.",
+      "ms": 836
+    },
+    "basic_raise.1": {
+      "file": "grey_alien/basic_raise.1.mp3",
+      "hash": "4aebe802c1",
+      "raw": "997ef66c99",
+      "text": "I raise.",
+      "ms": 978
+    },
+    "basic_all_in.0": {
+      "file": "grey_alien/basic_all_in.0.mp3",
+      "hash": "88f23b2925",
+      "raw": "3bda46c30b",
+      "text": "All in.",
+      "ms": 1088
     }
   },
   "loki": {
@@ -20350,6 +22569,83 @@
       "raw": "c79331505e",
       "text": "Everyone loses to me eventually. Ask Baldr.",
       "ms": 3622
+    },
+    "basic_fold.0": {
+      "file": "loki/basic_fold.0.mp3",
+      "hash": "d596578403",
+      "raw": "d8dcee7ac9",
+      "text": "Fold.",
+      "ms": 662
+    },
+    "basic_fold.1": {
+      "file": "loki/basic_fold.1.mp3",
+      "hash": "912d51cc92",
+      "raw": "8abcb634d2",
+      "text": "I fold.",
+      "ms": 982
+    },
+    "basic_check.0": {
+      "file": "loki/basic_check.0.mp3",
+      "hash": "8ee5524b9b",
+      "raw": "8e1a8727df",
+      "text": "Check.",
+      "ms": 442
+    },
+    "basic_check.1": {
+      "file": "loki/basic_check.1.mp3",
+      "hash": "07575b67ac",
+      "raw": "e404664695",
+      "text": "I check.",
+      "ms": 509
+    },
+    "basic_call.0": {
+      "file": "loki/basic_call.0.mp3",
+      "hash": "a51b0a535f",
+      "raw": "ccd0c8e9fb",
+      "text": "Call.",
+      "ms": 582
+    },
+    "basic_call.1": {
+      "file": "loki/basic_call.1.mp3",
+      "hash": "3c2e4eb12e",
+      "raw": "d5f835d998",
+      "text": "I call.",
+      "ms": 594
+    },
+    "basic_bet.0": {
+      "file": "loki/basic_bet.0.mp3",
+      "hash": "584497f885",
+      "raw": "757040c91c",
+      "text": "Bet.",
+      "ms": 503
+    },
+    "basic_bet.1": {
+      "file": "loki/basic_bet.1.mp3",
+      "hash": "bf9d4dce59",
+      "raw": "7e9a74d395",
+      "text": "I bet.",
+      "ms": 787
+    },
+    "basic_raise.0": {
+      "file": "loki/basic_raise.0.mp3",
+      "hash": "9a33a2f55e",
+      "raw": "7c84ae87f0",
+      "text": "Raise.",
+      "ms": 663
+    },
+    "basic_raise.1": {
+      "file": "loki/basic_raise.1.mp3",
+      "hash": "a0841df86f",
+      "raw": "312715fa5c",
+      "text": "I raise.",
+      "ms": 902
+    },
+    "basic_all_in.0": {
+      "file": "loki/basic_all_in.0.mp3",
+      "hash": "6ddd5ba031",
+      "raw": "0e8952d95c",
+      "text": "All in.",
+      "ms": 1014
     }
   },
   "martian": {
@@ -20744,6 +23040,83 @@
       "raw": "dc98b4f925",
       "text": "Six. Seven.",
       "ms": 2024
+    },
+    "basic_fold.0": {
+      "file": "martian/basic_fold.0.mp3",
+      "hash": "4cf806330e",
+      "raw": "c58b4402c0",
+      "text": "Fold.",
+      "ms": 643
+    },
+    "basic_fold.1": {
+      "file": "martian/basic_fold.1.mp3",
+      "hash": "388e600b70",
+      "raw": "08cf0e0c22",
+      "text": "I fold.",
+      "ms": 833
+    },
+    "basic_check.0": {
+      "file": "martian/basic_check.0.mp3",
+      "hash": "ebcd397157",
+      "raw": "9ab39d490e",
+      "text": "Check.",
+      "ms": 481
+    },
+    "basic_check.1": {
+      "file": "martian/basic_check.1.mp3",
+      "hash": "d27b383e10",
+      "raw": "52d73d4a69",
+      "text": "I check.",
+      "ms": 662
+    },
+    "basic_call.0": {
+      "file": "martian/basic_call.0.mp3",
+      "hash": "1144a12a40",
+      "raw": "6d3f7e045b",
+      "text": "Call.",
+      "ms": 641
+    },
+    "basic_call.1": {
+      "file": "martian/basic_call.1.mp3",
+      "hash": "14d19b742f",
+      "raw": "da8b912909",
+      "text": "I call.",
+      "ms": 662
+    },
+    "basic_bet.0": {
+      "file": "martian/basic_bet.0.mp3",
+      "hash": "7da682bb62",
+      "raw": "87e82429ef",
+      "text": "Bet.",
+      "ms": 342
+    },
+    "basic_bet.1": {
+      "file": "martian/basic_bet.1.mp3",
+      "hash": "a769657a79",
+      "raw": "97adfdf7aa",
+      "text": "I bet.",
+      "ms": 744
+    },
+    "basic_raise.0": {
+      "file": "martian/basic_raise.0.mp3",
+      "hash": "c96e2b46e1",
+      "raw": "a2ffbf619d",
+      "text": "Raise.",
+      "ms": 826
+    },
+    "basic_raise.1": {
+      "file": "martian/basic_raise.1.mp3",
+      "hash": "38c9c50e26",
+      "raw": "6decce3060",
+      "text": "I raise.",
+      "ms": 945
+    },
+    "basic_all_in.0": {
+      "file": "martian/basic_all_in.0.mp3",
+      "hash": "2065a9c602",
+      "raw": "cc87c87d85",
+      "text": "All in.",
+      "ms": 875
     }
   },
   "nemo": {
@@ -21166,6 +23539,83 @@
       "raw": "bb60f57d9f",
       "text": "Six. Seven.",
       "ms": 1833
+    },
+    "basic_fold.0": {
+      "file": "nemo/basic_fold.0.mp3",
+      "hash": "e40e557190",
+      "raw": "3d9f3a6e3e",
+      "text": "Fold.",
+      "ms": 608
+    },
+    "basic_fold.1": {
+      "file": "nemo/basic_fold.1.mp3",
+      "hash": "98fecae424",
+      "raw": "28d488a701",
+      "text": "I fold.",
+      "ms": 805
+    },
+    "basic_check.0": {
+      "file": "nemo/basic_check.0.mp3",
+      "hash": "383acd1eff",
+      "raw": "7813d10dff",
+      "text": "Check.",
+      "ms": 460
+    },
+    "basic_check.1": {
+      "file": "nemo/basic_check.1.mp3",
+      "hash": "90a15be802",
+      "raw": "aab1a54b15",
+      "text": "I check.",
+      "ms": 622
+    },
+    "basic_call.0": {
+      "file": "nemo/basic_call.0.mp3",
+      "hash": "a7b869ffec",
+      "raw": "e53a07dcb3",
+      "text": "Call.",
+      "ms": 541
+    },
+    "basic_call.1": {
+      "file": "nemo/basic_call.1.mp3",
+      "hash": "76e0291b91",
+      "raw": "963fc0c648",
+      "text": "I call.",
+      "ms": 660
+    },
+    "basic_bet.0": {
+      "file": "nemo/basic_bet.0.mp3",
+      "hash": "692c8f4177",
+      "raw": "d2ada586cc",
+      "text": "Bet.",
+      "ms": 460
+    },
+    "basic_bet.1": {
+      "file": "nemo/basic_bet.1.mp3",
+      "hash": "b6e163e04a",
+      "raw": "85cab619a9",
+      "text": "I bet.",
+      "ms": 902
+    },
+    "basic_raise.0": {
+      "file": "nemo/basic_raise.0.mp3",
+      "hash": "4908b72625",
+      "raw": "600706426a",
+      "text": "Raise.",
+      "ms": 625
+    },
+    "basic_raise.1": {
+      "file": "nemo/basic_raise.1.mp3",
+      "hash": "e15b14d719",
+      "raw": "16d9cce462",
+      "text": "I raise.",
+      "ms": 662
+    },
+    "basic_all_in.0": {
+      "file": "nemo/basic_all_in.0.mp3",
+      "hash": "3bec2e3057",
+      "raw": "dc29ddf353",
+      "text": "All in.",
+      "ms": 902
     }
   },
   "robot": {
@@ -21525,6 +23975,83 @@
       "raw": "e038604ef5",
       "text": "Six. Seven.",
       "ms": 1814
+    },
+    "basic_fold.0": {
+      "file": "robot/basic_fold.0.mp3",
+      "hash": "c059f549fb",
+      "raw": "6d408b147b",
+      "text": "Fold.",
+      "ms": 346
+    },
+    "basic_fold.1": {
+      "file": "robot/basic_fold.1.mp3",
+      "hash": "4c07d0df52",
+      "raw": "d7a2592043",
+      "text": "I fold.",
+      "ms": 606
+    },
+    "basic_check.0": {
+      "file": "robot/basic_check.0.mp3",
+      "hash": "c9debf0d31",
+      "raw": "d65c0ccf64",
+      "text": "Check.",
+      "ms": 372
+    },
+    "basic_check.1": {
+      "file": "robot/basic_check.1.mp3",
+      "hash": "24949fa298",
+      "raw": "a3c2090f91",
+      "text": "I check.",
+      "ms": 586
+    },
+    "basic_call.0": {
+      "file": "robot/basic_call.0.mp3",
+      "hash": "4363156940",
+      "raw": "1307fe1302",
+      "text": "Call.",
+      "ms": 456
+    },
+    "basic_call.1": {
+      "file": "robot/basic_call.1.mp3",
+      "hash": "b73d23e7d6",
+      "raw": "a4ea99c93b",
+      "text": "I call.",
+      "ms": 601
+    },
+    "basic_bet.0": {
+      "file": "robot/basic_bet.0.mp3",
+      "hash": "58851b4017",
+      "raw": "3a7a5b901c",
+      "text": "Bet.",
+      "ms": 300
+    },
+    "basic_bet.1": {
+      "file": "robot/basic_bet.1.mp3",
+      "hash": "fd2b3d4e1f",
+      "raw": "52f65358f2",
+      "text": "I bet.",
+      "ms": 567
+    },
+    "basic_raise.0": {
+      "file": "robot/basic_raise.0.mp3",
+      "hash": "984f433eb2",
+      "raw": "c9e101c72d",
+      "text": "Raise.",
+      "ms": 715
+    },
+    "basic_raise.1": {
+      "file": "robot/basic_raise.1.mp3",
+      "hash": "7b4f6707e0",
+      "raw": "1dcba53473",
+      "text": "I raise.",
+      "ms": 567
+    },
+    "basic_all_in.0": {
+      "file": "robot/basic_all_in.0.mp3",
+      "hash": "be87c46b3c",
+      "raw": "521d598c5f",
+      "text": "All in.",
+      "ms": 627
     }
   },
   "the_ai": {
@@ -22136,6 +24663,83 @@
       "raw": "64f95f357d",
       "text": "Six. Seven.",
       "ms": 2336
+    },
+    "basic_fold.0": {
+      "file": "the_ai/basic_fold.0.mp3",
+      "hash": "4bca57f37d",
+      "raw": "7bc93607cd",
+      "text": "Fold.",
+      "ms": 651
+    },
+    "basic_fold.1": {
+      "file": "the_ai/basic_fold.1.mp3",
+      "hash": "a5f2d0f469",
+      "raw": "be355d3243",
+      "text": "I fold.",
+      "ms": 776
+    },
+    "basic_check.0": {
+      "file": "the_ai/basic_check.0.mp3",
+      "hash": "35ab2e4b36",
+      "raw": "b87a1107f3",
+      "text": "Check.",
+      "ms": 593
+    },
+    "basic_check.1": {
+      "file": "the_ai/basic_check.1.mp3",
+      "hash": "1a475a7d26",
+      "raw": "7711d84fb4",
+      "text": "I check.",
+      "ms": 660
+    },
+    "basic_call.0": {
+      "file": "the_ai/basic_call.0.mp3",
+      "hash": "ac83c77366",
+      "raw": "a506fb7768",
+      "text": "Call.",
+      "ms": 561
+    },
+    "basic_call.1": {
+      "file": "the_ai/basic_call.1.mp3",
+      "hash": "6d49d3b469",
+      "raw": "017ab46590",
+      "text": "I call.",
+      "ms": 659
+    },
+    "basic_bet.0": {
+      "file": "the_ai/basic_bet.0.mp3",
+      "hash": "17ca4d175e",
+      "raw": "96127833ee",
+      "text": "Bet.",
+      "ms": 511
+    },
+    "basic_bet.1": {
+      "file": "the_ai/basic_bet.1.mp3",
+      "hash": "5739afbccc",
+      "raw": "cf61516933",
+      "text": "I bet.",
+      "ms": 690
+    },
+    "basic_raise.0": {
+      "file": "the_ai/basic_raise.0.mp3",
+      "hash": "3da3045504",
+      "raw": "bd8b049e60",
+      "text": "Raise.",
+      "ms": 758
+    },
+    "basic_raise.1": {
+      "file": "the_ai/basic_raise.1.mp3",
+      "hash": "7e2feef7ac",
+      "raw": "cf5da6ff11",
+      "text": "I raise.",
+      "ms": 700
+    },
+    "basic_all_in.0": {
+      "file": "the_ai/basic_all_in.0.mp3",
+      "hash": "0e893ff57e",
+      "raw": "7abe2dfa38",
+      "text": "All in.",
+      "ms": 761
     }
   },
   "table": {

@@ -1,0 +1,26 @@
+{
+  "_note": "The plain words anyone who speaks may say as they act, in their own voice (the owner, 6 December 2026: \"They need to talk more, basic stuff like 'I raise' 'I call' 'Fold'. It needs to happen more often than not\"). src/chatter.ts says one of these on most actions a character's own callouts leave silent; the character's own lines stay rationed, so they keep their worth. Spoken only by a character whose own words for that action are not all gestures (the hound, the Horseman and the Phoenix say nothing). Public: they name only the action everyone saw. No contractions: Death says them too, at the finale. Each is voiced per character (art-tools/voice: key basic_<action>.<n>).",
+  "fold": [
+    "Fold.",
+    "I fold."
+  ],
+  "check": [
+    "Check.",
+    "I check."
+  ],
+  "call": [
+    "Call.",
+    "I call."
+  ],
+  "bet": [
+    "Bet.",
+    "I bet."
+  ],
+  "raise": [
+    "Raise.",
+    "I raise."
+  ],
+  "all_in": [
+    "All in."
+  ]
+}

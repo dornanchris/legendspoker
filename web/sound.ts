@@ -1,11 +1,11 @@
 /**
  * THE SOUND LAYER: cards and chips, and the voices.
  *
- * The table's card sounds and knocks are RECORDED where art-tools/voice made
- * them (web/voice/table/: a few takes of each, one picked at random and
- * nudged in pitch), and SYNTHESISED otherwise: before the clips have loaded,
- * and when the page opens from disk, where a browser will not fetch them.
- * The chips are always synthesised (SYNTH_ONLY, the owner's ear). The voices
+ * The table's sounds are SYNTHESISED, all but the shuffle, which is RECORDED
+ * where art-tools/voice made it (web/voice/table/shuffle.*: a take at random,
+ * nudged in pitch; the synthesised riffle until it loads, and from disk,
+ * where a browser will not fetch). The owner's ear: the other recordings
+ * were "too distracting" (RECORDED below). The voices
  * (web/voice/<speaker>/<line>.mp3) play through the same volume.
  *
  * What follows was written for the synthesised sounds:
@@ -90,14 +90,15 @@ export function setVolume(v: number): void {
 const INDEX = CLIPS as Record<string, Record<string, number>>
 const TABLE = INDEX.table ?? {}
 /**
- * The chips stay SYNTHESISED (the owner, 6 December 2026: "I liked the old
- * chips"; the recorded cards and shuffle won). Their recordings are made
- * (sounds.json, web/voice/table/chips_*, sweep.*) but not loaded.
+ * Which recorded table sounds play: only the shuffle (the owner, 6 December
+ * 2026: "I actually prefer most of the old sound effects, apart from the
+ * shuffle. The new ones are too distracting"). The rest are made (sounds.json,
+ * web/voice/table/) but not loaded, and the synthesised ones play.
  */
-const SYNTH_ONLY = /^(chips_|sweep)/
-/** The takes of each recorded table sound by kind: knock -> ['knock.0', ...]. */
+const RECORDED = /^shuffle\./
+/** The takes of each recorded table sound by kind: shuffle -> ['shuffle.0', ...]. */
 const TAKES: Record<string, string[]> = {}
-for (const key of Object.keys(TABLE)) if (!SYNTH_ONLY.test(key)) (TAKES[key.split('.')[0]] ??= []).push(key)
+for (const key of Object.keys(TABLE)) if (RECORDED.test(key)) (TAKES[key.split('.')[0]] ??= []).push(key)
 
 const loading = new Map<string, Promise<AudioBuffer | null>>()
 const loaded = new Map<string, AudioBuffer>()
@@ -145,8 +146,17 @@ export function clipMs(speaker: string, key: string): number {
   return INDEX[speaker]?.[key] ?? 0
 }
 
+/**
+ * How much a clip may interrupt: a story line cuts off anything; a
+ * character's own callout cuts off a plain word ("I call.") but never a
+ * line; a plain word cuts off nothing (the table does not even show it while
+ * someone is speaking: busy()).
+ */
+export const SAY = { word: 0, callout: 1, line: 2 } as const
+export type SayRank = typeof SAY[keyof typeof SAY]
+
 /** The line being spoken: one voice at a time. Set as soon as it is asked for, cleared when it ends. */
-let speaking: { src?: AudioBufferSourceNode; el?: HTMLAudioElement; minor: boolean } | null = null
+let speaking: { src?: AudioBufferSourceNode; el?: HTMLAudioElement; rank: SayRank } | null = null
 let lineToken = 0
 /** Said once in the console: a line was ready but the audio was not. */
 let heldSaid = false
@@ -154,19 +164,18 @@ let heldSaid = false
 /**
  * Say a line in its recorded voice, if it has one: returns the clip's length
  * (ms), 0 if there is none. Never sped up: fast-forward cuts it (hush).
- * A `minor` line (a callout as someone acts) never cuts off a voice that is
- * still speaking: it goes unsaid, its bubble still shows. A story line cuts
- * off a callout.
+ * It cuts off a voice still speaking only if it outranks it (SAY); else it
+ * goes unsaid, and its bubble shows on its own.
  */
-export function say(speaker: string, key: string, minor = false): number {
+export function say(speaker: string, key: string, rank: SayRank = SAY.line): number {
   const ms = clipMs(speaker, key)
   if (!ms) return 0
-  if (minor && speaking) return ms
+  if (speaking && rank < SAY.line && speaking.rank >= rank) return ms
   hush()
   if (!ctx || volume === 0) return ms
   const token = ++lineToken
   const path = `${speaker}/${key}`
-  const now = { minor }
+  const now: { rank: SayRank } = { rank }
   speaking = now
   const done = () => { if (speaking === now) speaking = null }
   if (cannotFetch) {
@@ -190,6 +199,16 @@ export function say(speaker: string, key: string, minor = false): number {
     src.onended = done
   })
   return ms
+}
+
+/** Sound is on and unlocked: a voice asked for now would be heard. */
+export function audible(): boolean {
+  return !!ctx && volume > 0
+}
+
+/** Someone is speaking (or about to: the clip is loading). */
+export function busy(): boolean {
+  return !!speaking
 }
 
 /** Stop the line being spoken (fast-forward, leaving the table). */

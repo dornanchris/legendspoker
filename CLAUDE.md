@@ -110,8 +110,9 @@ src/
   tour.ts         pure tour rules: unlocks, respect tiers, open tables
   director.ts     one sitting as the ROOM sees it: dialogue, respect flips,
                   marks, observations. Own seeded RNG. Event-driven.
-  chatter.ts      callouts (what they say as they act) and needles, from
-                  PUBLIC information only; its own seeded stream
+  chatter.ts      callouts (what they say as they act: their own lines,
+                  rationed, else most often a plain word from data/basic.json)
+                  and needles, from PUBLIC information only; its own seeded stream
   marks.ts        mark (achievement) conditions, generic over data/marks.json
   save.ts         the save schema; mid-table state = seed + decision log
   sim.ts          `npm run sim [hands] [table|all]` — balance test (cash)
@@ -137,6 +138,8 @@ data/
   dialogue/       one file per table + dealer.json (Death's general lines)
                   + uninvited.json (the hidden guest's scenes; spoilers)
   marks.json      the ledger's marks (achievements), with generic conditions
+  basic.json      the plain words anyone who speaks says as they act ("Fold.",
+                  "I call."), voiced per character (no contractions: Death too)
   story.json      the invitation, the ending, the epigraph
 web/
   app.ts          boot + hash router (#/tour, #/ledger/..., works from file://)
@@ -502,7 +505,16 @@ plus a first pass of Phase 7 and 9 *content*, all still without art:
   fold/check/call/bet/raise/go all in (`callouts` in each character file;
   mute characters get `[gestures]`), rationed in `src/chatter.ts` (~1 per
   hand at a full table, ~1 per 5 hands heads-up), shown as a seat bubble on
-  its own timer and cut under fast-forward. **Needles**: a pair's one-off
+  its own timer and cut under fast-forward. **Plain words** (the owner, once
+  the voices played: "They need to talk more, basic stuff like 'I raise' 'I
+  call' 'Fold' ... more often than not"): most actions the own lines leave
+  silent say one of `data/basic.json`'s plain words in the speaker's voice
+  (`BASIC_CHANCE`, about 0.5-0.85 by action; a check is still often a tap),
+  not rationed and not counted against the own lines. Only someone whose
+  own words for the action are not all gestures says them (data, not a
+  branch), and the table shows one only if it can be HEARD: its clip
+  exists, sound is on, and nobody is speaking (`sound.busy()`; a callout
+  cuts off a plain word, a line cuts off anything, `SAY` in sound.ts). **Needles**: a pair's one-off
   exchange when one folded to the other's bet and the other won
   (`banter_pairs.<pair>.needles`). **Showdown lines**: `win` and `lose`
   pools in `callouts`, said once two hands are turned over and nobody else
