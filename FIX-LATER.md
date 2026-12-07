@@ -139,8 +139,9 @@ the next game. Not KISS (their face paints are trademarks, rule 5).
 - **"Not now" is one setting per copy of the game**, not per account: two
   accounts on one device (`?player=2` while testing) share it. Harmless for
   players, who have one account a device.
-- **Deleting the online account in Settings** still asks with the browser's
-  own `confirm()`/`prompt()`; the linking dialogs use the game's `ask()`.
+- ~~**Deleting the online account in Settings**~~ DONE (5 December 2026,
+  `claude/delete-ask`): it asks twice in the game's own `ask()` panel, as the
+  linking dialogs do; no browser `confirm()`/`prompt()` is left in the game.
 
 ## The finale's new format (the owner's call; the design doc has it)
 
