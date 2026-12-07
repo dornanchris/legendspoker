@@ -143,7 +143,7 @@ what main lacks: `git branch -a --no-merged main`, or `git cherry -v main
   Web only, presentation only. **To try:** sit at the Station on the
   iPhone before the AI takes its chair: a lit lens at the top centre, over
   the Earth.
-- `claude/voices` (5 commits, `a500bb30`, 6 December 2026), stage 2,
+- `claude/voices` (6 commits, `cc4138d7`, 6 December 2026), stage 2,
   **checks pass**: the voices, from the ElevenLabs Creator plan, and the
   game PLAYS them (`web/sound.ts`): a line's clip as its bubble goes up,
   the bubble and mouth as long as the clip, cut under fast-forward, silent
@@ -173,10 +173,12 @@ what main lacks: `git branch -a --no-merged main`, or `git cherry -v main
   voice-prep's real test: ffmpeg and `npm run voice -- check` pass on the
   Mac, and real clips start at once and end cleanly. The game does not play
   the dialogue for everyone else yet: at Camelot only Lancelot and Merlin
-  speak their lines, and the Green Knight's, Arthur's and Death's show as
-  silent bubbles (the owner, on the phone: "Only Lancelot is talking"). The
-  rest of the dialogue (~70k characters) is the owner's call: now, or after
-  the dialogue edit pass. **The main checkout holds the voice files uncommitted** (the
+  spoke their lines (the owner, on the phone: "Only Lancelot is talking").
+  So, at the owner's word with 91,652 credits left, everyone's dialogue was
+  voiced: 1,487 more lines, ~76,651 characters, no errors. Every line now
+  has its clip (3,183, 50 MB) but stage directions and the 18 lessons that
+  fill in a tell's name. The 30 voices still held were kept (nothing waits
+  for a slot): new takes and the edit pass's changed lines use them. **The main checkout holds the voice files uncommitted** (the
   tool runs there, with the key in .env): before merging, check they match
   the branch and discard them, or the merge refuses. **To try:** open
   art-tools/voice/listen.html (from the folder, or the local server's
@@ -288,7 +290,8 @@ last 2 GB.
   Rebuilt at `8b0d263a` the same day with the status-0 fix (the first
   build on the phone spoke no lines); installed and playing voices. Rebuilt
   again at `e3a8c4c8` with `claude/heads-back` and the voices' latest (the
-  synthesised chips, callouts that wait their turn); installed.
+  synthesised chips, callouts that wait their turn); installed. And at
+  `6693b709` with every line voiced (182 MB of dist/); installed.
 - `test/2026-12-05b` (local only): main at `da8a6b0d` +
   `claude/finale-exit` + `claude/admin-google-only` + `claude/save-safe` +
   `claude/card-shark-blink` + `claude/privacy-name` + `claude/delete-ask`,
