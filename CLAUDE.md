@@ -244,7 +244,8 @@ server/           the online backend, its own npm package (cd server; npm instal
   src/daily.ts    the daily job (economy, hands, supply check, fraud flags,
                   milestones), the weekly reconcile, the weekly summary
   src/alerts.ts   alerts raised once by id; mailed ones become `mail` docs
-  src/admin.ts    the admin calls: admin claim + second factor, all logged
+  src/admin.ts    the admin calls: the admin claim, all logged (a second
+                  factor too only if REQUIRE_SECOND_FACTOR: off, the owner)
   src/account.ts  deleting an account: the ledger's close (a tombstone),
                   the player's data, then the sign-in
   src/links.ts    keeping an account, PURE but for two reads: what is

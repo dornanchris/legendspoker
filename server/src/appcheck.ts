@@ -21,8 +21,9 @@
  * call without a valid token.
  *
  * Never enforced, whatever the switch says:
- * - the admin page's functions: the admin claim and a second factor already
- *   guard them, and an App Check hiccup must never lock the owner out;
+ * - the admin page's functions: the admin claim already guards them (with a
+ *   second factor if admin.ts asks for one), and an App Check hiccup must
+ *   never lock the owner out;
  * - `appCheckSteam`, which is how the Steam build GETS a token, so it
  *   cannot require one (the Steam ticket is its proof);
  * - the local emulators, which the game reaches without App Check (`?emu`).
@@ -40,7 +41,7 @@ const EMULATED = process.env.FUNCTIONS_EMULATOR === 'true'
 
 /** Every function a player's game calls. */
 export const PLAYER: CallableOptions = { enforceAppCheck: ENFORCE_APP_CHECK && !EMULATED }
-/** The admin page's functions (admin claim + second factor). */
+/** The admin page's functions (the admin claim; admin.ts says whether a second factor too). */
 export const ADMIN: CallableOptions = { enforceAppCheck: false }
 /** `appCheckSteam`: the way a token is had, so never one to ask for one. */
 export const OPEN: CallableOptions = { enforceAppCheck: false }

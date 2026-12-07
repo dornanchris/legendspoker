@@ -1,7 +1,8 @@
 /**
  * The admin page's calls. Only an account with the `admin` custom claim
- * (set by `server/scripts/make-admin.ts`), signed in with a second factor,
- * gets past `adminOf`; every call, a lookup included, is written to
+ * (set by `server/scripts/make-admin.ts`) gets past `adminOf` (and, while
+ * `REQUIRE_SECOND_FACTOR` is on, only one signed in with a second factor);
+ * every call, a lookup included, is written to
  * `admin_log` before it answers (the analytics spec: "restrict access by
  * role and log all administrative actions").
  *
@@ -24,7 +25,16 @@ export type Admin = { uid: string; email: string }
 export type Token = { admin?: unknown; email?: unknown; firebase?: { sign_in_second_factor?: unknown } }
 
 /**
- * Who is asking, if they may. `requireMfa` is false only in the local
+ * Whether admin calls also ask for a second factor (an authenticator-app
+ * code, TOTP) on top of the admin claim. OFF (the owner, 5 December 2026:
+ * "rely on Google accounts"): the admin account's own Google sign-in, and
+ * its 2-Step Verification at Google, guard the page. Set true and deploy the
+ * functions to ask again; the admin page's set-up screen is still there.
+ */
+export const REQUIRE_SECOND_FACTOR: boolean = false
+
+/**
+ * Who is asking, if they may. `requireMfa` is never true in the local
  * emulators, which cannot complete a second factor the way production does.
  */
 export function adminOf(uid: string | undefined, token: Token | undefined, requireMfa: boolean): Admin | { error: string } {

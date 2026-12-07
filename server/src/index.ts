@@ -16,7 +16,7 @@
  *   sweep      every 5 minutes: tick tables nobody is watching
  *   buy, chooseFigure, claimSteamItems   the store (catalog.ts, store.ts)
  *   track      the game's analytics events (telemetry.ts)
- *   admin*     the admin page: admin claim + second factor, every call logged
+ *   admin*     the admin page: admin claim (a second factor if admin.ts asks), every call logged
  *   daily, reconcileWeekly, summaryWeekly   the scheduled jobs (daily.ts)
  *   mailAlert  an alert that should be mailed becomes a `mail` document
  *   deleteAccount  the player deletes their online account (account.ts)
@@ -303,7 +303,7 @@ export const track = onCall(PLAYER, async (req) => {
 
 // ---- The admin page -------------------------------------------------------------
 
-const REQUIRE_MFA = process.env.FUNCTIONS_EMULATOR !== 'true'
+const REQUIRE_MFA = admin.REQUIRE_SECOND_FACTOR && process.env.FUNCTIONS_EMULATOR !== 'true'
 
 function adminWho(req: CallableRequest): admin.Admin {
   const a = admin.adminOf(req.auth?.uid, req.auth?.token as admin.Token | undefined, REQUIRE_MFA)
