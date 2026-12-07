@@ -143,16 +143,17 @@ what main lacks: `git branch -a --no-merged main`, or `git cherry -v main
   Web only, presentation only. **To try:** sit at the Station on the
   iPhone before the AI takes its chair: a lit lens at the top centre, over
   the Earth.
-- `claude/voices` (6 commits, `cc4138d7`, 6 December 2026), stage 2,
+- `claude/voices` (7 commits, `85417fd5`, 6 December 2026), stage 2,
   **checks pass**: the voices, from the ElevenLabs Creator plan, and the
   game PLAYS them (`web/sound.ts`): a line's clip as its bubble goes up,
   the bubble and mouth as long as the clip, cut under fast-forward, silent
   with Sound off or where the Dialogue setting hides the line. The table's
   own sounds are recordings now (four takes each of the check's knock, the
   fold, the deal, a flip, the riffle), the synthesised ones only until they
-  load and from file://. The chips and the rake stay SYNTHESISED (the owner,
-  on the phone: "I liked the old chips", and the cards and shuffle "sound
-  amazing"); their recordings are made but not played. A callout never cuts
+  load and from file://. Then only the SHUFFLE stayed recorded (the owner,
+  on the phone: "I actually prefer most of the old sound effects, apart from
+  the shuffle. The new ones are too distracting"): `RECORDED` in sound.ts;
+  the other recordings are made but not played. A callout never cuts
   off a line still being said (it goes unsaid, its bubble shows); the owner
   heard lines cut short when they overlapped. Checked in the
   browser with `?emu` (every sound that played was a recording, FDR's raise
@@ -177,8 +178,23 @@ what main lacks: `git branch -a --no-merged main`, or `git cherry -v main
   So, at the owner's word with 91,652 credits left, everyone's dialogue was
   voiced: 1,487 more lines, ~76,651 characters, no errors. Every line now
   has its clip (3,183, 50 MB) but stage directions and the 18 lessons that
-  fill in a tell's name. The 30 voices still held were kept (nothing waits
-  for a slot): new takes and the edit pass's changed lines use them. **The main checkout holds the voice files uncommitted** (the
+  fill in a tell's name. The 30 voices still held were kept: new takes and
+  the edit pass's changed lines use them. **Plain words** (the owner: "They
+  need to talk more, basic stuff like 'I raise' 'I call' 'Fold' ... more
+  often than not"): `data/basic.json`, said on most actions a character's
+  own rationed line leaves silent (about 65% of actions now speak, ~9% their
+  own lines), only when it can be heard (its clip, sound on, nobody already
+  speaking). Voiced for the 30 voices held, and through stand-in clones of
+  their own clips for Washington, JFK, Leonidas and the Cyclops (narration's
+  voice retired for the slot). ElevenLabs flagged Medusa's stand-in (voice
+  verification by reading aloud: not ours to do) and then blocked cloning
+  ("may violate our Terms of Service"), so cloning stopped: **Medusa, Davy
+  Jones, Merlin, Lancelot and Javert have only the plain words they already
+  said**, and are quieter than the rest. Giving them the rest needs a new
+  designed voice each and all their lines again (the owner's call; about
+  13k credits left this month). The main checkout also holds
+  `data/basic.json` uncommitted (the tool reads it there): discard it with
+  the voice files before merging. **The main checkout holds the voice files uncommitted** (the
   tool runs there, with the key in .env): before merging, check they match
   the branch and discard them, or the merge refuses. **To try:** open
   art-tools/voice/listen.html (from the folder, or the local server's
@@ -291,7 +307,8 @@ last 2 GB.
   build on the phone spoke no lines); installed and playing voices. Rebuilt
   again at `e3a8c4c8` with `claude/heads-back` and the voices' latest (the
   synthesised chips, callouts that wait their turn); installed. And at
-  `6693b709` with every line voiced (182 MB of dist/); installed.
+  `6693b709` with every line voiced (182 MB of dist/); installed. And at
+  `5ba3ca49` with the plain words and only the shuffle recorded; installed.
 - `test/2026-12-05b` (local only): main at `da8a6b0d` +
   `claude/finale-exit` + `claude/admin-google-only` + `claude/save-safe` +
   `claude/card-shark-blink` + `claude/privacy-name` + `claude/delete-ask`,
