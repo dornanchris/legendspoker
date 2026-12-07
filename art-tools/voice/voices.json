@@ -21,7 +21,10 @@
       "description": "Death himself, dealing cards. A low, quiet, ageless male voice, very calm and completely unhurried. Precise, dry, courteous English diction, like an old family solicitor or a patient clerk who has seen everything. Never menacing, never theatrical, never whispery: plain and level, with the faintest warmth and an occasional bone-dry wit. Slow pace with deliberate small pauses.",
       "sample": "Eight tables. I deal at every one of them, so you will see at least one familiar face. You take them in order. People have asked me to change the order. I never have. It is further than it looks. Most people say afterwards that it went quickly."
     },
-    "narration": { "use": "death" },
+    "narration": {
+      "description": "A storyteller reading a dark, witty fairy tale aloud by the fire. A warm, rich, low female voice in her fifties, with clear, gentle British diction. Unhurried and intimate, a hint of mischief, letting each detail land. Never theatrical, never spooky: a guide who has read this story many times and still enjoys it.",
+      "sample": "A door opens somewhere down the hall. A young man in a narrow navy suit comes in with his hands in his jacket pockets, finds the empty chair, and sits down in it as if the meeting had been called for him. A dock house on the near bank, at night. Rain on the windows. One lamp."
+    },
 
     "lincoln": {
       "description": "A tall, lanky American frontier lawyer of the 1860s, in his fifties. A surprisingly high, reedy tenor voice with a soft rural Kentucky and Indiana twang. Dry, homespun humour with a storyteller's timing, warm but faintly melancholy underneath. Unhurried, plain words, a slight drawl."
@@ -36,7 +39,8 @@
       "description": "An exuberant American adventurer and statesman of the 1900s in his forties. Bursting with energy: emphatic, clipped, punchy delivery, a slightly high and rasping voice with an upper-class old New York accent. You can hear the big toothy grin. Boisterous, loud, delighted with everything, bites off his consonants."
     },
     "jfk": {
-      "description": "A charismatic young American politician of the early 1960s in his forties. A distinct Boston Brahmin accent with dropped r's, quick, crisp and clipped, confident and wry, a little playful. A speechmaker's rhythm even in small talk, charming and easy, a smile in the voice."
+      "description": "A confident American man in his forties from Boston, with a strong old-fashioned Boston accent: broad flat vowels, dropped r's, quick and clipped. A polished, educated speaker's cadence, measured phrases that rise and fall, key words punched with emphasis. Wry, warm and charming, with a smile in the voice.",
+      "sample": "Call. Let's see where this goes. I'll sit this one out, thanks. Check. Your move. Bet. Somebody has to get things moving around here. Well, that was a fair hand. I'd have played it the same way, only a little better."
     },
 
     "socrates": {
@@ -114,7 +118,7 @@
       "description": "An elderly Dutch professor and doctor of the 1890s in his sixties. A warm, kindly, thoughtful voice with a strong Dutch accent and slightly unusual English word order. Doctorly, wise, gentle, grave when he must be, with a fond chuckle."
     },
     "dracula": {
-      "description": "An aristocratic Eastern European count, centuries old, a gracious host in his own castle. A slow, velvety, resonant baritone with a refined Transylvanian accent. Courteous, amused and quietly predatory, savouring every word as if tasting it. Elegant, unhurried, cold beneath the charm."
+      "description": "A Transylvanian count, centuries old, a gracious host in his own castle in the Carpathians. A slow, velvety, resonant baritone with a thick Romanian accent: rolled r's, round open vowels, the careful lilt of a foreigner who learned his English from books. Courteous, amused and quietly predatory, savouring every word as if tasting it. Elegant, unhurried, cold beneath the charm."
     },
     "jekyll": {
       "description": "A respectable Victorian London doctor in his fifties. A gentle, refined English RP voice, soft-spoken, anxious and apologetic, kind and nervous, forever excusing himself. Educated, polite, a slight tremor of guilt."
@@ -139,8 +143,8 @@
       "fx": "chorus=0.7:0.9:25:0.25:0.4:2,aecho=0.8:0.5:12:0.2"
     },
     "martian": {
-      "description": "An alien invader from Mars, given a voice. A slow, deep, wet, gurgling voice, oddly formal and polite, as if English were learned from a manual. Cold, unhurried and alien, with strange pauses.",
-      "fx": "asetrate=44100*0.88,aresample=44100,atempo=1.136,flanger=delay=3:depth=4:speed=0.3,lowpass=f=3000"
+      "description": "A small, cute alien from Mars, all big round eyes and a little beak. A small, bright, slightly squeaky voice with a soft wet burble in it, earnest and curious. Oddly formal and polite, as if English were learned from an old manual, with little pauses while it finds the right word. Sweet-sounding, with a cool, superior intelligence underneath.",
+      "fx": "flanger=delay=2:depth=2:speed=0.5"
     },
     "grey_alien": {
       "description": "A small grey alien visitor who speaks without moving its mouth. A soft, breathy, whispering androgynous voice, calm and curious, childlike yet ancient, clinical and gentle, very even.",

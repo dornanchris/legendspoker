@@ -1,0 +1,206 @@
+{
+  "death": {
+    "voice_id": "FMJBG4Jm6hIOuhuhC4nL",
+    "preview": 1,
+    "at": "2026-12-06T23:57:09.928Z"
+  },
+  "lincoln": {
+    "voice_id": "E2UyHzEJynkHiTKlt4q6",
+    "preview": 1,
+    "at": "2026-12-07T00:06:55.945Z"
+  },
+  "washington": {
+    "voice_id": "pjlIT1l7M9SLts5Ntm8w",
+    "preview": 3,
+    "at": "2026-12-07T00:06:57.709Z",
+    "retired": "2026-12-07T00:48:32.335Z"
+  },
+  "fdr": {
+    "voice_id": "ssB9B052QDFtSqXy5bxX",
+    "preview": 3,
+    "at": "2026-12-07T00:07:00.209Z"
+  },
+  "roosevelt": {
+    "voice_id": "GIZ6HBHn23I0E5pR0KPX",
+    "preview": 3,
+    "at": "2026-12-07T00:07:01.896Z"
+  },
+  "jfk": {
+    "voice_id": "8JCXXFa4XfQWXPFHlPUc",
+    "preview": 5,
+    "at": "2026-12-07T00:26:06.983Z",
+    "retired": "2026-12-07T00:48:28.695Z"
+  },
+  "socrates": {
+    "voice_id": "ddDdEugVH7XxTUR1ukFR",
+    "preview": 3,
+    "at": "2026-12-07T00:26:09.917Z"
+  },
+  "leonidas": {
+    "voice_id": "MufLzoyr8pK29PwjcuCU",
+    "preview": 2,
+    "at": "2026-12-07T00:26:11.662Z",
+    "retired": "2026-12-07T00:48:17.954Z"
+  },
+  "cyclops": {
+    "voice_id": "tZ4lYW0j49j7BmquBx5Y",
+    "preview": 3,
+    "at": "2026-12-07T00:26:13.704Z",
+    "retired": "2026-12-07T00:48:27.267Z"
+  },
+  "medusa": {
+    "voice_id": "oUwnwfQtLRYzE4hMkhQx",
+    "preview": 1,
+    "at": "2026-12-07T00:26:15.608Z",
+    "retired": "2026-12-07T00:48:30.141Z"
+  },
+  "odysseus": {
+    "voice_id": "SMbjoQocxp6p4JzRbzaI",
+    "preview": 1,
+    "at": "2026-12-07T00:26:18.257Z"
+  },
+  "kidd": {
+    "voice_id": "7vl1KJH1scdbVFrdQ5hy",
+    "preview": 1,
+    "at": "2026-12-07T00:26:20.883Z"
+  },
+  "silver": {
+    "voice_id": "xmCQY6OJ8Qg0hukxjKpy",
+    "preview": 3,
+    "at": "2026-12-07T00:26:23.423Z"
+  },
+  "davy_jones": {
+    "voice_id": "xBlYZPxlnV3Weg9dTADQ",
+    "preview": 3,
+    "at": "2026-12-07T00:26:26.301Z",
+    "retired": "2026-12-07T00:48:24.869Z"
+  },
+  "blackbeard": {
+    "voice_id": "fWKaJrQFu7P0HqcjRHW5",
+    "preview": 3,
+    "at": "2026-12-07T00:26:28.858Z"
+  },
+  "merlin": {
+    "voice_id": "dE6Awt1JnFyHTyOpm7XN",
+    "preview": 3,
+    "at": "2026-12-07T00:26:31.473Z",
+    "retired": "2026-12-07T00:50:12.723Z"
+  },
+  "lancelot": {
+    "voice_id": "WMBhzELeg2zeIQV5N76t",
+    "preview": 1,
+    "at": "2026-12-07T00:26:33.162Z",
+    "retired": "2026-12-07T00:48:33.868Z"
+  },
+  "green_knight": {
+    "voice_id": "MAKZYN58nSaYHJivFEkT",
+    "preview": 1,
+    "at": "2026-12-07T00:26:34.749Z"
+  },
+  "arthur": {
+    "voice_id": "N0SgfivUQd7TCcB8kxLm",
+    "preview": 1,
+    "at": "2026-12-07T00:26:36.451Z"
+  },
+  "scipio": {
+    "voice_id": "4zlqw6kGHePKWZTM1Z3D",
+    "preview": 2,
+    "at": "2026-12-07T00:26:38.175Z"
+  },
+  "spartacus": {
+    "voice_id": "ej6JWUf2V0wt3XL3sQJ1",
+    "preview": 1,
+    "at": "2026-12-07T00:26:39.816Z"
+  },
+  "pope": {
+    "voice_id": "uISakq699tAyM0aNNaFg",
+    "preview": 1,
+    "at": "2026-12-07T00:26:41.455Z"
+  },
+  "caesar": {
+    "voice_id": "7wadUwS8yi9LHoWdkzQP",
+    "preview": 3,
+    "at": "2026-12-07T00:26:43.301Z"
+  },
+  "javert": {
+    "voice_id": "6DiXBgjonLiVwd1neJJI",
+    "preview": 1,
+    "at": "2026-12-07T00:26:44.953Z",
+    "retired": "2026-12-07T00:48:35.340Z"
+  },
+  "sherlock": {
+    "voice_id": "QPk7ifAeFEkuVze71oQB",
+    "preview": 1,
+    "at": "2026-12-07T00:26:47.495Z"
+  },
+  "cheshire_cat": {
+    "voice_id": "WrmZBpQskRNZ42HFsvPd",
+    "preview": 2,
+    "at": "2026-12-07T00:26:50.084Z"
+  },
+  "van_helsing": {
+    "voice_id": "Ix7Wky1E7siAoC2VZbRp",
+    "preview": 3,
+    "at": "2026-12-07T00:26:51.914Z"
+  },
+  "jekyll": {
+    "voice_id": "GHUetALdTtKKfyogQpbh",
+    "preview": 1,
+    "at": "2026-12-07T00:26:53.844Z"
+  },
+  "hyde": {
+    "voice_id": "vWf2nVKK0Imn6C4aQvd0",
+    "preview": 1,
+    "at": "2026-12-07T00:26:55.866Z"
+  },
+  "wolf_man": {
+    "voice_id": "A55UO5oIA4pn8Is8AgY0",
+    "preview": 2,
+    "at": "2026-12-07T00:26:57.738Z"
+  },
+  "astronaut": {
+    "voice_id": "68APHS8UEEHrasfj5FpL",
+    "preview": 3,
+    "at": "2026-12-07T00:48:49.818Z"
+  },
+  "robot": {
+    "voice_id": "7g1gva7VKdKznT1IbxHV",
+    "preview": 1,
+    "at": "2026-12-07T00:48:51.407Z"
+  },
+  "the_ai": {
+    "voice_id": "fxL4fdzS8s4hcvrt1a2K",
+    "preview": 2,
+    "at": "2026-12-07T00:48:53.080Z"
+  },
+  "grey_alien": {
+    "voice_id": "1MXDYLcqtPU36EQr9q5O",
+    "preview": 2,
+    "at": "2026-12-07T00:48:55.535Z"
+  },
+  "loki": {
+    "voice_id": "Fn5gQmUaEdtdHel3Fp6S",
+    "preview": 2,
+    "at": "2026-12-07T00:48:58.042Z"
+  },
+  "martian": {
+    "voice_id": "YACXUS0QwNNXeGXiLMJk",
+    "preview": 4,
+    "at": "2026-12-07T00:48:59.661Z"
+  },
+  "dracula": {
+    "voice_id": "qIj5bDZQ1vWTnNpJmBD2",
+    "preview": 5,
+    "at": "2026-12-07T00:49:02.192Z"
+  },
+  "nemo": {
+    "voice_id": "6hzDzTfwtICYYMoioQI4",
+    "preview": 1,
+    "at": "2026-12-07T00:49:04.035Z"
+  },
+  "narration": {
+    "voice_id": "n0J1L8KnGV9Zc2rChfFt",
+    "preview": 3,
+    "at": "2026-12-07T00:50:14.400Z"
+  }
+}

@@ -350,7 +350,10 @@ art-tools/
   voice/          voice lines (README.md): voices.json, a written ElevenLabs
                   Voice Design per speaker; voice.mjs (`npm run voice`) designs,
                   picks and voices every callout and line into web/voice/ with a
-                  manifest. Not played by the game yet
+                  manifest; sounds.json, sound effects for the mute (Cerberus,
+                  the Horseman; the Phoenix stays silent); narration has its own
+                  voice. 30 voice slots, so a fully voiced voice is retired
+                  (`retire`). Not played by the game yet
   prompts/        generators for the two art-prompt files below
                   (characters.mjs + parts.mjs, rooms.mjs)
   rooms/          finished room art: table.webp (the one table every room
