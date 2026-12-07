@@ -1269,10 +1269,13 @@ new art against that layout.
 - **Players out in the same hand are placed by the chips they started it
   with**, not by chair. Places still repeat when a late champion joins
   (Cerberus 4th, then Caesar 4th): the field grows mid-table. Left as is.
-- **Known small presentation gaps (final playtest):** the uninvited guest's
-  scene is cramped at 667x375; "Entered in the ledger" toasts sit over the
-  opponents' names for ~5s; at 667x375 the intro's "Take your seat" starts
-  just below the fold.
+- **The final playtest's small presentation gaps are closed** (December
+  2026): "Entered in the ledger" toasts come one at a time, and on a drawn
+  room they are one slim line in the ceiling, clear of every face
+  (`nextToast` in table.ts); the intro's buttons stay pinned to the bottom
+  of a short screen while Death's words scroll under them; the uninvited
+  guest's scene, played at 667x375, shows one bubble at a time (the later
+  bubble work had already fixed it).
 - **Blind pace (the owner: "blinds need to go up sooner").** Levels last 8-9
   hands (12 at the finale), under two orbits five-handed; the first three
   orbits are still 100bb/67bb deep. With a scripted player seated, tables
