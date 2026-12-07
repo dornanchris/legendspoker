@@ -103,8 +103,10 @@ function load(path: string): Promise<AudioBuffer | null> {
   let p = loading.get(path)
   if (!p) {
     p = !ctx || cannotFetch ? Promise.resolve(null) : fetch(clipUrl(path))
-      .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
-      .then((data) => ctx!.decodeAudioData(data))
+      // Status 0 is the app's own files: Capacitor serves audio without an
+      // HTTP status (a plain URLResponse), and the body is there all the same.
+      .then((r) => (r.ok || r.status === 0 ? r.arrayBuffer() : Promise.reject(new Error(`status ${r.status}`))))
+      .then((data) => (data.byteLength ? ctx!.decodeAudioData(data) : Promise.reject(new Error('empty'))))
       .then((buf) => { loaded.set(path, buf); return buf })
       .catch((err) => { loading.delete(path); console.warn(`[sound] ${path} did not load: ${err}`); return null })
     loading.set(path, p)
