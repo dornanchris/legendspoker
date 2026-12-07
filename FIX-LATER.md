@@ -56,16 +56,21 @@ is done, and say so in the commit.
     the collar, or the master's beard cut longer. His `look_at_you` head's
     beard ends in a slightly square edge, and a dotted white rim of paper runs
     along the back of his hair in the master and most frames.
-  - **The Green Knight:** a faint seam still crosses his shoulders at rest
-    (helmed: the master carries the face sheet's shoulder plates), and both
-    looks' talk frames show a square hole at the far shoulder where the drawn
-    head was cut away; paper still sits between the holly's twigs. Two older
-    fixes were never merged, each on its own branch from before the talk
-    frames were rebuilt (7368069): `claude/confident-hamilton-vcy8hr`
-    (298142d: the helm cut by its outline, no seam at the collar, the holly's
-    foot along the plate) and `claude/cool-curie-2nbhme` (fef744d: the same
-    seam another way, no paper in the holly, and a rail hairline in
-    stage.ts). Port one, then rebuild the talk frames over the new master.
+  - **The Green Knight:** the seam across his shoulders at rest, the square
+    hole at the far shoulder in `talk` and the paper in the holly are fixed
+    (branch `claude/knight-seams`, from confident-hamilton's helm cut and
+    cool-curie's holly clean-up). Left: in `talk` (helmed) a faint straight
+    line crosses his cape where the moving helm meets the drawing, as it did
+    before, fainter now; when the bareheaded look looks at you, a faint dark
+    box shows left of his hair (the body where the resting head was cut
+    out); and the bare holly's top-left leaf has a pinhole where its white
+    fleck was (it joins the paper through the grey outline).
+    Not ported: cool-curie's rail hairline fix in `web/puppet/stage.ts`
+    (fef744d: the table covers a figure only below both its own line and the
+    rim, as web/puppet/README.md says; main clips at the figure's line only,
+    so near the table's ends a hairline of rail can show through a forearm).
+    It touches every figure, so it wants its own branch and a look at all of
+    them; `claude/cool-curie-2nbhme` stays until then.
 - **More drawn poses, less rigging** (the owner: "lean into the stop motion
   stuff a bit more"). When a gesture looks stiff as a tweened arm, the fix is
   another whole-figure drawing, not another bone.
