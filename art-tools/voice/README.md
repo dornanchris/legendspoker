@@ -80,7 +80,13 @@ dialogue), `npm run voice -- retire leonidas` deletes it on ElevenLabs and frees
 its slot. It refuses while any line is still unvoiced. While picks wait for a
 slot, `held.json` keeps them (the owner's choices), and goes once all are saved.
 In December 2026 Washington, JFK, Leonidas, the Cyclops, Medusa, Davy Jones,
-Merlin, Lancelot and Javert were retired, every line of theirs voiced.
+Merlin, Lancelot and Javert were retired, every line of theirs voiced. Then
+(6 December, the owner's word, 91,652 credits left) everyone else's dialogue was
+voiced too, 1,487 lines and about 76,651 characters: every line of the game now has
+its clip (3,183 with the table's and the mute's sounds), but for stage directions
+and the 18 that fill in a tell's name at play time. The 30 voices still held were
+NOT retired, as nothing waits for a slot: they are kept for new takes and for lines
+the dialogue edit pass changes (`lines all` voices only what changed).
 
 A retired voice keeps its `voice_id` in `picked.json`, because every clip's hash is
 made from it: its clips stay current and nothing is redone. Only a line that

@@ -357,8 +357,9 @@ art-tools/
                   picks and voices every callout and line into web/voice/ with a
                   manifest; sounds.json, sound effects for the mute (Cerberus,
                   the Horseman; the Phoenix stays silent); narration has its own
-                  voice. 30 voice slots, so a fully voiced voice is retired
-                  (`retire`). The game plays them (sound.ts)
+                  voice. Every line is voiced (3,183 clips, December 2026). 30
+                  voice slots: a fully voiced voice can be retired (`retire`),
+                  nine were. The game plays them (sound.ts)
   prompts/        generators for the two art-prompt files below
                   (characters.mjs + parts.mjs, rooms.mjs)
   rooms/          finished room art: table.webp (the one table every room
@@ -1544,7 +1545,9 @@ Order within the phase, cheapest-risk first:
 3. ~~Capacitor scaffolding~~ (iOS done; Vite/React only if they earn it),
    then the device test.
 
-Also owed before Phase 5: a human edit pass on the draft dialogue. The
+Also owed before Phase 5: a human edit pass on the draft dialogue (it is all
+voiced now: a changed line is voiced again by `npm run voice -- lines all
+--go`, in its own voice, or waits on a retired one; art-tools/voice/README.md). The
 naming decisions are settled (the owner): "The AI" stays the AI, the Pope is
 Alexander VI, "The Wolf Man" stays (ASSETS.md).
 
