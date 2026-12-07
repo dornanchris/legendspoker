@@ -585,7 +585,8 @@ export function tableScreen(root: HTMLElement): () => void {
   /** How long a line's recorded voice is (ms), 0 if it has none. A second look speaks in the voice of the one he is a look of. */
   const clipOf = (speaker: string, key: string | null | undefined) => (key ? sound.clipMs(ledgerId(speaker), key) : 0)
   /** Its recorded voice, as its bubble goes up: never in a resume's catch-up, cut under fast-forward. */
-  const voice = (speaker: string, key: string | null | undefined) => { if (key && !replaying && !ff) sound.say(ledgerId(speaker), key) }
+  /** Speak a line's clip. A callout is `minor`: it never cuts off a line still being said. */
+  const voice = (speaker: string, key: string | null | undefined, minor = false) => { if (key && !replaying && !ff) sound.say(ledgerId(speaker), key, minor) }
   /** A line's bubble: up for its usual time, or as long as its voice takes. */
   function lineBubble(el: HTMLElement, base: number, clip: number) {
     const ms = Math.max(base, clip ? clip + 300 : 0)
@@ -1087,7 +1088,7 @@ export function tableScreen(root: HTMLElement): () => void {
       // waited for it. Do not stack two bubbles on one chair.
       ui.say.classList.remove('show')
       showBubble(el, ms)
-      voice(b.speaker, key)
+      voice(b.speaker, key, true)
     }, 0)
   }
 

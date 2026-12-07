@@ -1,10 +1,11 @@
 /**
  * THE SOUND LAYER: cards and chips, and the voices.
  *
- * The table's sounds are RECORDED where art-tools/voice made them
- * (web/voice/table/: a few takes of each, one picked at random and nudged in
- * pitch), and SYNTHESISED otherwise: before the clips have loaded, and when
- * the page opens from disk, where a browser will not fetch them. The voices
+ * The table's card sounds and knocks are RECORDED where art-tools/voice made
+ * them (web/voice/table/: a few takes of each, one picked at random and
+ * nudged in pitch), and SYNTHESISED otherwise: before the clips have loaded,
+ * and when the page opens from disk, where a browser will not fetch them.
+ * The chips are always synthesised (SYNTH_ONLY, the owner's ear). The voices
  * (web/voice/<speaker>/<line>.mp3) play through the same volume.
  *
  * What follows was written for the synthesised sounds:
@@ -70,7 +71,7 @@ export function unlock(): void {
     const d = noise.getChannelData(0)
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1
     // The table's recorded sounds: small, and wanted from the first deal.
-    for (const key of Object.keys(TABLE)) void load(`table/${key}`)
+    for (const keys of Object.values(TAKES)) for (const key of keys) void load(`table/${key}`)
   }
   // iOS has a state of its own, 'interrupted' (a call, the lock screen,
   // another app's sound), and may leave it there: wake anything not running.
@@ -88,9 +89,15 @@ export function setVolume(v: number): void {
 /** Every clip art-tools/voice made: speaker -> line key -> its length in ms (web/voice/index.json). */
 const INDEX = CLIPS as Record<string, Record<string, number>>
 const TABLE = INDEX.table ?? {}
-/** The takes of each table sound by kind: knock -> ['knock.0', ...]. */
+/**
+ * The chips stay SYNTHESISED (the owner, 6 December 2026: "I liked the old
+ * chips"; the recorded cards and shuffle won). Their recordings are made
+ * (sounds.json, web/voice/table/chips_*, sweep.*) but not loaded.
+ */
+const SYNTH_ONLY = /^(chips_|sweep)/
+/** The takes of each recorded table sound by kind: knock -> ['knock.0', ...]. */
 const TAKES: Record<string, string[]> = {}
-for (const key of Object.keys(TABLE)) (TAKES[key.split('.')[0]] ??= []).push(key)
+for (const key of Object.keys(TABLE)) if (!SYNTH_ONLY.test(key)) (TAKES[key.split('.')[0]] ??= []).push(key)
 
 const loading = new Map<string, Promise<AudioBuffer | null>>()
 const loaded = new Map<string, AudioBuffer>()
@@ -138,30 +145,36 @@ export function clipMs(speaker: string, key: string): number {
   return INDEX[speaker]?.[key] ?? 0
 }
 
-/** The line being spoken: one voice at a time, so a new line stops the last. */
-let speaking: { src?: AudioBufferSourceNode; el?: HTMLAudioElement } | null = null
+/** The line being spoken: one voice at a time. Set as soon as it is asked for, cleared when it ends. */
+let speaking: { src?: AudioBufferSourceNode; el?: HTMLAudioElement; minor: boolean } | null = null
 let lineToken = 0
 /** Said once in the console: a line was ready but the audio was not. */
 let heldSaid = false
-/** The first few lines said are noted in the console too. */
-let spoken = 0
 
 /**
  * Say a line in its recorded voice, if it has one: returns the clip's length
  * (ms), 0 if there is none. Never sped up: fast-forward cuts it (hush).
+ * A `minor` line (a callout as someone acts) never cuts off a voice that is
+ * still speaking: it goes unsaid, its bubble still shows. A story line cuts
+ * off a callout.
  */
-export function say(speaker: string, key: string): number {
+export function say(speaker: string, key: string, minor = false): number {
   const ms = clipMs(speaker, key)
   if (!ms) return 0
+  if (minor && speaking) return ms
   hush()
   if (!ctx || volume === 0) return ms
   const token = ++lineToken
   const path = `${speaker}/${key}`
+  const now = { minor }
+  speaking = now
+  const done = () => { if (speaking === now) speaking = null }
   if (cannotFetch) {
     const el = new Audio(clipUrl(path))
     el.volume = volume
-    speaking = { el }
-    void el.play().catch(() => {})
+    Object.assign(now, { el })
+    el.onended = done
+    void el.play().catch(done)
     return ms
   }
   void load(path).then((buf) => {
@@ -170,9 +183,11 @@ export function say(speaker: string, key: string): number {
       heldSaid = true
       console.info(`[sound] ${path} not played: audio ${ctx?.state}${document.hidden ? ', page hidden' : ''}`)
     }
-    if (!buf || !c || token !== lineToken) return
-    if (spoken++ < 3) console.info(`[sound] said ${path}`)
-    speaking = { src: playBuffer(c, buf, c.currentTime, 1) }
+    if (!buf || !c || token !== lineToken) return done()
+    console.info(`[sound] said ${path}`)
+    const src = playBuffer(c, buf, c.currentTime, 1)
+    Object.assign(now, { src })
+    src.onended = done
   })
   return ms
 }
@@ -311,7 +326,6 @@ export function tick(inSec = 0): void {
 export function chips(n: number, inSec = 0): void {
   const c = live()
   if (!c) return
-  if (take(n <= 3 ? 'chips_small' : n <= 8 ? 'chips_mid' : 'chips_big', c, at(c, inSec), 0.7)) return
   const count = Math.max(1, Math.min(14, Math.round(n)))
   let t = at(c, inSec)
   for (let i = 0; i < count; i++) {
@@ -347,7 +361,6 @@ export function muck(inSec = 0): void {
 export function sweep(n: number, inSec = 0): void {
   const c = live()
   if (!c) return
-  if (take('sweep', c, at(c, inSec), 0.6)) return
   const t = at(c, inSec)
   hiss(c, t, { filter: 'bandpass', freq: 1300, to: 2600, q: 0.7, gain: 0.14, attack: 0.04, decay: 0.22 })
   chips(Math.min(6, 2 + n), inSec + 0.2)

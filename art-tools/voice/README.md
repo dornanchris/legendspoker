@@ -9,7 +9,11 @@ the Dialogue setting hides the line. `web/voice/index.json`, rewritten after eve
 `lines` run (or `npm run voice -- index`), tells the game which clips exist and how
 long each is; it is bundled, the clips are fetched (and copied into dist/).
 `sounds.json`'s "table" holds the table's own sounds (a check's knock, a fold,
-chips, cards), played in place of the synthesised ones.
+chips, cards), played in place of the synthesised ones, except the chips and
+the rake: the owner preferred the synthesised chips (`SYNTH_ONLY` in
+web/sound.ts), so those recordings are made but not played.
+In the app, Capacitor serves the clips with status 0 (media gets a plain
+URLResponse); the loader takes a status 0 with a body.
 
 ## Setup, once
 
