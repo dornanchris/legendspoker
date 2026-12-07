@@ -143,7 +143,7 @@ what main lacks: `git branch -a --no-merged main`, or `git cherry -v main
   Web only, presentation only. **To try:** sit at the Station on the
   iPhone before the AI takes its chair: a lit lens at the top centre, over
   the Earth.
-- `claude/voices` (2 commits, `eaa06552`, 6 December 2026), stage 2,
+- `claude/voices` (4 commits, `10ecc6c8`, 6 December 2026), stage 2,
   **checks pass**: the voices, from the ElevenLabs Creator plan, and the
   game PLAYS them (`web/sound.ts`): a line's clip as its bubble goes up,
   the bubble and mouth as long as the clip, cut under fast-forward, silent
@@ -152,7 +152,13 @@ what main lacks: `git branch -a --no-merged main`, or `git cherry -v main
   fold, chips by size, the deal, a flip, the riffle, the rake), the
   synthesised ones only until they load and from file://. Checked in the
   browser with `?emu` (every sound that played was a recording, FDR's raise
-  line in his voice); `npm run check` passes. Every
+  line in his voice); `npm run check` passes. On the iPhone the first build
+  was silent: Capacitor serves .mp3 with no HTTP status (0), which the
+  loader took for a failure, so every clip fell back to the synthesised
+  sounds and no line was spoken. Fixed (status 0 with a body is taken), and
+  the phone's console now says `[sound] said lancelot/check.2`; the sound
+  layer notes in the console whether the audio runs and any clip that fails
+  to load. Every
   voice the owner picked has all its callouts voiced; Washington, JFK,
   Leonidas, the Cyclops, Medusa, Davy Jones, Merlin, Lancelot, Javert and
   narration have every line, dialogue too (web/voice/, 1,664 clips, 23 MB).
@@ -256,6 +262,8 @@ last 2 GB.
   one warning, FDR's long callout, is older). An unlocked Debug build
   (`build:test`) for the owner's iPhone, built on 6 December 2026, adds the
   voices and the recorded table sounds to everything in 2026-12-05b.
+  Rebuilt at `8b0d263a` the same day with the status-0 fix (the first
+  build on the phone spoke no lines); installed and playing voices.
 - `test/2026-12-05b` (local only): main at `da8a6b0d` +
   `claude/finale-exit` + `claude/admin-google-only` + `claude/save-safe` +
   `claude/card-shark-blink` + `claude/privacy-name` + `claude/delete-ask`,
