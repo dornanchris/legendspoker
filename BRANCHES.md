@@ -24,8 +24,36 @@ what main lacks: `git branch -a --no-merged main`, or `git cherry -v main
 
 ## Open branches
 
-None. The ten branches in `test/2026-12-06` went into main together on
-6 December 2026 as Release 1.1 (under Merged, below).
+Three redone on 7 December 2026 from the old branches below, each cut from
+main at `80ce1bc7`. None is pushed or deployed.
+
+- `claude/no-encryption` (**checks pass**, 1 commit, `c0775cff`):
+  `ITSAppUsesNonExemptEncryption` NO in the iOS Info.plist, so an upload
+  skips App Store Connect's export-compliance question (the game's only
+  encryption is HTTPS through the system, which is exempt; LAUNCH.md
+  already answers that way). Redone from great-dijkstra without its armv7
+  -> arm64 change or its stale TESTFLIGHT.md. Checked: `plutil -lint`.
+  **To try:** archive and upload the next build; App Store Connect should
+  not ask about encryption.
+- `claude/face-by-name` (**checks pass**, 1 commit, `5602dfd3`): your face
+  beside your name, the head of the figure you sit as, the Stranger's hat
+  band in your colour, at the left end of your banner at every table; the
+  Ledger's figure picker shows the same faces, recoloured as you pick.
+  Redone from great-dijkstra's `a74129ce`. Presentation only. Checked:
+  typecheck, check:data, check:replay; seen from disk with `?emu` at
+  1280x720 and 667x375 (the Stranger in crimson, Lincoln as your figure,
+  the picker). **To try:** any table on the iPhone: your face by your name,
+  and in your colour (Ledger, Your Account); change figure and colour and
+  sit down again; on a small phone the board and raise panel still clear it.
+- `claude/knight-seams` (**checks pass**, 1 commit, `b5c6941b`): the Green
+  Knight's helm cut by its outline (no seam across his collar and shoulder
+  plates), the square hole at the far shoulder when he talks gone, the
+  paper between the holly's twigs gone, in both looks where they had them.
+  Ported from confident-hamilton (the helm) and cool-curie (the holly).
+  Checked: puppet_audit, check:data; before and after on the bench.
+  **To try:** Camelot, or `#/puppet/green_knight` and
+  `#/puppet/green_knight_bare`: his shoulders at rest, `talk`,
+  `look_at_you`, the holly. What is left is in FIX-LATER.md.
 
 ## Still to test (merged before the owner tried them)
 
@@ -138,81 +166,36 @@ checkout (switch to the test branch, build, switch back to main): a new
 worktree costs 2-4 GB, and on 3 December the Mac's disk was down to its
 last 2 GB.
 
-- `test/2026-12-06` (local only, built in the `claude/voices` worktree):
-  everything in it is now in main (Release 1.1, 6 December): the branch
-  can be deleted, and the `claude/voices` worktree removed. It was main at
-  `9e2f7fa6` + `claude/finale-exit` + `claude/admin-google-only` +
-  `claude/save-safe` + `claude/card-shark-blink` + `claude/privacy-name` +
-  `claude/delete-ask` + `claude/small-phone` + `claude/station-lens` +
-  `claude/voices`, merged with no conflicts. `npm run check` passes (the
-  one warning, FDR's long callout, is older). An unlocked Debug build
-  (`build:test`) for the owner's iPhone, built on 6 December 2026, adds the
-  voices and the recorded table sounds to everything in 2026-12-05b.
-  Rebuilt at `8b0d263a` the same day with the status-0 fix (the first
-  build on the phone spoke no lines); installed and playing voices. Rebuilt
-  again at `e3a8c4c8` with `claude/heads-back` and the voices' latest (the
-  synthesised chips, callouts that wait their turn); installed. And at
-  `6693b709` with every line voiced (182 MB of dist/); installed. And at
-  `5ba3ca49` with the plain words and only the shuffle recorded; installed.
-- `test/2026-12-05b` (local only): main at `da8a6b0d` +
-  `claude/finale-exit` + `claude/admin-google-only` + `claude/save-safe` +
-  `claude/card-shark-blink` + `claude/privacy-name` + `claude/delete-ask`,
-  merged with no conflicts. `npm run check` passes on it (the one warning,
-  FDR's long callout, is older). An unlocked Debug build (`build:test`, every
-  table and figure open, its save under `legends-poker/save-unlocked`) was
-  installed OVER the old test build on the owner's iPhone on 5 December
-  2026, so its first launch is the save migration's test. Nothing deployed
-  from it (the admin functions went out from their own branch). The owner's
-  tests are in each branch's entry. Adds `@capacitor/preferences`: on the PC,
-  `npm install` before an Android build of it. Everything in it is now in
-  main (Release 1.1): the branch can be deleted.
-- `test/2026-12-05` (local only): main at `8fd06738` + `claude/loki` +
-  `claude/keep-ask` + `claude/short-buyin` + `claude/other-half` +
-  `claude/topup-reminders`. Installed on the owner's iPhone and the
-  functions deployed from it on 5 December 2026. Everything in it is now in
-  main (the same code): the branch can be deleted.
-- `test/2026-12-03` (local only): main at `85cb7fdd` + `claude/stranger-name`
-  + `claude/firebase-apps`. A Debug build of it was installed on the
-  owner's iPhone on 3 December 2026. Everything in it is now in main: the
-  branch can be deleted.
+The four test builds of 3-6 December (`test/2026-12-03` `33fa54cd`,
+`test/2026-12-05` `21895beb`, `test/2026-12-05b` `a7c22d71`,
+`test/2026-12-06` `5ba3ca49`) were deleted on 7 December 2026: they held
+only merges of branches now in main.
 
 ## Old branches never merged: decide each one
 
-Checked on 3 December 2026: main has none of this work (no TESTFLIGHT.md,
-no no-encryption flag in Info.plist, no Wi-Fi address in serve.mjs, no
-portrait beside your name). All were cut from main in September or
-October, so merging any of them now means conflicts; redoing the part
-still wanted on a fresh branch may be cheaper. For each: merge, redo, or
-delete.
+Decided on 7 December 2026 (the owner: "Yes, do that").
 
-- `origin/claude/great-dijkstra-7pqags` (8 commits, last 1 December): the
-  TestFlight notes and the Info.plist flags an upload needs (no
-  encryption, arm64); your figure's face beside your name; the Green
-  Knight's head back on his neck; Washington's talking hand a right hand;
-  Lincoln's beard staying when he talks; FIX-LATER notes. Holds all of
-  `origin/claude/brave-bardeen-23f4ap` and the same change as
-  `origin/claude/seat-banners-held-tells`. **The Knight, Washington and
-  Lincoln fixes and the notes are in main** (from `claude/heads-back`,
-  6 December); what is left here is TestFlight and the face beside your
-  name. Its no-encryption flag would spare the export-compliance question
-  App Store Connect asks of every upload (1.1 went up without it).
-- `origin/claude/brave-bardeen-23f4ap` (3 commits, October): TestFlight
-  only; inside great-dijkstra.
-- `origin/claude/seat-banners-held-tells` (1 commit, November): the Knight's
-  head and Washington's hand; the same subject as a great-dijkstra commit,
-  in main since 6 December (from `claude/heads-back`): delete it.
-- `origin/claude/confident-hamilton-vcy8hr` and
-  `origin/claude/cool-curie-2nbhme` (2 commits each, 18 October): two
-  tries at the Green Knight's helm and shoulder seams. ART-PIPELINE.md's
-  prompt still names `cool-curie`.
+Deleted (tips kept here, in case): `origin/claude/brave-bardeen-23f4ap`
+(`6064be35`, TestFlight only, inside great-dijkstra),
+`origin/claude/seat-banners-held-tells` (`a63db39e`, in main since
+heads-back), `origin/claude/seeded-rng-determinism-b0x3iq` (`ea02795c`, the
+September line main went another way from), `claude/peaceful-brahmagupta-nsqrnx`
+(local, `bc339fd3`, an early Capacitor project and phone layout, superseded),
+and `origin/claude/great-dijkstra-7pqags` (`35618b41`) once its two
+wanted parts were redone (`claude/no-encryption`, `claude/face-by-name`).
+
+Still here:
+
+- `origin/claude/confident-hamilton-vcy8hr` (2 commits, 18 October): the
+  Knight's helm cut. Ported in `claude/knight-seams`: delete once that is
+  merged.
+- `origin/claude/cool-curie-2nbhme` (2 commits, 18 October): the Knight's
+  holly clean-up (ported in `claude/knight-seams`) and a rail hairline fix
+  in `web/puppet/stage.ts` that is NOT ported: it touches every figure, so
+  it wants its own branch (FIX-LATER.md). ART-PIPELINE.md's prompt still
+  names this branch.
 - `origin/claude/iphone-setup-testing-qy9j6v` (1 commit, September): the
-  web server prints the Wi-Fi address a phone should open.
-- `claude/peaceful-brahmagupta-nsqrnx` (local only, 2 commits, October):
-  an early Capacitor iOS project and phone layout. Main has both, built
-  since another way: probably superseded.
-- `origin/claude/seeded-rng-determinism-b0x3iq` (14 commits, September): an
-  early line (Vite and React, GitHub Pages, its own save). Main went
-  another way: superseded.
+  web server prints the Wi-Fi address a phone should open. Optional.
 
 ## Merged (the last two weeks)
 
