@@ -3,7 +3,7 @@ import { HUMAN } from '../../src/personality.js'
 import type { Action, Decision } from '../../src/decide.js'
 import type { Card } from '../../src/equity.js'
 import { mulberry32 } from '../../src/rng.js'
-import { CHARACTERS, DIALOGUE, DEALER, TABLE_BY_ID, UNINVITED, personality, arrivalRules, banishmentFor, tellLine, type Line } from '../../src/content.js'
+import { BASIC, CHARACTERS, DIALOGUE, DEALER, TABLE_BY_ID, UNINVITED, personality, arrivalRules, banishmentFor, tellLine, ledgerId, type Line, type CalloutAction } from '../../src/content.js'
 import { TableRun, type Beat } from '../../src/director.js'
 import { CALLOUT_ACTIONS, RERAISED } from '../../src/chatter.js'
 import { applyOutcome, type TableOutcome } from '../../src/tour.js'
@@ -286,6 +286,7 @@ export function tableScreen(root: HTMLElement): () => void {
 
   function setFF(on: boolean) {
     ff = on
+    if (on) sound.hush() // a voice is cut, not sped up (rule 6)
     els.ff.classList.toggle('on', on)
     els.ff.setAttribute('aria-pressed', String(on))
   }
@@ -581,6 +582,18 @@ export function tableScreen(root: HTMLElement): () => void {
     stage.face(seat)?.say(text, ms / 1000)
   }
 
+  /** How long a line's recorded voice is (ms), 0 if it has none. A second look speaks in the voice of the one he is a look of. */
+  const clipOf = (speaker: string, key: string | null | undefined) => (key ? sound.clipMs(ledgerId(speaker), key) : 0)
+  /** Its recorded voice, as its bubble goes up: never in a resume's catch-up, cut under fast-forward. */
+  /** Speak a line's clip, as far as its rank lets it interrupt (sound.SAY: a line, a callout, a plain word). */
+  const voice = (speaker: string, key: string | null | undefined, rank: sound.SayRank = sound.SAY.line) => { if (key && !replaying && !ff) sound.say(ledgerId(speaker), key, rank) }
+  /** A line's bubble: up for its usual time, or as long as its voice takes. */
+  function lineBubble(el: HTMLElement, base: number, clip: number) {
+    const ms = Math.max(base, clip ? clip + 300 : 0)
+    el.style.animationDuration = `${ms}ms`
+    showBubble(el, ms)
+  }
+
   /**
    * A gesture to read: a tell, an idle or a fidget. Unlike an action's clip it
    * plays under fast-forward too, at its own pace, as the figures breathe on:
@@ -614,6 +627,10 @@ export function tableScreen(root: HTMLElement): () => void {
 
   /** A callout's key in "acts": its pool and its place in the speaker's own list of them. */
   function calloutKey(b: Extract<Beat, { kind: 'callout' }>): string | null {
+    if (b.basic) {
+      const n = BASIC[b.action as CalloutAction]?.indexOf(b.text) ?? -1
+      return n < 0 ? null : `basic_${b.action}.${n}`
+    }
     const lines = (CHARACTERS[b.speaker]?.callouts as Record<string, string[] | undefined> | undefined)?.[b.action]
     const n = lines?.indexOf(b.text) ?? -1
     return n < 0 ? null : `${b.action}.${n}`
@@ -688,6 +705,8 @@ export function tableScreen(root: HTMLElement): () => void {
   }
 
   for (let i = 1; i < seatIds.length; i++) buildSeat(i)
+  // Their callouts' clips, ahead of the first one (a callout key is `pool.n`; a line id has no dot)
+  for (const id of [...seatIds.slice(1), 'death']) if (id) sound.preload(ledgerId(id), (k) => k.includes('.'))
   if (table.presence && active.mode === 'tour' && table.arrival) els.presence.textContent = table.presence
   if (stage) {
     stage.setStill(settings.reduceMotion)
@@ -977,7 +996,7 @@ export function tableScreen(root: HTMLElement): () => void {
       log(logText, `say${speaker === 'death' ? ' death' : ''}${b.stage ? ' stage' : ''}`)
       if (ff) return
       showLine(b)
-    }, readingTime(b.text), { line: true })
+    }, Math.max(readingTime(b.text), clipOf(speaker, b.id)), { line: true })
   }
 
   /** A spoken line or stage direction, up on the screen (its words already in the log). */
@@ -985,16 +1004,19 @@ export function tableScreen(root: HTMLElement): () => void {
     const speaker = b.speaker
     const who = speaker === 'death' ? 'Death' : speaker === 'narration' ? '' : CHARACTERS[speaker]?.short ?? speaker
     // where Death plays (the finale) he speaks from his chair, like anyone seated
+    const clip = clipOf(speaker, b.id)
     if (speaker === 'death' && !seatIds.includes('death')) {
-      speak(DEATH, b.text, BUBBLE_MS.dealer)
+      speak(DEATH, b.text, clip || BUBBLE_MS.dealer)
       els.dealerLine.textContent = `“${b.text}”`
-      showBubble(els.dealerLine, BUBBLE_MS.dealer)
+      lineBubble(els.dealerLine, BUBBLE_MS.dealer, clip)
+      voice(speaker, b.id)
       const own = actsFor(DEATH, b.id)
       if (own) gesture(DEATH, own, PRIO.tell)
       if (b.lesson) lesson(b.lesson.seat, b.lesson.tell)
     } else if (speaker === 'narration') {
       els.narration.textContent = b.text.replace(/^\[|\]$/g, '')
-      showBubble(els.narration, BUBBLE_MS.narration)
+      lineBubble(els.narration, BUBBLE_MS.narration, clip)
+      voice(speaker, b.id)
       // what the narration says someone does, they do; and what it says the room does
       for (const seat of [DEATH, ...seatIds.keys()]) {
         const own = actsFor(seat, b.id)
@@ -1009,7 +1031,7 @@ export function tableScreen(root: HTMLElement): () => void {
         const own = actedLines.has(b.id) ? undefined : actsFor(seat, b.id)
         if (own) gesture(seat, own, PRIO.tell)
         if (!b.stage) {
-          speak(seat, b.text, BUBBLE_MS.say)
+          speak(seat, b.text, clip || BUBBLE_MS.say)
           // A talking gesture drawn as a whole figure brings a head of its
           // own, which cannot move its mouth: for most of the cast it hid
           // the moving one for most of the line. A face that talks reads
@@ -1019,11 +1041,13 @@ export function tableScreen(root: HTMLElement): () => void {
         }
         ui.say.textContent = b.stage ? b.text.replace(/^\[|\]$/g, '') : `“${b.text}”`
         ui.say.classList.toggle('stage', b.stage)
-        showBubble(ui.say, BUBBLE_MS.say)
+        lineBubble(ui.say, BUBBLE_MS.say, clip)
+        voice(speaker, b.id)
       } else {
         // Not seated (a watcher, or someone just knocked out): the room hears it.
         els.narration.textContent = b.stage ? `${who} ${b.text.replace(/^\[|\]$/g, '')}` : `${who}: “${b.text}”`
-        showBubble(els.narration, BUBBLE_MS.narration)
+        lineBubble(els.narration, BUBBLE_MS.narration, clip)
+        voice(speaker, b.id)
       }
     }
   }
@@ -1050,7 +1074,7 @@ export function tableScreen(root: HTMLElement): () => void {
       const b = talk.shift()!
       if (ff || !alive) continue                 // cut, not sped up, while fast-forwarding
       showLine(b)
-      await sleep(readingTime(b.text) * paceScale)
+      await sleep(Math.max(readingTime(b.text), clipOf(b.speaker, b.id)) * paceScale)
     }
     talking = false
   }
@@ -1079,19 +1103,23 @@ export function tableScreen(root: HTMLElement): () => void {
       if (ff) return
       const ui = seatUI.get(seatIds.indexOf(b.speaker))
       if (!ui) return
+      const key = calloutKey(b)
+      // its recorded voice (or a mute one's noise), if it has one: the bubble stays up as long as it takes
+      const clip = clipOf(b.speaker, key)
+      // A plain word ("I call.") is there to be HEARD: not said without its clip, nor over someone speaking.
+      if (b.basic && (!clip || !sound.audible() || sound.busy())) return
       for (const el of els.opponents.querySelectorAll('.callout.show')) el.classList.remove('show')
       const el = ui.root.querySelector<HTMLElement>('.callout') ?? h('div', { class: 'callout', 'aria-hidden': 'true' })
       if (!el.parentElement) ui.root.append(el)
       const text = b.stage ? b.text.replace(/^\[|\]$/g, '') : `“${b.text}”`
-      const ms = Math.round(calloutTime(text) * paceScale)
+      const ms = Math.max(Math.round(calloutTime(text) * paceScale), clip ? clip + 250 : 0)
       // It rides on the action, whose drawing may hide the moving head: the
       // mouth waits for the head to come back (Face.heldBack), within the bubble's time.
       const seat = seatIds.indexOf(b.speaker)
-      if (!b.stage) speak(seat, b.text, ms)
+      if (!b.stage) speak(seat, b.text, clip || ms)
       // What the words say they do (anim.json "acts"): with an action, in
       // place of that action's clip (the step after this one); a showdown's,
       // after whatever they are doing.
-      const key = calloutKey(b)
       const own = key ? actsFor(seat, key) : undefined
       if (own && (CALLOUT_ACTIONS as string[]).concat(RERAISED).includes(b.action)) actNext.set(seat, own)
       else if (own) gesture(seat, own, PRIO.tell)
@@ -1102,6 +1130,7 @@ export function tableScreen(root: HTMLElement): () => void {
       // waited for it. Do not stack two bubbles on one chair.
       ui.say.classList.remove('show')
       showBubble(el, ms)
+      voice(b.speaker, key, b.basic ? sound.SAY.word : sound.SAY.callout)
     }, 0)
   }
 
@@ -2398,6 +2427,7 @@ export function tableScreen(root: HTMLElement): () => void {
 
   return () => {
     alive = false
+    sound.hush()
     clearInterval(ambient)
     stage?.destroy()
     resized.disconnect()

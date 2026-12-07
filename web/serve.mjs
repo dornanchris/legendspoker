@@ -14,6 +14,7 @@ const PORT = Number(process.env.PORT ?? 5173)
 const TYPES = {
   '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript',
   '.map': 'application/json', '.json': 'application/json', '.png': 'image/png',
+  '.mp3': 'audio/mpeg', '.webp': 'image/webp',
 }
 
 createServer(async (req, res) => {

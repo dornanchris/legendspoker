@@ -22,6 +22,13 @@ for (const f of ['index.html', 'style.css', 'bundle.js']) copy(f)
 copy('art/rooms')
 copy('art/map.webp')   // the tour map
 copy('art/launch')     // the launch screen's figures
+// The voices and the table's recorded sounds (art-tools/voice): the clips only;
+// which exist and how long each is (index.json) is in the bundle.
+for (const speaker of readdirSync(join(WEB, 'voice'))) {
+  const dir = join(WEB, 'voice', speaker)
+  if (!statSync(dir).isDirectory()) continue
+  for (const f of readdirSync(dir)) if (f.endsWith('.mp3')) copy(`voice/${speaker}/${f}`)
+}
 // Each puppet: its half-size images (with the Stranger's accent masks) and
 // the curtain call's portrait. rig.json and anim.json are in the bundle.
 for (const id of readdirSync(join(WEB, 'art'))) {
