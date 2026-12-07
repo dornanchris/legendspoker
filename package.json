@@ -1,6 +1,6 @@
 {
   "name": "legends-poker",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Legends Poker: Death's Invitational -- a character-driven Texas Hold'em tour.",
   "main": "index.js",
   "scripts": {
