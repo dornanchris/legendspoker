@@ -143,8 +143,16 @@ what main lacks: `git branch -a --no-merged main`, or `git cherry -v main
   Web only, presentation only. **To try:** sit at the Station on the
   iPhone before the AI takes its chair: a lit lens at the top centre, over
   the Earth.
-- `claude/voices` (1 commit, `ed836b41`, 6 December 2026), stage 2,
-  **checks pass**: the voices, from the ElevenLabs Creator plan. Every
+- `claude/voices` (2 commits, `eaa06552`, 6 December 2026), stage 2,
+  **checks pass**: the voices, from the ElevenLabs Creator plan, and the
+  game PLAYS them (`web/sound.ts`): a line's clip as its bubble goes up,
+  the bubble and mouth as long as the clip, cut under fast-forward, silent
+  with Sound off or where the Dialogue setting hides the line. The table's
+  own sounds are recordings now (four takes each of the check's knock, the
+  fold, chips by size, the deal, a flip, the riffle, the rake), the
+  synthesised ones only until they load and from file://. Checked in the
+  browser with `?emu` (every sound that played was a recording, FDR's raise
+  line in his voice); `npm run check` passes. Every
   voice the owner picked has all its callouts voiced; Washington, JFK,
   Leonidas, the Cyclops, Medusa, Davy Jones, Merlin, Lancelot, Javert and
   narration have every line, dialogue too (web/voice/, 1,664 clips, 23 MB).
@@ -154,12 +162,17 @@ what main lacks: `git branch -a --no-merged main`, or `git cherry -v main
   narration has its own voice (a storyteller, not Death). Also folds in
   voice-prep's real test: ffmpeg and `npm run voice -- check` pass on the
   Mac, and real clips start at once and end cleanly. The game does not play
-  any of it yet. **The main checkout holds the same files uncommitted** (the
+  the dialogue for everyone else yet. **The main checkout holds the voice files uncommitted** (the
   tool runs there, with the key in .env): before merging, check they match
   the branch and discard them, or the merge refuses. **To try:** open
   art-tools/voice/listen.html (from the folder, or the local server's
   address) and listen to anyone's "Lines voiced"; ask for a redo of any bad
-  take by its key (`cerberus/raise.0`).
+  take by its key (`cerberus/raise.0`). On the iPhone (test/2026-12-06):
+  callouts heard as their bubbles show, checks and folds that knock and
+  slide without a word, the hound and the Horseman's noises at Rome and
+  Transylvania, Washington and JFK's lines at the White House, fast-forward
+  cutting a line, Sound off silencing it all; say if the voices are too
+  many, too loud or too quiet against the table.
 
 ## Still to test (merged before the owner tried them)
 
@@ -234,6 +247,15 @@ checkout (switch to the test branch, build, switch back to main): a new
 worktree costs 2-4 GB, and on 3 December the Mac's disk was down to its
 last 2 GB.
 
+- `test/2026-12-06` (local only, built in the `claude/voices` worktree,
+  because the main checkout holds the voice files uncommitted): main at
+  `9e2f7fa6` + `claude/finale-exit` + `claude/admin-google-only` +
+  `claude/save-safe` + `claude/card-shark-blink` + `claude/privacy-name` +
+  `claude/delete-ask` + `claude/small-phone` + `claude/station-lens` +
+  `claude/voices`, merged with no conflicts. `npm run check` passes (the
+  one warning, FDR's long callout, is older). An unlocked Debug build
+  (`build:test`) for the owner's iPhone, built on 6 December 2026, adds the
+  voices and the recorded table sounds to everything in 2026-12-05b.
 - `test/2026-12-05b` (local only): main at `da8a6b0d` +
   `claude/finale-exit` + `claude/admin-google-only` + `claude/save-safe` +
   `claude/card-shark-blink` + `claude/privacy-name` + `claude/delete-ask`,
