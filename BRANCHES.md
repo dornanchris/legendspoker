@@ -143,14 +143,18 @@ what main lacks: `git branch -a --no-merged main`, or `git cherry -v main
   Web only, presentation only. **To try:** sit at the Station on the
   iPhone before the AI takes its chair: a lit lens at the top centre, over
   the Earth.
-- `claude/voices` (4 commits, `10ecc6c8`, 6 December 2026), stage 2,
+- `claude/voices` (5 commits, `a500bb30`, 6 December 2026), stage 2,
   **checks pass**: the voices, from the ElevenLabs Creator plan, and the
   game PLAYS them (`web/sound.ts`): a line's clip as its bubble goes up,
   the bubble and mouth as long as the clip, cut under fast-forward, silent
   with Sound off or where the Dialogue setting hides the line. The table's
   own sounds are recordings now (four takes each of the check's knock, the
-  fold, chips by size, the deal, a flip, the riffle, the rake), the
-  synthesised ones only until they load and from file://. Checked in the
+  fold, the deal, a flip, the riffle), the synthesised ones only until they
+  load and from file://. The chips and the rake stay SYNTHESISED (the owner,
+  on the phone: "I liked the old chips", and the cards and shuffle "sound
+  amazing"); their recordings are made but not played. A callout never cuts
+  off a line still being said (it goes unsaid, its bubble shows); the owner
+  heard lines cut short when they overlapped. Checked in the
   browser with `?emu` (every sound that played was a recording, FDR's raise
   line in his voice); `npm run check` passes. On the iPhone the first build
   was silent: Capacitor serves .mp3 with no HTTP status (0), which the
@@ -168,7 +172,11 @@ what main lacks: `git branch -a --no-merged main`, or `git cherry -v main
   narration has its own voice (a storyteller, not Death). Also folds in
   voice-prep's real test: ffmpeg and `npm run voice -- check` pass on the
   Mac, and real clips start at once and end cleanly. The game does not play
-  the dialogue for everyone else yet. **The main checkout holds the voice files uncommitted** (the
+  the dialogue for everyone else yet: at Camelot only Lancelot and Merlin
+  speak their lines, and the Green Knight's, Arthur's and Death's show as
+  silent bubbles (the owner, on the phone: "Only Lancelot is talking"). The
+  rest of the dialogue (~70k characters) is the owner's call: now, or after
+  the dialogue edit pass. **The main checkout holds the voice files uncommitted** (the
   tool runs there, with the key in .env): before merging, check they match
   the branch and discard them, or the merge refuses. **To try:** open
   art-tools/voice/listen.html (from the folder, or the local server's
@@ -179,6 +187,21 @@ what main lacks: `git branch -a --no-merged main`, or `git cherry -v main
   Transylvania, Washington and JFK's lines at the White House, fast-forward
   cutting a line, Sound off silencing it all; say if the voices are too
   many, too loud or too quiet against the table.
+- `claude/heads-back` (3 commits, `5d85bf1f`, 6 December 2026), stage 2,
+  **checks pass**: the three art fixes the owner remembered making, found on
+  `origin/claude/great-dijkstra-7pqags` (never merged; cut from main on 25
+  October) and cherry-picked onto main: the Green Knight's rest head back
+  on his neck, both looks (pose_rig.py's `mw` clash); Washington's raised
+  talking hand a right hand (`talk_ik`); Lincoln's beard kept whole under
+  his mouth as he talks, and no head jumping off its frame for a
+  millisecond between frames (clip.ts, every puppet). Plus that branch's
+  FIX-LATER notes on what is left of the heads. Main had changed none of
+  the files but pose_rig.py, and that merged cleanly. The IK check, the
+  puppet audit (0 missing) and `npm run check` pass; the three looked right
+  on the bench (`?emu#/puppet/green_knight`, `green_knight_bare`,
+  `washington` talk_ik, `lincoln` speaking). **To try** (on the iPhone,
+  test/2026-12-06): the Green Knight at rest at Camelot, both looks;
+  Washington's hand as he talks; Lincoln's beard while he speaks.
 
 ## Still to test (merged before the owner tried them)
 
@@ -263,7 +286,9 @@ last 2 GB.
   (`build:test`) for the owner's iPhone, built on 6 December 2026, adds the
   voices and the recorded table sounds to everything in 2026-12-05b.
   Rebuilt at `8b0d263a` the same day with the status-0 fix (the first
-  build on the phone spoke no lines); installed and playing voices.
+  build on the phone spoke no lines); installed and playing voices. Rebuilt
+  again at `e3a8c4c8` with `claude/heads-back` and the voices' latest (the
+  synthesised chips, callouts that wait their turn); installed.
 - `test/2026-12-05b` (local only): main at `da8a6b0d` +
   `claude/finale-exit` + `claude/admin-google-only` + `claude/save-safe` +
   `claude/card-shark-blink` + `claude/privacy-name` + `claude/delete-ask`,
@@ -300,11 +325,14 @@ delete.
   Knight's head back on his neck; Washington's talking hand a right hand;
   Lincoln's beard staying when he talks; FIX-LATER notes. Holds all of
   `origin/claude/brave-bardeen-23f4ap` and the same change as
-  `origin/claude/seat-banners-held-tells`.
+  `origin/claude/seat-banners-held-tells`. **The Knight, Washington and
+  Lincoln fixes and the notes are now on `claude/heads-back`** (6 December);
+  what is left here is TestFlight and the face beside your name.
 - `origin/claude/brave-bardeen-23f4ap` (3 commits, October): TestFlight
   only; inside great-dijkstra.
 - `origin/claude/seat-banners-held-tells` (1 commit, November): the Knight's
-  head and Washington's hand; the same subject as a great-dijkstra commit.
+  head and Washington's hand; the same subject as a great-dijkstra commit,
+  now on `claude/heads-back`: delete once that is merged.
 - `origin/claude/confident-hamilton-vcy8hr` and
   `origin/claude/cool-curie-2nbhme` (2 commits each, 18 October): two
   tries at the Green Knight's helm and shoulder seams. ART-PIPELINE.md's
