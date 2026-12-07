@@ -42,7 +42,12 @@
    ]
   }
  ],
- "face": {},
+ "face": {
+  "eyes": [
+   "half",
+   "closed"
+  ]
+ },
  "parts": [
   {
    "name": "torso",
@@ -71,6 +76,36 @@
    "visible": true,
    "onTable": false,
    "bone": "head"
+  },
+  {
+   "name": "eyes.half",
+   "img": "eyes_half.png",
+   "cx": 546.0,
+   "cy": 620.5,
+   "rot": 0,
+   "scale": 1.0,
+   "flip": false,
+   "z": 20.1,
+   "slot": "eyes",
+   "visible": false,
+   "onTable": false,
+   "bone": "head",
+   "with": "head.rest"
+  },
+  {
+   "name": "eyes.closed",
+   "img": "eyes_closed.png",
+   "cx": 546.0,
+   "cy": 620.5,
+   "rot": 0,
+   "scale": 1.0,
+   "flip": false,
+   "z": 20.1,
+   "slot": "eyes",
+   "visible": false,
+   "onTable": false,
+   "bone": "head",
+   "with": "head.rest"
   },
   {
    "name": "torso_over",

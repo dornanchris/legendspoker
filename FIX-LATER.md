@@ -46,6 +46,26 @@ is done, and say so in the commit.
   a white streak between Lincoln's fingers in `win_big`. Fix those by hand
   (or with a tool that looks only for a 1-2 px white rim on the silhouette)
   if they show at the table.
+- **Heads, what is left** (checked frame by frame on the bench, December
+  2026; the rest heads of both Green Knights, Lincoln's mouths and the
+  millisecond a head jumped off its frame are fixed):
+  - **Lincoln:** on five frames that carry his moving head (`all_in`, `bet`,
+    `collect`, `lean_back`, `peek`) the frame's own drawn beard reaches lower
+    than the master's, so it shows below a thin seam (two beards, a pixel or
+    two at table size). The frame needs its leftover beard painted out down to
+    the collar, or the master's beard cut longer. His `look_at_you` head's
+    beard ends in a slightly square edge, and a dotted white rim of paper runs
+    along the back of his hair in the master and most frames.
+  - **The Green Knight:** a faint seam still crosses his shoulders at rest
+    (helmed: the master carries the face sheet's shoulder plates), and both
+    looks' talk frames show a square hole at the far shoulder where the drawn
+    head was cut away; paper still sits between the holly's twigs. Two older
+    fixes were never merged, each on its own branch from before the talk
+    frames were rebuilt (7368069): `claude/confident-hamilton-vcy8hr`
+    (298142d: the helm cut by its outline, no seam at the collar, the holly's
+    foot along the plate) and `claude/cool-curie-2nbhme` (fef744d: the same
+    seam another way, no paper in the holly, and a rail hairline in
+    stage.ts). Port one, then rebuild the talk frames over the new master.
 - **More drawn poses, less rigging** (the owner: "lean into the stop motion
   stuff a bit more"). When a gesture looks stiff as a tweened arm, the fix is
   another whole-figure drawing, not another bone.
@@ -58,25 +78,23 @@ is done, and say so in the commit.
 
 ## Keeping the campaign save safe (the owner, 3 December 2026: "so an update doesn't kill progress")
 
-The save is one JSON string in the web view's localStorage (`web/store.ts`),
+The save was one JSON string in the web view's localStorage (`web/store.ts`),
 and that is fragile in ways a player would only find out by losing it:
-- **The origin is not pinned.** localStorage belongs to the page's origin
-  (Capacitor 8: `capacitor://localhost` on iOS, `https://localhost` on
-  Android, from its defaults; `file://` in Electron). A Capacitor upgrade that
-  changes a default, or a `server.hostname`/`androidScheme` set later, opens
-  the game on a new origin with an empty save. Capacitor 6 did exactly this
-  on Android (http to https). Pin both schemes in capacitor.config.json to
-  what installed builds use now, checked on a device first (a wrong pin is
-  itself the wipe).
-- **The phone may clear it.** Capacitor's docs warn that the OS can reclaim
-  web view storage. Move the save to `@capacitor/preferences` (UserDefaults /
-  SharedPreferences: native, kept by iCloud and Android backups), reading the
-  old localStorage copy once to migrate. `store.ts` was written for this
-  swap; Preferences is asynchronous, so boot loads the save before the title.
-- **The desktop save is keyed to the app's name.** Electron keeps localStorage
-  under its userData folder, named after the app; renaming it starts a fresh
-  save. Write the save as a plain JSON file through the preload bridge
-  instead, which is also what Steam Cloud can sync (LAUNCH.md).
+- ~~**The origin is not pinned.**~~ DONE (`claude/save-safe`): the `server`
+  block in capacitor.config.json pins `capacitor://localhost` on iOS and
+  `https://localhost` on Android, Capacitor 8.5.3's own defaults (checked in
+  its source; no build ever set another), so the old web view copy stays
+  readable whatever a later Capacitor defaults to. Never change that block.
+- ~~**The phone may clear it.**~~ DONE (`claude/save-safe`): the apps keep the
+  save in `@capacitor/preferences` (UserDefaults / SharedPreferences). The
+  first launch with no save there brings the localStorage copy across, once,
+  and leaves it untouched as a fallback for a version (drop that read in a
+  later release). Boot waits for the save before the title.
+- ~~**The desktop save is keyed to the app's name.**~~ DONE
+  (`claude/save-safe`): the desktop app writes `save.json` through the
+  preload bridge, in `com.cddevs.legendspoker` under the system's app data
+  folder (desktop/main.cjs), migrated from localStorage the same way. Steam
+  Cloud can sync that folder (LAUNCH.md).
 - **Then, once account linking is built, the save follows the account**
   (ONLINE-PLAN.md): a small document per account, written at a table's end,
   offered back on a new device ("Keep this device's save or the account's?").
@@ -141,8 +159,9 @@ the next game. Not KISS (their face paints are trademarks, rule 5).
 - **"Not now" is one setting per copy of the game**, not per account: two
   accounts on one device (`?player=2` while testing) share it. Harmless for
   players, who have one account a device.
-- **Deleting the online account in Settings** still asks with the browser's
-  own `confirm()`/`prompt()`; the linking dialogs use the game's `ask()`.
+- ~~**Deleting the online account in Settings**~~ DONE (5 December 2026,
+  `claude/delete-ask`): it asks twice in the game's own `ask()` panel, as the
+  linking dialogs do; no browser `confirm()`/`prompt()` is left in the game.
 
 ## The finale's new format (the owner's call; the design doc has it)
 
@@ -161,12 +180,31 @@ the next game. Not KISS (their face paints are trademarks, rule 5).
   halo (`angel_parts/halo.py` clears the sheet's white disc); invisible at
   table size.
 
+## Voices (the owner, 6 December 2026: "Make a note of it")
+
+- **Five characters are quieter than the rest.** Medusa, Davy Jones, Merlin,
+  Lancelot and Javert have every line and callout voiced, but not the plain
+  words (`data/basic.json`: "Fold.", "I call."), apart from the few they
+  already said word for word: their voices were retired (deleted on
+  ElevenLabs to free a slot) before the plain words were written. Stand-in
+  clones of their own clips worked for Washington, JFK, Leonidas and the
+  Cyclops, then ElevenLabs asked to verify Medusa's (by reading aloud: not
+  ours to do) and blocked the next ("may violate our Terms of Service"), so
+  cloning stopped. The owner: leave them for now. The fix is a new designed
+  voice for each and every one of their lines voiced again in it (about
+  5,000 characters each): next month's credits, or a Pro plan.
+- **Narration's voice was retired** for the stand-ins' slot (its 11 lines
+  are voiced). A changed narration line needs a new narration voice.
+- **The 29 voices held** are kept for new takes and for lines the dialogue
+  edit pass changes. Before voicing anything for a retired character, say
+  so: it waits on a new voice (art-tools/voice/README.md).
+
 ## Room and puppet leftovers (the last build)
 
-- **The Card Shark never blinks:** it has eyes (Money Bags and Dr. Diamonds
-  have none to blink), but its character sheet's eye pieces are front-on and
-  the head is three-quarter. A blink made from its own head (the Grey's way,
-  `grey_alien_parts/eyes.py`) would bring it to life at rest.
+- ~~**The Card Shark never blinks**~~ DONE (5 December 2026,
+  `claude/card-shark-blink`): a blink made from its own head, the Grey's way
+  (`card_shark_parts/eyes.py`: the lid half down and shut), every 2.4-5.8 s.
+  Money Bags and Dr. Diamonds still have no eyes to blink.
 - **Money Bags:** sheet C cell 2 (patting the bag) was cropped by its cell, so
   the coat's back is cut straight down at the left in the drawing itself; a
   redraw of that one pose, or a coat edge painted in. In bet, all in and the
@@ -190,10 +228,13 @@ the next game. Not KISS (their face paints are trademarks, rule 5).
 
 ## The table screen (from the owner's screenshots)
 
-- **The Station's ceiling lens is cut off at 16:9.** The backdrop drew its
-  socket at the very top of the picture, so the open lens (the room watching)
-  shows only on windows taller than 16:9; at 16:9 just the socket's lower rim.
-  A redrawn plate with the socket lower, or the lens moved down, would fix it.
+- **The Station's ceiling lens** (fixed in code, December 2026): the backdrop
+  drew its socket at the very top of the picture, and a phone held sideways or
+  a wide window cuts that off (`crop`), so the open lens never showed on the
+  iPhone. The lens is now `hang` (pieces.json, room_web.py): where the ceiling
+  is cut, it comes down to the top of what shows, over what is left of its
+  socket. A redrawn plate with the socket lower would still be the cleaner
+  fix, if the owner ever redraws the Station.
 - **The Station's wall lamps** sit at 23% and 77% across (the prompt asked 27%
   and 73%), glowing just beside the end seats' heads. They read; nudge only if
   they distract.

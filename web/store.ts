@@ -1,14 +1,32 @@
 /**
- * Persistence: the Save (src/save.ts) kept in localStorage.
+ * Persistence: the Save (src/save.ts), kept where each build keeps it best.
+ *
+ *   - The iPhone and Android apps: native Preferences (UserDefaults /
+ *     SharedPreferences). The OS may clear a web view's storage to free
+ *     space, and that storage belongs to the page's origin; Preferences is
+ *     the app's own, and iCloud and Android backups keep it.
+ *   - The desktop app (desktop/): a plain JSON file, written through the
+ *     preload bridge, in a folder named after the app's id, so renaming the
+ *     app never starts a fresh save; Steam Cloud can sync it (LAUNCH.md).
+ *   - A browser: localStorage, as before.
+ *
+ * The apps kept the save in localStorage until December 2026. The first
+ * launch that finds no save in the new place brings the web view's copy
+ * across, once, and leaves that copy untouched: a fallback for a version.
+ * (So erase() writes a fresh save rather than deleting one: an empty place
+ * would bring the old copy back.)
  *
  * Storage can be missing or throw (private windows, blocked site data, some
  * WebViews on first launch), so every read and write is guarded and the game
  * carries on in memory if it has to. Settings say so when that happens.
  *
- * Capacitor's WebView keeps localStorage between launches, which is enough
- * for Phase 4; a native Preferences plugin can replace load()/persist()
- * later without touching anything that calls them.
+ * load() is asynchronous (Preferences and the desktop bridge are), so boot
+ * waits for it before the first screen. Writes are not awaited: each goes
+ * out at once, in order (one plugin queue on iOS and Android; a synchronous
+ * call on the desktop, so the last one is on disk before the window closes).
  */
+import { Capacitor } from '@capacitor/core'
+import { Preferences } from '@capacitor/preferences'
 import { freshSave, migrate, characterRecord, type Save } from '../src/save.js'
 import type { HandSummary } from '../src/director.js'
 import { CHARACTERS, ledgerId } from '../src/content.js'
@@ -18,14 +36,58 @@ import { UNLOCK_ALL, unlockEverything } from './unlock.js'
 // The unlocked test build keeps its own save, so a real campaign on the same device is never touched.
 const KEY = UNLOCK_ALL ? 'legends-poker/save-unlocked' : 'legends-poker/save'
 
+/** Somewhere a save is kept. get() may throw or reject; set() throws or rejects if refused. */
+type Place = {
+  get(): string | null | Promise<string | null>
+  set(raw: string): void | Promise<unknown>
+  /** The save moved here from the web view: bring that copy across the first time. */
+  moved: boolean
+}
+
+const web: Place = {
+  get: () => localStorage.getItem(KEY),
+  set: (raw) => localStorage.setItem(KEY, raw),
+  moved: false,
+}
+
+const phone: Place = {
+  get: async () => (await Preferences.get({ key: KEY })).value,
+  set: (raw) => Preferences.set({ key: KEY, value: raw }),
+  moved: true,
+}
+
+/** desktop/preload.cjs: the save file, by name (save.json or save-unlocked.json). */
+type DesktopSave = { read(name: string): Promise<string | null>; write(name: string, raw: string): boolean }
+
+function desktop(bridge: DesktopSave): Place {
+  const name = UNLOCK_ALL ? 'save-unlocked' : 'save'
+  return {
+    get: () => bridge.read(name),
+    set: (raw) => {
+      if (!bridge.write(name, raw)) throw new Error('The save file was not written.')
+    },
+    moved: true,
+  }
+}
+
+function where(): Place {
+  const bridge = (window as any).legendsDesktop?.save as DesktopSave | undefined
+  if (bridge) return desktop(bridge)
+  // A native build without the plugin synced in keeps the web view's copy, rather than starting empty.
+  if (Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('Preferences')) return phone
+  return web
+}
+
+let place: Place = where()
 let save: Save = freshSave()
 let durable = true
 /** Changes made in memory that have not reached storage yet. */
 let dirty = false
 
-export function load(): Save {
+/** Read the save before anything is drawn (app.ts). */
+export async function load(): Promise<Save> {
   try {
-    const raw = localStorage.getItem(KEY)
+    const raw = await stored()
     save = migrate(raw ? JSON.parse(raw) : null)
   } catch {
     durable = false
@@ -33,6 +95,31 @@ export function load(): Save {
   }
   if (UNLOCK_ALL) unlockEverything(save)
   return save
+}
+
+/** The save as stored, the web view's copy brought across if this place has none yet. */
+async function stored(): Promise<string | null> {
+  if (!place.moved) return place.get()
+  let raw: string | null
+  try {
+    raw = await place.get()
+  } catch {
+    // The native store did not answer: play on the web view's copy, this launch only.
+    place = web
+    return place.get()
+  }
+  if (raw !== null) return raw
+  let old: string | null = null
+  try {
+    old = localStorage.getItem(KEY)
+  } catch {
+    /* no web view copy to bring */
+  }
+  if (old !== null) {
+    JSON.parse(old) // a copy that does not read is not brought across
+    write(old)
+  }
+  return old
 }
 
 export function get(): Save {
@@ -44,14 +131,21 @@ export function isDurable(): boolean {
   return durable
 }
 
-export function persist(): void {
+/** Send one save on its way. True if nothing refused it yet (Preferences answers later). */
+function write(raw: string): boolean {
   try {
-    localStorage.setItem(KEY, JSON.stringify(save))
+    const done = place.set(raw)
+    if (done) done.catch(() => { durable = false })
     durable = true
-    dirty = false
+    return true
   } catch {
     durable = false
+    return false
   }
+}
+
+export function persist(): void {
+  if (write(JSON.stringify(save))) dirty = false
 }
 
 /**
@@ -68,13 +162,11 @@ export function update(fn: (s: Save) => void): void {
   persist()
 }
 
+/** Start over. A fresh save is written, not the old one deleted: see the top of this file. */
 export function erase(): void {
   save = freshSave()
-  try {
-    localStorage.removeItem(KEY)
-  } catch {
-    /* nothing to remove */
-  }
+  dirty = false
+  write(JSON.stringify(save))
 }
 
 const MAX_HABITS = 16

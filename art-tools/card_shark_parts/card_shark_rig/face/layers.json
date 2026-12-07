@@ -1,1 +1,6 @@
-{}
+{
+ "eyes": {
+  "half": "eyes_half.png",
+  "closed": "eyes_closed.png"
+ }
+}

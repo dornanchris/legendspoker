@@ -1,8 +1,9 @@
 /**
  * The admin page (Firebase Hosting): a dashboard, the review queue and a
  * player lookup, over the admin* functions. The page holds no power of its
- * own: the functions check the admin claim and the second factor on every
- * call and log it (server/src/admin.ts). Plain DOM, no framework.
+ * own: the functions check the admin claim (and a second factor, while
+ * REQUIRE_SECOND_FACTOR in server/src/admin.ts is on) on every call and log
+ * it. Plain DOM, no framework.
  */
 import { initializeApp } from 'firebase/app'
 import { ReCaptchaEnterpriseProvider, initializeAppCheck } from 'firebase/app-check'

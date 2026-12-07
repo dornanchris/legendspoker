@@ -86,6 +86,7 @@ import dUninvited from '../data/dialogue/uninvited.json'
 
 import marksData from '../data/marks.json'
 import storyData from '../data/story.json'
+import basicData from '../data/basic.json'
 
 // ---------------------------------------------------------------- types
 
@@ -457,6 +458,8 @@ export const DIALOGUE: Record<string, DialogueData> = Object.fromEntries(
 export const DEALER = dDealer as unknown as DealerLines
 export const MARKS = marksData as unknown as MarkData[]
 export const STORY = storyData as unknown as StoryData
+/** The plain words anyone who speaks may say as they act ("Fold.", "I call."): data/basic.json, said by src/chatter.ts. */
+export const BASIC = Object.fromEntries(Object.entries(basicData).filter(([k]) => !k.startsWith('_'))) as Record<CalloutAction, string[]>
 
 /** The eight story tables, in order. */
 export const TOUR = TABLES.filter((t) => t.kind === 'tour')

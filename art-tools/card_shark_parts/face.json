@@ -1,7 +1,36 @@
 {
- "note": "The master is the rest pose's own head: the shark's head, its eyeshade and the fin behind it. The character sheet draws eye pieces, unused (the eyes would need a three-quarter blink of their own). It talks with a nod.",
+ "note": "The master is the rest pose's own head: the shark's head, its eyeshade and the fin behind it. The character sheet's eye pieces are front-on and unused; the blink is made from the master by eyes.py (the Grey's way): 41 the lid half down, 42 shut, its line joining the two drawn lash strokes. No mouth layers: it talks with a nod.",
  "master": "card_shark_parts/card_shark_face/card_shark_master.png",
  "pieces": "card_shark_parts/card_shark_face/card_shark_face_%02d.png",
- "layers": {},
- "regions": {}
+ "layers": {
+  "eyes": {
+   "half": 41,
+   "closed": 42
+  }
+ },
+ "regions": {
+  "eyes": {
+   "keep": [
+    [
+     236,
+     54
+    ],
+    [
+     288,
+     54
+    ],
+    [
+     288,
+     96
+    ],
+    [
+     236,
+     96
+    ]
+   ],
+   "outline": 1,
+   "fade": 2,
+   "match": false
+  }
+ }
 }

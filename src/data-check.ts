@@ -11,7 +11,7 @@
  *
  *   npm run check:data
  */
-import { CHARACTERS, TABLES, TABLE_BY_ID, DIALOGUE, DEALER, MARKS, STORY, UNINVITED, fullCast, tableSpeakers, type Line } from './content.js'
+import { BASIC, CHARACTERS, TABLES, TABLE_BY_ID, DIALOGUE, DEALER, MARKS, STORY, UNINVITED, fullCast, tableSpeakers, type Line } from './content.js'
 import { QUIRKS } from './quirks.js'
 import { CONDITION_TYPES, conditionErrors } from './marks.js'
 import { CALLOUT_ACTIONS, SHOWDOWN_POOLS, HAND_POOLS, RERAISED, BEAT_PREFIX, isStage } from './chatter.js'
@@ -309,6 +309,19 @@ for (const c of PEOPLE) {
     }
   }
 }
+
+// The plain words (data/basic.json) are said by anyone who speaks, Death included.
+for (const action of CALLOUT_ACTIONS) {
+  const w = `basic ${action}`
+  const lines = BASIC[action]
+  if (!Array.isArray(lines) || !lines.length) { err(w, 'must be a non-empty list of plain words (data/basic.json)'); continue }
+  for (const text of lines) {
+    if (typeof text !== 'string' || !text.trim() || isStage(text) || /[[\]{}]/.test(text)) { err(w, `"${text}" -- plain spoken words only`); continue }
+    for (const re of [...CALLOUT_LEAKS, ...TRIPWIRES]) if (re.test(text)) err(w, `"${text}" -- ${re}`)
+    if (CONTRACTION.test(text)) err(w, `"${text}" -- Death says these too, and he does not use contractions`)
+  }
+}
+for (const k of Object.keys(BASIC)) if (!(CALLOUT_ACTIONS as string[]).includes(k)) err('basic', `unknown action "${k}"`)
 
 const dealerSpeakers = new Set(['death'])
 for (const [key, lines] of Object.entries(DEALER)) {

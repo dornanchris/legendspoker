@@ -15,10 +15,18 @@
  *    signal-plus-noise system.
  *
  * 2. RATIONED. The design doc warns that generic chatter goes stale in twenty
- *    minutes. Not every action speaks: a chance per action (an all in almost
- *    always, a check hardly ever), a quiet spell for whoever just spoke, one
- *    callout per street for the whole table, and a shuffle-bag per character
- *    and action, so no line comes round again until the rest have been said.
+ *    minutes. Not every action speaks its own line: a chance per action (an
+ *    all in almost always, a check hardly ever), a quiet spell for whoever
+ *    just spoke, one callout per street for the whole table, and a
+ *    shuffle-bag per character and action, so no line comes round again
+ *    until the rest have been said.
+ *
+ *    Most of the actions those rules leave silent say a PLAIN word instead
+ *    ("Fold.", "I call.": data/basic.json, BASIC_CHANCE), in the speaker's
+ *    own voice (the owner: they should talk "more often than not"). The
+ *    plain words are not rationed and do not count against the own lines:
+ *    they are what anyone says at a card table, and they keep the voices
+ *    going without wearing out the jokes.
  *
  * 3. ITS OWN STREAM. Choosing words draws from a generator seeded from the
  *    table's seed and nothing else -- never the game's RNG, and not the
@@ -35,7 +43,7 @@
  * Nothing here branches on who anyone is. Who says what is data.
  */
 import { mulberry32 } from './rng.js'
-import { CHARACTERS, type CalloutAction, type Callouts, type BeatPool, type HandName, type HandPool, type Line, type ReraisedPool, type ShowdownPool } from './content.js'
+import { BASIC, CHARACTERS, type CalloutAction, type Callouts, type BeatPool, type HandName, type HandPool, type Line, type ReraisedPool, type ShowdownPool } from './content.js'
 import type { Action } from './decide.js'
 
 export type CalloutBeat = {
@@ -46,6 +54,8 @@ export type CalloutBeat = {
   stage: boolean
   /** Which pool it came from: the public action, all_in, reraised, or a showdown's. */
   action: CalloutAction | ReraisedPool | ShowdownPool | HandPool | BeatPool
+  /** One of the plain words (data/basic.json) for `action`, not the speaker's own line. */
+  basic?: boolean
 }
 
 export const CALLOUT_ACTIONS: CalloutAction[] = ['fold', 'check', 'call', 'bet', 'raise', 'all_in']
@@ -94,6 +104,19 @@ export const CALLOUT_CHANCE: Record<CalloutAction, number> = {
   bet: 0.22,
   raise: 0.28,
   all_in: 0.7,
+}
+/**
+ * Chance an action the own lines leave silent says a plain word instead.
+ * Together with the own lines, most actions now speak; a check is still
+ * often just a tap (the owner: "a silent check with a tap sound" is fine).
+ */
+export const BASIC_CHANCE: Record<CalloutAction, number> = {
+  fold: 0.6,
+  check: 0.5,
+  call: 0.65,
+  bet: 0.7,
+  raise: 0.75,
+  all_in: 0.85,
 }
 /** Folds and calls before the flop are most of all actions: half as chatty. */
 const PREFLOP_ROUTINE = 0.5
@@ -147,9 +170,16 @@ export class Chatter {
   /** The seat answering a raise over its own bet with the action just observed, else -1. */
   private answering = -1
 
-  constructor(seed: number, lookup: (id: string) => Callouts | undefined = (id) => CHARACTERS[id]?.callouts) {
+  private basicWords: Partial<Record<CalloutAction, string[]>>
+
+  constructor(
+    seed: number,
+    lookup: (id: string) => Callouts | undefined = (id) => CHARACTERS[id]?.callouts,
+    basic: Partial<Record<CalloutAction, string[]>> = BASIC,
+  ) {
     this.rng = mulberry32((seed ^ 0xca11ab1e) >>> 0)
     this.lookup = lookup
+    this.basicWords = basic
   }
 
   /**
@@ -184,8 +214,28 @@ export class Chatter {
     return hand === this.hand ? [...this.foldedTo] : []
   }
 
-  /** Maybe a callout for an action that just landed. Null most of the time, on purpose. */
+  /** Maybe a callout for an action that just landed: the speaker's own line (rationed), else most often a plain word. */
   callout(a: PublicAction): CalloutBeat | null {
+    return this.ownLine(a) ?? this.plainWord(a)
+  }
+
+  /**
+   * A plain word for the action ("I call."), from data/basic.json. Only for
+   * someone who speaks: a character whose own words for the action are all
+   * gestures (the hound) says none. Not rationed and not counted against the
+   * own lines (no quiet spell, no street taken).
+   */
+  private plainWord(a: PublicAction): CalloutBeat | null {
+    const kind: CalloutAction = a.allIn && a.action !== 'fold' && a.action !== 'check' ? 'all_in' : a.action
+    const words = this.basicWords[kind]
+    if (!words?.length || !this.lookup(a.id)?.[a.action]?.some((t) => !isStage(t))) return null
+    if (this.rng() >= BASIC_CHANCE[kind]) return null
+    const text = words[this.draw(`${a.id}.basic_${kind}`, words.length)]
+    return { kind: 'callout', speaker: a.id, text, stage: false, action: kind, basic: true }
+  }
+
+  /** The speaker's own line for the action, rationed. Null most of the time, on purpose. */
+  private ownLine(a: PublicAction): CalloutBeat | null {
     const own = this.lookup(a.id)
     if (!own) return null
     const kind: CalloutAction = a.allIn && a.action !== 'fold' && a.action !== 'check' ? 'all_in' : a.action

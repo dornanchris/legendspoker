@@ -35,6 +35,28 @@
    "slot": "head"
   },
   {
+   "file": "../web/art/card_shark/eyes_half.png",
+   "label": "eyes.half",
+   "x": 300,
+   "y": 518,
+   "scale": 1.0,
+   "rot": 0,
+   "z": 20.1,
+   "visible": false,
+   "slot": "eyes"
+  },
+  {
+   "file": "../web/art/card_shark/eyes_closed.png",
+   "label": "eyes.closed",
+   "x": 300,
+   "y": 518,
+   "scale": 1.0,
+   "rot": 0,
+   "z": 20.1,
+   "visible": false,
+   "slot": "eyes"
+  },
+  {
    "file": "../web/art/card_shark/torso_over.png",
    "label": "torso_over",
    "x": 300,

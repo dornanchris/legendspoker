@@ -87,7 +87,10 @@ the page a Web API ticket (identity `legendspoker`) through
 account owns the game. Not yet run against Steam (no app id): try it with
 `"appId": 480` (Valve's test app) and the Steam client running, and the
 server's `STEAM_APP_ID`/`STEAM_WEB_API_KEY`. Later: Steam achievements
-from the ledger's marks, Steam Cloud for the save. **Steam account link:**
+from the ledger's marks, Steam Cloud for the save (desktop/main.cjs writes it
+as `save.json` in `com.cddevs.legendspoker` under the system's app data
+folder: Windows `%APPDATA%`, a Mac's Application Support; point Auto-Cloud
+there). **Steam account link:**
 a second computer's lobby offers to switch to the account the Steam account
 already plays as; the server mints a custom token for it, which needs the
 "Service Account Token Creator" role on the functions' service account.
@@ -99,8 +102,10 @@ already plays as; the server mints a custom token for it, which needs the
 - *App Privacy ("nutrition label"):* data **linked to the user, not used
   for tracking**: Identifiers (User ID: the anonymous account ID), Usage
   Data (Product Interaction: the play statistics), User Content (Gameplay
-  Content: hands and chips online). Purposes: App Functionality,
-  Analytics. No tracking; no third-party advertising. **Once account
+  Content: hands and chips online), Contact Info (Name: the first name
+  signed with, sent when sitting down online and shown to the other
+  players at that table, kept with the seat until they leave; App
+  Functionality). Purposes: App Functionality, Analytics. No tracking; no third-party advertising. **Once account
   linking ships** (built 3 December 2026): Contact Info (Email Address, if a player links Apple
   or Google; App Functionality). **Once the Washington block is built
   (Release 2):** Coarse Location (worked out from the IP address at the chip
@@ -126,7 +131,9 @@ already plays as; the server mints a custom token for it, which needs the
   higher, and Google's real-money gambling policy does not apply (no
   real money). Target audience: 18+ (not designed for children).
 - *Data safety form:* collected: Personal info / User IDs (the anonymous
-  account ID; and Email address once a player links Google or Apple), and,
+  account ID; and Email address once a player links Google or Apple),
+  Personal info / Name (the first name signed with, shown to the other
+  players at an online table, kept only while seated), and,
   with the Washington block in Release 2, Location / Approximate location
   (from the IP address at the chip store, not kept), App activity (in-app actions: hands played online; app
   interactions: the play statistics). Not shared with third parties.

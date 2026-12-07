@@ -450,8 +450,11 @@ scans raw events.
   with a note), a player lookup (account, stats, ledger, grants, flags) and
   chip adjustments as ledger entries (grant or correction, a reason
   required, the entry's ref the log entry). The functions require the
-  `admin` custom claim AND a second factor (an authenticator app, TOTP)
-  in production; every call, lookups included, goes to `admin_log`.
+  `admin` custom claim; every call, lookups included, goes to
+  `admin_log`. A second factor (an authenticator app, TOTP) was required
+  too until 5 December 2026, when the owner chose to rely on the Google
+  account's own security (`REQUIRE_SECOND_FACTOR` in `server/src/admin.ts`,
+  off; Identity Platform's TOTP stays enabled for when it is turned back on).
 - Tests: `npm run check:metrics` (pure rules), and `check:emu` now runs
   `test/ops-emulator-check.ts` (events, the daily job, flags, milestones,
   mail, the admin calls and their log, the weekly reconcile finding a

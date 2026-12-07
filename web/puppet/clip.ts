@@ -66,6 +66,17 @@ export const EASE: Record<Ease, (u: number) => number> = {
   hold: (u) => (u < 1 ? 0 : 1),
 }
 
+/**
+ * A hold no longer than this steps at its START. pose_rig.py puts a 1 ms hold
+ * beside each part swap of a whole-figure frame (the moving head jumps onto
+ * the frame's neck at 0.221 as the frame shows at 0.22, and back at the end):
+ * stepping at its end, a frame that fell in that millisecond drew the head
+ * where it rests on the frame's body, or where the frame put it on the
+ * resting one (up to 54 px off, Lincoln's all in). All 331 such steps have
+ * their swap at their first key.
+ */
+const STEP = 0.002
+
 /** A channel's value at time t. */
 export function sample(keys: Key[], t: number): number {
   if (!keys.length) return 0
@@ -74,6 +85,7 @@ export function sample(keys: Key[], t: number): number {
     const [t1, v1, e = 'inOut'] = keys[i]
     if (t <= t1) {
       const [t0, v0] = keys[i - 1]
+      if (e === 'hold' && t1 - t0 <= STEP) return t > t0 ? v1 : v0
       const u = t1 > t0 ? (t - t0) / (t1 - t0) : 1
       return v0 + (v1 - v0) * EASE[e](u)
     }
