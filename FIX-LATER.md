@@ -189,10 +189,13 @@ the next game. Not KISS (their face paints are trademarks, rule 5).
 
 ## The table screen (from the owner's screenshots)
 
-- **The Station's ceiling lens is cut off at 16:9.** The backdrop drew its
-  socket at the very top of the picture, so the open lens (the room watching)
-  shows only on windows taller than 16:9; at 16:9 just the socket's lower rim.
-  A redrawn plate with the socket lower, or the lens moved down, would fix it.
+- **The Station's ceiling lens** (fixed in code, December 2026): the backdrop
+  drew its socket at the very top of the picture, and a phone held sideways or
+  a wide window cuts that off (`crop`), so the open lens never showed on the
+  iPhone. The lens is now `hang` (pieces.json, room_web.py): where the ceiling
+  is cut, it comes down to the top of what shows, over what is left of its
+  socket. A redrawn plate with the socket lower would still be the cleaner
+  fix, if the owner ever redraws the Station.
 - **The Station's wall lamps** sit at 23% and 77% across (the prompt asked 27%
   and 73%), glowing just beside the end seats' heads. They read; nudge only if
   they distract.

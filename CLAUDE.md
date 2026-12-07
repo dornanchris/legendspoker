@@ -999,8 +999,9 @@ over (the owner: "just change its glow"), made from the Robot's built images by
 (never red: HAL), its eye-lamps dark; its tells are the lens narrowing and
 dimming (two frames made from the Robot's), `arrive` the slumped body sitting
 back up in the Robot's chair. **The Station's room is built** (`?room=station`):
-the open ceiling lens stands in its socket while the AI watches, and at the turn
-the room swaps to `after.webp` (lamps off, amber, never red; `backdropAfter` in
+the open ceiling lens stands in its socket while the AI watches (and comes
+down into view where a short screen cuts the ceiling off: `hang` on the
+piece), and at the turn the room swaps to `after.webp` (lamps off, amber, never red; `backdropAfter` in
 room.json, drawn once the presence is 'after', so a resumed sitting lands in
 the right room). **The Martian is built** (`#/puppet/martian`, 24 clips, seat 2):
 Wells's head in a brass seat, its two bunches of tentacles lying on the felt as

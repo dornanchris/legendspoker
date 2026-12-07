@@ -278,7 +278,8 @@ export type RoomData = {
   you?: [number, number, number]
   youAs?: string
   /** Loose pieces of the room: placed ones have a centre x, a foot and a height (design px). */
-  pieces?: Record<string, { img: string; aspect: number; x?: number; bottom?: number; h?: number }>
+  /** `hang`: at the top of the picture, it comes down into view when the ceiling is cut off (the Station's lens). */
+  pieces?: Record<string, { img: string; aspect: number; x?: number; bottom?: number; h?: number; hang?: boolean }>
   /** The piece standing in the room until the late champion arrives, and the one after. */
   presence?: { before?: string; after?: string } | null
   /** Frames cycled at each spot ([centre x, foot, height]): lamp flames. */

@@ -534,7 +534,13 @@ export class Stage {
       }
       const story = shows && d.presence?.[shows]
       const sp = story ? d.pieces?.[story] : undefined
-      if (story && sp?.x !== undefined) piece(story, sp.x, sp.bottom!, sp.h!)
+      if (story && sp?.x !== undefined) {
+        // A piece hung from the ceiling comes down to the top of what shows when
+        // a short screen cuts the room's top off; it is as wide as the socket it
+        // stands in, so it covers what is left of that (the Station's lens).
+        const seen = d.design[1] + (top - d.design[1]) / s
+        piece(story, sp.x, sp.hang ? Math.max(sp.bottom!, seen + sp.h!) : sp.bottom!, sp.h!)
+      }
       // a guttering lamp sinks low and stutters (only dims under Reduce motion)
       const dim = (until: number) => until <= this.clock ? 1
         : this.still ? 0.4 : 0.15 + 0.5 * Math.abs(Math.sin(this.clock * 31) * Math.sin(this.clock * 17))
