@@ -161,10 +161,10 @@ the next game. Not KISS (their face paints are trademarks, rule 5).
 
 ## Room and puppet leftovers (the last build)
 
-- **The Card Shark never blinks:** it has eyes (Money Bags and Dr. Diamonds
-  have none to blink), but its character sheet's eye pieces are front-on and
-  the head is three-quarter. A blink made from its own head (the Grey's way,
-  `grey_alien_parts/eyes.py`) would bring it to life at rest.
+- ~~**The Card Shark never blinks**~~ DONE (5 December 2026,
+  `claude/card-shark-blink`): a blink made from its own head, the Grey's way
+  (`card_shark_parts/eyes.py`: the lid half down and shut), every 2.4-5.8 s.
+  Money Bags and Dr. Diamonds still have no eyes to blink.
 - **Money Bags:** sheet C cell 2 (patting the bag) was cropped by its cell, so
   the coat's back is cut straight down at the left in the drawing itself; a
   redraw of that one pose, or a coat edge painted in. In bet, all in and the
