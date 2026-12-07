@@ -166,6 +166,15 @@ checkout (switch to the test branch, build, switch back to main): a new
 worktree costs 2-4 GB, and on 3 December the Mac's disk was down to its
 last 2 GB.
 
+- `test/2026-12-07` (local only): main at `cb955893` +
+  `claude/no-encryption` + `claude/face-by-name` + `claude/knight-seams`,
+  merged with no conflicts (`161e3ac5`). An unlocked Debug build
+  (`build:test`, 1.1 (2), every table and figure open, its save under
+  `legends-poker/save-unlocked`) was installed OVER the old test build on
+  the owner's iPhone on 7 December 2026 and launched. Nothing deployed (none
+  of the three touches the server). The owner's tests are in each branch's
+  entry under Open branches.
+
 The four test builds of 3-6 December (`test/2026-12-03` `33fa54cd`,
 `test/2026-12-05` `21895beb`, `test/2026-12-05b` `a7c22d71`,
 `test/2026-12-06` `5ba3ca49`) were deleted on 7 December 2026: they held
