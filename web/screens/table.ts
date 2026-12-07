@@ -524,7 +524,7 @@ export function tableScreen(root: HTMLElement): () => void {
   function syncStage() {
     if (!stage || !stageReady) return
     for (let i = 1; i < seatIds.length; i++) {
-      const id = out.has(i) ? null : figureAt(i)
+      const id = out.has(i) && !held.has(i) ? null : figureAt(i)
       if (stage.idAt(i) !== id && !(id && !PUPPETS[id] && stage.idAt(i) === null)) void stage.seat(i, id)
     }
   }
@@ -625,6 +625,31 @@ export function tableScreen(root: HTMLElement): () => void {
   const exitActs = new Map<number, string[]>()
   /** Lines already acted (an exit, by the seat leaving), so they are not acted twice. */
   const actedLines = new Set<string>()
+  /**
+   * Knocked out by the hand that wins the table, with lines still to say in
+   * its closing scene (the champion's defeat, said once the queue is done):
+   * the figure stays in the chair until it has said them, then leaves on
+   * these clips (finishTable). Death used to fade on his knockout and say his
+   * whole last scene from an empty chair.
+   */
+  const held = new Map<number, string[]>()
+
+  /** Whether `id`, knocked out just now, speaks in the closing scene (director.finish). */
+  function speaksAtClose(id: string): boolean {
+    if (active!.mode !== 'tour' || (store.get().settings.dialogue ?? 'all') === 'off') return false
+    if (!game.isComplete() || game.survivors()[0] !== HUMAN_SEAT) return false
+    // a table of champions: the last one beaten concedes for them all
+    if (table.champion && table.champion !== id) return false
+    return (dialogue.champion_defeat ?? []).some((l) => l.speaker === id)
+  }
+
+  /** A held figure's turn to leave the chair (see `held`). */
+  function release(seat: number) {
+    const going = held.get(seat)
+    if (!going) return
+    held.delete(seat)
+    stage?.leave(seat, going)
+  }
 
   function buildSeat(i: number) {
     const id = seatIds[i]!
@@ -1164,7 +1189,7 @@ export function tableScreen(root: HTMLElement): () => void {
       seatUI.get(e.seat)?.root.classList.add('out')
     } else if (e.type === 'eliminated') {
       out.add(e.seat)
-      stage?.leave(e.seat, going)
+      if (!held.has(e.seat)) stage?.leave(e.seat, going)
       // the room is itself again once its champion is out (the Station)
       if (table.arrival && e.id === table.arrival.character && active!.mode === 'tour' && stage?.room.data.turn?.undo) stage.setPresence(null, live)
       if (e.seat === HUMAN_SEAT) humanPlace = e.place
@@ -1330,6 +1355,8 @@ export function tableScreen(root: HTMLElement): () => void {
         chipsAt.pot = 0
         chipsAt.board = 0
         step(() => {
+          // a new deal: the table went on after all (someone sat down), so nobody stays for a closing scene
+          for (const seat of [...held.keys()]) release(seat)
           folded.clear()
           actNext.clear()
           clearWin()
@@ -1669,6 +1696,8 @@ export function tableScreen(root: HTMLElement): () => void {
           exitActs.delete(e.seat)
           const live = !instant && !!stage && stageReady && !replaying && !ff
           const going = live && e.seat !== HUMAN_SEAT ? [...(exit ?? []), ...(exit?.includes('knocked_out') ? [] : ['knocked_out'])] : []
+          // the hand that won the table: the champion stays for the closing scene
+          if (live && e.seat !== HUMAN_SEAT && speaksAtClose(e.id)) held.set(e.seat, going)
           applyStructural(e, live, going)
           log(`${nameOf(e.seat)} ${e.seat === HUMAN_SEAT ? 'are' : 'is'} out (${ordinal(e.place)})`, 'big')
           // down to two: the last of them leans in, and Death watches
@@ -2301,7 +2330,17 @@ export function tableScreen(root: HTMLElement): () => void {
     const won = !quit && game.survivors()[0] === HUMAN_SEAT && game.isComplete()
     const missed = game.missedArrivals()
     const { beats, facts } = run.finish(won, game.handCount(), missed)
-    for (const b of beats) presentBeat(b)
+    // Whoever is still in the chair (`held`) says their lines, then goes:
+    // at the finale Death fades as "He gets up, slowly, and goes out".
+    const lastLine = new Map<number, number>()
+    beats.forEach((b, n) => {
+      for (const seat of held.keys()) if (b.kind === 'line' && b.speaker === seatIds[seat]) lastLine.set(seat, n)
+    })
+    for (const seat of [...held.keys()]) if (!lastLine.has(seat)) release(seat)
+    beats.forEach((b, n) => {
+      presentBeat(b)
+      for (const [seat, last] of lastLine) if (last === n) step(() => release(seat), 0)
+    })
 
     const outcome: TableOutcome = {
       table: table.id,
