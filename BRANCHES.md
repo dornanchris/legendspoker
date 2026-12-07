@@ -143,6 +143,23 @@ what main lacks: `git branch -a --no-merged main`, or `git cherry -v main
   Web only, presentation only. **To try:** sit at the Station on the
   iPhone before the AI takes its chair: a lit lens at the top centre, over
   the Earth.
+- `claude/voices` (1 commit, `ed836b41`, 6 December 2026), stage 2,
+  **checks pass**: the voices, from the ElevenLabs Creator plan. Every
+  voice the owner picked has all its callouts voiced; Washington, JFK,
+  Leonidas, the Cyclops, Medusa, Davy Jones, Merlin, Lancelot, Javert and
+  narration have every line, dialogue too (web/voice/, 1,664 clips, 23 MB).
+  Nine voices were retired once fully voiced (30 slots, 38 voices;
+  `npm run voice -- retire`). Cerberus and the Horseman have 77 sound
+  effects for their stage directions (sounds.json); the Phoenix is silent;
+  narration has its own voice (a storyteller, not Death). Also folds in
+  voice-prep's real test: ffmpeg and `npm run voice -- check` pass on the
+  Mac, and real clips start at once and end cleanly. The game does not play
+  any of it yet. **The main checkout holds the same files uncommitted** (the
+  tool runs there, with the key in .env): before merging, check they match
+  the branch and discard them, or the merge refuses. **To try:** open
+  art-tools/voice/listen.html (from the folder, or the local server's
+  address) and listen to anyone's "Lines voiced"; ask for a redo of any bad
+  take by its key (`cerberus/raise.0`).
 
 ## Still to test (merged before the owner tried them)
 
@@ -152,11 +169,6 @@ the tests are kept here until done. Tick each off by deleting it.
 The five merged on 5 December 2026 are all in the test build on the
 owner's iPhone, and their server parts are live on `legends-poker`:
 
-- **Voices** (from `claude/voice-prep`, merged 6 December 2026): `brew
-  install ffmpeg`, then `npm run voice -- check`: every line about a second
-  long and "ffmpeg is ready". It was tested only against a mock ElevenLabs
-  and a stand-in ffmpeg, so the first real `say` is the real test: the clip
-  starts at once (no breath of silence) and ends cleanly.
 - **Loki** (from `claude/loki`): win a pot holding a six and a seven while
   a chair is empty; when Death asks whether Loki stays, close and reopen
   the app: the scene plays again, then the question. Win one at a full
