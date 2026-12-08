@@ -24,39 +24,11 @@ what main lacks: `git branch -a --no-merged main`, or `git cherry -v main
 
 ## Open branches
 
-Three redone on 7 December 2026 from the old branches below, each cut from
-main at `80ce1bc7`, and one fix from the owner's test of them. None is
-pushed or deployed.
+`claude/one-voice`, from the owner's test of the three redone branches
+(merged 7 December 2026, under Merged). Not pushed or deployed.
 
-- `claude/no-encryption` (**owner tested** 7 December: "all good"; ready to merge; 1 commit, `c0775cff`):
-  `ITSAppUsesNonExemptEncryption` NO in the iOS Info.plist, so an upload
-  skips App Store Connect's export-compliance question (the game's only
-  encryption is HTTPS through the system, which is exempt; LAUNCH.md
-  already answers that way). Redone from great-dijkstra without its armv7
-  -> arm64 change or its stale TESTFLIGHT.md. Checked: `plutil -lint`.
-  **To try:** archive and upload the next build; App Store Connect should
-  not ask about encryption.
-- `claude/face-by-name` (**owner tested** 7 December on the iPhone: "all good"; ready to merge; 1 commit, `5602dfd3`): your face
-  beside your name, the head of the figure you sit as, the Stranger's hat
-  band in your colour, at the left end of your banner at every table; the
-  Ledger's figure picker shows the same faces, recoloured as you pick.
-  Redone from great-dijkstra's `a74129ce`. Presentation only. Checked:
-  typecheck, check:data, check:replay; seen from disk with `?emu` at
-  1280x720 and 667x375 (the Stranger in crimson, Lincoln as your figure,
-  the picker). **To try:** any table on the iPhone: your face by your name,
-  and in your colour (Ledger, Your Account); change figure and colour and
-  sit down again; on a small phone the board and raise panel still clear it.
-- `claude/knight-seams` (**owner tested** 7 December on the iPhone: "all good"; ready to merge; 1 commit, `b5c6941b`): the Green
-  Knight's helm cut by its outline (no seam across his collar and shoulder
-  plates), the square hole at the far shoulder when he talks gone, the
-  paper between the holly's twigs gone, in both looks where they had them.
-  Ported from confident-hamilton (the helm) and cool-curie (the holly).
-  Checked: puppet_audit, check:data; before and after on the bench.
-  **To try:** Camelot, or `#/puppet/green_knight` and
-  `#/puppet/green_knight_bare`: his shoulders at rest, `talk`,
-  `look_at_you`, the holly. What is left is in FIX-LATER.md.
 - `claude/one-voice` (**checks pass**, 1 commit, `712d3c11`): one voice at
-  a time. The owner, testing the three above: the Green Knight returned
+  a time. The owner, testing the three redone branches: the Green Knight returned
   while Merlin was talking to Lancelot, and the narrator's, the Knight's and
   Death's lines were lost (an older bug, on main too). Table talk and story
   lines now take turns: a story line waits for the talk's line or any voice
@@ -212,8 +184,8 @@ wanted parts were redone (`claude/no-encryption`, `claude/face-by-name`).
 Still here:
 
 - `origin/claude/confident-hamilton-vcy8hr` (2 commits, 18 October): the
-  Knight's helm cut. Ported in `claude/knight-seams`: delete once that is
-  merged.
+  Knight's helm cut, in main since `claude/knight-seams` merged (7
+  December): delete it.
 - `origin/claude/cool-curie-2nbhme` (2 commits, 18 October): the Knight's
   holly clean-up (ported in `claude/knight-seams`) and a rail hairline fix
   in `web/puppet/stage.ts` that is NOT ported: it touches every figure, so
@@ -223,6 +195,14 @@ Still here:
   web server prints the Wi-Fi address a phone should open. Optional.
 
 ## Merged (the last two weeks)
+
+- `claude/no-encryption`, `claude/face-by-name` and `claude/knight-seams`:
+  merged 7 December 2026 at the owner's word, after their iPhone test in
+  `test/2026-12-07` ("all good"): `956d5b3c`, `a848dfab`, `d4ebfc8d`.
+  `npm run check` passes on main and puppet_audit finds nothing missing. Not
+  pushed. The encryption flag shows on the next upload (App Store Connect
+  should not ask). `origin/claude/confident-hamilton-vcy8hr` can now be
+  deleted (its helm cut is in main).
 
 - `claude/release-1.1`: **Release 1.1 (build 2)**, PR
   [#12](https://github.com/dornanchris/legendspoker/pull/12), merged
