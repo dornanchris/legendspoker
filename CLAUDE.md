@@ -707,7 +707,10 @@ plus a first pass of Phase 7 and 9 *content*, all still without art:
   even stacks); the Phoenix ~41%; the ladder: the Phoenix 57%, Death 55%
   (within noise). The cast's styles held.
   Also since: table talk (`chatter`) plays on its own track over the next
-  deal (`talkOn` in table.ts); Death's `comeback` line (dealer.json) for a
+  deal (`talkOn` in table.ts), **one voice at a time** (the owner: the Green
+  Knight's return was lost under banter): a story line waits for the talk's
+  line or any voice to finish (`quiet()`), and the talk waits while a story
+  line is queued or up; Death's `comeback` line (dealer.json) for a
   player who doubled up from far behind; 37 of 41 `talk` frames rebuilt with
   the master head riding on them (the Cyclops, the Pope and Roosevelt still
   skip the gesture); ACT-OUT.md is the shot list of stage directions to act out.
