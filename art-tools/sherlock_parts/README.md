@@ -28,6 +28,12 @@ Built by `art-tools/pose_rig.py` from `pose_rig.json`:
   second pipe the sheets also drew on the felt (`except`).
 - His sheets' rail is a darker gold (blue up to ~30): `rail_orange`
   `{"red": 120, "blue": 34}`. Knocked out is cut at the table line.
+- **The talk frame's own head is cut away** (an `except` outline round it,
+  in `frames.talk`): the moving head rides on that frame, and the drawn head
+  left under it showed a second nose and brow whenever the head swayed or
+  looked down. The outline stops a few pixels inside the master's jaw and
+  neck (so nothing opens up as it moves) and above the finger; below the
+  collar line the frame is drawn over the head anyway (`frame_over`).
 
 **Clips** (`web/art/sherlock/anim.json`, 24, each ending at rest): check,
 peek, call, bet, fold, all in, show, collect; tells `fingertips` (strong)
