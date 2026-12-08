@@ -25,7 +25,8 @@ what main lacks: `git branch -a --no-merged main`, or `git cherry -v main
 ## Open branches
 
 `claude/one-voice`, from the owner's test of the three redone branches
-(merged 7 December 2026, under Merged). Not pushed or deployed.
+(merged 7 December 2026, under Merged), and `claude/sherlock-talk-face`.
+Not pushed or deployed.
 
 - `claude/one-voice` (**checks pass**, 1 commit, `712d3c11`): one voice at
   a time. The owner, testing the three redone branches: the Green Knight returned
@@ -38,6 +39,20 @@ what main lacks: `git branch -a --no-merged main`, or `git cherry -v main
   pace. **To try:** play a few tables with sound on: no line cut off or
   spoken over, banter exchanges heard whole, arrivals and knock-outs heard
   in full, and play no slower than before.
+
+- `claude/sherlock-talk-face` (**checks pass**, 1 commit, `7d327d22`):
+  Holmes's face lines up with his body when he talks. The owner: as he says
+  "The dealer arranged it" in the deerstalker, "his face does not line up
+  with his body". His talk gesture laid the moving head over a drawing that
+  still had its own head, so any sway or glance down showed a second cap
+  bow, brim, nose and jaw; and the deerstalker's head carried a sliver of
+  coat collar that floated by his chin. Both looks (bareheaded too, where
+  it showed as a second nose) now have that drawn head cut away; art only,
+  no code. Checked: the puppet audit and check:data pass; the talk pose on
+  the bench, and rebuilt half size, mirrored, at the extremes of the sway.
+  **To try:** at Baker Street, in the deerstalker (and once bareheaded),
+  watch Holmes as he speaks a line, the plant at hand 4 among them: one
+  face, riding on his collar, nothing beside his chin or behind his cap.
 
 ## Still to test (merged before the owner tried them)
 
