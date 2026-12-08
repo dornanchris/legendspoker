@@ -16,7 +16,7 @@ import { fly as launch, flipOver as turnOver, centre, chipDisc, flightColours, d
 import { setResult, curtainCall, type Sitting } from './results.js'
 import { ROOMS, PUPPETS, RETURNED, LOOKS } from '../puppet/cast.js'
 import { Stage, PRIO, DEALER as DEATH, type Prio, type SeatSpot } from '../puppet/stage.js'
-import { markTitle, avatarPuppet } from './shared.js'
+import { markTitle, avatarPuppet, avatarFace } from './shared.js'
 import { toggleSetting, choiceSetting, PACES, DIALOGUE_LEVELS, DIALOGUE_HINT, LOG_HINT, canLog } from './settings.js'
 import * as telemetry from '../online/telemetry.js'
 
@@ -210,6 +210,8 @@ export function tableScreen(root: HTMLElement): () => void {
     youBet: betSpot(),
     // The name you signed, at every table and every tier; nobody at the table says it.
     youName: h('span', { class: 'you-name' }, playerName),
+    /** Your figure's head beside your name, so you see how you look (the owner): presentation only. */
+    youFace: avatarFace(avatar, settings.accent),
     youStack: h('span', { class: 'stack' }),
     youTower: h('span', { class: 'pile tower', 'aria-hidden': 'true' }),
     youPurse: h('div', { class: 'purse' }),
@@ -263,7 +265,7 @@ export function tableScreen(root: HTMLElement): () => void {
           els.presence, els.board, els.handName,
           h('div', { class: 'pot' }, els.potPile, h('span', { class: 'label' }, 'POT'), ' ', els.pot)),
         h('section', { class: 'you' },
-          h('div', { class: 'you-info' }, h('div', { class: 'you-tag banner' }, els.youBlind, els.youName), els.youPurse),
+          h('div', { class: 'you-info' }, els.youFace, h('div', { class: 'you-tag banner' }, els.youBlind, els.youName), els.youPurse),
           els.youCards, els.youBet),
         h('section', { class: 'controls', 'aria-label': 'Your actions' }, els.prompt, els.buttons, els.raiseRow),
         els.narration,

@@ -502,7 +502,13 @@ plus a first pass of Phase 7 and 9 *content*, all still without art:
   `death_player`) once the finale is won (`avatarChoices`/`avatarPuppet` in
   shared.ts; a choice no longer earned falls back to the Stranger). It shows
   wherever the player is seen, the finale included; it acts out the player's
-  actions and random fidgets, never a tell. Presentation only.
+  actions and random fidgets, never a tell. Presentation only. **Its head is
+  your face at every table** (the owner: so you see how you look, and it
+  suits multiplayer): round, in a gilt ring at the left end of your banner,
+  the Stranger's hat band in your colour (`avatarFace` in shared.ts: the
+  portrait tinted through `accent/portrait.png`, which portraits.py cuts from
+  the master head's mask; a canvas, never read back, for file://). The
+  Ledger's figure picker shows the same faces, recoloured as you pick.
 - **Dialogue system:** `src/director.ts` plays the established schema — intro,
   the one plant, pair banter, tiered player-directed lines, Death's asides,
   arrivals, heads-up, bust-outs, defeat — plus Holmes's `reads_you` (lines
@@ -803,7 +809,9 @@ they act), and under it their cards and their chips as a physical stack
 their share of the table's chips) with the count beside it, the last action
 under that. A plate is as wide as what lies under its banner, and spread so
 none overlap. Your own seat is the same at the bottom left, bigger: your
-banner over your stack, your two cards overlapping as a hand is held, well up
+face at your banner's left end, rising above it, the banner over your stack
+(above, not beside the chips: on a 667 px phone any width your seat takes
+pushes the river card under the open raise panel), your two cards overlapping as a hand is held, well up
 from the board's (the board is a size up too); where your seat would reach
 the board on a short screen, the board moves right, and a bet that would lie
 on your cards slides out toward its own side (`layoutStage`, `clearUnder`).

@@ -5,7 +5,7 @@ import type { CharacterRecord } from '../../src/save.js'
 import type { Card } from '../../src/equity.js'
 import * as store from '../store.js'
 import { h, go, formatDate, formatChips, ordinal } from '../dom.js'
-import { header, pronoun, face, portraitUrl, avatarChoices, avatarPuppet, avatarPuppetOf } from './shared.js'
+import { header, pronoun, face, avatarChoices, avatarPuppet, avatarPuppetOf, avatarFace } from './shared.js'
 import { colourPicker } from './settings.js'
 import { storeFigures } from '../unlock.js'
 import { cardEl } from './table.js'
@@ -442,26 +442,26 @@ function figurePicker(): HTMLElement {
   const choices = avatarChoices()
   const name = (id: string) => (id === 'stranger' ? 'The Stranger'
     : CHARACTERS[id]?.short ?? storeFigures().find((f) => f.id === id)?.name ?? id)
+  // the Stranger's face wears the colour as it is picked
   const colour = h('div', { class: 'figure-colour' },
-    h('p', { class: 'dim' }, 'The Stranger’s scarf, hat band and cuffs:'), colourPicker())
+    h('p', { class: 'dim' }, 'The Stranger’s scarf, hat band and cuffs:'), colourPicker(() => draw()))
   const row = h('ul', { class: 'figure-row', role: 'radiogroup', 'aria-label': 'Your figure' })
   const draw = () => {
     const now = avatarPuppet()
     colour.hidden = now !== 'stranger'
     row.replaceChildren(...choices.map((id) => {
       const on = avatarPuppetOf(id) === now
-      const url = portraitUrl(avatarPuppetOf(id), false)
       return h('li', null, h('button', {
         type: 'button', role: 'radio', 'aria-checked': String(on), class: `plain figure${on ? ' on' : ''}`,
         onclick: () => { store.update((x) => { x.settings.avatar = id }); draw() },
-      }, h('span', { class: 'portrait', style: url ? `background-image:url(${url})` : '' }), h('span', null, name(id))))
+      }, avatarFace(avatarPuppetOf(id)), h('span', null, name(id))))
     }))
   }
   draw()
   return h('div', { class: 'figure-picker' },
     h('p', { class: 'dim' }, choices.length > 1
-      ? 'Where you are seen, across a heads-up table and at the last one, you sit as this.'
-      : 'Where you are seen, across a heads-up table and at the last one, you sit as the Stranger. Beat someone to sit as them.'),
+      ? 'Your face beside your name at every table. Where you are seen, across a heads-up table and at the last one, you sit as this.'
+      : 'Your face beside your name at every table. Where you are seen, across a heads-up table and at the last one, you sit as the Stranger. Beat someone to sit as them.'),
     row, colour)
 }
 

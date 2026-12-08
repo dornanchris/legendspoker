@@ -4,6 +4,8 @@ import { tableRecord, ENGINE_VERSION } from '../../src/save.js'
 import * as store from '../store.js'
 import { PUPPETS, LOOKS } from '../puppet/cast.js'
 import { UNLOCK_ALL, storeFigures } from '../unlock.js'
+import { accentFor } from '../puppet/accent.js'
+import { tint } from '../puppet/rig.js'
 import { h, go, ask } from '../dom.js'
 
 export function markTitle(id: string): string {
@@ -63,6 +65,37 @@ export const avatarPuppetOf = (id: string): string => (id === 'death' ? 'death_p
 export function avatarPuppet(save = store.get()): string {
   const id = save.settings.avatar ?? 'stranger'
   return avatarChoices(save).includes(id) ? avatarPuppetOf(id) : 'stranger'
+}
+
+/**
+ * The player's own face, round: the head of the figure they sit as (a puppet
+ * id, avatarPuppet's by default), the Stranger's hat band in their colour. It
+ * shows them how they look wherever their name does (the table, and later
+ * online). The tint is drawn onto a canvas and never read back, so it works
+ * from file:// (web/puppet/accent.ts); until it is drawn, or where it cannot
+ * be, the head shows in the drawn teal.
+ */
+export function avatarFace(puppet = avatarPuppet(), accent = store.get().settings.accent): HTMLElement {
+  const art = PUPPETS[puppet]
+  const el = h('span', { class: 'portrait you-face', 'aria-hidden': 'true' })
+  if (!art) return el
+  const url = `${art.base}portrait.webp`
+  el.style.backgroundImage = `url(${url})`
+  const a = accentFor(accent, art.anim.accent?.masks.includes('master.png') ? ['portrait'] : undefined)
+  if (!a) return el
+  const img = (src: string) => new Promise<HTMLImageElement>((ok, fail) => {
+    const im = new Image()
+    im.onload = () => ok(im)
+    im.onerror = fail
+    im.src = src
+  })
+  Promise.all([img(url), img(`${art.base}accent/portrait.png`)])
+    .then(([head, mask]) => {
+      el.style.backgroundImage = ''
+      el.append(tint(head, mask, a))
+    })
+    .catch(() => {})
+  return el
 }
 
 /** Their drawn head in a round frame, or their medallion where there is no art (or nothing may be shown yet). */
