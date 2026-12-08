@@ -25,9 +25,10 @@ what main lacks: `git branch -a --no-merged main`, or `git cherry -v main
 ## Open branches
 
 Three redone on 7 December 2026 from the old branches below, each cut from
-main at `80ce1bc7`. None is pushed or deployed.
+main at `80ce1bc7`, and one fix from the owner's test of them. None is
+pushed or deployed.
 
-- `claude/no-encryption` (**checks pass**, 1 commit, `c0775cff`):
+- `claude/no-encryption` (**owner tested** 7 December: "all good"; ready to merge; 1 commit, `c0775cff`):
   `ITSAppUsesNonExemptEncryption` NO in the iOS Info.plist, so an upload
   skips App Store Connect's export-compliance question (the game's only
   encryption is HTTPS through the system, which is exempt; LAUNCH.md
@@ -35,7 +36,7 @@ main at `80ce1bc7`. None is pushed or deployed.
   -> arm64 change or its stale TESTFLIGHT.md. Checked: `plutil -lint`.
   **To try:** archive and upload the next build; App Store Connect should
   not ask about encryption.
-- `claude/face-by-name` (**checks pass**, 1 commit, `5602dfd3`): your face
+- `claude/face-by-name` (**owner tested** 7 December on the iPhone: "all good"; ready to merge; 1 commit, `5602dfd3`): your face
   beside your name, the head of the figure you sit as, the Stranger's hat
   band in your colour, at the left end of your banner at every table; the
   Ledger's figure picker shows the same faces, recoloured as you pick.
@@ -45,7 +46,7 @@ main at `80ce1bc7`. None is pushed or deployed.
   the picker). **To try:** any table on the iPhone: your face by your name,
   and in your colour (Ledger, Your Account); change figure and colour and
   sit down again; on a small phone the board and raise panel still clear it.
-- `claude/knight-seams` (**checks pass**, 1 commit, `b5c6941b`): the Green
+- `claude/knight-seams` (**owner tested** 7 December on the iPhone: "all good"; ready to merge; 1 commit, `b5c6941b`): the Green
   Knight's helm cut by its outline (no seam across his collar and shoulder
   plates), the square hole at the far shoulder when he talks gone, the
   paper between the holly's twigs gone, in both looks where they had them.
@@ -54,6 +55,17 @@ main at `80ce1bc7`. None is pushed or deployed.
   **To try:** Camelot, or `#/puppet/green_knight` and
   `#/puppet/green_knight_bare`: his shoulders at rest, `talk`,
   `look_at_you`, the holly. What is left is in FIX-LATER.md.
+- `claude/one-voice` (**checks pass**, 1 commit, `712d3c11`): one voice at
+  a time. The owner, testing the three above: the Green Knight returned
+  while Merlin was talking to Lancelot, and the narrator's, the Knight's and
+  Death's lines were lost (an older bug, on main too). Table talk and story
+  lines now take turns: a story line waits for the talk's line or any voice
+  to finish, the talk waits for the story. Presentation only. Checked:
+  typecheck; Camelot played five minutes in headless Chrome with every clip
+  logged: 10 cut-offs involving a line on main, none on the branch, the same
+  pace. **To try:** play a few tables with sound on: no line cut off or
+  spoken over, banter exchanges heard whole, arrivals and knock-outs heard
+  in full, and play no slower than before.
 
 ## Still to test (merged before the owner tried them)
 
@@ -166,9 +178,13 @@ checkout (switch to the test branch, build, switch back to main): a new
 worktree costs 2-4 GB, and on 3 December the Mac's disk was down to its
 last 2 GB.
 
-- `test/2026-12-07` (local only): main at `cb955893` +
+- `test/2026-12-07b` (local only): main at `1813a024` + the four open
+  branches, merged with no conflicts (`b308584d`). An unlocked Debug build
+  installed over `test/2026-12-07` on the owner's iPhone on 7 December 2026
+  and launched: adds `claude/one-voice`. Nothing deployed.
+- `test/2026-12-07` (deleted, `161e3ac5`; inside 2026-12-07b): main at `cb955893` +
   `claude/no-encryption` + `claude/face-by-name` + `claude/knight-seams`,
-  merged with no conflicts (`161e3ac5`). An unlocked Debug build
+  merged with no conflicts. An unlocked Debug build
   (`build:test`, 1.1 (2), every table and figure open, its save under
   `legends-poker/save-unlocked`) was installed OVER the old test build on
   the owner's iPhone on 7 December 2026 and launched. Nothing deployed (none
