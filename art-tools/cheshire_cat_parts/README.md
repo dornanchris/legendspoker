@@ -54,6 +54,11 @@ Built from a short `rig_spec.json` (the Wolf Man's way):
   frames keep small bites in the far leg or a thin sliver of rail (rim light
   and rail are the same orange). A few pixels at table size, for about a
   second.
+- **The talk frame's own head is cut away** (`except` in `frames.talk`), as
+  Holmes's is: the drawn head under the moving one showed a second pair of
+  ears as his head swayed. The outline keeps a few pixels inside the
+  master's block (head and chest, cut square at the left) and clear of the
+  tail and shoulders.
 
 **Clips** (`web/art/cheshire_cat/anim.json`, 24 with `win_small`): check,
 peek, call, bet, fold, all in, show; tells `fade` (strong: tail and body go,
