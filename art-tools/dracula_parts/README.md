@@ -30,6 +30,11 @@ frown, eleven mouths (the open ones show the fangs).
   `sip` (C2) and `swirl` (C5), where he holds it. The sheet's C5 drew a
   second chalice on the felt as well: `except` cuts it, and a `fill` paints
   his coat into the hole above the table line.
+- **The talk frame's own head is cut away** (`except` in rig_spec.json's
+  `frame_extra.talk`), as Holmes's is: the drawn hair under the moving head
+  is a little wider, so a second orange-rimmed hair edge showed at its back,
+  and his cheek beside the collar, as his head swayed. The outline keeps a
+  few pixels inside the moving head's jaw and runs above both cape collars.
 - Tells: `eyebrow` (strong) beside `smile`, `sip` (bluffing; also an idle,
   the same clip), `steeple` (weak) beside `fingernail`; idle `pulse`;
   fidgets `turn` (C4 barely turns: redraw if it reads as rest), `swirl`;

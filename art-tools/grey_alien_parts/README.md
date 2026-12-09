@@ -33,6 +33,11 @@ Built the way the Astronaut is, from a short `rig_spec.json`:
 - `show` and `win_big` reach into the next cell: `biggest`. `hum` keeps its
   vibration lines (`marks`); its sheet also drew the membrane over the eyes,
   so the hum is a second decoy for the blink.
+- **The talk frame's own head is cut away** (`except` in `frame_extra.talk`,
+  rig_spec.json), as Holmes's is: the drawn head under the moving one showed
+  a second blue and orange rim round the skull and a second chin as it
+  swayed. The outline takes the drawn neck down to the shoulders' line and
+  the pocket under the chin, and stays clear of both shoulders.
 - Tells: `membrane` (strong) beside `stare`, `tilt` (bluffing) beside
   `breathe`, `splay` (weak) beside `wood`; idle `hum`; fidgets `turn`,
   `fingers`.

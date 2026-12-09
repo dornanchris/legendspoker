@@ -26,5 +26,10 @@ table's dark red-brown edge out of the frames.
 - His sheets drew the round table's far edge arcing up between his arms:
   `fill_rail` (pose_rig.py) repaints long, shallow red-brown strips in a band
   above the table line from his coat. A few specks survive in bet and all in.
+- **The talk frame's own head is cut away** (`except` in rig_spec.json's
+  `frame_extra.talk`), as Holmes's is: strands of the drawn hair (with white
+  highlights, one by his nose) showed past the moving head's right side as it
+  swayed. The outline keeps a few pixels inside the moving head, stops above
+  the collar line, and goes round the top of his coat's right shoulder.
 - Tells: `smile` (strong) beside `suck_teeth`, `drum` (bluffing) beside
   `crack`, `hunch` (weak) beside `sleeves`; idles `glare`, `snigger`.

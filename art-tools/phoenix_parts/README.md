@@ -34,5 +34,12 @@ Built the way the Station cast is, from a short `rig_spec.json`:
   `spread` and `win_big` keep only their largest piece (`biggest`).
 - `knocked_out` (D6) burns down in a great flame, cut 45 px below the table
   line.
+- **The talk frame's own head is cut away** (`except` in `frame_extra.talk`,
+  rig_spec.json), as Holmes's is: the drawing's bigger crest and its open
+  beak showed round and under the moving head (a beak that never closed, a
+  second hook as it swayed). Now the talk keeps the rest crest and speaks
+  with its own beak. The drawn neck feathers stay from y 184 down on the
+  left: below that the master's neck is a straight `keep_poly` cut with no
+  outline, which they cover.
 - Tells: `flare` (strong) beside `spark`, `preen` (bluffing) beside `ash`,
   `embers` (weak) beside `light`; idle `eye`; fidgets `sing`, `spread`.

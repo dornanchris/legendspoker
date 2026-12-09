@@ -23,6 +23,11 @@ table's dark red-brown edge out of the frames.
 
 - The phial is a props box in the near forearm's piece and every frame but
   `phial` (B6), where he holds it up.
+- **The talk frame's own head is cut away** (`except` in rig_spec.json's
+  `frame_extra.talk`), as Holmes's is: the drawn hair reached past the
+  moving head's front, so a second lock of orange-rimmed hair showed even at
+  rest, and the drawn chin beside his own as he swayed. The outline keeps a
+  few pixels inside the moving head and goes round the top of his coat.
 - Tells: `hyde_hand` (tilted, his hand for a moment Hyde's) beside
   `rub_hands`, `phial` (strong) beside `tap_phial`, `brow` (weak) beside
   `watch`; idle `door`; fidget `kind_smile`.

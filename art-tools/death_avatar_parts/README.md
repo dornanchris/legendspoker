@@ -29,5 +29,13 @@ finale's room seats him wherever its table says `death` (`cast` in room.json).
   3 / 6 / 9 px). A skull does not blink.
 - B3 (the big win) reaches into B2's cell: `show` keeps its biggest piece,
   `win_big` cuts B2's corner (`except`).
+- **The talk frame's own hood is cut away** (`frame_extra.talk.except` in
+  `rig_spec.json`), as Holmes's head is: the drawn hood under the moving
+  head showed a second rim (blue at the left, brown at the right, a second
+  top as he swayed). The master has small see-through spots in the skull
+  (eye sockets, cracks), so the outline keeps an island under the skull,
+  reached by a keyhole up from its lower edge: those spots still show the
+  drawn skull, never the room. At the left it stops where the hood runs
+  into the cape.
 - No tells: sheet C's loops are fidgets (`hood`, `brooch`, `ash`, `shrug`,
   `flex`, `clock`); `lost_pot` is the shrug.

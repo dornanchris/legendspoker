@@ -38,6 +38,13 @@ Built the way the Robot is, from a short `rig_spec.json`:
   cheek, so their fits are set by hand in `martian_rig/face/fits.json` (scale
   0.8 on the master's beak) and each patch is kept to the beak itself; at rest
   the master's own beak shows.
+- **The talk frame's own head is cut away** (`except` in `frame_extra.talk`,
+  rig_spec.json), as Holmes's is: the drawn head under the moving one showed
+  a second skull top and blue rim as it swayed, and its underside hung below
+  the master's on the left. The outline stays inside the master's lower edge
+  and above the brass seat, its ring and the tentacles; at the extremes of
+  the lean a slit of background can show under the jaw, as it does between
+  head and ring in the drawing.
 - Tells: `curl` (strong) beside `drum`; `count` (weak); `blink_odd`
   (bluffing) beside `earth`; idles `colour`, `breathe`; fidgets `turn`, `sag`.
   The sheets' motion marks (drumming, counting, thrashing) are cut as thin
