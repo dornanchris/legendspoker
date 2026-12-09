@@ -708,33 +708,6 @@ Verne kept his secret for a second novel. In The Mysterious Island he is reveale
 
 **Public domain.** Verne's novels (1870, 1875) and their Hetzel engravings are public domain. Avoid the 1954 Disney film entirely — no riveted, spined Nautilus, no uniformed Nemo — and the Nemo of Alan Moore's League of Extraordinary Gentlemen comics and their 2003 film.
 
-### Inspector Javert — *The Card-Reader's Son*
-
-Literature · Les Misérables (Hugo, 1862) · police inspector
-
-> Followed one man for years because the law said so. Then met a mercy the law did not cover.
-
-In Victor Hugo's Les Misérables (1862), Javert is a police inspector who was born in a prison, the son of a fortune-teller — Hugo's phrase is tireuse de cartes, a reader of cards — whose husband was in the galleys. Shut out of society from birth, he chose to stand with those who guard it rather than those who attack it, and serves the law with total devotion. For years he hunts the ex-convict Jean Valjean.
-
-Hugo compares him to the dog that Asturian peasants say is born in every litter of wolves. He is as hard on himself as on anyone: when he believes he has wrongly denounced his mayor, he asks to be dismissed. When the convict he is chasing spares his life, he cannot fit mercy into the law, and Hugo titles that part of the book "Javert Derailed". At Baker Street he is the only guest present in an official capacity.
-
-**At the table.** He plays very few hands and almost never bluffs; a lie is a lie, even in cards. He will not call a raise before the flop without a premium hand, whatever the price. But once a quarter of his stack is in the middle, he will not let the hand go for anything. He does not adjust to you. The law does not adjust. And a big loss stays with him.
-
-| aggression | tightness | bluff | tilt | adaptivity | bet respect | skill | noise |
-|---|---|---|---|---|---|---|---|
-| .55 | .72 | .05 | .45 | .10 | .65 | .62 | .35 |
-
-- Quirk: `committed` (fraction 0.25) — Once a share of the stack is in the pot, will not fold a hand with a real chance.
-- Quirk: `patient` (minEquity 0.56) — Folds to any raise before the flop without a premium hand, unless it is an ordinary open against the big blind or an all-in that costs next to nothing.
-- Tell (strong, 0.68): *buttons his coat to the collar*
-- Tell (weak, 0.66): *stares at you without blinking*
-- Tell (tilted, 0.7): *his hand shakes, very slightly*
-- Idle noise: *straightens his stock*; *consults a small black notebook*; *glances at the door like a man expecting an escape*; *taps his cane on the floor once*
-
-**Look.** Silhouette: tall, in a long greatcoat that buttons to the chin, a plain black bicorne low over the eyes (the Paris police's hat from 1829; no cockade, no uniform), and — Hugo's own detail — enormous side-whiskers climbing toward a flat nose with deep nostrils. A face that almost never moves, so any movement reads. Prop: the greatcoat's high collar and its row of buttons; that is the tell surface. **Prop:** Greatcoat buttoned to the collar.
-
-**Public domain.** Hugo's novel (1862) and its nineteenth-century illustrations are public domain. Nothing from the stage musical or its films: no lyrics, no "Stars", no prisoner-number chant, no costume from any production. Hugo's text only.
-
 ### The Cheshire Cat — *We're All Mad Here*
 
 Literature · Alice's Adventures in Wonderland (Carroll, 1865)
@@ -761,6 +734,33 @@ He can vanish and reappear at will, and at Alice's request does it 'quite slowly
 **Look.** Silhouette: Tenniel's Cheshire Cat: a large, solid, round-faced tabby cat, warm grey-brown with darker stripes, sitting up at the table like a person, front paws on its edge, with an enormous grin from ear to ear full of teeth. The owner's call: he took Alice's chair at Baker Street (the Alice sheets came out looking like Disney's). His body is the tell surface: the tail, the eyes, and parts of him fading away, the grin last. Never Disney's pink-and-purple stripes, never the Burton film's blue-grey cat. **Prop:** His grin.
 
 **Public domain.** Carroll's books (1865, 1871) and Tenniel's illustrations are public domain. Avoid the 1951 Disney film entirely (its pink-and-purple striped cat, its songs) and the 2010 Burton film's design. Tenniel's cat and Carroll's text only.
+
+### Inspector Javert — *The Card-Reader's Son*
+
+Literature · Les Misérables (Hugo, 1862) · police inspector
+
+> Followed one man for years because the law said so. Then met a mercy the law did not cover.
+
+In Victor Hugo's Les Misérables (1862), Javert is a police inspector who was born in a prison, the son of a fortune-teller — Hugo's phrase is tireuse de cartes, a reader of cards — whose husband was in the galleys. Shut out of society from birth, he chose to stand with those who guard it rather than those who attack it, and serves the law with total devotion. For years he hunts the ex-convict Jean Valjean.
+
+Hugo compares him to the dog that Asturian peasants say is born in every litter of wolves. He is as hard on himself as on anyone: when he believes he has wrongly denounced his mayor, he asks to be dismissed. When the convict he is chasing spares his life, he cannot fit mercy into the law, and Hugo titles that part of the book "Javert Derailed". At Baker Street he is the only guest present in an official capacity.
+
+**At the table.** He plays very few hands and almost never bluffs; a lie is a lie, even in cards. He will not call a raise before the flop without a premium hand, whatever the price. But once a quarter of his stack is in the middle, he will not let the hand go for anything. He does not adjust to you. The law does not adjust. And a big loss stays with him.
+
+| aggression | tightness | bluff | tilt | adaptivity | bet respect | skill | noise |
+|---|---|---|---|---|---|---|---|
+| .55 | .72 | .05 | .45 | .10 | .65 | .62 | .35 |
+
+- Quirk: `committed` (fraction 0.25) — Once a share of the stack is in the pot, will not fold a hand with a real chance.
+- Quirk: `patient` (minEquity 0.56) — Folds to any raise before the flop without a premium hand, unless it is an ordinary open against the big blind or an all-in that costs next to nothing.
+- Tell (strong, 0.68): *buttons his coat to the collar*
+- Tell (weak, 0.66): *stares at you without blinking*
+- Tell (tilted, 0.7): *his hand shakes, very slightly*
+- Idle noise: *straightens his stock*; *consults a small black notebook*; *glances at the door like a man expecting an escape*; *taps his cane on the floor once*
+
+**Look.** Silhouette: tall, in a long greatcoat that buttons to the chin, a plain black bicorne low over the eyes (the Paris police's hat from 1829; no cockade, no uniform), and — Hugo's own detail — enormous side-whiskers climbing toward a flat nose with deep nostrils. A face that almost never moves, so any movement reads. Prop: the greatcoat's high collar and its row of buttons; that is the tell surface. **Prop:** Greatcoat buttoned to the collar.
+
+**Public domain.** Hugo's novel (1862) and its nineteenth-century illustrations are public domain. Nothing from the stage musical or its films: no lyrics, no "Stars", no prisoner-number chant, no costume from any production. Hugo's text only.
 
 ### Sherlock Holmes — *The Consulting Detective*
 

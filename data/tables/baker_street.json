@@ -5,8 +5,8 @@
   "name": "Baker Street",
   "seats": [
     "nemo",
-    "javert",
     "cheshire_cat",
+    "javert",
     "sherlock"
   ],
   "champion": "sherlock",

@@ -943,7 +943,9 @@ Holmes's armchair at the far right (wider than 16:9 only). The V R sits at
 58% across, high: a short screen's ceiling crop (`crop` 140) can take its top.
 **Nemo is built** (`#/puppet/nemo`, 24 clips, seat 1), the great pearl on
 the felt by his right hand (`keep_white` keeps its highlight).
-**Javert is built** (`#/puppet/javert`, 24 clips, seat 2), in a plain black
+**Javert is built** (`#/puppet/javert`, 24 clips, seat 3, mirrored; seat 2
+until ENGINE_VERSION 19, when he and the Cat swapped so the two blue coats
+no longer sit side by side: the owner), in a plain black
 bicorne (the owner's call over a top hat: less recognisable).
 **Holmes is built** (`#/puppet/sherlock`, 24 clips, seat 4, mirrored),
 bareheaded in his own sitting room (Javert asks about it, in banter). **His
@@ -958,8 +960,8 @@ ledger he wears it wherever he sits, curtain-call portrait included (`LOOKS` in
 `web/puppet/cast.ts`, by mark), from the next sitting on: presentation only, no
 ENGINE_VERSION bump. At an open table he is bareheaded and the hat is a pick
 of its own ("Sherlock", a second look), so two Holmeses can sit at once. `npm run check:look` forces it.
-**The Cheshire Cat takes Alice's chair** (seat 3, mirrored; the owner's call,
-ENGINE_VERSION 12: the Alice sheets drew as Disney's). The design doc had
+**The Cheshire Cat takes Alice's chair** (the owner's call, ENGINE_VERSION
+12: the Alice sheets drew as Disney's; seat 3 then, seat 2 since 19). The design doc had
 rejected him as unreadable; his tells answer that: his tail, eyes blinking one
 at a time, and vanishing tail first, grin last (reliability ~0.8, the reading
 table's legible guest). Loose and aggressive (3000 cash hands: VPIP 50, AF
