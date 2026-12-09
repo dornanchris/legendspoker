@@ -1,9 +1,9 @@
 # Javert's parts
 
-Baker Street's seat 3 (drawn facing the viewer's right; the game mirrors him
-to face the table's centre). He sat in seat 2, unmirrored, until he and the
-Cat swapped chairs (ENGINE_VERSION 19, the owner: two blue coats side by
-side). Style-locked sheets in `sources/`, in a plain black bicorne (the owner's
+Baker Street's seat 4 (drawn facing the viewer's right; the game mirrors him
+to face the table's centre). He sat in seat 2, unmirrored, until the table
+was reseated so the coats alternate (ENGINE_VERSION 19, the owner: two blue
+coats side by side). Style-locked sheets in `sources/`, in a plain black bicorne (the owner's
 call: the first character sheet's top hat read less as Javert; the bicorne was
 the Paris police's hat from 1829, worn here with Hugo's greatcoat, not with
 any production's uniform). `POSES.md` has the prompts.

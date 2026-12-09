@@ -1,6 +1,6 @@
 # The Cheshire Cat's parts
 
-Baker Street's seat 2 (drawn facing the viewer's right, as the game shows
+Baker Street's seat 1 (drawn facing the viewer's right, as the game shows
 him there, so his tail is on the outside; in seat 3, where he sat until
 ENGINE_VERSION 19, the game mirrored him and it still was). He took Alice's
 chair (the owner's call). **Redrawn gothic** (the owner: the flat cartoon
