@@ -40,39 +40,44 @@ what main lacks: `git branch -a --no-merged main`, or `git cherry -v main
   spoken over, banter exchanges heard whole, arrivals and knock-outs heard
   in full, and play no slower than before.
 
-- `claude/talk-faces` (**checks pass**, 2 commits, `7d327d22` and
-  `f0b05f63`; was `claude/sherlock-talk-face`): everyone at Baker Street
-  talks with one face. The owner: as Holmes says "The dealer arranged it"
-  in the deerstalker, "his face does not line up with his body", and "the
-  same thing happened with Nemo". Their talk gesture laid the moving head
-  over a drawing that still had its own head, so any sway or glance down
-  showed a second cap, brim, nose or jaw; the deerstalker's head also
-  carried a sliver of coat collar that floated by his chin. Holmes (both
-  looks), Nemo, Javert (a second bicorne brim, even at rest) and the
-  Cheshire Cat (a second pair of ears) now have that drawn head cut away;
-  art only, no code. Checked: the puppet audit and check:data pass; each
-  talk pose at the extremes of the sway, and Holmes's on the bench, half
-  size and mirrored. **To try:** at Baker Street, watch each of the four
-  as they speak a line (Holmes's plant at hand 4, in the deerstalker and
-  once bareheaded): one face, riding on the collar, nothing beside the chin
-  or behind the hat. Twelve other puppets do the same to a lesser degree
-  (the Astronaut, Caesar, Death as a player, Dracula, the Grey, the
-  Horseman, Hyde, Jekyll, JFK, Loki, the Martian, the Phoenix): not fixed
-  yet.
+- `claude/talk-faces` (**checks pass**, 4 commits, `7d327d22` to
+  `bac2869d`; was `claude/sherlock-talk-face`): everyone talks with one
+  face. The owner: as Holmes says "The dealer arranged it" in the
+  deerstalker, "his face does not line up with his body", and "the same
+  thing happened with Nemo"; then, of the rest, "yes, fix them". A talk
+  gesture laid the moving head over a drawing that still had its own head,
+  so any sway or glance down showed a second cap, brim, nose, jaw, crest or
+  hood. Sixteen puppets now have that drawn head cut away: Baker Street's
+  four (Holmes in both looks, Nemo, Javert, the Cat) and the Astronaut, the
+  Grey, the Martian, the Phoenix (which now speaks with its own beak and
+  crest), Dracula, the Horseman, Hyde, Jekyll, Caesar, JFK, Loki and Death
+  as a player. Art only, no code. Checked: the puppet audit and check:data
+  pass; every talk pose at the extremes of the sway, offline; Holmes and the
+  Phoenix on the bench. Left as they were: tiny see-through specks in Death's
+  moving skull, a sliver of JFK's drawn chin under the collar, a wisp at
+  Caesar's nape. **To try:** watch anyone speak a line, at Baker Street
+  first (Holmes's plant at hand 4, in the deerstalker and once bareheaded),
+  then the Station, Transylvania, Rome's Caesar, the Pyre, a guest, the
+  finale: one face riding on the collar, nothing beside the chin or behind
+  the hat, and nothing missing from collars, capes or hands.
 
-- `claude/baker-seats` (**checks pass**, 1 commit, `dd946f83`): the
-  Cheshire Cat and Javert swap chairs at Baker Street. The owner: "two blue
-  characters on the left and two gray on the right". Now Nemo blue, the Cat
-  grey, Javert blue, Holmes grey; the Cat unmirrored in seat 2, his tail
-  still on the outside, Javert mirrored in seat 3. ENGINE_VERSION 19, so a
-  Baker Street sitting saved under 18 is released with an explanation (any
-  table's saved seat is, in fact: the version is one number). Checked:
-  typecheck, check:data, check:replay (24 tables), check:look, 20 Baker
-  Street tourneys (no stalls, no chip leaks), and the staged table in the
-  browser. **To try:** open Baker Street: the coats alternate, each figure
-  faces the table's centre, and the Cat's tells, his fade among them, play
-  in his new chair. It and `claude/talk-faces` both edit the Cat's and
-  Javert's READMEs, in different places: they merge without conflict.
+- `claude/baker-seats` (**checks pass**, 2 commits, `dd946f83` and
+  `058c60aa`): Baker Street reseated so the coats alternate grey, blue,
+  grey, blue: the Cheshire Cat, Nemo, Holmes, Javert. The owner: "two blue
+  characters on the left and two gray on the right", and then, of the first
+  swap, "Maybe swap the blues with the grays. right now Cheshire looks a
+  little tougher to see against the background": in seat 1 he sits against
+  the dark curtain. Holmes moves from the chair nearest the fire to the next
+  one; his entrance line still says he is in his own chair by the fire (left
+  as it is: it is voiced). ENGINE_VERSION 19, so a seat saved under 18 at
+  any table is released with an explanation. Checked: typecheck,
+  check:data, check:replay (24 tables), check:look, 20 Baker Street
+  tourneys (no stalls, no chip leaks), and the staged table in the browser,
+  at phone proportions too (the Cat whole, tail and all). **To try:** open
+  Baker Street: the coats alternate, each figure faces the table's centre,
+  and the Cat's tells, his fade among them, play in his new chair. It and
+  `claude/talk-faces` both edit the Cat's and Javert's READMEs, in
+  different places: they merge without conflict.
 
 ## Still to test (merged before the owner tried them)
 
