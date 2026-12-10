@@ -24,7 +24,13 @@ what main lacks: `git branch -a --no-merged main`, or `git cherry -v main
 
 ## Open branches
 
-None: every branch is merged (9 December 2026).
+- `claude/settle-decisions` (1 commit, `6811265a`), from main at `26dc1d41`.
+  **Stage 2, checks pass** (`check:data`). Docs only: the owner's answers of
+  9 December 2026 written into OWNER-TODO.md, ONLINE-PLAN.md, the design
+  doc, FIX-LATER.md and CLAUDE.md (beaten legends bought online for chips,
+  the save following the account at launch, tells made more obvious, no
+  Vite or React, the ending's ledger Death's). Nothing to try on a device:
+  read it and merge. Not pushed.
 
 ## Still to test (merged before the owner tried them)
 
@@ -183,19 +189,19 @@ September line main went another way from), `claude/peaceful-brahmagupta-nsqrnx`
 (local, `bc339fd3`, an early Capacitor project and phone layout, superseded),
 and `origin/claude/great-dijkstra-7pqags` (`35618b41`) once its two
 wanted parts were redone (`claude/no-encryption`, `claude/face-by-name`).
+On 9 December 2026 (the owner: "Can go", "Delete it"):
+`origin/claude/confident-hamilton-vcy8hr` (`298142d5`, the Knight's helm
+cut, in main since `claude/knight-seams`) and
+`origin/claude/iphone-setup-testing-qy9j6v` (`d2340137`, `npm run web`
+printing the Wi-Fi address, not wanted).
 
 Still here:
 
-- `origin/claude/confident-hamilton-vcy8hr` (2 commits, 18 October): the
-  Knight's helm cut, in main since `claude/knight-seams` merged (7
-  December): delete it.
 - `origin/claude/cool-curie-2nbhme` (2 commits, 18 October): the Knight's
   holly clean-up (ported in `claude/knight-seams`) and a rail hairline fix
   in `web/puppet/stage.ts` that is NOT ported: it touches every figure, so
   it wants its own branch (FIX-LATER.md). ART-PIPELINE.md's prompt still
   names this branch.
-- `origin/claude/iphone-setup-testing-qy9j6v` (1 commit, September): the
-  web server prints the Wi-Fi address a phone should open. Optional.
 
 ## Merged (the last two weeks)
 
