@@ -6,8 +6,8 @@ A running list, kept while you sleep. The newest items are at the bottom of each
 
 Before the beta:
 
-1. **Push main to GitHub?** `main` is 27 commits ahead of `origin/main`: everything merged since Release 1.1's pull request (`no-encryption`, `face-by-name`, `knight-seams`, `talk-faces`, `baker-seats` and the to-do pass).
-2. **`claude/one-voice`:** your test (BRANCHES.md says what to try), then the merge. `test/2026-12-07b` can go after it.
+1. ~~**Push main to GitHub?**~~ Done (your call, 9 December 2026): everything merged since Release 1.1 is on GitHub's `main`. A merge changes only this Mac's `main`; GitHub has it once it is pushed.
+2. ~~**`claude/one-voice`**~~ Done: you tested it, merged and pushed 9 December 2026; `test/2026-12-07b` deleted.
 3. **The three old GitHub branches:** delete `confident-hamilton` (already in main); `cool-curie` once its rail fix is redone on a branch of its own ("Coding left"); `iphone-setup-testing` (`npm run web` prints the Wi-Fi address a phone should open, 9 lines): take it or delete it.
 4. **Who you can be online: the design doc and the build disagree.** The design doc says the legends you beat, and Death once you win, become figures to play as online ("the single-player gauntlet is the unlock engine"). What is built does the opposite: the online figures are the Stranger and the store figures, the legends stay in the campaign (rule 3: they are there to be read), and nothing online reads the campaign save (a save on the device can be edited, so it must never grant anything). Pick one and I will make the design doc and `ONLINE-PLAN.md` say it. If Death should be an online figure (FIX-LATER.md: "rather have them and not need them"), he needs another way to be earned: a condition the server can check, a grant, or the store.
 5. **The campaign save following the account** (FIX-LATER.md): unblocked since account linking was built. Before the beta, at launch, or later?
@@ -67,7 +67,7 @@ Sorted by what each waits on. None of it is started.
 
 ## Waiting on you to look
 
-- [x] **Committed and merged (2 December 2026):** the work since Phase F is in four commits, the figures branch is merged, and so is GitHub's main (the playtest round, ENGINE_VERSION 16). Pushed since, with Release 1.1's pull request (#12, 6 December); main has moved on again ("To settle", 1).
+- [x] **Committed and merged (2 December 2026):** the work since Phase F is in four commits, the figures branch is merged, and so is GitHub's main (the playtest round, ENGINE_VERSION 16). Pushed since, with Release 1.1's pull request (#12, 6 December), and main pushed again on 9 December 2026.
 - [x] **Deployed to `legends-poker` (2 December 2026):** the Firestore rules and indexes, all 22 Cloud Functions and the hosting (https://legends-poker.web.app; the public pages are still drafts, and the whole site says `noindex` to search engines until launch). The game now talks to the real project by default (`?emu` for the local emulators). Checked from outside: the functions want a sign-in, the database refuses strangers, the admin page loads. Not yet tried: a real player at a real table (opening the lobby makes a real anonymous account, so that is yours to do first).
 - [ ] **The online round of 2 December 2026, deployed, now on `main`:** Online is a place on the map (the green spade in the Gulf of Guinea) and the dots are bigger; a figure picker with Random before every seat; the chips and cards move again at online tables, and turns are quicker; Share code for private tables; first names at the table (the invitation now asks for a first name only); and, while testing, every figure open and "Add 2,000 chips". The functions are live on `legends-poker` (2 December 2026). Your iPhone and this Mac have the unlocked test build. Merged into `main` with the empty-chairs work. **The Galaxy, from the PC:** `git switch main`, `git pull`, `npm install`, then `npm run android:test` (the unlocked build; plain `npm run android` is the real one), and Run in Android Studio.
 - [ ] **Empty chairs (2 December 2026, on `main`, deployed to `legends-poker` on 3 December 2026 with the stakes):** a player whose screen stops checking in for 90 seconds is taken off the table (their turns played for them, their chips back in the wallet), at quick and private tables alike, and there is no "Return to your table" any more: leaving the table screen leaves the table, and opening Online with a seat left from before gives that seat up. Your iPhone's builds since have it; the Galaxy and the desktop app wait on their rebuilds.
@@ -151,7 +151,7 @@ What it is: a player's online account stays anonymous, and they can link Google,
 - [ ] **Phase A:** install Android Studio; play the campaign on an Android phone, an iPhone and the Steam build; check saves survive a restart.
 - [ ] **Phase D:** five people at one online table across Steam, iPhone and Android (needs the Firebase project).
 - [ ] **The staged playtest** in `LAUNCH.md`.
-- [ ] **The branches to try:** `BRANCHES.md` lists them: `claude/one-voice`, not merged, and under "Still to test" the device tests of branches merged before you tried them (Release 1.1's eight, the five of 5 December, and `claude/talk-faces` and `claude/baker-seats`, merged 9 December).
+- [ ] **The branches to try:** `BRANCHES.md` lists them under "Still to test": the device tests of branches merged before you tried them (Release 1.1's eight, the five of 5 December, and `claude/talk-faces` and `claude/baker-seats`, merged 9 December).
 
 ## Art
 
