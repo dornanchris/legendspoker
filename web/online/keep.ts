@@ -60,11 +60,13 @@ export const PROVIDER_NAME: Record<LinkProvider, string> = {
  * Diver, so every tester would be asked to keep the account with nothing
  * that works (the owner, 5 December 2026: hide it until they are set up).
  * With none listed, an app shows no ask and no Settings entry. Add each as
- * its setup is finished: Game Center on the iPhone is the quickest; Steam
- * once `desktop/steam.json` has the app id.
+ * its setup is finished: Steam once `desktop/steam.json` has the app id.
+ * The iPhone's three were listed on 9 December 2026, once its capabilities
+ * were on the App ID and Game Center was on in App Store Connect, to be tried
+ * on the owner's phone: take out any that fails there until it is fixed.
  */
 export const READY: Record<'ios' | 'android' | 'steam', readonly LinkProvider[]> = {
-  ios: [],
+  ios: ['gamecenter', 'apple', 'google'],
   android: [],
   steam: [],
 }
