@@ -9,7 +9,7 @@
  * change never rewrites what someone paid.
  */
 
-export const CATALOG_VERSION = 3
+export const CATALOG_VERSION = 4
 
 /** How an item is acquired. */
 export type Source = 'free' | 'chips' | 'steam' | 'steam_bonus' | 'beta'
@@ -17,7 +17,7 @@ export type Source = 'free' | 'chips' | 'steam' | 'steam_bonus' | 'beta'
 export type Item = {
   id: string
   name: string
-  collection: 'base' | 'fortune' | 'steam' | 'beta' | 'legends'
+  collection: 'base' | 'fortune' | 'steam' | 'beta' | 'legends' | 'campaign'
   /** Chips, for a 'chips' item; otherwise null. */
   price: number | null
   source: Source
@@ -32,6 +32,10 @@ export type Item = {
   /** A campaign legend's character id (data/characters): the picker offers it
    *  once the player has knocked them out in the campaign (LEGENDS). */
   legend?: string
+  /** Offered once the player has won the campaign's finale and begun again
+   *  (the save's `prestige`, read on the device: an edited save can buy it
+   *  early, never free). */
+  begunAgain?: boolean
 }
 
 /**
@@ -86,6 +90,8 @@ export const CATALOG: readonly Item[] = [
   { id: 'beta_tester', name: 'The Diver', collection: 'beta', price: null, source: 'beta', steamOnly: false, puppet: 'diver', unlisted: true },
   // the campaign's legends, once knocked out (CATALOG_VERSION 3)
   ...LEGENDS,
+  // the Revenant, once the campaign is won and begun again (CATALOG_VERSION 4): the Stranger come back
+  { id: 'revenant', name: 'The Revenant', collection: 'campaign', price: 500, source: 'chips', steamOnly: false, puppet: 'revenant', begunAgain: true },
 ]
 
 export const DEFAULT_FIGURE = 'stranger'

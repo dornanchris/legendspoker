@@ -126,6 +126,8 @@ src/
   loki-check.ts   `npm run check:loki` — the hidden six-seven event, forced (spoilers)
   visitor-check.ts `npm run check:visitor` — JFK's three-five arrival, forced (spoilers)
   phoenix-check.ts `npm run check:phoenix` — the Phoenix's gauntlet rules (spoilers)
+  again-check.ts  `npm run check:again` — beginning again: only the tour starts
+                  over, nothing won is taken (tour.ts beginAgain)
   other-check.ts  `npm run check:other` — Jekyll/Hyde: the 50/50 chair and the other half's return, forced
   look-check.ts   `npm run check:look` — Holmes's deerstalker: earned by beating him heads up again, forced
   roster.ts       `npm run roster` — regenerates ROSTER.md from data/
@@ -242,8 +244,9 @@ server/           the online backend, its own npm package (cd server; npm instal
                   the client): the Stranger, five Fortune skins, three Steam,
                   and every campaign legend (`legend_<id>`, 100-500 chips by
                   table; the picker lists one once the save says the player
-                  knocked them out: the owner, 9 December 2026). Online a
-                  legend plays fidgets and public actions, never a tell
+                  knocked them out: the owner, 9 December 2026), and the
+                  Revenant (500, listed once the campaign is begun again).
+                  Online a legend plays fidgets and public actions, never a tell
   src/beta.ts     the beta testers' figure (the Diver, `beta_tester`): the
                   hand that settles grants it to everyone dealt in while
                   testing, or before BETA_UNTIL; kept for good, never sold
@@ -342,7 +345,9 @@ art-tools/
                   tells, no face: the helmet nods to talk)
   avatar_parts/   the Stranger: the player's own figure at the finale, in
                   their colour (accent masks), and later the default ONLINE
-                  avatar (built; cosmetic, no tells: rule 3)
+                  avatar (built; cosmetic, no tells: rule 3); revenant.py
+                  makes the Revenant from his images (ash grey, the colour
+                  kept), his rig and clips reused (cast.ts)
   socrates_parts/, leonidas_parts/, medusa_parts/, cyclops_parts/,
                   odysseus_parts/  the Athens table (seats 1-4 and its late
                   champion): pose sheets, face sheet, pose_rig.json;
@@ -784,6 +789,21 @@ plus a first pass of Phase 7 and 9 *content*, all still without art:
   them still. The table screen counts the sitting from its events (`count` in
   table.ts, presentation only). `#/curtain/won|lost/:table` previews it from
   made-up numbers; `#/results` is the same panel as a page.
+- **Begin again (the owner's prestige, December 2026).** Once the finale is
+  won, Settings offers Begin again: the TOUR goes back to the first table
+  (every later table sealed, respect a stranger's, a tour seat given up) and
+  nothing won is taken (the owner: "never remove a player's characters they
+  have unlocked or paid for or anything like that"): everyone met and beaten,
+  marks and looks, the record and each table's tally, the open tables (kept
+  open by `everCleared`: `firstClearedAt` survives), the Phoenix's gauntlet,
+  the settings. `beginAgain` in tour.ts; `save.prestige` counts, never shown
+  as a number; `priorLosses` keeps Death's welcome to each table as new
+  (`lossesThisTour`). It earns the Revenant, the Stranger come back in ash
+  grey, as a figure (`REVENANT` in shared.ts; online it is listed once begun
+  again, 500 chips, `begunAgain` in catalog.ts), Death's second invitation
+  (`invitation_again` in story.json, the name already signed) and the secret
+  mark "The Second Invitation". Forget everything still erases the campaign
+  whole; neither touches online chips or purchases. `npm run check:again`.
 
 **Not started:** Rive integration, recorded audio and music, a real device.
 **The table is laid out for a phone held sideways** (the owner, after the

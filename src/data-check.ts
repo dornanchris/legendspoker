@@ -452,9 +452,10 @@ for (const m of MARKS) {
 }
 
 if (!STORY?.invitation?.heading || !STORY.invitation.body?.length) err('story', 'invitation is not written')
+if (!STORY?.invitation_again?.heading || !STORY.invitation_again.body?.length || !STORY.invitation_again.accept) err('story', 'the second invitation (invitation_again) is not written')
 if (!STORY?.ending?.paragraphs?.length) err('story', 'ending is not written')
 if (!STORY?.epigraph) err('story', 'no epigraph')
-for (const p of [...(STORY?.invitation?.body ?? []), ...(STORY?.ending?.paragraphs ?? [])]) {
+for (const p of [...(STORY?.invitation?.body ?? []), ...(STORY?.invitation_again?.body ?? []), ...(STORY?.ending?.paragraphs ?? [])]) {
   for (const re of TRIPWIRES) if (re.test(p)) err('story', `tripwire ${re}`)
 }
 

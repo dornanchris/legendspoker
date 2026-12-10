@@ -243,6 +243,15 @@
     "when": { "type": "lost_to", "table": "finale", "count": 3 }
   },
   {
+    "id": "the_second_invitation",
+    "title": "The Second Invitation",
+    "text": "You won the last hand, and then you asked to begin again. Nobody asks. I sent a second invitation to the first table. The guests will not remember you. I will, and this is where I wrote it down.",
+    "hint": "An entry not yet written.",
+    "hidden": true,
+    "secret": true,
+    "when": { "type": "begun_again", "count": 1 }
+  },
+  {
     "id": "regulars",
     "title": "Regulars",
     "text": "No champion, no occasion, just the house game. You won that too.",

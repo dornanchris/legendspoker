@@ -27,7 +27,7 @@ import { PuppetPlayer } from '../puppet/player.js'
 import { type Mat, mul, scale, translate } from '../puppet/rig.js'
 import * as store from '../store.js'
 import { UNLOCK_ALL } from '../unlock.js'
-import { header } from './shared.js'
+import { header, wearsColour } from './shared.js'
 import { colourPicker } from './settings.js'
 import { BUY_REFUSED, COLLECTION, REFUSED, clockTime, giveUpOldSeat, puppetOf, seatAs } from './online-words.js'
 import { keepAsk } from './online-keep.js'
@@ -106,9 +106,13 @@ export function pickScreen(screen: HTMLElement, how: How, code: string, stakeId:
   }
   /** A legend the player has knocked out in the campaign (this device's save). */
   const knockedOut = (i: Item) => !!i.legend && (store.get().characters[i.legend]?.youKnockedOut ?? 0) > 0
+  /** The Revenant: the campaign won and begun again (this device's save). */
+  const begunAgain = (i: Item) => !!i.begunAgain && store.get().prestige > 0
   /** An unlisted figure (the beta testers' Diver) shows only to those who own it, and while testing.
-   *  A legend shows once knocked out or owned (every one in the unlocked test build). */
+   *  A legend shows once knocked out or owned, the Revenant once begun again or owned (every one
+   *  in the unlocked test build). */
   const listed = (i: Item) => i.legend ? UNLOCK_ALL || knockedOut(i) || !!wallet?.owned.includes(i.id)
+    : i.begunAgain ? UNLOCK_ALL || begunAgain(i) || !!wallet?.owned.includes(i.id)
     : !i.unlisted || (!!wallet && (wallet.testing || wallet.owned.includes(i.id)))
 
   /** The tiles, the name under the preview, and what Sit down can do. */
@@ -127,7 +131,7 @@ export function pickScreen(screen: HTMLElement, how: How, code: string, stakeId:
         : i.source === 'chips' ? `${formatChips(i.price!)} chips` : 'Steam edition'
     }
     figName.textContent = item.name
-    colourRow.hidden = item.id !== 'stranger'
+    colourRow.hidden = !wearsColour(item.puppet)
     figSub.textContent = item.id === 'stranger' ? 'Everyone’s · in your colour'
       : item.source === 'beta' ? (wallet?.owned.includes(item.id) ? 'Given to the beta testers · yours to keep'
         : 'Given to the beta testers · yours after an online hand while testing')
@@ -168,7 +172,7 @@ export function pickScreen(screen: HTMLElement, how: How, code: string, stakeId:
       for (const b of tiles.values()) b.classList.remove('rolling')
       chosen = land.id
       // the Stranger, rolled, comes in a colour of its own too
-      if (land.id === 'stranger') {
+      if (wearsColour(land.puppet)) {
         const swatches = colourRow.querySelectorAll<HTMLButtonElement>('button')
         swatches[Math.floor(Math.random() * swatches.length)]?.click()
       }
@@ -396,7 +400,7 @@ function figurePreview(canvas: HTMLCanvasElement) {
   raf = requestAnimationFrame(frame)
   return {
     show(puppet: string, accent: string, greet: boolean) {
-      const key = `${puppet}:${puppet === 'stranger' ? accent : ''}`
+      const key = `${puppet}:${wearsColour(puppet) ? accent : ''}`
       want = key
       const entry = PUPPETS[puppet]
       if (!entry) return

@@ -177,6 +177,8 @@ function careerCondition(w: MarkCondition, s: Save): boolean {
       return ROSTER.every((c) => s.characters[c.id]?.beaten)
     case 'met':
       return !!s.characters[w.character]?.met
+    case 'begun_again':
+      return s.prestige >= w.count
     default:
       return false
   }
@@ -190,7 +192,7 @@ const TABLE_TYPES = new Set([
   'table_won', 'table_won_missing', 'table_won_from_short', 'table_won_leading',
   'table_won_fast', 'respect_tier', 'table_won_heads_up',
 ])
-const CAREER_TYPES = new Set(['hands_played', 'tour_complete', 'table_cleared', 'lost_to', 'beaten_roster', 'met'])
+const CAREER_TYPES = new Set(['hands_played', 'tour_complete', 'table_cleared', 'lost_to', 'beaten_roster', 'met', 'begun_again'])
 
 /** Every condition type this build understands. check:data uses it. */
 export const CONDITION_TYPES = new Set([...HAND_TYPES, ...TABLE_TYPES, ...CAREER_TYPES])
@@ -213,6 +215,7 @@ export function conditionErrors(w: MarkCondition): string[] {
   if ((w.type === 'hole_win' || w.type === 'hole_loss') && w.ranks?.length !== 2) {
     out.push(`${w.type} needs exactly two ranks`)
   }
+  if (w.type === 'begun_again' && !(Number.isInteger(w.count) && w.count >= 1)) out.push('begun_again needs a count of 1 or more')
   if (w.type === 'guest_answer' && w.answer !== 'stay' && w.answer !== 'out') {
     out.push('guest_answer needs answer "stay" or "out"')
   }

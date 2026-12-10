@@ -1,11 +1,11 @@
 import { CHARACTERS, MARKS, TABLES, TABLE_BY_ID, TOUR, ROSTER, GUESTS, fullCast, type CharacterData, type TableData } from '../../src/content.js'
-import { tableState, isVisible, beatenCount } from '../../src/tour.js'
+import { tableState, isVisible, beatenCount, everCleared, tableKnown } from '../../src/tour.js'
 import { RANKINGS } from '../../src/game.js'
 import type { CharacterRecord } from '../../src/save.js'
 import type { Card } from '../../src/equity.js'
 import * as store from '../store.js'
 import { h, go, formatDate, formatChips, ordinal } from '../dom.js'
-import { header, pronoun, face, avatarChoices, avatarPuppet, avatarPuppetOf, avatarFace } from './shared.js'
+import { header, pronoun, face, avatarChoices, avatarPuppet, avatarPuppetOf, avatarFace, REVENANT, wearsColour } from './shared.js'
 import { colourPicker } from './settings.js'
 import { storeFigures } from '../unlock.js'
 import { cardEl } from './table.js'
@@ -47,14 +47,13 @@ function visibility(c: CharacterData): Visibility {
   if (c.role === 'dealer') return 'met' // he has dealt every hand you have played
   // Nobody invited him, so until he sits down there is nothing to show.
   if (c.role === 'guest' || c.table === null) return 'hidden'
-  const state = tableState(save, c.table)
   if (c.arrives) {
     // A late champion's existence is the surprise. The exception is a missed
     // one: once you clear their table without them, their absence is the
     // point, and the book shows it.
-    return state === 'cleared' ? 'unmet' : 'hidden'
+    return everCleared(save, c.table) ? 'unmet' : 'hidden'
   }
-  return state === 'sealed' ? 'hidden' : 'unmet'
+  return tableKnown(save, c.table) ? 'unmet' : 'hidden'
 }
 
 export function ledgerScreen(root: HTMLElement, params: string[]): () => void {
@@ -213,7 +212,7 @@ function characterPage(side: HTMLElement, page: HTMLElement, c: CharacterData) {
   if (v === 'beaten') status = `Beaten ${formatDate(rec?.beaten)}.`
   else if (c.role === 'dealer') status = 'Has dealt every hand you have played.'
   else if (v === 'met') status = `Met ${formatDate(rec?.met)}. Not yet beaten.`
-  else if (c.arrives && c.table && tableState(save, c.table) === 'cleared') {
+  else if (c.arrives && c.table && everCleared(save, c.table)) {
     const obj = c.pronoun === 'she' ? 'her' : c.pronoun === 'it' ? 'it' : c.pronoun === 'they' ? 'them' : 'him'
     status = `Never sat down: the table was over before ${pronoun(c)} arrived. Play it again to meet ${obj}.`
   }
@@ -288,7 +287,7 @@ function tourTab(book: HTMLElement, selected?: string): () => void {
   // every table open to the book, as its painted room: touch one to read it
   const sea = h('ul', { class: 'sea-rooms' }, visible.map((t) => {
     const st = tableState(save, t.id)
-    const veiled = st === 'sealed' && t.kind !== 'tour'
+    const veiled = st === 'sealed' && t.kind !== 'tour' && !everCleared(save, t.id)
     const mark = t.kind === 'tour' ? String(t.position) : t.kind === 'finale' ? '✦' : t.kind === 'hidden' ? '☼' : '◆'
     return h('li', null, h('button', { type: 'button', class: `sea-room ${st}${veiled ? ' veiled' : ''}`, onclick: () => view.open(t.id) },
       h('span', { class: 'sea-room-img', style: `background-image:url(${roomImage(t.id)})` }),
@@ -309,7 +308,7 @@ function venuePage(side: HTMLElement, page: HTMLElement, t: TableData) {
   const save = store.get()
   const st = tableState(save, t.id)
   const rec = save.tables[t.id]
-  const sealedBeyond = st === 'sealed' && t.kind !== 'tour'
+  const sealedBeyond = st === 'sealed' && t.kind !== 'tour' && !everCleared(save, t.id)
   side.append(
     h('div', { class: `venue-plate ${st}${sealedBeyond ? ' veiled' : ''}`, style: `background-image:url(${roomImage(t.id)})`, role: 'img', 'aria-label': sealedBeyond ? 'A sealed room' : `The room at ${t.name}` }),
     h('p', { class: 'kicker' }, t.kind === 'tour' ? `Table ${t.position} of 8` : t.kind === 'champions' ? 'Beyond the tour' : t.kind === 'hidden' ? 'Off the map' : 'The end of the line'),
@@ -317,11 +316,13 @@ function venuePage(side: HTMLElement, page: HTMLElement, t: TableData) {
     ...(sealedBeyond ? [] : [h('p', { class: 'meta' }, [text(t.place), text(t.region)].filter(Boolean).join(' · '))]),
     ...(text(t.era) && !sealedBeyond ? [h('p', { class: 'meta dim' }, text(t.era))] : []),
     h('p', { class: `status ${st}` },
-      st === 'cleared' ? `Cleared ${formatDate(rec?.firstClearedAt)}.` : st === 'open' ? 'Open. A chair is waiting.' : 'Sealed. Clear the table before it.'),
+      st === 'cleared' ? `Cleared ${formatDate(rec?.firstClearedAt)}.` : st === 'open' ? 'Open. A chair is waiting.'
+        : everCleared(save, t.id) ? `First cleared ${formatDate(rec?.firstClearedAt)}. Sealed again on this tour until the table before it is cleared.`
+        : 'Sealed. Clear the table before it.'),
   )
   if (sealedBeyond) { page.append(h('p', { class: 'dim' }, 'Nothing is written here yet. Clear the tables before it.')); return }
   if (text(t.room)) page.append(h('h3', null, 'The room'), h('p', null, text(t.room)))
-  if (st !== 'sealed' && text(t.hook)) page.append(h('h3', null, 'Why you are here'), h('p', null, text(t.hook)))
+  if (tableKnown(save, t.id) && text(t.hook)) page.append(h('h3', null, 'Why you are here'), h('p', null, text(t.hook)))
 
   const cast = fullCast(t)
   page.append(h('h3', null, 'At this table'),
@@ -440,15 +441,15 @@ function account(book: HTMLElement) {
  */
 function figurePicker(): HTMLElement {
   const choices = avatarChoices()
-  const name = (id: string) => (id === 'stranger' ? 'The Stranger'
+  const name = (id: string) => (id === 'stranger' ? 'The Stranger' : id === REVENANT ? 'The Revenant'
     : CHARACTERS[id]?.short ?? storeFigures().find((f) => f.id === id)?.name ?? id)
   // the Stranger's face wears the colour as it is picked
   const colour = h('div', { class: 'figure-colour' },
-    h('p', { class: 'dim' }, 'The Stranger’s scarf, hat band and cuffs:'), colourPicker(() => draw()))
+    h('p', { class: 'dim' }, 'The scarf, hat band and cuffs:'), colourPicker(() => draw()))
   const row = h('ul', { class: 'figure-row', role: 'radiogroup', 'aria-label': 'Your figure' })
   const draw = () => {
     const now = avatarPuppet()
-    colour.hidden = now !== 'stranger'
+    colour.hidden = !wearsColour(now)
     row.replaceChildren(...choices.map((id) => {
       const on = avatarPuppetOf(id) === now
       return h('li', null, h('button', {

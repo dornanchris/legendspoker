@@ -55,8 +55,16 @@ export function portraitUrl(id: string, worn = true): string | null {
 export function avatarChoices(save = store.get()): string[] {
   const beaten = Object.keys(CHARACTERS).filter((id) => save.characters[id]?.beaten && PUPPETS[avatarPuppetOf(id)])
   // (the unlocked test build also offers the online store's figures)
-  return ['stranger', ...beaten, ...(UNLOCK_ALL ? storeFigures().map((f) => f.id) : [])]
+  // the Revenant: the Stranger who came back, for beginning again once the finale is won (tour.ts beginAgain)
+  const revenant = save.prestige > 0 || UNLOCK_ALL ? [REVENANT] : []
+  return ['stranger', ...revenant, ...beaten, ...(UNLOCK_ALL ? storeFigures().map((f) => f.id) : [])]
 }
+
+/** The figure beginning again earns: the Stranger's own rig, recoloured (art-tools/avatar_parts/revenant.py). */
+export const REVENANT = 'revenant'
+
+/** Whether a figure wears the player's colour (the Stranger's teal, and the Revenant's). */
+export const wearsColour = (puppet: string): boolean => puppet === 'stranger' || puppet === REVENANT
 
 /** The puppet a choice is drawn as (Death sits as a player, not as the dealer). */
 export const avatarPuppetOf = (id: string): string => (id === 'death' ? 'death_player' : id)

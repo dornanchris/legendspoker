@@ -12,6 +12,19 @@
     "sign_prompt": "Your first name, for the ledger",
     "accept": "Accept with pleasure"
   },
+  "invitation_again": {
+    "heading": "The Invitational, Again",
+    "body": [
+      "The pleasure of your company is requested once more, at the same eight tables, beginning with the first.",
+      "Your fellow guests have been told nothing. They will take you for a stranger. I will not.",
+      "Whatever you won is still yours. Only the tables are dealt again.",
+      "The same dealer will attend every table. He always does.",
+      "Kindly reply below. Most guests are content with one evening. You appear to be the other kind."
+    ],
+    "signature": "— D.",
+    "sign_prompt": "Your first name, for the ledger",
+    "accept": "Accept, again"
+  },
   "ending": {
     "title": "Your Deal",
     "paragraphs": [

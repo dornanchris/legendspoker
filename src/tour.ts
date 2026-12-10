@@ -39,8 +39,26 @@ export function tableState(save: Save, id: string): TableState {
 export function isVisible(save: Save, id: string): boolean {
   const t = TABLE_BY_ID[id]
   if (!t) return false
-  if (t.kind === 'finale' || t.kind === 'hidden') return tableState(save, id) !== 'sealed'
+  // (the Pyre is off the map unless its gauntlet holds it open, beaten or not;
+  // the finale, once won, stays on it after the tour begins again)
+  if (t.kind === 'hidden') return tableState(save, id) !== 'sealed'
+  if (t.kind === 'finale') return tableState(save, id) !== 'sealed' || everCleared(save, id)
   return true
+}
+
+/**
+ * Whether the player has ever cleared this table: on this tour, or on one
+ * before they began again (beginAgain keeps `firstClearedAt`). What was opened
+ * stays open: the table's open game, its room in the book.
+ */
+export function everCleared(save: Save, id: string): boolean {
+  const r = save.tables[id]
+  return !!r && (r.cleared || r.firstClearedAt !== null)
+}
+
+/** Whether the book may show this table's room and people: open on this tour, or cleared on any. */
+export function tableKnown(save: Save, id: string): boolean {
+  return tableState(save, id) !== 'sealed' || everCleared(save, id)
 }
 
 export function tourComplete(save: Save): boolean {
@@ -152,7 +170,7 @@ export function openTableCast(table: TableData, save: Save, rng: () => number): 
 }
 
 export function canPlayOpenTable(save: Save, table: TableData): boolean {
-  return table.kind === 'tour' && tableState(save, table.id) === 'cleared'
+  return table.kind === 'tour' && everCleared(save, table.id)
 }
 
 // ---------------------------------------------------------------- results
@@ -281,4 +299,43 @@ export function applyOutcome(save: Save, o: TableOutcome, now = new Date().toISO
 /** Everyone on the roster the player has beaten at least once. */
 export function beatenCount(save: Save): number {
   return ROSTER.filter((c) => save.characters[c.id]?.beaten).length
+}
+
+// ---------------------------------------------------------------- beginning again
+
+/** The losses at a table on this tour: Death's welcome back goes by these, the ledger by the whole tally. */
+export function lossesThisTour(save: Save, id: string): number {
+  const r = save.tables[id]
+  return r ? Math.max(0, r.losses - (r.priorLosses ?? 0)) : 0
+}
+
+/** Begin again is offered once the finale is won on this tour (the owner's prestige: finish first). */
+export function canBeginAgain(save: Save): boolean {
+  return tableState(save, 'finale') === 'cleared'
+}
+
+/**
+ * Back to the first table (the owner: "never remove a player's characters
+ * they have unlocked or paid for or anything like that. It should just reset
+ * the campaign back to table 1"). Only the TOUR starts over: every table
+ * sealed again behind the White House, respect back to a stranger's, a seat
+ * at a tour table given up. Everything won stays won: who has been met and
+ * beaten (so every figure and every open-table chair), the marks and the
+ * looks they earn, the career record and each table's tally, the open tables
+ * themselves (everCleared), the Phoenix's gauntlet, the settings. Online
+ * chips and purchases live on the server and are never touched. Returns
+ * false, changing nothing, unless the finale has been won on this tour.
+ */
+export function beginAgain(save: Save): boolean {
+  if (!canBeginAgain(save)) return false
+  for (const r of Object.values(save.tables)) {
+    r.cleared = false
+    r.respectTier = 0
+    r.respectPoints = 0
+    r.priorLosses = r.losses
+  }
+  // an open table is not the tour's: its seat is kept
+  if (save.active?.mode === 'tour') save.active = null
+  save.prestige++
+  return true
 }
