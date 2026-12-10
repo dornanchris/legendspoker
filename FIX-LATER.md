@@ -215,6 +215,10 @@ the next game. Not KISS (their face paints are trademarks, rule 5).
   redraw of that one pose, or a coat edge painted in. In bet, all in and the
   big win its coat's tails reach a little below the table line at the sides
   (frames are drawn over the table).
+- **Dr. Diamonds' prompt doesn't match how he was built** (only matters if he
+  is ever redrawn): he stays the crystal-headed doctor the owner kept, not the
+  prompt's tailcoat (`art-tools/prompts/online_cast.py`). The Miser's and the
+  Phantom's prompts match their builds.
 - **The Stranger:** its big win (and, less, its bet and all in) keeps an arc of
   the drawn rail's brown below the table line, drawn over the table.
 
