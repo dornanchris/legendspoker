@@ -184,6 +184,9 @@ eq(new Set(PACKS.map((p) => p.id)).size, PACKS.length, 'pack ids are unique')
   eq(step(r.account, 'p', { kind: 'figure', figure: 'legend_lincoln', platform: 'android' }, T0).account.figure, 'legend_lincoln', 'and worn')
   eq(step(acct({ wallet: 499, topUpWindow: windowOf(T0) }), 'p', { kind: 'purchase', item: 'legend_death' }, T0).error, 'insufficient', 'Death costs 500')
   eq(itemOf('legend_death')?.puppet, 'death_player', 'Death is drawn as a player, not as the dealer')
+  // the Revenant (begun again in the campaign) is free, like the Stranger: worn unowned, never sold
+  eq(step(a, 'p', { kind: 'figure', figure: 'revenant', platform: 'ios' }, T0).account.figure, 'revenant', 'the Revenant worn for free')
+  eq(step(a, 'p', { kind: 'purchase', item: 'revenant' }, T0).error, 'not-for-sale', 'the Revenant is not sold')
 }
 // All five Fortune skins: the completion alert, exactly once.
 {

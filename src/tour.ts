@@ -322,7 +322,8 @@ export function canBeginAgain(save: Save): boolean {
  * at a tour table given up. Everything won stays won: who has been met and
  * beaten (so every figure and every open-table chair), the marks and the
  * looks they earn, the career record and each table's tally, the open tables
- * themselves (everCleared), the Phoenix's gauntlet, the settings. Online
+ * themselves (everCleared), the Phoenix's gauntlet, the settings (but the
+ * figure: the new tour is played as the Revenant, which it earns). Online
  * chips and purchases live on the server and are never touched. Returns
  * false, changing nothing, unless the finale has been won on this tour.
  */
@@ -337,5 +338,9 @@ export function beginAgain(save: Save): boolean {
   // an open table is not the tour's: its seat is kept
   if (save.active?.mode === 'tour') save.active = null
   save.prestige++
+  // the tour is played through as the Revenant, the Stranger come back (the
+  // owner): the figure it earns (web/screens/shared.ts REVENANT), chosen for
+  // the player; the Ledger's Your figure can change it like any other
+  save.settings.avatar = 'revenant'
   return true
 }

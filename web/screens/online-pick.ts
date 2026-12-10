@@ -133,6 +133,7 @@ export function pickScreen(screen: HTMLElement, how: How, code: string, stakeId:
     figName.textContent = item.name
     colourRow.hidden = !wearsColour(item.puppet)
     figSub.textContent = item.id === 'stranger' ? 'Everyone’s · in your colour'
+      : item.begunAgain ? 'Yours for beginning again · in your colour'
       : item.source === 'beta' ? (wallet?.owned.includes(item.id) ? 'Given to the beta testers · yours to keep'
         : 'Given to the beta testers · yours after an online hand while testing')
       : !wallet || has(item) ? `${COLLECTION[item.collection]}${wallet?.testing && item.source !== 'free' ? ' · open while online play is tested' : ''}`

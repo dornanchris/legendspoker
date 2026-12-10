@@ -82,7 +82,10 @@ same('characters', 'everyone met and beaten (the figures, the open-table chairs)
 same('marks', 'every mark (and the looks they earn)')
 same('phoenix', 'the Phoenix\'s gauntlet')
 same('record', 'the career record')
-same('settings', 'the settings, the chosen figure with them')
+if (JSON.stringify({ ...s.settings, avatar: before.settings.avatar }) !== JSON.stringify(before.settings)) fail('a setting changed')
+else ok('the settings kept')
+if (s.settings.avatar !== 'revenant') fail(`the new tour is played as ${s.settings.avatar}, not the Revenant`)
+else ok('the new tour is played as the Revenant')
 same('player', 'the signed name')
 for (const t of TABLES) {
   const a = before.tables[t.id], b = s.tables[t.id]

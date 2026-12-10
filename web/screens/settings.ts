@@ -101,7 +101,7 @@ export function settingsScreen(root: HTMLElement): void {
   again.addEventListener('click', async () => {
     const s = store.get()
     const seat = s.active?.mode === 'tour' ? TABLE_BY_ID[s.active.table]?.name : null
-    if (!await ask(`Begin the tour again from the first table? Every table after it is sealed again, and each one will take your measure as it did the first time.${seat ? ` Your seat at ${seat} is given up.` : ''} Everyone you have beaten, every figure, every mark and every open table stays yours.`, 'Begin again')) return
+    if (!await ask(`Begin the tour again from the first table? Every table after it is sealed again, and each one will take your measure as it did the first time. You play it through as the Revenant, the Stranger come back.${seat ? ` Your seat at ${seat} is given up.` : ''} Everyone you have beaten, every figure, every mark and every open table stays yours.`, 'Begin again')) return
     store.update((x) => { beginAgain(x) })
     for (const id of marksForCareer(store.get())) store.earnMark(id, null)
     store.flush()
@@ -136,7 +136,7 @@ export function settingsScreen(root: HTMLElement): void {
       reminderSetting(),
       toggle('Share play statistics', 'Anonymous counts of how the game is played (tables tried, time played), so it can be balanced. Never your cards or anything personal.', 'shareStats'),
       save.player && canBeginAgain(save) ? h('div', { class: 'setting stacked' }, h('b', null, 'Begin again'),
-        h('small', null, 'You have won the last table. Go back to the first, keeping everyone you have beaten, every figure and every mark.'), again) : null,
+        h('small', null, 'You have won the last table. Go back to the first as the Revenant, keeping everyone you have beaten, every figure and every mark.'), again) : null,
       save.player ? h('div', { class: 'setting stacked danger-zone' }, h('b', null, 'Start over'),
         h('small', null, 'Tear up the invitation and erase the whole Invitational, every name and mark with it. Online chips and figures are not touched.'), erase) : null)))
 }

@@ -245,7 +245,8 @@ server/           the online backend, its own npm package (cd server; npm instal
                   and every campaign legend (`legend_<id>`, 100-500 chips by
                   table; the picker lists one once the save says the player
                   knocked them out: the owner, 9 December 2026), and the
-                  Revenant (500, listed once the campaign is begun again).
+                  Revenant (free like the Stranger, listed once the campaign
+                  is begun again; `owns` counts any free item as everyone's).
                   Online a legend plays fidgets and public actions, never a tell
   src/beta.ts     the beta testers' figure (the Diver, `beta_tester`): the
                   hand that settles grants it to everyone dealt in while
@@ -799,8 +800,11 @@ plus a first pass of Phase 7 and 9 *content*, all still without art:
   the settings. `beginAgain` in tour.ts; `save.prestige` counts, never shown
   as a number; `priorLosses` keeps Death's welcome to each table as new
   (`lossesThisTour`). It earns the Revenant, the Stranger come back in ash
-  grey, as a figure (`REVENANT` in shared.ts; online it is listed once begun
-  again, 500 chips, `begunAgain` in catalog.ts), Death's second invitation
+  grey, and the new tour is played as him (the owner: `settings.avatar` is
+  set to him, changeable in the Ledger; `REVENANT` in shared.ts); online he
+  is free like the Stranger, listed once begun again (`begunAgain` in
+  catalog.ts; the server cannot see a campaign, so anyone may wear him who
+  asks: cosmetic only). Also Death's second invitation
   (`invitation_again` in story.json, the name already signed) and the secret
   mark "The Second Invitation". Forget everything still erases the campaign
   whole; neither touches online chips or purchases. `npm run check:again`.
