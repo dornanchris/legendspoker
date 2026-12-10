@@ -5,7 +5,9 @@
  * private table and Have a code? all land here first.
  *
  * The figures are the online catalogue (server/src/catalog.ts): the Stranger
- * in the player's colour, the Fortune skins, the Steam edition's three. The
+ * in the player's colour, the Fortune skins, the Steam edition's three, and
+ * the campaign's legends, each listed once the player has knocked them out in
+ * the campaign on this device (the save's knockouts) or owns them. The
  * server decides what may be worn: owned, and on Steam for the Steam ones;
  * while online play is tested (server/src/testing.ts), every one of them.
  * Cosmetic only: nothing here touches a hand (rule 3), and the figure acts out
@@ -24,6 +26,7 @@ import { PUPPETS } from '../puppet/cast.js'
 import { PuppetPlayer } from '../puppet/player.js'
 import { type Mat, mul, scale, translate } from '../puppet/rig.js'
 import * as store from '../store.js'
+import { UNLOCK_ALL } from '../unlock.js'
 import { header } from './shared.js'
 import { colourPicker } from './settings.js'
 import { BUY_REFUSED, COLLECTION, REFUSED, clockTime, giveUpOldSeat, puppetOf, seatAs } from './online-words.js'
@@ -58,6 +61,8 @@ export function pickScreen(screen: HTMLElement, how: How, code: string, stakeId:
   const figSub = h('p', { class: 'pick-sub' })
   const colourRow = h('div', { class: 'pick-colour' }, colourPicker(() => show()))
   const grid = h('ul', { class: 'pick-grid', role: 'radiogroup', 'aria-label': 'Your figure' })
+  // the legends not yet knocked out are not listed (nor named: some are secrets)
+  const legendNote = h('p', { class: 'pick-legends', hidden: true }, 'Knock a legend out in the campaign, and they can be bought here for a few chips.')
   const status = h('p', { class: 'pick-status', 'aria-live': 'polite' }, 'Connecting…')
   // after a purchase: the first figure owned is something to lose (online-keep.ts)
   const keepSlot = h('div', { class: 'keep-slot' })
@@ -80,6 +85,7 @@ export function pickScreen(screen: HTMLElement, how: How, code: string, stakeId:
       h('section', { class: 'pick-side' },
         h('p', { class: 'pick-for' }, h('b', null, title), ' · ', how === 'join' ? `table ${code}` : sub),
         grid,
+        legendNote,
         h('div', { class: 'pick-actions' }, random, buy, topUp, buyChips, sit),
         status,
         keepSlot,
@@ -98,12 +104,17 @@ export function pickScreen(screen: HTMLElement, how: How, code: string, stakeId:
     tiles.set(i.id, b)
     grid.append(h('li', null, b))
   }
-  /** An unlisted figure (the beta testers' Diver) shows only to those who own it, and while testing. */
-  const listed = (i: Item) => !i.unlisted || (!!wallet && (wallet.testing || wallet.owned.includes(i.id)))
+  /** A legend the player has knocked out in the campaign (this device's save). */
+  const knockedOut = (i: Item) => !!i.legend && (store.get().characters[i.legend]?.youKnockedOut ?? 0) > 0
+  /** An unlisted figure (the beta testers' Diver) shows only to those who own it, and while testing.
+   *  A legend shows once knocked out or owned (every one in the unlocked test build). */
+  const listed = (i: Item) => i.legend ? UNLOCK_ALL || knockedOut(i) || !!wallet?.owned.includes(i.id)
+    : !i.unlisted || (!!wallet && (wallet.testing || wallet.owned.includes(i.id)))
 
   /** The tiles, the name under the preview, and what Sit down can do. */
   function show(greet = false) {
-    const item = CATALOG.find((i) => i.id === chosen) ?? CATALOG[0]
+    // (a figure no longer listed here, once the wallet says so, falls back to the Stranger)
+    const item = CATALOG.find((i) => i.id === chosen && (!wallet || listed(i))) ?? CATALOG[0]
     chosen = item.id
     for (const [id, b] of tiles) {
       const i = CATALOG.find((x) => x.id === id)!
@@ -121,8 +132,9 @@ export function pickScreen(screen: HTMLElement, how: How, code: string, stakeId:
       : item.source === 'beta' ? (wallet?.owned.includes(item.id) ? 'Given to the beta testers · yours to keep'
         : 'Given to the beta testers · yours after an online hand while testing')
       : !wallet || has(item) ? `${COLLECTION[item.collection]}${wallet?.testing && item.source !== 'free' ? ' · open while online play is tested' : ''}`
-        : item.source === 'chips' ? `Fortune · ${formatChips(item.price!)} chips, kept for good`
+        : item.source === 'chips' ? `${COLLECTION[item.collection]} · ${formatChips(item.price!)} chips, kept for good`
           : item.source === 'steam_bonus' ? 'The Steam edition’s launch bonus' : 'With the Steam edition'
+    legendNote.hidden = CATALOG.every((i) => !i.legend || listed(i))
     const ok = !!wallet && has(item)
     sit.disabled = !ok || !net || clearing
     topUp.hidden = !wallet?.testing || wallet.atTables > 0 || wallet.wallet >= 2000
@@ -139,10 +151,11 @@ export function pickScreen(screen: HTMLElement, how: How, code: string, stakeId:
 
   let rolling: ReturnType<typeof setTimeout> | null = null
   random.onclick = () => {
-    const pool = CATALOG.filter((i) => has(i) && i.id !== chosen)
+    // only what is listed: a legend not yet knocked out is never rolled onto
+    const pool = CATALOG.filter((i) => has(i) && listed(i) && i.id !== chosen)
     if (!pool.length || rolling) return
     const land = pool[Math.floor(Math.random() * pool.length)]
-    const order = CATALOG.filter(has)
+    const order = CATALOG.filter((i) => has(i) && listed(i))
     let at = order.findIndex((i) => i.id === chosen)
     const steps = order.length * 2 + ((order.indexOf(land) - at + order.length) % order.length)
     let n = 0
