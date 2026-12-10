@@ -32,7 +32,10 @@ Built by `art-tools/pose_rig.py` from `pose_rig.json`:
   Holmes's is: the drawn head under the moving one showed a second nose,
   jaw line and wreath leaf as his head swayed. The outline stops a few
   pixels inside the master's chin and neck, clear of his raised finger and
-  of the toga's top on both shoulders.
+  of the toga's top on both shoulders. A tuft of drawn hair at the nape,
+  just below it, showed past the master as his head swayed: its tip is cut
+  (a second `except` polygon) and the rest repainted as the neck below it
+  (`fill` with `from`), so the neck's back edge runs smooth to his hair.
 
 **Clips** (`web/art/caesar/anim.json`, 24, each ending at rest): check, peek,
 call, bet, fold, all in, show, collect; tells `wreath` (bluffing) beside

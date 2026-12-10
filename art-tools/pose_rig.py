@@ -30,7 +30,11 @@ sheet; otherwise "file" and "layers" are read as another tool left them
 (Lincoln's come from seat_puppet.py). "replace_head" drops the rest pose's
 own head (head_box, above collar_y) from the body, for a master drawn a
 different shape. "fill" lists polygons of background showing through a gap
-in the drawing, painted over like the coat behind an arm.
+in the drawing, painted over like the coat behind an arm. A fill given as
+{"poly": ..., "from": ...} (a frame's) instead repaints only the DRAWN pixels
+in "poly", from the nearest drawn pixels in "from": a drawn chin poking out
+past the moving head, painted as the coat behind it (JFK's talk frame), or
+hair at the nape painted as the neck (Caesar's).
 
 An arm asset with "space": "rest" is cut AFTER its pose is moved onto the
 rest pose, so its polygon is drawn in the rest pose's pixels and every
@@ -101,7 +105,9 @@ the other "heads".
 Master "biggest" keeps only the master head's largest piece (a sliver of the
 next piece on the face sheet caught at its edge).
 Master "drop_white" ([x0, y0, x1, y1], master pixels) clears the sheet's white
-caught inside the master head there (Davy Jones's hat weed).
+caught inside the master head there (Davy Jones's hat weed); a fifth number
+lowers the bar from 215 (the least channel), to take the paper's grey fringe
+too (two pixels under JFK's chin, 60).
 "felt_dark_teal": the felt counts in dark teal shades whatever their green and
 blue (the shadows inside drawn ripples), never in a light highlight.
 Master "cloth" ([lo, hi], default [0, 90]) is the brightness of the cloth
@@ -779,10 +785,11 @@ def main(spec_path):
         # below cut_below) and the eye, brow and mouth layers baked onto it
         mimg = face_rig.cut_below(Image.open(os.path.join(HERE, m['piece'])), m['cut_below'], m.get('fade', 6))
         if 'drop_white' in m:                              # sheet white caught inside the piece (between weed strands)
-            x0, y0, x1, y1 = m['drop_white']
+            x0, y0, x1, y1 = m['drop_white'][:4]
+            lim = m['drop_white'][4] if len(m['drop_white']) > 4 else 215   # lower: the grey fringe round it too
             ma_ = np.array(mimg.convert('RGBA'))
             box_ = ma_[y0:y1, x0:x1]
-            box_[..., 3] = np.where(box_[..., :3].min(-1) > 215, 0, box_[..., 3])
+            box_[..., 3] = np.where(box_[..., :3].min(-1) > lim, 0, box_[..., 3])
             mimg = Image.fromarray(ma_)
         if 'keep_poly' in m:                               # only the head and neck: its own shoulders are not the body's
             mimg = keep_only(mimg, m['keep_poly'], m)
@@ -1083,7 +1090,12 @@ def main(spec_path):
             pb = pad(body)
             rgba[..., :3] = np.where(under[..., None], pb[..., :3], rgba[..., :3])
             rgba[..., 3] = np.where(under, pb[..., 3], rgba[..., 3])
-        fills = [pm(poly) for poly in fr.get('fill', [])]
+        fills, froms = [], []                              # froms[i]: where fill i takes its colour (None: the coat's tone)
+        for f_ in fr.get('fill', []):
+            if isinstance(f_, dict):                       # {"poly", "from"}: drawn pixels repainted from those in "from"
+                fills.append(pm(f_['poly']) & (rgba[..., 3] > 0)); froms.append(pm(f_['from']))
+            else:
+                fills.append(pm(f_)); froms.append(None)
         if spec.get('fill_rail') and 'fill_rail' not in fr.get('skip', []):
             # The round table's far edge, drawn arcing up between his arms above
             # the table line (Hyde's sheets): long flat strips of the rail's
@@ -1101,18 +1113,26 @@ def main(spec_path):
                     and s[0].stop - s[0].start <= fr_.get('max_h', 30)]
             if keep:
                 fills.append(ndimage.binary_dilation(np.isin(lab, keep), iterations=2) & band & (rgba[..., 3] > 0))
-        for hole in fills:                                 # coat filled in from round it
+                froms.append(None)
+        painted = np.zeros(fshape, bool)                   # repainted pixels: no cut edge to darken in them
+        for hole, src in zip(fills, froms):                # coat filled in from round it
             cc = rgba[..., :3].astype(int)                 # the coat's own tone: not outline, not skin
-            known = (rgba[..., 3] > 200) & (cc.max(-1) > 14) & (cc.max(-1) < 42) & (np.ptp(cc, axis=-1) < 12) & ~hole
+            if src is None:
+                known = (rgba[..., 3] > 200) & (cc.max(-1) > 14) & (cc.max(-1) < 42) & (np.ptp(cc, axis=-1) < 12) & ~hole
+            else:
+                known = (rgba[..., 3] > 200) & src & ~hole
             # smoothed over the nearest coat everywhere, so a hand beside the
             # hole never bleeds into it
             _, (iy, ix) = ndimage.distance_transform_edt(~known, return_indices=True)
             field = ndimage.uniform_filter(rgba[iy, ix, :3].astype(float), size=(9, 9, 1))
             rgba[..., :3] = np.where(hole[..., None], field, rgba[..., :3]).astype(np.uint8)
-            rgba[..., 3] = np.where(hole, 255, rgba[..., 3])
+            if src is None:                                # a gap filled; a repaint keeps the drawing's own edge
+                rgba[..., 3] = np.where(hole, 255, rgba[..., 3])
+            else:
+                painted |= hole
         # every cut edge darkened to its outline, as load_pose does: an edge cut
         # through the paper's anti-aliasing is grey, a dotted line on a dark room
-        edge = ndimage.binary_dilation(rgba[..., 3] < 128, iterations=2) & (rgba[..., 3] > 0) & ~props
+        edge = ndimage.binary_dilation(rgba[..., 3] < 128, iterations=2) & (rgba[..., 3] > 0) & ~props & ~painted
         dark = np.stack([ndimage.minimum_filter(rgba[..., ch], size=3) for ch in range(3)], -1)
         rgba[..., :3] = np.where(edge[..., None], dark, rgba[..., :3])
         frames[name] = (rgba, hx, hy)

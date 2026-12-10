@@ -32,10 +32,12 @@ finale's room seats him wherever its table says `death` (`cast` in room.json).
 - **The talk frame's own hood is cut away** (`frame_extra.talk.except` in
   `rig_spec.json`), as Holmes's head is: the drawn hood under the moving
   head showed a second rim (blue at the left, brown at the right, a second
-  top as he swayed). The master has small see-through spots in the skull
-  (eye sockets, cracks), so the outline keeps an island under the skull,
-  reached by a keyhole up from its lower edge: those spots still show the
-  drawn skull, never the room. At the left it stops where the hood runs
-  into the cape.
+  top as he swayed). At the left it stops where the hood runs into the cape.
+- **The skull keeps its highlights** (`master_extra.keep_white`): the master's
+  white-clearing (meant for the sheet's white caught in hair) took the bone's
+  brightest pixels, 159 of them in 19 specks round the eyes and cracks, and
+  wherever the head swayed the drawing under it showed through them. Every
+  pixel it cleared there was enclosed by the skull, none at its outline, so
+  none of it was paper. His portrait was remade from the mended master.
 - No tells: sheet C's loops are fidgets (`hood`, `brooch`, `ash`, `shrug`,
   `flex`, `clock`); `lost_pot` is the shrug.
