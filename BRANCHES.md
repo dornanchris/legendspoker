@@ -223,13 +223,15 @@ Still here:
   to date against git, this file and the repo (stakes, the Diver, the
   voices and the online figures ticked; merge and deploy dates corrected;
   the online figures' two art leftovers moved to FIX-LATER.md). Docs only.
-  Merged 9 December 2026 at the owner's word (`c0c1edfd`). Not pushed.
+  Merged 9 December 2026 at the owner's word (`c0c1edfd`). Pushed to
+  GitHub's main 9 December 2026.
 
 - `claude/talk-faces` (5 commits, `7d327d22` to `58a6a901`; sixteen
   puppets talk with one face, and Death's skull, JFK's chin and Caesar's
   nape fixed) and `claude/baker-seats` (2 commits, `dd946f83` and
   `058c60aa`; Baker Street reseated, ENGINE_VERSION 19): merged 9 December
-  2026 (`5428881e`, `0896ec7b`), with no conflicts. Not pushed. Their
+  2026 (`5428881e`, `0896ec7b`), with no conflicts. Pushed to GitHub's
+  main 9 December 2026. Their
   checks passed on the branches, and on main once merged: `npm run check`,
   check:look, 20 Baker Street tourneys, puppet_audit. Their tests are under
   "Still to test".
@@ -237,8 +239,8 @@ Still here:
 - `claude/no-encryption`, `claude/face-by-name` and `claude/knight-seams`:
   merged 7 December 2026 at the owner's word, after their iPhone test in
   `test/2026-12-07` ("all good"): `956d5b3c`, `a848dfab`, `d4ebfc8d`.
-  `npm run check` passes on main and puppet_audit finds nothing missing. Not
-  pushed. The encryption flag shows on the next upload (App Store Connect
+  `npm run check` passes on main and puppet_audit finds nothing missing.
+  Pushed to GitHub's main 9 December 2026. The encryption flag shows on the next upload (App Store Connect
   should not ask). `origin/claude/confident-hamilton-vcy8hr` can now be
   deleted (its helm cut is in main).
 
