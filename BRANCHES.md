@@ -24,8 +24,11 @@ what main lacks: `git branch -a --no-merged main`, or `git cherry -v main
 
 ## Open branches
 
-- `claude/xcode-capabilities` (3 commits, `80305ead` to `53fdb4f3`), from
-  main at `9c437edb`. **Stage 2, checks pass.** The iPhone's sign-ins to
+- `claude/xcode-capabilities` (4 commits, `80305ead` to `81a14baa`), from
+  main at `9c437edb`. **Stage 3, owner tested (9 December 2026): "We have
+  success".** Game Center linked from the Online card, Apple and Google
+  from Settings, and Google offered the switch to the account it was
+  already on. The iPhone's sign-ins to
   keep an account, end to end:
   1. The four Xcode steps written into the project:
      `ios/App/App/App.entitlements` (App Attest in production, Game
