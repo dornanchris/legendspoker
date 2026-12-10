@@ -33,12 +33,13 @@ what main lacks: `git branch -a --no-merged main`, or `git cherry -v main
   ios app". Players see nothing new: no sign-in is listed in `READY`.
   Checked: an unsigned device build succeeds, `check:links` and
   `check:appcheck` pass, the bundle has `iosGoogle` on. Not pushed.
-  **To try:** build it to your iPhone from Xcode (`git switch
-  claude/xcode-capabilities`, then `npm run ios`, Run). Signing should
-  pass with no red error in Signing & Capabilities, which now lists App
-  Attest, Game Center and Sign in with Apple; Xcode's automatic signing
-  adds them to the App ID on Apple's site as it builds. Then the game
-  opens and plays as before, Online included.
+  **Signed and installed on the owner's iPhone 9 December 2026** (an
+  unlocked Debug build, `build:test`, over the last test build): automatic
+  signing added the three capabilities to the App ID, and the signed app
+  and its new profile carry all three. App Store Connect's Game Center
+  page is there for the app; version 1.0's own "Game Center" box is still
+  unticked. **To try:** open the game on the iPhone: it opens and plays as
+  before, Online included (a sign-in is not offered yet: `READY` is empty).
 
 ## Still to test (merged before the owner tried them)
 
