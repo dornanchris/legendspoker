@@ -1,7 +1,7 @@
 # Nemo's parts
 
-Baker Street's seat 1 (drawn facing the viewer's right, as the game shows
-him). Style-locked sheets in `sources/`: his character sheet, pose sheets A-D
+Baker Street's seat 2 (drawn facing the viewer's right, as the game shows
+him; seat 1 until the table was reseated, ENGINE_VERSION 19). Style-locked sheets in `sources/`: his character sheet, pose sheets A-D
 and his face sheet. `POSES.md` has the prompts.
 
 ## The game's puppet

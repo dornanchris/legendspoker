@@ -1,6 +1,7 @@
 # Holmes's parts
 
-Baker Street's champion, seat 4, seated from the first hand (drawn facing the
+Baker Street's champion, seat 3 (seat 4 until ENGINE_VERSION 19), seated
+from the first hand (drawn facing the
 viewer's right; the game mirrors him to face the table's centre). Bareheaded
 at home, the owner's call; the deerstalker is a second look in
 `../sherlock_deerstalker_parts/` (built). Style-locked sheets in

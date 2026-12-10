@@ -682,59 +682,6 @@ As a young man he was captured by Cilician pirates, who asked twenty talents for
 
 Buy-in 2000, blinds up every 9 hands.
 
-### Captain Nemo — *Master of the Nautilus*
-
-Literature · Twenty Thousand Leagues Under the Seas (Verne, 1870)
-
-> Told a guest he was already dead to the world. He was early. They buried him in his own boat.
-
-In Jules Verne's Twenty Thousand Leagues Under the Seas (1870), Professor Aronnax is taken aboard the Nautilus, an electric submarine commanded by a man who calls himself Nemo — Latin for "no one". He has renounced the land and all its nations, lives entirely on what the sea provides, and keeps a library of twelve thousand books and an organ he plays alone at night. His motto: Mobilis in mobili.
-
-Verne kept his secret for a second novel. In The Mysterious Island he is revealed as Prince Dakkar, an Indian prince who fought the British in 1857, lost his wife and children, and went to sea to be free of every flag. He has come to London, of all places, to play cards. He is courteous to everyone and trusts no one who lives on land.
-
-**At the table.** He plays few hands, and gives nothing away in the ones he does. Holding something very strong, he goes quiet — checks, calls, lets the table come to him — and saves the reckoning for later. He corrects to the room the way a navigator corrects a heading: patiently, a degree at a time. He is hard to rattle and impossible to hurry.
-
-| aggression | tightness | bluff | tilt | adaptivity | bet respect | skill | noise |
-|---|---|---|---|---|---|---|---|
-| .50 | .70 | .20 | .15 | .55 | .75 | .62 | .35 |
-
-- Quirk: `trap` (minEquity 0.8) — With a monster before the river, checks or flats instead of raising.
-- Tell (strong, 0.66): *closes his eyes, as if listening to distant music*
-- Tell (weak, 0.64): *lets his gaze drift to the window*
-- Tell (bluffing, 0.64): *turns a pearl between his fingers*
-- Idle noise: *consults a pocket chronometer*; *hums a fugue under his breath*; *sketches something in a notebook*; *taps the table as if sounding a hull*
-
-**Look.** Silhouette: tall and broad-shouldered, full dark beard, a flat sea-captain's cap; take the costume from the Neuville and Riou engravings for Hetzel's edition, not from any film. Severe dark clothes, eyes set rather wide apart, as Verne describes them. Prop: a great pearl, large enough that its white glint reads against the dark coat whenever he turns it. **Prop:** A great pearl.
-
-**Public domain.** Verne's novels (1870, 1875) and their Hetzel engravings are public domain. Avoid the 1954 Disney film entirely — no riveted, spined Nautilus, no uniformed Nemo — and the Nemo of Alan Moore's League of Extraordinary Gentlemen comics and their 2003 film.
-
-### Inspector Javert — *The Card-Reader's Son*
-
-Literature · Les Misérables (Hugo, 1862) · police inspector
-
-> Followed one man for years because the law said so. Then met a mercy the law did not cover.
-
-In Victor Hugo's Les Misérables (1862), Javert is a police inspector who was born in a prison, the son of a fortune-teller — Hugo's phrase is tireuse de cartes, a reader of cards — whose husband was in the galleys. Shut out of society from birth, he chose to stand with those who guard it rather than those who attack it, and serves the law with total devotion. For years he hunts the ex-convict Jean Valjean.
-
-Hugo compares him to the dog that Asturian peasants say is born in every litter of wolves. He is as hard on himself as on anyone: when he believes he has wrongly denounced his mayor, he asks to be dismissed. When the convict he is chasing spares his life, he cannot fit mercy into the law, and Hugo titles that part of the book "Javert Derailed". At Baker Street he is the only guest present in an official capacity.
-
-**At the table.** He plays very few hands and almost never bluffs; a lie is a lie, even in cards. He will not call a raise before the flop without a premium hand, whatever the price. But once a quarter of his stack is in the middle, he will not let the hand go for anything. He does not adjust to you. The law does not adjust. And a big loss stays with him.
-
-| aggression | tightness | bluff | tilt | adaptivity | bet respect | skill | noise |
-|---|---|---|---|---|---|---|---|
-| .55 | .72 | .05 | .45 | .10 | .65 | .62 | .35 |
-
-- Quirk: `committed` (fraction 0.25) — Once a share of the stack is in the pot, will not fold a hand with a real chance.
-- Quirk: `patient` (minEquity 0.56) — Folds to any raise before the flop without a premium hand, unless it is an ordinary open against the big blind or an all-in that costs next to nothing.
-- Tell (strong, 0.68): *buttons his coat to the collar*
-- Tell (weak, 0.66): *stares at you without blinking*
-- Tell (tilted, 0.7): *his hand shakes, very slightly*
-- Idle noise: *straightens his stock*; *consults a small black notebook*; *glances at the door like a man expecting an escape*; *taps his cane on the floor once*
-
-**Look.** Silhouette: tall, in a long greatcoat that buttons to the chin, a plain black bicorne low over the eyes (the Paris police's hat from 1829; no cockade, no uniform), and — Hugo's own detail — enormous side-whiskers climbing toward a flat nose with deep nostrils. A face that almost never moves, so any movement reads. Prop: the greatcoat's high collar and its row of buttons; that is the tell surface. **Prop:** Greatcoat buttoned to the collar.
-
-**Public domain.** Hugo's novel (1862) and its nineteenth-century illustrations are public domain. Nothing from the stage musical or its films: no lyrics, no "Stars", no prisoner-number chant, no costume from any production. Hugo's text only.
-
 ### The Cheshire Cat — *We're All Mad Here*
 
 Literature · Alice's Adventures in Wonderland (Carroll, 1865)
@@ -762,6 +709,32 @@ He can vanish and reappear at will, and at Alice's request does it 'quite slowly
 
 **Public domain.** Carroll's books (1865, 1871) and Tenniel's illustrations are public domain. Avoid the 1951 Disney film entirely (its pink-and-purple striped cat, its songs) and the 2010 Burton film's design. Tenniel's cat and Carroll's text only.
 
+### Captain Nemo — *Master of the Nautilus*
+
+Literature · Twenty Thousand Leagues Under the Seas (Verne, 1870)
+
+> Told a guest he was already dead to the world. He was early. They buried him in his own boat.
+
+In Jules Verne's Twenty Thousand Leagues Under the Seas (1870), Professor Aronnax is taken aboard the Nautilus, an electric submarine commanded by a man who calls himself Nemo — Latin for "no one". He has renounced the land and all its nations, lives entirely on what the sea provides, and keeps a library of twelve thousand books and an organ he plays alone at night. His motto: Mobilis in mobili.
+
+Verne kept his secret for a second novel. In The Mysterious Island he is revealed as Prince Dakkar, an Indian prince who fought the British in 1857, lost his wife and children, and went to sea to be free of every flag. He has come to London, of all places, to play cards. He is courteous to everyone and trusts no one who lives on land.
+
+**At the table.** He plays few hands, and gives nothing away in the ones he does. Holding something very strong, he goes quiet — checks, calls, lets the table come to him — and saves the reckoning for later. He corrects to the room the way a navigator corrects a heading: patiently, a degree at a time. He is hard to rattle and impossible to hurry.
+
+| aggression | tightness | bluff | tilt | adaptivity | bet respect | skill | noise |
+|---|---|---|---|---|---|---|---|
+| .50 | .70 | .20 | .15 | .55 | .75 | .62 | .35 |
+
+- Quirk: `trap` (minEquity 0.8) — With a monster before the river, checks or flats instead of raising.
+- Tell (strong, 0.66): *closes his eyes, as if listening to distant music*
+- Tell (weak, 0.64): *lets his gaze drift to the window*
+- Tell (bluffing, 0.64): *turns a pearl between his fingers*
+- Idle noise: *consults a pocket chronometer*; *hums a fugue under his breath*; *sketches something in a notebook*; *taps the table as if sounding a hull*
+
+**Look.** Silhouette: tall and broad-shouldered, full dark beard, a flat sea-captain's cap; take the costume from the Neuville and Riou engravings for Hetzel's edition, not from any film. Severe dark clothes, eyes set rather wide apart, as Verne describes them. Prop: a great pearl, large enough that its white glint reads against the dark coat whenever he turns it. **Prop:** A great pearl.
+
+**Public domain.** Verne's novels (1870, 1875) and their Hetzel engravings are public domain. Avoid the 1954 Disney film entirely — no riveted, spined Nautilus, no uniformed Nemo — and the Nemo of Alan Moore's League of Extraordinary Gentlemen comics and their 2003 film.
+
 ### Sherlock Holmes — *The Consulting Detective*
 
 **Champion.** Literature · The Holmes stories (Conan Doyle, 1887–1927)
@@ -788,6 +761,33 @@ He never guesses — "a shocking habit," he says, "destructive to the logical fa
 **Look.** Silhouette: tall and very thin, hawk-nosed, high-foreheaded — Sidney Paget's Holmes, in a dark frock coat or a mouse-coloured dressing gown. No deerstalker (Paget gave him one only for the country) and no curved calabash pipe (a stage invention). Prop: a straight black clay pipe, whose angle against the jaw is the tell surface. **Prop:** Black clay pipe.
 
 **Public domain.** Every Holmes story is now public domain in the US. Work from Doyle's text and Paget's Strand illustrations only. Nothing from any modern screen version, no "Elementary, my dear Watson" (Doyle never wrote it), and no Moriarty — he is not in this game.
+
+### Inspector Javert — *The Card-Reader's Son*
+
+Literature · Les Misérables (Hugo, 1862) · police inspector
+
+> Followed one man for years because the law said so. Then met a mercy the law did not cover.
+
+In Victor Hugo's Les Misérables (1862), Javert is a police inspector who was born in a prison, the son of a fortune-teller — Hugo's phrase is tireuse de cartes, a reader of cards — whose husband was in the galleys. Shut out of society from birth, he chose to stand with those who guard it rather than those who attack it, and serves the law with total devotion. For years he hunts the ex-convict Jean Valjean.
+
+Hugo compares him to the dog that Asturian peasants say is born in every litter of wolves. He is as hard on himself as on anyone: when he believes he has wrongly denounced his mayor, he asks to be dismissed. When the convict he is chasing spares his life, he cannot fit mercy into the law, and Hugo titles that part of the book "Javert Derailed". At Baker Street he is the only guest present in an official capacity.
+
+**At the table.** He plays very few hands and almost never bluffs; a lie is a lie, even in cards. He will not call a raise before the flop without a premium hand, whatever the price. But once a quarter of his stack is in the middle, he will not let the hand go for anything. He does not adjust to you. The law does not adjust. And a big loss stays with him.
+
+| aggression | tightness | bluff | tilt | adaptivity | bet respect | skill | noise |
+|---|---|---|---|---|---|---|---|
+| .55 | .72 | .05 | .45 | .10 | .65 | .62 | .35 |
+
+- Quirk: `committed` (fraction 0.25) — Once a share of the stack is in the pot, will not fold a hand with a real chance.
+- Quirk: `patient` (minEquity 0.56) — Folds to any raise before the flop without a premium hand, unless it is an ordinary open against the big blind or an all-in that costs next to nothing.
+- Tell (strong, 0.68): *buttons his coat to the collar*
+- Tell (weak, 0.66): *stares at you without blinking*
+- Tell (tilted, 0.7): *his hand shakes, very slightly*
+- Idle noise: *straightens his stock*; *consults a small black notebook*; *glances at the door like a man expecting an escape*; *taps his cane on the floor once*
+
+**Look.** Silhouette: tall, in a long greatcoat that buttons to the chin, a plain black bicorne low over the eyes (the Paris police's hat from 1829; no cockade, no uniform), and — Hugo's own detail — enormous side-whiskers climbing toward a flat nose with deep nostrils. A face that almost never moves, so any movement reads. Prop: the greatcoat's high collar and its row of buttons; that is the tell surface. **Prop:** Greatcoat buttoned to the collar.
+
+**Public domain.** Hugo's novel (1862) and its nineteenth-century illustrations are public domain. Nothing from the stage musical or its films: no lyrics, no "Stars", no prisoner-number chant, no costume from any production. Hugo's text only.
 
 ## 7. Transylvania
 

@@ -4,10 +4,10 @@
   "position": 6,
   "name": "Baker Street",
   "seats": [
-    "nemo",
-    "javert",
     "cheshire_cat",
-    "sherlock"
+    "nemo",
+    "sherlock",
+    "javert"
   ],
   "champion": "sherlock",
   "arrival": null,

@@ -941,11 +941,15 @@ the seat needs; `arrive` sets the wreath on his head as he sits down):
 flames flicker in the gaps between seats 1-2 and 3-4, the coal fire by
 Holmes's armchair at the far right (wider than 16:9 only). The V R sits at
 58% across, high: a short screen's ceiling crop (`crop` 140) can take its top.
-**Nemo is built** (`#/puppet/nemo`, 24 clips, seat 1), the great pearl on
+**Nemo is built** (`#/puppet/nemo`, 24 clips, seat 2; seat 1 until
+ENGINE_VERSION 19), the great pearl on
 the felt by his right hand (`keep_white` keeps its highlight).
-**Javert is built** (`#/puppet/javert`, 24 clips, seat 2), in a plain black
+**Javert is built** (`#/puppet/javert`, 24 clips, seat 4, mirrored; seat 2
+until ENGINE_VERSION 19, when the table was reseated so the coats alternate
+grey, blue, grey, blue: the owner), in a plain black
 bicorne (the owner's call over a top hat: less recognisable).
-**Holmes is built** (`#/puppet/sherlock`, 24 clips, seat 4, mirrored),
+**Holmes is built** (`#/puppet/sherlock`, 24 clips, seat 3, mirrored; seat 4,
+nearest the fire, until ENGINE_VERSION 19),
 bareheaded in his own sitting room (Javert asks about it, in banter). **His
 deerstalker look is built too** (`#/puppet/sherlock_deerstalker`, 24 clips,
 `"of": "sherlock"` in its anim.json, like `green_knight_bare`): the owner's
@@ -958,8 +962,9 @@ ledger he wears it wherever he sits, curtain-call portrait included (`LOOKS` in
 `web/puppet/cast.ts`, by mark), from the next sitting on: presentation only, no
 ENGINE_VERSION bump. At an open table he is bareheaded and the hat is a pick
 of its own ("Sherlock", a second look), so two Holmeses can sit at once. `npm run check:look` forces it.
-**The Cheshire Cat takes Alice's chair** (seat 3, mirrored; the owner's call,
-ENGINE_VERSION 12: the Alice sheets drew as Disney's). The design doc had
+**The Cheshire Cat takes Alice's chair** (the owner's call, ENGINE_VERSION
+12: the Alice sheets drew as Disney's; seat 3 then, seat 1 since 19, where
+the dark curtain behind him shows him better than the wall did). The design doc had
 rejected him as unreadable; his tells answer that: his tail, eyes blinking one
 at a time, and vanishing tail first, grin last (reliability ~0.8, the reading
 table's legible guest). Loose and aggressive (3000 cash hands: VPIP 50, AF

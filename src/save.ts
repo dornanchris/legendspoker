@@ -79,8 +79,12 @@ export const SAVE_VERSION = 1
  *    (was 0.42), believes bets 0.8 (was 0.45), skill 0.76 (was 0.7), a
  *    check-raise, and his river story only into one or two players who fold
  *    (river_bluff's new minFoldRate and maxOpponents, off for everyone else).
+ * 19: Baker Street reseated so the coats alternate, grey, blue, grey, blue:
+ *    the Cheshire Cat, Nemo, Holmes, Javert (the owner: the two blue coats sat
+ *    side by side on the left and the two greys on the right, and then the Cat
+ *    was hard to see against the wall in seat 2). The order deals differently.
  */
-export const ENGINE_VERSION = 18
+export const ENGINE_VERSION = 19
 
 export type Pace = 'unhurried' | 'normal' | 'brisk'
 export type DialogueLevel = 'all' | 'less' | 'story' | 'off'
