@@ -44,6 +44,12 @@ Built by `art-tools/pose_rig.py`, the way Van Helsing is:
   frame keeps no props box (the felt one is dropped as rail-coloured).
 - The sheets came out a little more painted than the presidents' cartoon
   (soft shading); at table size it reads with the rest.
+- **The talk frame's own head is cut away** (`frame_extra.talk.except` in
+  `rig_spec.json`), as Holmes's is: the drawn hair under the moving head
+  showed second strands on the right and a second lock (with its white
+  highlight) at the bottom left as his head swayed. The outline stops a few
+  pixels above the collar line and inside the master's jaw, and just above
+  the cloak's top edge on both shoulders.
 
 **Clips** (`web/art/loki/anim.json`): check, peek, call, bet, fold, all in,
 show (hands empty: the game moves the cards and chips); tells `scars`

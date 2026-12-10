@@ -32,6 +32,17 @@ character sheet), built by `art-tools/pose_rig.py` the way Van Helsing is:
 - `back_strip` 6 clears a hairline left at the cells' left edge.
 - He shrinks a little in `rock_back` (B4 was drawn smaller): it reads as
   leaning back, so it is kept.
+- **The talk frame's own head is cut away** (`frame_extra.talk.except` in
+  `rig_spec.json`), as Holmes's is: the drawn head under the moving one
+  showed a second nose and jaw edge as his head swayed. The outline stops a
+  few pixels above the collar line and inside the master's jaw where it
+  meets the coat (cutting to the drawn jaw bit into the coat). Below the
+  collar line, where the frame is drawn over the head, a second thin band
+  is cut along the drawn jaw line (his own jaw shows), and the drawn chin's
+  tip, which pokes past the master over the coat, is repainted from the coat
+  under it (`fill` with `from`). Two grey pixels of paper fringe under the
+  master's chin, shown once the drawn chin no longer hid them, are cleared
+  (`master_extra.drop_white` with a bar of 60).
 
 **Clips** (`web/art/jfk/anim.json`): check, peek, call, bet, fold, all in,
 show, hands empty; tells `rock_back` (strong) beside `hair`, `tie` (bluffing)

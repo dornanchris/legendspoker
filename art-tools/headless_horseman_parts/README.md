@@ -35,6 +35,12 @@ Built the way the Wolf Man is, from a short `rig_spec.json`:
 - `show` and `win_big` reached into the next cell: `biggest`.
 - `big_bet` (D2) is drawn more front-on than the rest; placed by the felt,
   his body sits a little left of the chair for that beat.
+- **The talk frame's own pumpkin is cut away** (`except` in rig_spec.json's
+  `frame_extra.talk`), as Holmes's head is: as the pumpkin swayed, a second
+  candle flame and a second rim showed beside it. The outline runs above both
+  gorget plates and keeps a few pixels inside the moving pumpkin's lower edge.
+  The master's flame has an 11-pixel gap at its base that the body fills at
+  rest; while he talks the room shows there, a dark speck like a wick.
 - Tells: `brighter` (strong) beside `settle`, `gutter` (bluffing) beside
   `leaves`, `drum` (weak) beside `sword`; idle `turn`; fidgets `cloak`,
   `still`. The candle is steady in every other pose, and dim only in

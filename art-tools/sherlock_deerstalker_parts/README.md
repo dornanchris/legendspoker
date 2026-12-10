@@ -37,6 +37,13 @@ copy of the bareheaded one:
   new `green` option, default 70). A small orange tip of drawn rail is left
   at the left edge in a few frames (call, all in, collect, talk); it sits
   under the room's table on the real screen.
+- **The talk frame's own head is cut away**, as the bareheaded kit's is
+  (`except` in `frames.talk`): the drawn cap and face under the moving head
+  showed a second bow, brim and nose as it swayed (the owner, December 2026:
+  "his face does not line up with his body"). And the master's `keep_poly`
+  follows the jaw now: it used to keep a sliver of coat collar under the
+  chin, invisible at rest (the body's coat lies under it) but floating
+  beside his chin in the talk frame.
 
 **Clips** (`web/art/sherlock_deerstalker/anim.json`, 24, the bareheaded
 kit's list): check, peek, call, bet, fold, all in, show, collect; tells

@@ -29,6 +29,12 @@ smile among them).
   drew his body a little further left than A1 (`gauge`, `turn`, `big_bet`,
   `laugh`), so those beats jump a little sideways while the helmet and gloves
   stay put; redraw if it shows in play.
+- **The talk frame's own head is cut away** (`except` in `frame_extra.talk`,
+  rig_spec.json), as Holmes's is: the drawn head under the moving one showed
+  a second blue-lit hair edge on the left, extra tufts on the right and a
+  face edge past the master's as his head swayed. The outline stays a few
+  pixels inside the master's jaw, above the collar line and clear of the
+  suit's neck ring.
 - Tells: `grin` (strong) beside `yawn`, `window` (weak) beside `photo`,
   `gauge` (bluffing) beside `scuff`; idle `token`; fidgets `turn`, `stretch`.
   He is seated from the first hand: no `arrive`.

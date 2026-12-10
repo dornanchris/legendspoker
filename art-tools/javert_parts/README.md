@@ -29,6 +29,11 @@ Built by `art-tools/pose_rig.py` from `pose_rig.json`:
   under his hand is cut (`except`). The brass knob in his fist is the rail's
   gold and goes with it, so the pose reads as a fist set down on the edge.
 - Knocked out is cut at the table line.
+- **The talk frame's own head is cut away** (`except` in `frames.talk`), as
+  Holmes's is: the drawn bicorne under the moving head is a little bigger
+  than the master's, so a second brim showed even at rest. The outline
+  stops a few pixels inside the master's jaw and collar, and low enough on
+  the left that the coat collar keeps its point under the brim.
 
 **Clips** (`web/art/javert/anim.json`, 24, each ending at rest): check,
 peek, call, bet, fold, all in, show, collect; tells `button` (strong) beside

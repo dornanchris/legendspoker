@@ -28,6 +28,11 @@ Built by `art-tools/pose_rig.py` from `pose_rig.json`:
   The `pearl` frame drops the felt pearl it also drew (`except`): he holds it.
 - Rail and skin are the same orange (`rail_orange` with thresholds,
   `rail_blue` 40), as Spartacus. Knocked out is cut at the table line.
+- **The talk frame's own head is cut away** (`except` in `frames.talk`), as
+  Holmes's is: the moving head rides on that frame, and the drawn cap and
+  beard under it showed a second brim and face edge as the head swayed. The
+  outline stops a few pixels inside the master's beard and collar and above
+  both coat shoulders.
 
 **Clips** (`web/art/nemo/anim.json`, 24, each ending at rest): check, peek,
 call, bet, fold, all in, show, collect; tells `listen` (strong) beside
