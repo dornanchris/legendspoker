@@ -51,7 +51,8 @@ The two merged on 9 December 2026 were in no test build:
   deerstalker and once bareheaded), then the Station, Transylvania, Rome's
   Caesar, the Pyre, a guest, the finale: one face riding on the collar,
   nothing beside the chin or behind the hat, and nothing missing from
-  collars, capes or hands.
+  collars, capes or hands; Death's skull solid, JFK's chin single, Caesar's
+  nape smooth.
 - **Baker Street reseated** (from `claude/baker-seats`): the coats
   alternate grey, blue, grey, blue (the Cat, Nemo, Holmes, Javert), each
   figure faces the table's centre, and the Cat's tells, his fade among
@@ -221,7 +222,9 @@ Still here:
   nape fixed) and `claude/baker-seats` (2 commits, `dd946f83` and
   `058c60aa`; Baker Street reseated, ENGINE_VERSION 19): merged 9 December
   2026 (`5428881e`, `0896ec7b`), with no conflicts. Not pushed. Their
-  checks passed on the branches; their tests are under "Still to test".
+  checks passed on the branches, and on main once merged: `npm run check`,
+  check:look, 20 Baker Street tourneys, puppet_audit. Their tests are under
+  "Still to test".
 
 - `claude/no-encryption`, `claude/face-by-name` and `claude/knight-seams`:
   merged 7 December 2026 at the owner's word, after their iPhone test in
