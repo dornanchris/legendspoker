@@ -25,8 +25,19 @@ what main lacks: `git branch -a --no-merged main`, or `git cherry -v main
 ## Open branches
 
 `claude/one-voice`, from the owner's test of the three redone branches
-(merged 7 December 2026, under Merged), `claude/talk-faces` and
-`claude/baker-seats`. Not pushed or deployed.
+(merged 7 December 2026, under Merged), and `claude/todo-revisit`. Not
+pushed or deployed.
+
+- `claude/todo-revisit` (**checks pass**, 1 commit, `9a88daa3`): the
+  to-do list brought up to date (the owner: "Let's revisit the todo list on
+  a new branch"). OWNER-TODO.md checked against git, this file and the repo:
+  stakes, the Diver, the voices and the online figures ticked; "not merged"
+  and "not deployed" corrected for account linking, the privacy name and the
+  admin page; App Check's notes say what each build still waits on; a
+  pointer to the branches to try here. The online figures' two art
+  leftovers moved to FIX-LATER.md. Docs only, nothing to run. **To try:**
+  read OWNER-TODO.md on the branch (`git diff main claude/todo-revisit`)
+  and say what to drop.
 
 - `claude/one-voice` (**checks pass**, 1 commit, `712d3c11`): one voice at
   a time. The owner, testing the three redone branches: the Green Knight returned
@@ -40,53 +51,24 @@ what main lacks: `git branch -a --no-merged main`, or `git cherry -v main
   spoken over, banter exchanges heard whole, arrivals and knock-outs heard
   in full, and play no slower than before.
 
-- `claude/talk-faces` (**checks pass**, 5 commits, `7d327d22` to
-  `58a6a901`; was `claude/sherlock-talk-face`): everyone talks with one
-  face. The owner: as Holmes says "The dealer arranged it" in the
-  deerstalker, "his face does not line up with his body", and "the same
-  thing happened with Nemo"; then, of the rest, "yes, fix them". A talk
-  gesture laid the moving head over a drawing that still had its own head,
-  so any sway or glance down showed a second cap, brim, nose, jaw, crest or
-  hood. Sixteen puppets now have that drawn head cut away: Baker Street's
-  four (Holmes in both looks, Nemo, Javert, the Cat) and the Astronaut, the
-  Grey, the Martian, the Phoenix (which now speaks with its own beak and
-  crest), Dracula, the Horseman, Hyde, Jekyll, Caesar, JFK, Loki and Death
-  as a player. Then the three leftovers ("Go ahead and fix those too"):
-  Death's moving skull had see-through specks (its highlights, taken for
-  paper), now kept; JFK's drawn chin tip is repainted as his coat and a band
-  of drawn jaw line cut; Caesar's nape tuft is repainted as his neck. Art,
-  plus two opt-in options in pose_rig.py (a fill that repaints from a chosen
-  area; a lower bar for a master's drop_white); Dracula, rebuilt as a check,
-  came out visually identical. Checked: the puppet audit and check:data
-  pass; every talk pose at the extremes of the sway, offline; Holmes, the
-  Phoenix and JFK on the bench. **To try:** watch anyone speak a line, at Baker Street
-  first (Holmes's plant at hand 4, in the deerstalker and once bareheaded),
-  then the Station, Transylvania, Rome's Caesar, the Pyre, a guest, the
-  finale: one face riding on the collar, nothing beside the chin or behind
-  the hat, and nothing missing from collars, capes or hands.
-
-- `claude/baker-seats` (**checks pass**, 2 commits, `dd946f83` and
-  `058c60aa`): Baker Street reseated so the coats alternate grey, blue,
-  grey, blue: the Cheshire Cat, Nemo, Holmes, Javert. The owner: "two blue
-  characters on the left and two gray on the right", and then, of the first
-  swap, "Maybe swap the blues with the grays. right now Cheshire looks a
-  little tougher to see against the background": in seat 1 he sits against
-  the dark curtain. Holmes moves from the chair nearest the fire to the next
-  one; his entrance line still says he is in his own chair by the fire (left
-  as it is: it is voiced). ENGINE_VERSION 19, so a seat saved under 18 at
-  any table is released with an explanation. Checked: typecheck,
-  check:data, check:replay (24 tables), check:look, 20 Baker Street
-  tourneys (no stalls, no chip leaks), and the staged table in the browser,
-  at phone proportions too (the Cat whole, tail and all). **To try:** open
-  Baker Street: the coats alternate, each figure faces the table's centre,
-  and the Cat's tells, his fade among them, play in his new chair. It and
-  `claude/talk-faces` both edit the Cat's and Javert's READMEs, in
-  different places: they merge without conflict.
-
 ## Still to test (merged before the owner tried them)
 
 These went into main at the owner's word before their device tests, so
 the tests are kept here until done. Tick each off by deleting it.
+
+The two merged on 9 December 2026 were in no test build:
+
+- **Everyone talks with one face** (from `claude/talk-faces`): watch anyone
+  speak a line, at Baker Street first (Holmes's plant at hand 4, in the
+  deerstalker and once bareheaded), then the Station, Transylvania, Rome's
+  Caesar, the Pyre, a guest, the finale: one face riding on the collar,
+  nothing beside the chin or behind the hat, and nothing missing from
+  collars, capes or hands.
+- **Baker Street reseated** (from `claude/baker-seats`): the coats
+  alternate grey, blue, grey, blue (the Cat, Nemo, Holmes, Javert), each
+  figure faces the table's centre, and the Cat's tells, his fade among
+  them, play in his new chair. ENGINE_VERSION 19: a seat saved under 18 at
+  any table is released with an explanation.
 
 The ten merged on 6 December 2026 (Release 1.1) are all in
 `test/2026-12-06` on the owner's iPhone, and in the 1.1 store build. The
@@ -239,6 +221,13 @@ Still here:
   web server prints the Wi-Fi address a phone should open. Optional.
 
 ## Merged (the last two weeks)
+
+- `claude/talk-faces` (5 commits, `7d327d22` to `58a6a901`; sixteen
+  puppets talk with one face, and Death's skull, JFK's chin and Caesar's
+  nape fixed) and `claude/baker-seats` (2 commits, `dd946f83` and
+  `058c60aa`; Baker Street reseated, ENGINE_VERSION 19): merged 9 December
+  2026 (`5428881e`, `0896ec7b`), with no conflicts. Not pushed. Their
+  checks passed on the branches; their tests are under "Still to test".
 
 - `claude/no-encryption`, `claude/face-by-name` and `claude/knight-seams`:
   merged 7 December 2026 at the owner's word, after their iPhone test in
