@@ -100,10 +100,11 @@ and that is fragile in ways a player would only find out by losing it:
   preload bridge, in `com.cddevs.legendspoker` under the system's app data
   folder (desktop/main.cjs), migrated from localStorage the same way. Steam
   Cloud can sync that folder (LAUNCH.md).
-- **Then, once account linking is built, the save follows the account**
-  (ONLINE-PLAN.md): a small document per account, written at a table's end,
-  offered back on a new device ("Keep this device's save or the account's?").
-  It never grants anything online.
+- **The save follows the account, at launch** (the owner, 9 December 2026;
+  account linking is built; ONLINE-PLAN.md): a small document per account,
+  written at a table's end, offered back on a new device ("Keep this device's
+  save or the account's?"). Online it only opens the purchase of a beaten
+  legend, never a free grant.
 
 ## Sharing (waits on the store links)
 
@@ -135,7 +136,9 @@ the next game. Not KISS (their face paints are trademarks, rule 5).
 
 - **Death and the Stranger as online avatars** (the owner: "I would much rather
   have them and not need them"; the design doc: beating the game unlocks Death
-  as a playable avatar). Prompts written: `art-tools/death_avatar_parts/POSES.md`
+  as a playable avatar; the owner, 9 December 2026: like every legend, he is
+  bought online for a few chips once knocked out in the campaign, at the
+  finale). Prompts written: `art-tools/death_avatar_parts/POSES.md`
   (three-quarter, any chair, from his dealer sheet, no deck) and
   `art-tools/avatar_parts/POSES.md` (the Stranger, redone in the later tables'
   style, hands empty). Rule 3: an online avatar's moves have ZERO correlation
@@ -178,9 +181,9 @@ the next game. Not KISS (their face paints are trademarks, rule 5).
   out on the river.
 - **Settled (5 December 2026, the owner): Pravuil never speaks.** The dealer's speech
   bubble stays unused at the finale; Death's lines show in his seat's bubble.
-  **Still open:** the ending text keeps "the ledger on the bench by the door"
-  as Death's own (Pravuil's book goes with him): the owner may want one or
-  the other.
+  **Settled (9 December 2026, the owner):** the ledger on the bench by the
+  door is Death's own, as the ending text has it (Pravuil's book goes with
+  him). Nothing changes.
 - **Pravuil's rest head** keeps a faint grey edge along the hair inside the
   halo (`angel_parts/halo.py` clears the sheet's white disc); invisible at
   table size.

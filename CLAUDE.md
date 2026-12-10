@@ -215,7 +215,8 @@ web/
   shims/          browser stand-ins for the node builtins poker-ts needs
   build.mjs       esbuild -> web/bundle.js (gitignored, regenerate it);
                   --minify for the apps (build:app): 2.4 MB, not 5.8
-  serve.mjs       dependency-free static server; Phase 4 replaces it with Vite
+  serve.mjs       dependency-free static server; it stays (no Vite or React:
+                  the owner, 9 December 2026)
   dist.mjs        assembles dist/ for the app: bundle, rooms, each puppet's
                   half/ and portrait (~120 MB of web/'s ~800; no bench)
 ios/              the Capacitor iOS project (Xcode, Swift Package Manager);
@@ -1238,7 +1239,10 @@ new art against that layout.
 
 - **The tell model is still one signal per decision** (`emitTell`, on
   `TELL_RATE` of them since ENGINE_VERSION 15) plus ambient noise. The design doc's real model — meaning only in COMBINATIONS
-  during a live hand — is Phase 7's cluster logic and needs the Rive rig.
+  during a live hand — is Phase 7's cluster logic and needs the Rive rig,
+  which is shelved. **The owner, 9 December 2026:** a tell is very hard to
+  pick up at the speed the figures move; make them more obvious
+  (OWNER-TODO.md, "Coding left").
 - **All content is draft.** Profiles, table text and dialogue were written to
   the design doc's rules and pass `check:data`, but no human has edited them.
   The facts below were checked against the primary texts (Gutenberg,
@@ -1576,10 +1580,9 @@ Phase 4 — the platform shell. What is left of it: a real device (Capacitor
 is scaffolded for iOS; Android is `npx cap add android`),
 and checking the safe-area handling and the audio unlock on hardware (the
 unlock is built; iOS is where it breaks if it breaks).
-The screen shell and the save schema are done. **Vite + React is now a
-choice, not a given:** every screen is a plain render function, so porting is
-one-for-one, but the shell works without either — decide whether they still
-earn their place.
+The screen shell and the save schema are done. **No Vite or React** (the
+owner, 9 December 2026): every screen stays a plain render function, built
+by esbuild.
 
 **Its exit test needs a physical phone, so it is yours to run**, the same way
 3b's was: the ugly DOM game running on a real device in landscape with one
@@ -1589,8 +1592,7 @@ Order within the phase, cheapest-risk first:
 1. ~~Seedable deck.~~ Done (patch).
 2. ~~Save schema, capturing MID-HAND state.~~ Done (seed + decision log;
    `npm run check:replay`).
-3. ~~Capacitor scaffolding~~ (iOS done; Vite/React only if they earn it),
-   then the device test.
+3. ~~Capacitor scaffolding~~ (iOS and Android), then the device test.
 
 Also owed before Phase 5: a human edit pass on the draft dialogue (it is all
 voiced now: a changed line is voiced again by `npm run voice -- lines all

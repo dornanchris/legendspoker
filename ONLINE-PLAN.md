@@ -14,7 +14,11 @@ owner settles them here.
 - Steam $4.99, mobile free, shared play-money tables, cross-play, no ads, no
   cash-out, no transfers outside a table.
 - **The campaign is untouched.** Its saves, unlocks and seeded RNG stay as
-  they are; nothing online reads a local save to grant chips or cosmetics.
+  they are; nothing online reads a local save to grant chips or cosmetics
+  free. **Beaten legends** (the owner, 9 December 2026): a legend knocked
+  out at a campaign table can then be bought online for a few chips (100 to
+  500), a purchase the server grants, so an edited save only buys early.
+  Online a legend plays cosmetic moves only, never a tell (rule 3).
 - Currency, chip packs and the twice-daily top-up exist **online only**
   (CLAUDE.md, NOT BUILDING). Still not built: chat, an emote button,
   leaderboards, XP.
@@ -63,10 +67,11 @@ owner settles them here.
   in with Apple too (Apple's rule, LAUNCH.md). No Instagram (Meta closed
   its consumer login), no Facebook, no email and password. A credential
   already on another account offers to switch to it, as Steam does. Then,
-  separately, the campaign save can follow the account (a small document
-  per account, written at a table's end; it never grants anything online).
-  *Linking is built (B's status, below); the save following the account is
-  not yet.*
+  separately, the campaign save follows the account (a small document per
+  account, written at a table's end; online it only opens the purchase of a
+  beaten legend). *Linking is built (B's status, below); the save following
+  the account is not yet, and is wanted at launch (the owner, 9 December
+  2026).*
 - **A beta tester figure** (the owner, 3 December 2026): every account that
   plays an online hand while testing is on (or before a cutoff date set on
   the server) is granted a `beta_tester` figure, kept after launch. Granted
@@ -539,8 +544,10 @@ breathing at a rail, every catalogue figure as a tile, Random (rolls through
 them; the Stranger gets a random colour), buy a Fortune one (asked twice),
 Sit down. It replaces the old lobby's figure list; the Ledger's figure
 stays the campaign's (who you are when seen heads up).
-**The legends stay campaign-only online** (rule 3: an online figure must
-not be read; the catalogue is the Stranger and the store figures).
+**The legends were campaign-only online** (rule 3: an online figure must
+not be read; the catalogue is the Stranger and the store figures). **The
+owner, 9 December 2026:** a legend knocked out in the campaign becomes
+buyable online for a few chips, worn with cosmetic moves only (not built).
 **Names:** the invitation asks for a first name only (letters, up to 14),
 and the server seats each player under the first word of the name they
 send (`seatName` in tables.ts); the guest names stay for anyone without one.
