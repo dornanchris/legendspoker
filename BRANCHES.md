@@ -80,8 +80,34 @@ what main lacks: `git branch -a --no-merged main`, or `git cherry -v main
   Try both answers, and Escape (nothing changes; asked again next launch).
   The phone's save carries the unlocked test builds' unlocks, so its copy
   will too: fine while testing; Forget everything clears both.
+- `claude/begin-again` (1 commit, `7743a01d`), from `claude/legends-online`
+  at `ec9b2301`, so it carries that branch too: merge legends-online first,
+  or the two together. **Stage 2, checks pass** (typecheck, the new
+  `check:again`, `check:data`, `check:replay`, `check:phoenix`,
+  `check:look`, `check:ledger`, `check:links`, `check:appcheck`,
+  `check:metrics`; tried in the browser on a finished save). Your call of
+  10 December 2026, the prestige: once the finale is won, Settings has
+  **Begin again**, which sends the tour back to the White House (every later
+  table sealed, respect starting over, a seat at a tour table given up) and
+  takes nothing won: everyone beaten, every figure, mark and look, the
+  record, the open tables (still open, even at tables sealed on the new
+  tour), the Phoenix's progress. It earns **the Revenant** (the Stranger in
+  ash grey, your colour kept; made from his drawings, no new art), Death's
+  second invitation ("The Invitational, Again", your name already signed)
+  and a secret mark, "The Second Invitation". Online the Revenant is listed
+  once you have begun again, 500 chips (CATALOG_VERSION 4; needs the
+  functions deployed, like the legends). Forget everything still erases the
+  campaign whole. Merging with `claude/save-follows` conflicts in
+  `src/save.ts` only (each adds a field to the save: keep both); with it,
+  the account's copy picks up a Begin again at the next table's end. **To
+  try**: win the finale (or use a save that has), Settings, Begin again:
+  the second invitation, then the map with only the White House open and
+  every open table still offered; the Ledger's Your figure has the Revenant
+  (try a colour), Marks has the new one; sit heads up at an open table and
+  you are the Revenant. Settings no longer offers Begin again until the
+  finale is won again.
 - `test/2026-12-09`, from main at `8e594215`: the three branches above
-  merged, for one iPhone build. The REAL build, not the unlocked one (the
+  (not begin-again) merged, for one iPhone build. The REAL build, not the unlocked one (the
   save's copy is off in the unlocked build), so the legends you see are the
   ones you knocked out. Installed on the iPhone on 9 December 2026.
   Never merged itself: each branch is merged on its own.
