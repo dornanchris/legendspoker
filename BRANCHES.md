@@ -45,8 +45,11 @@ what main lacks: `git branch -a --no-merged main`, or `git cherry -v main
   2. Open Online on the map. Add test chips until you have over 2,000, so
      the card asks you to keep the account. Or open Settings → Keep your
      account.
-  3. Link Game Center, then Apple, then Google. Each should say it is
-     linked, and Settings should list it.
+  3. Link Game Center, then Apple, then Google. The Online card's ask goes
+     away after the first link, as designed: the server never asks an
+     account that is kept. Link the other two from Settings → Keep your
+     account, which lists what is linked and offers the rest. Game Center
+     linked (the owner, 9 December 2026).
   4. A sign-in that is already on another account should offer the switch.
   Say what any failure says. That sign-in then comes out of `READY` until
   it is fixed.
