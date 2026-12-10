@@ -24,7 +24,21 @@ what main lacks: `git branch -a --no-merged main`, or `git cherry -v main
 
 ## Open branches
 
-None: every branch is merged (9 December 2026).
+- `claude/xcode-capabilities` (1 commit, `80305ead`), from main at
+  `9c437edb`. **Stage 2, checks pass.** The iPhone's four Xcode steps
+  written into the project: `ios/App/App/App.entitlements` (App Attest in
+  production, Game Center, Sign in with Apple) as the App target's
+  entitlements, and Google's `REVERSED_CLIENT_ID` as a URL scheme in
+  `Info.plist`, so the build no longer says "Google sign-in: off in the
+  ios app". Players see nothing new: no sign-in is listed in `READY`.
+  Checked: an unsigned device build succeeds, `check:links` and
+  `check:appcheck` pass, the bundle has `iosGoogle` on. Not pushed.
+  **To try:** build it to your iPhone from Xcode (`git switch
+  claude/xcode-capabilities`, then `npm run ios`, Run). Signing should
+  pass with no red error in Signing & Capabilities, which now lists App
+  Attest, Game Center and Sign in with Apple; Xcode's automatic signing
+  adds them to the App ID on Apple's site as it builds. Then the game
+  opens and plays as before, Online included.
 
 ## Still to test (merged before the owner tried them)
 
