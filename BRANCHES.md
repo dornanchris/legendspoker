@@ -24,38 +24,7 @@ what main lacks: `git branch -a --no-merged main`, or `git cherry -v main
 
 ## Open branches
 
-- `claude/xcode-capabilities` (4 commits, `80305ead` to `81a14baa`), from
-  main at `9c437edb`. **Stage 3, owner tested (9 December 2026): "We have
-  success".** Game Center linked from the Online card, Apple and Google
-  from Settings, and Google offered the switch to the account it was
-  already on. The iPhone's sign-ins to
-  keep an account, end to end:
-  1. The four Xcode steps written into the project:
-     `ios/App/App/App.entitlements` (App Attest in production, Game
-     Center, Sign in with Apple) as the App target's entitlements, and
-     Google's `REVERSED_CLIENT_ID` as a URL scheme in `Info.plist`.
-  2. `READY.ios` lists Game Center, Apple and Google (`web/online/keep.ts`).
-     So the iPhone now offers "Keep your account". Android and Steam
-     still offer nothing.
-  Checked: the typecheck, `check:links` and `check:appcheck` pass. A
-  signed Debug build adds the three capabilities to the App ID (automatic
-  signing, 9 December 2026), and the app and its profile carry all three.
-  Game Center is ticked on version 1.0 in App Store Connect. **An
-  unlocked build (`build:test`) of all three commits is installed and
-  launched on the owner's iPhone** (9 December 2026). Not pushed.
-  **To try, on the iPhone:**
-  1. Sign in to Game Center first, in the iPhone's Settings → Game Center.
-  2. Open Online on the map. Add test chips until you have over 2,000, so
-     the card asks you to keep the account. Or open Settings → Keep your
-     account.
-  3. Link Game Center, then Apple, then Google. The Online card's ask goes
-     away after the first link, as designed: the server never asks an
-     account that is kept. Link the other two from Settings → Keep your
-     account, which lists what is linked and offers the rest. Game Center
-     linked (the owner, 9 December 2026).
-  4. A sign-in that is already on another account should offer the switch.
-  Say what any failure says. That sign-in then comes out of `READY` until
-  it is fixed.
+None: every branch is merged (9 December 2026).
 
 ## Still to test (merged before the owner tried them)
 
@@ -229,6 +198,19 @@ Still here:
   web server prints the Wi-Fi address a phone should open. Optional.
 
 ## Merged (the last two weeks)
+
+- `claude/xcode-capabilities` (4 commits, `80305ead` to `81a14baa`): the
+  iPhone's sign-ins to keep an account. The Xcode steps are written into
+  the project (`App.entitlements`: App Attest in production, Game Center,
+  Sign in with Apple; Google's URL scheme in `Info.plist`), and `READY.ios`
+  lists Game Center, Apple and Google. Signed and installed on the owner's
+  iPhone. Automatic signing added the three capabilities to the App ID.
+  Game Center is ticked on version 1.0 in App Store Connect. The owner
+  tested it ("We have success", 9 December 2026): Game Center linked from
+  the Online card, Apple and Google from Settings, and Google offered the
+  switch to the account it was already on. Merged the same day
+  (`fcc90755`) with no conflicts. `npm run check` passes on main. Pushed
+  to GitHub's main 9 December 2026.
 
 - `claude/todo-coding-settle` (2 commits, `8086d00f` and `86541ca9`):
   OWNER-TODO.md's second pass of 9 December 2026: "To settle" and
