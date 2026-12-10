@@ -24,9 +24,7 @@ what main lacks: `git branch -a --no-merged main`, or `git cherry -v main
 
 ## Open branches
 
-`claude/one-voice`, from the owner's test of the three redone branches
-(merged 7 December 2026, under Merged), and `claude/todo-coding-settle`.
-Not pushed or deployed.
+`claude/todo-coding-settle`. Not pushed or deployed.
 
 - `claude/todo-coding-settle` (**checks pass**, 1 commit, `8086d00f`):
   OWNER-TODO.md's second pass of 9 December 2026, checked against the
@@ -34,18 +32,6 @@ Not pushed or deployed.
   build disagreeing on who you can be online) and "Coding left" (sorted
   by what each waits on), and the stale lines corrected. Docs only.
   **To try:** read the two new sections at the top of OWNER-TODO.md.
-
-- `claude/one-voice` (**checks pass**, 1 commit, `712d3c11`): one voice at
-  a time. The owner, testing the three redone branches: the Green Knight returned
-  while Merlin was talking to Lancelot, and the narrator's, the Knight's and
-  Death's lines were lost (an older bug, on main too). Table talk and story
-  lines now take turns: a story line waits for the talk's line or any voice
-  to finish, the talk waits for the story. Presentation only. Checked:
-  typecheck; Camelot played five minutes in headless Chrome with every clip
-  logged: 10 cut-offs involving a line on main, none on the branch, the same
-  pace. **To try:** play a few tables with sound on: no line cut off or
-  spoken over, banter exchanges heard whole, arrivals and knock-outs heard
-  in full, and play no slower than before.
 
 ## Still to test (merged before the owner tried them)
 
@@ -173,8 +159,9 @@ checkout (switch to the test branch, build, switch back to main): a new
 worktree costs 2-4 GB, and on 3 December the Mac's disk was down to its
 last 2 GB.
 
-- `test/2026-12-07b` (local only): main at `1813a024` + the four open
-  branches, merged with no conflicts (`b308584d`). An unlocked Debug build
+- `test/2026-12-07b` (deleted 9 December 2026, `b308584d`; all four of its
+  branches are in main): main at `1813a024` + the four open
+  branches, merged with no conflicts. An unlocked Debug build
   installed over `test/2026-12-07` on the owner's iPhone on 7 December 2026
   and launched: adds `claude/one-voice`. Nothing deployed.
 - `test/2026-12-07` (deleted, `161e3ac5`; inside 2026-12-07b): main at `cb955893` +
@@ -218,6 +205,11 @@ Still here:
   web server prints the Wi-Fi address a phone should open. Optional.
 
 ## Merged (the last two weeks)
+
+- `claude/one-voice` (1 commit, `712d3c11`): one voice at a time, story
+  lines and table talk taking turns. The owner tested it ("good to go",
+  9 December 2026); merged the same day (`fd4e2722`) with no conflicts.
+  `npm run check` passes on main. Pushed to GitHub's main 9 December 2026.
 
 - `claude/todo-revisit` (1 commit, `9a88daa3`): OWNER-TODO.md brought up
   to date against git, this file and the repo (stakes, the Diver, the
