@@ -1,6 +1,56 @@
 # What I need from you
 
-A running list, kept while you sleep. The newest items are at the bottom of each section. Tick them off or tell me which to drop. Last checked against git and `BRANCHES.md` on 9 December 2026.
+A running list, kept while you sleep. The newest items are at the bottom of each section. Tick them off or tell me which to drop. Last checked against git, `BRANCHES.md`, `FIX-LATER.md`, `ONLINE-PLAN.md` and the code itself on 9 December 2026 (the second pass that day: what is left to code, and what is left to decide).
+
+## To settle (yours)
+
+Before the beta:
+
+1. **Push main to GitHub?** `main` is 27 commits ahead of `origin/main`: everything merged since Release 1.1's pull request (`no-encryption`, `face-by-name`, `knight-seams`, `talk-faces`, `baker-seats` and the to-do pass).
+2. **`claude/one-voice`:** your test (BRANCHES.md says what to try), then the merge. `test/2026-12-07b` can go after it.
+3. **The three old GitHub branches:** delete `confident-hamilton` (already in main); `cool-curie` once its rail fix is redone on a branch of its own ("Coding left"); `iphone-setup-testing` (`npm run web` prints the Wi-Fi address a phone should open, 9 lines): take it or delete it.
+4. **Who you can be online: the design doc and the build disagree.** The design doc says the legends you beat, and Death once you win, become figures to play as online ("the single-player gauntlet is the unlock engine"). What is built does the opposite: the online figures are the Stranger and the store figures, the legends stay in the campaign (rule 3: they are there to be read), and nothing online reads the campaign save (a save on the device can be edited, so it must never grant anything). Pick one and I will make the design doc and `ONLINE-PLAN.md` say it. If Death should be an online figure (FIX-LATER.md: "rather have them and not need them"), he needs another way to be earned: a condition the server can check, a grant, or the store.
+5. **The campaign save following the account** (FIX-LATER.md): unblocked since account linking was built. Before the beta, at launch, or later?
+6. **Tells in combinations (rule 2).** The design's real tell model (meaning only in combinations during a hand) was Phase 7, planned on the Rive rig, which is shelved. Today a tell is one signal on 35% of decisions plus noise (CLAUDE.md, "Known gaps"). Keep combinations as a goal on the drawn puppets, or call the current model the game's?
+7. **Vite and React** (CLAUDE.md, "Next milestone", asks you to decide): the shell runs well without them. I would settle it as no and take the line out.
+8. **The ending's ledger:** `data/story.json` still has Death leave "the ledger on the bench by the door", while Pravuil keeps the books at the finale. Death's ledger, or Pravuil's? (FIX-LATER.md, "The finale's new format".)
+
+Already put off, listed so none is lost: the Phantom's window (decision 5), pack sizes and prices (7), new concepts for the Victory characters (6: "Rocky", "The Babe" and a 1980 goalie all break rule 5), bots in public seats (3: none at launch unless queues stay empty), keeping `act` and `tick` warm (`minInstances`, about $8 a month each) if the playtest finds them slow, Google or Apple sign-in on the Steam build (wait until someone asks), and Apple's rule 3.1.3 on showing the Steam figures at iPhone tables (check before submitting a build with online for review).
+
+## Coding left (mine)
+
+Sorted by what each waits on. None of it is started.
+
+**Ready now (say which):**
+
+- **The iPhone's Xcode steps, written into the project instead:** App Attest (production), Game Center and Sign in with Apple in a new `App.entitlements`, and Google's URL scheme in `Info.plist` (the `REVERSED_CLIENT_ID` is already in `GoogleService-Info.plist`). Xcode's automatic signing adds the capabilities to the App ID on the next build. Players see nothing new until a sign-in is listed in `READY` (`web/online/keep.ts`). It takes the four Xcode steps off "App Check" and "Account linking" below; your console steps stay yours (Apple's Services ID and key, Game Center in App Store Connect).
+- **The rail hairline** (FIX-LATER.md, from `origin/claude/cool-curie-2nbhme`'s `web/puppet/stage.ts`): near the table's ends a hairline of rail can show through a forearm. About 15 lines, but it touches every figure, so its own branch and a look at every room.
+- **CLAUDE.md's "Next milestone" is out of date:** it still names Phase 4 (a real device; Android "is `npx cap add android`"), but your iPhone has run every build since and Android is scaffolded. Rewrite it as what comes next: the beta.
+- **One callout is over the length guide** (FDR's "didn't have a leg to stand on", 81 characters): check:data's only warning.
+
+**Waits on a decision above:**
+
+- The campaign save following the account (5).
+- Death, or the beaten legends, as online figures (4).
+- Tells in combinations (6).
+
+**Waits on a setup step or a date:**
+
+- **Each sign-in in the apps:** add it to `READY` in `web/online/keep.ts` once its setup is done and tried. The Steam build's list is empty too, so it offers no link at all until `'steam'` is added, after the Steam app exists.
+- **Steam:** run `claimSteamItems`'s Web API calls against real Steam (written, never run); Steam achievements from the ledger's marks; Steam Cloud pointed at `save.json` (a Steamworks setting, LAUNCH.md).
+- **The join page** (`/join/CODE` on the hosting, and the share text pointing at it): waits on the store links. Then, if you want them, share cards for marks and won tables (FIX-LATER.md, "Sharing").
+- **The launch switches, one line each, on your word:** `ONLINE_TESTING` out of `server/.env.legends-poker`; `PHANTOM_WINDOW` in `server/src/store.ts` once its dates are set; `ENFORCE_APP_CHECK` in `server/src/appcheck.ts` once the dashboard agrees ("App Check" below); the `noindex` header out of `server/firebase.json`.
+- **The old localStorage read in `web/store.ts`:** drop it in a release after 1.1, once players have opened 1.1 once.
+- **The five quieter voices and narration** (FIX-LATER.md, "Voices"): a designed voice each and their lines again, on next month's credits or a Pro plan.
+- **Re-voicing the lines the dialogue edit pass changes** (`npm run voice -- lines all --go`).
+- **The Sign in with Apple button** may need Apple's own style for review: check the guidelines before submitting, then restyle it.
+
+**Release 2 and after launch** (ONLINE-PLAN.md):
+
+- Chip packs paid for (RevenueCat for Apple and Google, Steam's microtransactions by hand), refunds and refund debt, and the fraud review queue in use.
+- The Washington block on chip purchases (decision 11): a per-region policy held on the server, the state from the IP address, the store told whether it opens, and a purchase from a blocked region refused as the backstop. Only a comment in `web/screens/online-store.ts` so far.
+- The Victory Collection, Father Time, the Hall of Fame and more chip sinks.
+- The art leftovers, a pixel or two at table size each (FIX-LATER.md, "Art: redraws" and "Room and puppet leftovers").
 
 ## Done overnight (for you to look at)
 
@@ -17,7 +67,7 @@ A running list, kept while you sleep. The newest items are at the bottom of each
 
 ## Waiting on you to look
 
-- [x] **Committed and merged (2 December 2026):** the work since Phase F is in four commits, the figures branch is merged, and so is GitHub's main (the playtest round, ENGINE_VERSION 16). Nothing is pushed yet: say when to push `online/phase-a-platforms` and open the pull request to main.
+- [x] **Committed and merged (2 December 2026):** the work since Phase F is in four commits, the figures branch is merged, and so is GitHub's main (the playtest round, ENGINE_VERSION 16). Pushed since, with Release 1.1's pull request (#12, 6 December); main has moved on again ("To settle", 1).
 - [x] **Deployed to `legends-poker` (2 December 2026):** the Firestore rules and indexes, all 22 Cloud Functions and the hosting (https://legends-poker.web.app; the public pages are still drafts, and the whole site says `noindex` to search engines until launch). The game now talks to the real project by default (`?emu` for the local emulators). Checked from outside: the functions want a sign-in, the database refuses strangers, the admin page loads. Not yet tried: a real player at a real table (opening the lobby makes a real anonymous account, so that is yours to do first).
 - [ ] **The online round of 2 December 2026, deployed, now on `main`:** Online is a place on the map (the green spade in the Gulf of Guinea) and the dots are bigger; a figure picker with Random before every seat; the chips and cards move again at online tables, and turns are quicker; Share code for private tables; first names at the table (the invitation now asks for a first name only); and, while testing, every figure open and "Add 2,000 chips". The functions are live on `legends-poker` (2 December 2026). Your iPhone and this Mac have the unlocked test build. Merged into `main` with the empty-chairs work. **The Galaxy, from the PC:** `git switch main`, `git pull`, `npm install`, then `npm run android:test` (the unlocked build; plain `npm run android` is the real one), and Run in Android Studio.
 - [ ] **Empty chairs (2 December 2026, on `main`, deployed to `legends-poker` on 3 December 2026 with the stakes):** a player whose screen stops checking in for 90 seconds is taken off the table (their turns played for them, their chips back in the wallet), at quick and private tables alike, and there is no "Return to your table" any more: leaving the table screen leaves the table, and opening Online with a seat left from before gives that seat up. Your iPhone's builds since have it; the Galaxy and the desktop app wait on their rebuilds.
@@ -67,7 +117,7 @@ What it is: every call to the server carries a short-lived token that the platfo
 
 - [x] **Deploy it** (done 3 December 2026, with the stakes): `cd server && firebase deploy --only functions --project live`. That adds one function (`appCheckSteam`); the others only gain the count.
 - [x] **Register the iOS app in Firebase** (3 December 2026): "Legends Poker iOS", bundle ID `com.cddevs.legendspoker`, Team ID `3UPB73492K`. `ios/App/App/GoogleService-Info.plist` is in place and in the `App` target's resources (project.pbxproj). It holds only public identifiers: commit it.
-- [ ] **In Xcode:** Signing & Capabilities → + Capability → App Attest. In the `App.entitlements` file it creates, set the App Attest environment to `production`. DeviceCheck isn't needed: the app needs iOS 15, and App Attest exists from iOS 14.
+- [ ] **In Xcode** (I can write this one into the project instead: "Coding left"): Signing & Capabilities → + Capability → App Attest. In the `App.entitlements` file it creates, set the App Attest environment to `production`. DeviceCheck isn't needed: the app needs iOS 15, and App Attest exists from iOS 14.
 - [x] **Firebase console → App Check → Apps → the iOS app → App Attest:** registered (3 December 2026).
 - [ ] **The Android app's fingerprints.** Registered (3 December 2026): "Legends Poker Android", package `com.cddevs.legendspoker`, with `android/app/google-services.json` in place (commit it). Still to do: in Project settings → the Android app → Add fingerprint, add the SHA-256 of Play's app-signing key (Play Console → App integrity) and of your upload key (add their SHA-1 too, for Google sign-in on Android), then download `google-services.json` again over the old one.
 - [ ] **Play Integrity:** in Play Console → App integrity, link the Google Cloud project `legends-poker` to the Play Integrity API. Then Firebase console → App Check → the Android app → Play Integrity → register it. A sideloaded build (not installed from Play) can't pass Play Integrity, so use a debug build for those (below).
@@ -88,13 +138,13 @@ What it is: every call to the server carries a short-lived token that the platfo
 What it is: a player's online account stays anonymous, and they can link Google, Sign in with Apple, Game Center (iPhone), Play Games (Android) or Steam to it, so a new phone or computer finds their chips and figures again. The game asks only when there is something to lose, and Settings has "Keep your account" always. A sign-in already on another account offers to switch to it, saying what is left behind; nothing is merged. The browser's Google and Apple linking and the switch are tested in the emulators; Game Center, Play Games and everything in the apps only work on a real phone, so they are untested until you try them.
 
 - [x] **Merge and deploy** (merged and deployed 3 December 2026); still to do: rebuild the Android app. It was: `cd server && firebase deploy --only functions --project live` (the `wallet` call now says what is linked and when to ask; two new functions, `linkToken` and `switchToken`). Then rebuild the apps with `npm run ios` and `npm run android`: they run `cap sync`, which adds the sign-in plugin to the Xcode and Android Studio projects.
-- [ ] **Google** is already on in Firebase Authentication. For the apps: on Android, add the SHA-1 fingerprints of your debug key, your upload key and Play's app-signing key (Play Console → App integrity) to the Android app in Firebase, then download `google-services.json` again into `android/app/`. On iOS, `GoogleService-Info.plist` is in (3 December 2026): copy its `REVERSED_CLIENT_ID` into Xcode: the `App` target → Info → URL Types → + → URL Schemes. Until that is there the iPhone build leaves the Google button out (the build prints "Google sign-in: off in the ios app").
-- [ ] **Sign in with Apple** (needs the $99 Apple Developer account): in the Apple Developer site, Certificates, Identifiers & Profiles: on the App ID `com.cddevs.legendspoker`, tick Sign in with Apple. Make a Services ID (for example `com.cddevs.legendspoker.signin`), tick Sign in with Apple on it, and configure it with the domain `legends-poker.firebaseapp.com` and the return URL `https://legends-poker.firebaseapp.com/__/auth/handler`. Make a Key with Sign in with Apple ticked and download its `.p8` file (once only). Then Firebase console → Authentication → Sign-in method → Apple: enable it, with the Services ID, your Team ID `3UPB73492K`, the Key ID and the `.p8` file's contents. In Xcode: Signing & Capabilities → + Capability → Sign in with Apple. Android signs in with Apple through the same web flow, so this one setup covers it too.
-- [ ] **Game Center** (iPhone): in App Store Connect, the app → Services → Game Center: turn it on. In Xcode: Signing & Capabilities → + Capability → Game Center. Firebase's side is done: the iOS app is registered and Game Center is enabled (3 December 2026).
+- [ ] **Google** is already on in Firebase Authentication. For the apps: on Android, add the SHA-1 fingerprints of your debug key, your upload key and Play's app-signing key (Play Console → App integrity) to the Android app in Firebase, then download `google-services.json` again into `android/app/`. On iOS, `GoogleService-Info.plist` is in (3 December 2026): copy its `REVERSED_CLIENT_ID` into Xcode: the `App` target → Info → URL Types → + → URL Schemes (or I write it into `Info.plist`: "Coding left"). Until that is there the iPhone build leaves the Google button out (the build prints "Google sign-in: off in the ios app").
+- [ ] **Sign in with Apple** (needs the $99 Apple Developer account): in the Apple Developer site, Certificates, Identifiers & Profiles: on the App ID `com.cddevs.legendspoker`, tick Sign in with Apple. Make a Services ID (for example `com.cddevs.legendspoker.signin`), tick Sign in with Apple on it, and configure it with the domain `legends-poker.firebaseapp.com` and the return URL `https://legends-poker.firebaseapp.com/__/auth/handler`. Make a Key with Sign in with Apple ticked and download its `.p8` file (once only). Then Firebase console → Authentication → Sign-in method → Apple: enable it, with the Services ID, your Team ID `3UPB73492K`, the Key ID and the `.p8` file's contents. In Xcode: Signing & Capabilities → + Capability → Sign in with Apple (or I write it in: "Coding left"). Android signs in with Apple through the same web flow, so this one setup covers it too.
+- [ ] **Game Center** (iPhone): in App Store Connect, the app → Services → Game Center: turn it on. In Xcode: Signing & Capabilities → + Capability → Game Center (or I write it in: "Coding left"). Firebase's side is done: the iOS app is registered and Game Center is enabled (3 December 2026).
 - [ ] **Play Games** (Android): in Play Console → Play Games Services → Setup and management → Configuration: create the Play Games Services project for the game, using the Google Cloud project `legends-poker`. Add an Android credential (the package `com.cddevs.legendspoker` and its SHA-1s, as for Google) and a Web server credential: choose the OAuth "Web client (auto created by Google Service)" that Firebase made. Publish the Play Games configuration (testers first). Then Firebase console → Authentication → Sign-in method → Play Games: enable it, with that web client's ID and secret (Google Cloud console → APIs & Services → Credentials). Add your Google account as a Play Games tester while it is unpublished.
 - [ ] **Hidden in the apps until set up** (your call, 5 December 2026): an app offers a sign-in only once it is listed in `READY` in `web/online/keep.ts`, and with none listed it shows no ask and no Settings entry (all empty for now, so testers are never asked with buttons that fail). When you finish a sign-in's setup above, tell me (or add it there yourself, e.g. `ios: ['gamecenter']`) and rebuild that app; then try it as below.
 - [ ] **Try it on a phone:** sign in to Game Center (iPhone Settings) or Play Games first. Open Online on the map, add test chips past 2,000, and the card asks to keep the account; or open Settings → Keep your account. Link, then on a second phone (or after deleting and reinstalling the app) sign in the same way: it should offer the first account back. Tell me what each sign-in says if one fails.
-- [ ] **The Steam build** offers only Steam for now (its link is the Steam claim, built before). Google or Apple on the Steam build would need a sign-in through the system browser; say if you want it.
+- [ ] **The Steam build** offers only Steam (its link is the Steam claim, built before), and not even that until `READY.steam` lists it, after the Steam app exists. Google or Apple on the Steam build would need a sign-in through the system browser; say if you want it.
 
 ## Devices and tests (only you can)
 
