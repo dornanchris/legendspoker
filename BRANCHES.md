@@ -25,7 +25,15 @@ what main lacks: `git branch -a --no-merged main`, or `git cherry -v main
 ## Open branches
 
 `claude/one-voice`, from the owner's test of the three redone branches
-(merged 7 December 2026, under Merged). Not pushed or deployed.
+(merged 7 December 2026, under Merged), and `claude/todo-coding-settle`.
+Not pushed or deployed.
+
+- `claude/todo-coding-settle` (**checks pass**, 1 commit, `8086d00f`):
+  OWNER-TODO.md's second pass of 9 December 2026, checked against the
+  code: "To settle" (eight decisions, among them the design doc and the
+  build disagreeing on who you can be online) and "Coding left" (sorted
+  by what each waits on), and the stale lines corrected. Docs only.
+  **To try:** read the two new sections at the top of OWNER-TODO.md.
 
 - `claude/one-voice` (**checks pass**, 1 commit, `712d3c11`): one voice at
   a time. The owner, testing the three redone branches: the Green Knight returned
