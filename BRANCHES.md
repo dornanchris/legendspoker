@@ -80,31 +80,37 @@ what main lacks: `git branch -a --no-merged main`, or `git cherry -v main
   Try both answers, and Escape (nothing changes; asked again next launch).
   The phone's save carries the unlocked test builds' unlocks, so its copy
   will too: fine while testing; Forget everything clears both.
-- `claude/begin-again` (1 commit, `7743a01d`), from `claude/legends-online`
+- `claude/begin-again` (2 commits, `e9115681`), from `claude/legends-online`
   at `ec9b2301`, so it carries that branch too: merge legends-online first,
   or the two together. **Stage 2, checks pass** (typecheck, the new
   `check:again`, `check:data`, `check:replay`, `check:phoenix`,
   `check:look`, `check:ledger`, `check:links`, `check:appcheck`,
-  `check:metrics`; tried in the browser on a finished save). Your call of
+  `check:metrics`, all four `check:emu` suites; tried in the browser on a
+  finished save). Your calls of
   10 December 2026, the prestige: once the finale is won, Settings has
   **Begin again**, which sends the tour back to the White House (every later
   table sealed, respect starting over, a seat at a tour table given up) and
   takes nothing won: everyone beaten, every figure, mark and look, the
   record, the open tables (still open, even at tables sealed on the new
   tour), the Phoenix's progress. It earns **the Revenant** (the Stranger in
-  ash grey, your colour kept; made from his drawings, no new art), Death's
+  ash grey, your colour kept; made from his drawings, no new art), and you
+  play the new tour as him (your figure is set to him; the Ledger can change
+  it). Also Death's
   second invitation ("The Invitational, Again", your name already signed)
-  and a secret mark, "The Second Invitation". Online the Revenant is listed
-  once you have begun again, 500 chips (CATALOG_VERSION 4; needs the
-  functions deployed, like the legends). Forget everything still erases the
+  and a secret mark, "The Second Invitation". Online the Revenant is free,
+  like the Stranger, and listed once you have begun again (CATALOG_VERSION
+  4; needs the functions deployed, like the legends; the server cannot see
+  a campaign, so anyone who calls it directly could wear him: cosmetic
+  only). Forget everything still erases the
   campaign whole. Merging with `claude/save-follows` conflicts in
   `src/save.ts` only (each adds a field to the save: keep both); with it,
   the account's copy picks up a Begin again at the next table's end. **To
   try**: win the finale (or use a save that has), Settings, Begin again:
   the second invitation, then the map with only the White House open and
-  every open table still offered; the Ledger's Your figure has the Revenant
-  (try a colour), Marks has the new one; sit heads up at an open table and
-  you are the Revenant. Settings no longer offers Begin again until the
+  every open table still offered; at the White House your face beside your
+  name is the Revenant's; the Ledger's Your figure has him chosen (try a
+  colour), Marks has the new one; sit heads up at an open table and you are
+  the Revenant; online (once deployed) Choose your figure offers him free. Settings no longer offers Begin again until the
   finale is won again.
 - `test/2026-12-09`, from main at `8e594215`: the three branches above
   (not begin-again) merged, for one iPhone build. The REAL build, not the unlocked one (the
