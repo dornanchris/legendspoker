@@ -244,6 +244,12 @@ export type Save = {
    * has finished second since the last reset, and whether its table is open.
    */
   phoenix: { seconds: string[]; open: boolean; attempts: number }
+  /**
+   * The copy kept for the online account this save last matched
+   * (web/online/cloudsave.ts, server/src/saves.ts): the account and when its
+   * copy was written. Null until it has been sent there once.
+   */
+  cloud: { uid: string; at: number } | null
 }
 
 export const defaultSettings = (): Settings => ({
@@ -317,6 +323,7 @@ export function freshSave(): Save {
     active: null,
     story: { firstMapSeen: false, endingSeen: false, lastPlayed: null },
     phoenix: { seconds: [], open: false, attempts: 0 },
+    cloud: null,
   }
 }
 
@@ -351,6 +358,7 @@ export function migrate(raw: unknown): Save {
       ...(r.phoenix ?? {}),
       seconds: Array.isArray(r.phoenix?.seconds) ? [...r.phoenix.seconds] : [],
     },
+    cloud: r.cloud && typeof r.cloud.uid === 'string' && typeof r.cloud.at === 'number' ? { uid: r.cloud.uid, at: r.cloud.at } : null,
   }
 }
 

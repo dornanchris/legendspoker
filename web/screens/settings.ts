@@ -1,6 +1,7 @@
 import { STORY } from '../../src/content.js'
 import type { Pace, DialogueLevel, Settings } from '../../src/save.js'
 import * as store from '../store.js'
+import * as cloudsave from '../online/cloudsave.js'
 import { h, go, ask, sleep } from '../dom.js'
 import { header } from './shared.js'
 import * as sound from '../sound.js'
@@ -95,8 +96,11 @@ export function settingsScreen(root: HTMLElement): void {
 
   const erase = h('button', { type: 'button', class: 'danger' }, 'Forget everything')
   erase.addEventListener('click', async () => {
-    if (!await ask('Erase your whole Invitational — every table, every name, every line in the ledger? This cannot be undone.', 'Forget everything')) return
+    // the account's copy goes too (online/cloudsave.ts): the fresh save replaces it
+    const kept = !!store.get().cloud && !!(await existingAccount().catch(() => null))
+    if (!await ask(`Erase your whole Invitational — every table, every name, every line in the ledger?${kept ? ' The copy kept with your online account is replaced too.' : ''} This cannot be undone.`, 'Forget everything')) return
     store.erase()
+    cloudsave.push()
     go('/')
   })
 

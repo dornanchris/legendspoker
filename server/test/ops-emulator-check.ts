@@ -28,6 +28,7 @@ import { STATS, SUMMARIES } from '../src/tables'
 import { DAILY, track } from '../src/telemetry'
 import { ACCOUNTS, LEDGER, perform } from '../src/wallet'
 import { ADMIN_LOG } from '../src/admin'
+import { MAX_SAVE, SAVES } from '../src/saves'
 
 const PROJECT = 'demo-legendspoker'
 let failures = 0
@@ -187,13 +188,53 @@ console.log('ops: rules')
 {
   const env = await initializeTestEnvironment({ projectId: PROJECT, firestore: { rules: readFileSync(new URL('../firestore.rules', import.meta.url), 'utf8') } })
   const me = env.authenticatedContext('ops-rich').firestore()
-  for (const path of [`${DAILY}/${D}`, `${ADMIN_LOG}/x`, `${FLAGS}/transfer:ops-dump__ops-farm`, `${MAIL}/milestone-10m:ops-rich`, `${SUMMARIES}/ops-h1`, 'pair_flows/ops-dump__ops-farm', 'metrics/supply', 'active_days/x']) {
+  for (const path of [`${DAILY}/${D}`, `${ADMIN_LOG}/x`, `${FLAGS}/transfer:ops-dump__ops-farm`, `${MAIL}/milestone-10m:ops-rich`, `${SUMMARIES}/ops-h1`, 'pair_flows/ops-dump__ops-farm', 'metrics/supply', 'active_days/x', `${SAVES}/ops-rich`]) {
     try { await assertFails(getDoc(doc(me, path))); check(true, `a player cannot read ${path.split('/')[0]}`) } catch { check(false, `a player CAN read ${path}`) }
   }
   await env.cleanup()
 }
 
-// ---- 7. Deleting an account ------------------------------------------------------------
+// ---- 7. The campaign save ------------------------------------------------------------------
+
+/** A new anonymous player and their calls, as the game makes them. */
+async function player() {
+  const authHost = process.env.FIREBASE_AUTH_EMULATOR_HOST ?? '127.0.0.1:9099'
+  const anon = await fetch(`http://${authHost}/identitytoolkit.googleapis.com/v1/accounts:signUp?key=demo-key`, {
+    method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ returnSecureToken: true }),
+  }).then((r) => r.json() as Promise<{ idToken: string; localId: string }>)
+  const call = async (name: string, data: unknown = {}) => ((await (await fetch(`http://127.0.0.1:5001/${PROJECT}/us-central1/${name}`, {
+    method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${anon.idToken}` }, body: JSON.stringify({ data }),
+  })).json()) as { result?: any; error?: any })
+  return { uid: anon.localId, call }
+}
+
+console.log('ops: the campaign save')
+{
+  const { uid, call } = await player()
+  const summary = { name: 'Ada', tablesWon: 2, beaten: 9, hands: 140 }
+  const save = (n: number) => JSON.stringify({ version: 1, tables: { white_house: { wins: n } }, characters: {} })
+  check((await call('campaignSave', { peek: true })).result?.none === true, 'nothing kept at first')
+  const first = (await call('putCampaignSave', { save: save(1), hash: 'a1', summary, base: 0 })).result
+  check(typeof first?.at === 'number', `kept (${JSON.stringify(first)})`)
+  const peek = (await call('campaignSave', { peek: true })).result
+  check(peek?.at === first.at && peek.hash === 'a1' && peek.summary.tablesWon === 2 && peek.save === undefined, 'a peek: when, the hash and the summary, not the save')
+  check((await call('campaignSave', {})).result?.save === save(1), 'read back whole')
+  const second = (await call('putCampaignSave', { save: save(2), hash: 'a2', summary, base: first.at })).result
+  check(second?.at > first.at, 'played on from the copy it last saw: kept')
+  const stale = (await call('putCampaignSave', { save: save(3), hash: 'a3', summary, base: first.at })).result
+  check(stale?.error === 'conflict' && stale.at === second.at && stale.hash === 'a2', 'another device wrote since: refused, and told what is there')
+  check((await call('campaignSave', {})).result?.save === save(2), 'the refused save changed nothing')
+  for (const [why, data] of [
+    ['too big', { save: JSON.stringify({ version: 1, tables: {}, characters: {}, pad: 'x'.repeat(MAX_SAVE) }), hash: 'b', summary, base: second.at }],
+    ['not a save', { save: '[1,2]', hash: 'b', summary, base: second.at }],
+    ['a bad summary', { save: save(4), hash: 'b', summary: { ...summary, beaten: -1 }, base: second.at }],
+  ] as const) check(!!(await call('putCampaignSave', data)).result?.error, `refused: ${why}`)
+  const other = await player()
+  check((await other.call('campaignSave', { peek: true })).result?.none === true, 'another account sees only its own')
+  check((await db.collection(SAVES).doc(uid).get()).data()?.summary?.name === 'Ada', 'one document per account')
+}
+
+// ---- 8. Deleting an account ------------------------------------------------------------
 
 console.log('ops: deleting an account')
 {
@@ -209,6 +250,7 @@ console.log('ops: deleting an account')
   await perform(db, uid, { kind: 'grant', amount: 300_000, ref: 'ops-delete' })
   await call('buy', { item: 'money_bags' })
   await call('track', { events: [{ name: 'session_start' }], platform: 'ios' })
+  await call('putCampaignSave', { save: JSON.stringify({ version: 1, tables: {}, characters: {} }), hash: 'd', summary: { name: '', tablesWon: 0, beaten: 0, hands: 0 }, base: 0 })
   const seat = await call('createPrivate', { requestId: 'ops-delete-seat' }) // alone: leaving cashes out at once
   check((await call('deleteAccount', { confirm: 'DELETE' })).result?.error === 'seated', 'refused while seated at a table')
   await call('leave', { tableId: seat.result.tableId, requestId: 'ops-delete-leave' })
@@ -219,6 +261,7 @@ console.log('ops: deleting an account')
   check(del.result?.deleted === true && a.wallet === 0 && !a.owned && !!a.closedAt && closure?.amount === 52_000 && closure.to === 'burn',
     `deleted: the 52,000 chips burned, the figure gone, a tombstone left (${JSON.stringify(del.result)})`)
   check(!(await db.collection(STATS).doc(uid).get()).exists && (await db.collection('active_days').where('uid', '==', uid).get()).empty, 'their counters and days are gone')
+  check(!(await db.collection(SAVES).doc(uid).get()).exists, 'their campaign save is gone')
   let gone = false
   try { await getAuth().getUser(uid) } catch { gone = true }
   check(gone, 'the sign-in is deleted')

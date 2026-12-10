@@ -6,7 +6,8 @@
  *    leaving a tombstone (no chips, no figures, `closedAt`) so the book
  *    still reconciles.
  * 2. What is about the player goes: their counters, their days active,
- *    their Steam link and its grant records.
+ *    their Steam link and its grant records, and the campaign save kept
+ *    for the account (saves.ts).
  * 3. The sign-in itself is deleted (in index.ts, through Firebase Auth).
  *
  * Kept, as records the game needs and that point to no one once the
@@ -17,6 +18,7 @@ import type { Firestore } from 'firebase-admin/firestore'
 import { ACTIVE } from './telemetry'
 import { STATS } from './tables'
 import { GRANTS, STEAM_CLAIMS } from './store'
+import { SAVES } from './saves'
 import { perform } from './wallet'
 
 export const DELETIONS = 'deletions'
@@ -26,6 +28,7 @@ export async function deleteAccount(db: Firestore, uid: string, now = Date.now()
   if (r.error && r.error !== 'closed') return { error: r.error }
   const refs = [
     db.collection(STATS).doc(uid),
+    db.collection(SAVES).doc(uid),
     ...(await db.collection(ACTIVE).where('uid', '==', uid).get()).docs.map((d) => d.ref),
     ...(await db.collection(STEAM_CLAIMS).where('uid', '==', uid).get()).docs.map((d) => d.ref),
     ...(await db.collection(GRANTS).where('uid', '==', uid).get()).docs.map((d) => d.ref),
