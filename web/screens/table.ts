@@ -277,7 +277,7 @@ export function tableScreen(root: HTMLElement): () => void {
 
   // ------------------------------------------------------------ presentation queue
 
-  type Step = { apply: () => void; delay: number; line?: boolean; cancelFF?: boolean }
+  type Step = { apply: () => void; delay: number; line?: boolean; cancelFF?: boolean; story?: boolean }
   const queue: Step[] = []
   let draining = false
   let waiters: (() => void)[] = []
@@ -294,7 +294,7 @@ export function tableScreen(root: HTMLElement): () => void {
   }
   els.ff.addEventListener('click', () => setFF(!ff))
 
-  function step(apply: () => void, delay: number, opts: { line?: boolean; cancelFF?: boolean } = {}) {
+  function step(apply: () => void, delay: number, opts: { line?: boolean; cancelFF?: boolean; story?: boolean } = {}) {
     queue.push({ apply, delay, ...opts })
     void drain()
   }
@@ -312,6 +312,11 @@ export function tableScreen(root: HTMLElement): () => void {
       // the menu is open: the table waits for the player
       if (paused) await paused
       if (!queue.length || !alive) break
+      // One voice at a time (the owner: the Green Knight's return was lost
+      // under Merlin and Lancelot's banter): a story line waits for the table
+      // talk's line, or anyone's words, to finish rather than talk over them.
+      if (queue[0].story) await quiet()
+      if (!queue.length || !alive) break
       const s = queue.shift()!
       // Fast-forward cancels itself at the showdown reveal and at a new deal:
       // the reveal is where reads come from, and a new hand is live again.
@@ -320,6 +325,7 @@ export function tableScreen(root: HTMLElement): () => void {
       // Voice is CUT while fast-forwarding, not sped up: a line appears in the
       // log and is gone. Everything else runs on a faster clock.
       const d = s.line ? (ff ? 0 : s.delay * paceScale) : s.delay * paceScale * (ff ? FF_SCALE : 1)
+      if (s.story) storyUntil = performance.now() + d
       if (d > 0) await sleep(d)
     }
     draining = false
@@ -331,6 +337,31 @@ export function tableScreen(root: HTMLElement): () => void {
   function settled(): Promise<void> {
     if (!draining && queue.length === 0) return Promise.resolve()
     return new Promise((r) => waiters.push(r))
+  }
+
+  /**
+   * One line at a time. Table talk has a track of its own (talkOn) so that it
+   * never holds play up, and story lines play in the queue; left alone the two
+   * talked over each other, each voice cutting off the last. So a story line
+   * waits for the talk's line in progress, and for any voice still speaking
+   * (a callout, a plain word), to finish; and the talk waits while a story
+   * line is queued or up. Until when each one's current line lasts (ms, on
+   * performance.now()):
+   */
+  let talkUntil = 0
+  let storyUntil = 0
+  /** The longest a story line waits on a voice that never says it is done (a clip that failed to load). */
+  const QUIET_MAX = 8000
+
+  /** Until nobody is speaking: the talk's line has had its time and no voice is playing. */
+  async function quiet() {
+    const start = performance.now()
+    while (alive && !ff && !replaying && performance.now() - start < QUIET_MAX) {
+      if (paused) await paused
+      const left = talkUntil - performance.now()
+      if (left <= 0 && !sound.busy()) return
+      await sleep(Math.max(60, Math.min(left, 250)))
+    }
   }
 
   // ------------------------------------------------------------ seats
@@ -998,7 +1029,7 @@ export function tableScreen(root: HTMLElement): () => void {
       log(logText, `say${speaker === 'death' ? ' death' : ''}${b.stage ? ' stage' : ''}`)
       if (ff) return
       showLine(b)
-    }, Math.max(readingTime(b.text), clipOf(speaker, b.id)), { line: true })
+    }, Math.max(readingTime(b.text), clipOf(speaker, b.id)), { line: true, story: true })
   }
 
   /** A spoken line or stage direction, up on the screen (its words already in the log). */
@@ -1073,10 +1104,18 @@ export function tableScreen(root: HTMLElement): () => void {
     talking = true
     while (talk.length && alive) {
       if (paused) await paused
+      // the story first: wait while a story line is queued or up, then for any voice to end
+      while (alive && !ff && (queue.some((q) => q.story) || storyUntil > performance.now())) {
+        if (paused) await paused
+        await sleep(Math.max(60, Math.min(storyUntil - performance.now(), 250)))
+      }
+      await quiet()
       const b = talk.shift()!
       if (ff || !alive) continue                 // cut, not sped up, while fast-forwarding
       showLine(b)
-      await sleep(Math.max(readingTime(b.text), clipOf(b.speaker, b.id)) * paceScale)
+      const ms = Math.max(readingTime(b.text), clipOf(b.speaker, b.id)) * paceScale
+      talkUntil = performance.now() + ms
+      await sleep(ms)
     }
     talking = false
   }
