@@ -31,6 +31,60 @@ what main lacks: `git branch -a --no-merged main`, or `git cherry -v main
   the save following the account at launch, tells made more obvious, no
   Vite or React, the ending's ledger Death's). Nothing to try on a device:
   read it and merge. Not pushed.
+- `claude/clearer-tells` (1 commit, `8d0617b8`), from main at `8e594215`.
+  **Stage 2, checks pass** (typecheck, `npx tsx web/puppet/ik-check.ts`;
+  watched on the bench). Your call of 9 December 2026: a tell was too fast to
+  catch. Every held gesture now moves into its pose at 0.6 of its speed and
+  holds 1.6 times as long (about 4 s; Lincoln's whole gesture about 6 s, was
+  about 4), then snaps back as before. Tells, idles and fidgets alike, so a
+  gesture's length still says nothing (rule 2). `GESTURE` in
+  `web/puppet/player.ts` sets both. **To try** (iPhone, `test/2026-12-09`):
+  sit at the White House and Athens and watch the figures while you are
+  folded: does a tell now catch the eye, and is anything too slow or too long?
+- `claude/legends-online` (1 commit, `ec9b2301`), from main at `8e594215`.
+  **Stage 2, checks pass** (typecheck, `check:data`, `check:ledger`,
+  `check:metrics`, `check:links`, `check:appcheck`, all four `check:emu`
+  suites; tried in the browser against the emulators). Your call of 9
+  December 2026: every campaign legend is in the online catalogue
+  (`legend_<id>`, CATALOG_VERSION 3), 100 chips at the White House up to 450
+  at the Station and for Loki, 500 for the Phoenix and Death (as a player).
+  Choose your figure lists a legend only once this device's save says you
+  knocked them out (or the account owns them), with a note while any are
+  hidden; buying is the Fortune skins' purchase. Online they act out the
+  table and fidget, never a tell. **Needs the functions deployed to
+  `legends-poker`** (the live server does not know the legends yet). While
+  online play is tested every listed figure is free to wear, so the Buy
+  button shows only once testing is off (`check:ledger` buys one). **To
+  try** (iPhone, `test/2026-12-09`, once deployed): Online, Choose your
+  figure: only legends you have knocked out are there, tagged Legend; knock
+  out someone new in the campaign and they appear; sit down as one and watch
+  them at the table.
+- `claude/save-follows` (1 commit, `58b626a6`), from main at `8e594215`.
+  **Stage 2, checks pass** (typecheck, `check:replay`, `check:data`,
+  `check:appcheck`, `check:links`, all four `check:emu` suites with twelve
+  new save checks; tried in the browser against the emulators: the copy
+  sent, the choice, its three answers, a quiet relaunch after). Your call of
+  9 December 2026: the campaign save follows the account. A copy per account
+  (`server/src/saves.ts`, two new functions), sent at a table's end, looked
+  at once the account is known; another device's newer copy is offered back,
+  "Keep this device's save or the account's?", or taken quietly where this
+  device has played nothing; each device keeps its own settings. Never makes
+  an account; off in the unlocked test build. Forget everything replaces the
+  account's copy too and says so; deleting the account deletes it. The
+  privacy draft and LAUNCH.md's disclosures say where the save now goes.
+  **Needs the functions deployed to `legends-poker`.** **To try** (once
+  deployed): finish a table on the iPhone (`test/2026-12-09`); then open the
+  game in Chrome on the Mac (`npm run web`, no `?emu`), Settings, Keep your
+  account, Google, and switch to your account when it offers: the iPhone's
+  save comes back (quietly if Chrome has played nothing, else the choice).
+  Try both answers, and Escape (nothing changes; asked again next launch).
+  The phone's save carries the unlocked test builds' unlocks, so its copy
+  will too: fine while testing; Forget everything clears both.
+- `test/2026-12-09`, from main at `8e594215`: the three branches above
+  merged, for one iPhone build. The REAL build, not the unlocked one (the
+  save's copy is off in the unlocked build), so the legends you see are the
+  ones you knocked out. Installed on the iPhone on 9 December 2026.
+  Never merged itself: each branch is merged on its own.
 
 ## Still to test (merged before the owner tried them)
 
