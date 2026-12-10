@@ -24,14 +24,7 @@ what main lacks: `git branch -a --no-merged main`, or `git cherry -v main
 
 ## Open branches
 
-`claude/todo-coding-settle`. Not pushed or deployed.
-
-- `claude/todo-coding-settle` (**checks pass**, 1 commit, `8086d00f`):
-  OWNER-TODO.md's second pass of 9 December 2026, checked against the
-  code: "To settle" (eight decisions, among them the design doc and the
-  build disagreeing on who you can be online) and "Coding left" (sorted
-  by what each waits on), and the stale lines corrected. Docs only.
-  **To try:** read the two new sections at the top of OWNER-TODO.md.
+None: every branch is merged (9 December 2026).
 
 ## Still to test (merged before the owner tried them)
 
@@ -205,6 +198,11 @@ Still here:
   web server prints the Wi-Fi address a phone should open. Optional.
 
 ## Merged (the last two weeks)
+
+- `claude/todo-coding-settle` (2 commits, `8086d00f` and `86541ca9`):
+  OWNER-TODO.md's second pass of 9 December 2026: "To settle" and
+  "Coding left", checked against the code. Docs only. Merged the same
+  day at the owner's word (`78d2ed75`). Pushed to GitHub's main.
 
 - `claude/one-voice` (1 commit, `712d3c11`): one voice at a time, story
   lines and table talk taking turns. The owner tested it ("good to go",
