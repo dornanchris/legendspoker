@@ -24,22 +24,32 @@ what main lacks: `git branch -a --no-merged main`, or `git cherry -v main
 
 ## Open branches
 
-- `claude/xcode-capabilities` (1 commit, `80305ead`), from main at
-  `9c437edb`. **Stage 2, checks pass.** The iPhone's four Xcode steps
-  written into the project: `ios/App/App/App.entitlements` (App Attest in
-  production, Game Center, Sign in with Apple) as the App target's
-  entitlements, and Google's `REVERSED_CLIENT_ID` as a URL scheme in
-  `Info.plist`, so the build no longer says "Google sign-in: off in the
-  ios app". Players see nothing new: no sign-in is listed in `READY`.
-  Checked: an unsigned device build succeeds, `check:links` and
-  `check:appcheck` pass, the bundle has `iosGoogle` on. Not pushed.
-  **Signed and installed on the owner's iPhone 9 December 2026** (an
-  unlocked Debug build, `build:test`, over the last test build): automatic
-  signing added the three capabilities to the App ID, and the signed app
-  and its new profile carry all three. App Store Connect's Game Center
-  page is there for the app; version 1.0's own "Game Center" box is still
-  unticked. **To try:** open the game on the iPhone: it opens and plays as
-  before, Online included (a sign-in is not offered yet: `READY` is empty).
+- `claude/xcode-capabilities` (3 commits, `80305ead` to `53fdb4f3`), from
+  main at `9c437edb`. **Stage 2, checks pass.** The iPhone's sign-ins to
+  keep an account, end to end:
+  1. The four Xcode steps written into the project:
+     `ios/App/App/App.entitlements` (App Attest in production, Game
+     Center, Sign in with Apple) as the App target's entitlements, and
+     Google's `REVERSED_CLIENT_ID` as a URL scheme in `Info.plist`.
+  2. `READY.ios` lists Game Center, Apple and Google (`web/online/keep.ts`).
+     So the iPhone now offers "Keep your account". Android and Steam
+     still offer nothing.
+  Checked: the typecheck, `check:links` and `check:appcheck` pass. A
+  signed Debug build adds the three capabilities to the App ID (automatic
+  signing, 9 December 2026), and the app and its profile carry all three.
+  Game Center is ticked on version 1.0 in App Store Connect. **An
+  unlocked build (`build:test`) of all three commits is installed and
+  launched on the owner's iPhone** (9 December 2026). Not pushed.
+  **To try, on the iPhone:**
+  1. Sign in to Game Center first, in the iPhone's Settings → Game Center.
+  2. Open Online on the map. Add test chips until you have over 2,000, so
+     the card asks you to keep the account. Or open Settings → Keep your
+     account.
+  3. Link Game Center, then Apple, then Google. Each should say it is
+     linked, and Settings should list it.
+  4. A sign-in that is already on another account should offer the switch.
+  Say what any failure says. That sign-in then comes out of `READY` until
+  it is fixed.
 
 ## Still to test (merged before the owner tried them)
 
