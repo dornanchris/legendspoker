@@ -40,8 +40,8 @@ what main lacks: `git branch -a --no-merged main`, or `git cherry -v main
   spoken over, banter exchanges heard whole, arrivals and knock-outs heard
   in full, and play no slower than before.
 
-- `claude/talk-faces` (**checks pass**, 4 commits, `7d327d22` to
-  `bac2869d`; was `claude/sherlock-talk-face`): everyone talks with one
+- `claude/talk-faces` (**checks pass**, 5 commits, `7d327d22` to
+  `58a6a901`; was `claude/sherlock-talk-face`): everyone talks with one
   face. The owner: as Holmes says "The dealer arranged it" in the
   deerstalker, "his face does not line up with his body", and "the same
   thing happened with Nemo"; then, of the rest, "yes, fix them". A talk
@@ -51,11 +51,15 @@ what main lacks: `git branch -a --no-merged main`, or `git cherry -v main
   four (Holmes in both looks, Nemo, Javert, the Cat) and the Astronaut, the
   Grey, the Martian, the Phoenix (which now speaks with its own beak and
   crest), Dracula, the Horseman, Hyde, Jekyll, Caesar, JFK, Loki and Death
-  as a player. Art only, no code. Checked: the puppet audit and check:data
-  pass; every talk pose at the extremes of the sway, offline; Holmes and the
-  Phoenix on the bench. Left as they were: tiny see-through specks in Death's
-  moving skull, a sliver of JFK's drawn chin under the collar, a wisp at
-  Caesar's nape. **To try:** watch anyone speak a line, at Baker Street
+  as a player. Then the three leftovers ("Go ahead and fix those too"):
+  Death's moving skull had see-through specks (its highlights, taken for
+  paper), now kept; JFK's drawn chin tip is repainted as his coat and a band
+  of drawn jaw line cut; Caesar's nape tuft is repainted as his neck. Art,
+  plus two opt-in options in pose_rig.py (a fill that repaints from a chosen
+  area; a lower bar for a master's drop_white); Dracula, rebuilt as a check,
+  came out visually identical. Checked: the puppet audit and check:data
+  pass; every talk pose at the extremes of the sway, offline; Holmes, the
+  Phoenix and JFK on the bench. **To try:** watch anyone speak a line, at Baker Street
   first (Holmes's plant at hand 4, in the deerstalker and once bareheaded),
   then the Station, Transylvania, Rome's Caesar, the Pyre, a guest, the
   finale: one face riding on the collar, nothing beside the chin or behind
