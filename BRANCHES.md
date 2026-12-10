@@ -25,19 +25,7 @@ what main lacks: `git branch -a --no-merged main`, or `git cherry -v main
 ## Open branches
 
 `claude/one-voice`, from the owner's test of the three redone branches
-(merged 7 December 2026, under Merged), and `claude/todo-revisit`. Not
-pushed or deployed.
-
-- `claude/todo-revisit` (**checks pass**, 1 commit, `9a88daa3`): the
-  to-do list brought up to date (the owner: "Let's revisit the todo list on
-  a new branch"). OWNER-TODO.md checked against git, this file and the repo:
-  stakes, the Diver, the voices and the online figures ticked; "not merged"
-  and "not deployed" corrected for account linking, the privacy name and the
-  admin page; App Check's notes say what each build still waits on; a
-  pointer to the branches to try here. The online figures' two art
-  leftovers moved to FIX-LATER.md. Docs only, nothing to run. **To try:**
-  read OWNER-TODO.md on the branch (`git diff main claude/todo-revisit`)
-  and say what to drop.
+(merged 7 December 2026, under Merged). Not pushed or deployed.
 
 - `claude/one-voice` (**checks pass**, 1 commit, `712d3c11`): one voice at
   a time. The owner, testing the three redone branches: the Green Knight returned
@@ -221,6 +209,12 @@ Still here:
   web server prints the Wi-Fi address a phone should open. Optional.
 
 ## Merged (the last two weeks)
+
+- `claude/todo-revisit` (1 commit, `9a88daa3`): OWNER-TODO.md brought up
+  to date against git, this file and the repo (stakes, the Diver, the
+  voices and the online figures ticked; merge and deploy dates corrected;
+  the online figures' two art leftovers moved to FIX-LATER.md). Docs only.
+  Merged 9 December 2026 at the owner's word (`c0c1edfd`). Not pushed.
 
 - `claude/talk-faces` (5 commits, `7d327d22` to `58a6a901`; sixteen
   puppets talk with one face, and Death's skull, JFK's chin and Caesar's
