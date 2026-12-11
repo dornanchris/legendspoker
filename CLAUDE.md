@@ -1154,9 +1154,10 @@ on their pose, then snapping back** (the owner: "held for a few seconds
 so that it's obvious he moved, then snap back, and if you miss it, oh well";
 `hold` in the clip, 2.5 s, `art-tools/build/tell_hold.py`; after the hold the
 rest of the clip plays at `SNAP` = 3x, player.ts). **Since 9 December 2026 a
-gesture is eased into at 0.6x and held 1.6x its baked hold, about 4 s** (the
-owner: at the speed the figures moved, a tell was very hard to pick up;
-`GESTURE` in player.ts; a gesture now lasts about 6 s, was 4): every cued clip and fidget
+gesture is held 1.6x its baked hold, about 4 s** (the owner: at the speed the
+figures moved, a tell was very hard to pick up; `GESTURE_HOLD` in player.ts),
+moving into it at the speed it was drawn: eased in at 0.6x it looked wonky and
+showed where the arms join (the owner, 10 December): every cued clip and fidget
 alike, never the tells alone, or length would be the tell. A held gesture is
 never cut short by the next action (`cue` in stage.ts: the action waits, and
 is dropped if stale), or the ones cut short would be the noise. One at a time

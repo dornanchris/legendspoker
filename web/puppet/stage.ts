@@ -49,7 +49,7 @@ const EMBERS = 2.8
 /** A clip that had to wait for another is dropped if it is this stale by then (ms). */
 const STALE = 2500
 /** ... and a gesture to read (a tell, an idle, a fidget: `keep`), this stale: it plays after the one
- *  before it, which lasts about 5 s (GESTURE in player.ts). */
+ *  before it, which lasts about 5 s (GESTURE_HOLD in player.ts). */
 const KEEP = 9000
 export const DEALER = -1
 

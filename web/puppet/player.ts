@@ -22,18 +22,19 @@ export const SNAP = 3
 export const BRISK = 0.5
 /**
  * A held gesture (a clip with ClipData.hold: a tell, an idle, a fidget) is
- * eased into at `enter` times its speed and held `hold` times its baked hold
- * (2.5 s, tell_hold.py): about 4 s. The owner, 9 December 2026: at the speed
- * the figures moved, a tell was very hard to pick up. Every held clip alike,
- * never the tells alone, or the length would be the tell (rule 2); a brisk act
- * keeps its pace. Presentation only.
+ * held this many times its baked hold (2.5 s, tell_hold.py): about 4 s. The
+ * owner, 9 December 2026: at the speed the figures moved, a tell was very hard
+ * to pick up. It moves into its pose at the speed it was drawn at: eased in
+ * slower (0.6x, the first try) it looked wonky and showed where the arms join
+ * (the owner, 10 December 2026). Every held clip alike, never the tells alone,
+ * or the length would be the tell (rule 2); a brisk act keeps its pace.
+ * Presentation only.
  */
-export const GESTURE = { enter: 0.6, hold: 1.6 }
+export const GESTURE_HOLD = 1.6
 
 /** `held`: seconds spent so far in the clip's hold (ClipData.hold). */
-/** `holdFor`: how long its held pose is held (s): the clip's own hold x GESTURE.hold, or BRISK. */
-/** `enter`: how fast the clip plays until its held pose (GESTURE.enter, or 1 played briskly). */
-type Playing = { name: string; clip: ClipData; t: number; loop: boolean; held: number; holdFor: number; enter: number }
+/** `holdFor`: how long its held pose is held (s): the clip's own hold x GESTURE_HOLD, or BRISK. */
+type Playing = { name: string; clip: ClipData; t: number; loop: boolean; held: number; holdFor: number }
 
 /**
  * A clip cut short, handing back to rest (IK puppets only): what it had added
@@ -138,7 +139,7 @@ export class PuppetPlayer {
     const clip = this.entry.anim.clips[this.resolve(name)]
     if (!clip) return 0
     const hold = clip.hold
-    return hold ? hold[0] / GESTURE.enter + hold[1] * GESTURE.hold + (clip.duration - hold[0]) / (clip.snap ?? SNAP) : clip.duration
+    return hold ? hold[0] + hold[1] * GESTURE_HOLD + (clip.duration - hold[0]) / (clip.snap ?? SNAP) : clip.duration
   }
 
   /** The clip played for a name holds a pose (a gesture to read: ClipData.hold). */
@@ -161,11 +162,7 @@ export class PuppetPlayer {
     this.release(this.playing.filter((p) => p.name === name))
     this.playing = this.playing.filter((p) => p.name !== name)
     const hold = clip.hold?.[1] ?? 0
-    this.playing.push({
-      name, clip, t: 0, loop, held: 0,
-      holdFor: brisk ? Math.min(hold, BRISK) : hold * GESTURE.hold,
-      enter: brisk || !clip.hold ? 1 : GESTURE.enter,
-    })
+    this.playing.push({ name, clip, t: 0, loop, held: 0, holdFor: brisk ? Math.min(hold, BRISK) : hold * GESTURE_HOLD })
   }
 
   stop(name?: string): void {
@@ -222,18 +219,11 @@ export class PuppetPlayer {
       for (const p of this.playing) {
         let adv = dt * this.speed
         const hold = p.clip.hold
-        if (hold && p.held < p.holdFor) {
-          // ease into the held pose...
-          if (p.t < hold[0]) {
-            const need = (hold[0] - p.t) / p.enter
-            if (adv < need) { p.t += adv * p.enter; adv = 0 } else { p.t = hold[0]; adv -= need }
-          }
-          // ...then stay there until the hold is spent
-          if (adv > 0) {
-            const pause = Math.min(adv, p.holdFor - p.held)
-            p.held += pause
-            adv -= pause
-          }
+        if (hold && p.held < p.holdFor && p.t + adv > hold[0]) {
+          // reach the held pose, then stay there until the hold is spent
+          const pause = Math.min(adv - Math.max(0, hold[0] - p.t), p.holdFor - p.held)
+          p.held += pause
+          adv -= pause
         }
         // the hold spent, the pose snaps back
         if (hold && p.held >= p.holdFor && p.t >= hold[0]) adv *= p.clip.snap ?? SNAP

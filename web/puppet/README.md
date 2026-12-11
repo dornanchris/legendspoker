@@ -74,9 +74,10 @@ for what is playing to end, so a tell is never cut off by the action after
 it. A clip with a `hold` (a gesture to read: a tell, an idle, a fidget) is
 never cut short at all, whatever its priority, or the gestures cut off would
 be the noise; a gesture waiting (`keep`) waits up to 9 s and is not displaced
-by an action. A held clip is eased into at `GESTURE.enter` (0.6) times its
-speed and held `GESTURE.hold` (1.6) times its baked hold, about 4 s, every
-gesture alike (player.ts); a brisk act keeps its pace. After its hold a clip
+by an action. A held clip moves into its pose at the speed it was drawn
+(slower, it looks wonky and shows where the arms join) and is held
+`GESTURE_HOLD` (1.6) times its baked hold, about 4 s, every gesture alike
+(player.ts); a brisk act keeps its pace. After its hold a clip
 snaps back (the rest at `SNAP` times speed, player.ts). The stage loads `half/`, the half-size images (`art-tools/web_half.py`;
 rerun it after rebuilding a puppet), and scales them back up.
 
