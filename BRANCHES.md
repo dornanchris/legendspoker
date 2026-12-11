@@ -31,16 +31,19 @@ what main lacks: `git branch -a --no-merged main`, or `git cherry -v main
   the save following the account at launch, tells made more obvious, no
   Vite or React, the ending's ledger Death's). Nothing to try on a device:
   read it and merge. Not pushed.
-- `claude/clearer-tells` (1 commit, `8d0617b8`), from main at `8e594215`.
+- `claude/clearer-tells` (2 commits, `a76ada5e`), from main at `8e594215`.
   **Stage 2, checks pass** (typecheck, `npx tsx web/puppet/ik-check.ts`;
   watched on the bench). Your call of 9 December 2026: a tell was too fast to
-  catch. Every held gesture now moves into its pose at 0.6 of its speed and
-  holds 1.6 times as long (about 4 s; Lincoln's whole gesture about 6 s, was
-  about 4), then snaps back as before. Tells, idles and fidgets alike, so a
-  gesture's length still says nothing (rule 2). `GESTURE` in
-  `web/puppet/player.ts` sets both. **To try** (iPhone, `test/2026-12-10`):
+  catch. Every held gesture now holds its pose 1.6 times as long (about 4 s,
+  was 2.5), then snaps back as before. Tells, idles and fidgets alike, so a
+  gesture's length still says nothing (rule 2). `GESTURE_HOLD` in
+  `web/puppet/player.ts`. The first try also eased into the pose at 0.6x;
+  on the iPhone that looked wonky and showed where the arms join (your
+  words, 10 December), so the move into the pose is back at the speed it
+  was drawn (the second commit). **To try** (iPhone, `test/2026-12-10`):
   sit at the White House and Athens and watch the figures while you are
-  folded: does a tell now catch the eye, and is anything too slow or too long?
+  folded: do the gestures look like they did before, only held longer, and
+  does a tell now catch the eye?
 - `claude/legends-online` (1 commit, `ec9b2301`), from main at `8e594215`.
   **Stage 2, checks pass** (typecheck, `check:data`, `check:ledger`,
   `check:metrics`, `check:links`, `check:appcheck`, all four `check:emu`
@@ -115,14 +118,16 @@ what main lacks: `git branch -a --no-merged main`, or `git cherry -v main
   finale is won again.
 - `test/2026-12-10`, from main at `03f9990b`: the four branches above
   (clearer-tells, legends-online, save-follows, begin-again; not
-  settle-decisions, docs only) merged, `fd7d2dac`. One conflict, the
+  settle-decisions, docs only) merged, `fd7d2dac`; clearer-tells'
+  second commit merged in after, `fd2f2c3c`. One conflict, the
   expected one in `src/save.ts` (both fields kept). `npm run check`,
   `check:again`, `check:phoenix` and `check:look` pass on it. The REAL
   build, not the unlocked one (the save's copy is off in the unlocked
   build), so the legends you see are the ones you knocked out, and Begin
   again shows only once this phone's own campaign has won the finale.
   Installed over `test/2026-12-09` on the iPhone on 10 December 2026 and
-  launched. Nothing deployed. Never merged itself: each branch is merged
+  launched; installed again the same day with the tells fixed (the phone
+  was locked, so it was not launched). Nothing deployed. Never merged itself: each branch is merged
   on its own. (`test/2026-12-09`, `ac55a4b4`, the first three only, was
   deleted the same day: all of it is in this one.)
 
