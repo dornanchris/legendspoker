@@ -38,7 +38,7 @@ what main lacks: `git branch -a --no-merged main`, or `git cherry -v main
   holds 1.6 times as long (about 4 s; Lincoln's whole gesture about 6 s, was
   about 4), then snaps back as before. Tells, idles and fidgets alike, so a
   gesture's length still says nothing (rule 2). `GESTURE` in
-  `web/puppet/player.ts` sets both. **To try** (iPhone, `test/2026-12-09`):
+  `web/puppet/player.ts` sets both. **To try** (iPhone, `test/2026-12-10`):
   sit at the White House and Athens and watch the figures while you are
   folded: does a tell now catch the eye, and is anything too slow or too long?
 - `claude/legends-online` (1 commit, `ec9b2301`), from main at `8e594215`.
@@ -55,7 +55,7 @@ what main lacks: `git branch -a --no-merged main`, or `git cherry -v main
   `legends-poker`** (the live server does not know the legends yet). While
   online play is tested every listed figure is free to wear, so the Buy
   button shows only once testing is off (`check:ledger` buys one). **To
-  try** (iPhone, `test/2026-12-09`, once deployed): Online, Choose your
+  try** (iPhone, `test/2026-12-10`, once deployed): Online, Choose your
   figure: only legends you have knocked out are there, tagged Legend; knock
   out someone new in the campaign and they appear; sit down as one and watch
   them at the table.
@@ -73,7 +73,7 @@ what main lacks: `git branch -a --no-merged main`, or `git cherry -v main
   account's copy too and says so; deleting the account deletes it. The
   privacy draft and LAUNCH.md's disclosures say where the save now goes.
   **Needs the functions deployed to `legends-poker`.** **To try** (once
-  deployed): finish a table on the iPhone (`test/2026-12-09`); then open the
+  deployed): finish a table on the iPhone (`test/2026-12-10`); then open the
   game in Chrome on the Mac (`npm run web`, no `?emu`), Settings, Keep your
   account, Google, and switch to your account when it offers: the iPhone's
   save comes back (quietly if Chrome has played nothing, else the choice).
@@ -105,18 +105,26 @@ what main lacks: `git branch -a --no-merged main`, or `git cherry -v main
   campaign whole. Merging with `claude/save-follows` conflicts in
   `src/save.ts` only (each adds a field to the save: keep both); with it,
   the account's copy picks up a Begin again at the next table's end. **To
-  try**: win the finale (or use a save that has), Settings, Begin again:
+  try** (iPhone, `test/2026-12-10`): win the finale (or use a save that
+  has), Settings, Begin again:
   the second invitation, then the map with only the White House open and
   every open table still offered; at the White House your face beside your
   name is the Revenant's; the Ledger's Your figure has him chosen (try a
   colour), Marks has the new one; sit heads up at an open table and you are
   the Revenant; online (once deployed) Choose your figure offers him free. Settings no longer offers Begin again until the
   finale is won again.
-- `test/2026-12-09`, from main at `8e594215`: the three branches above
-  (not begin-again) merged, for one iPhone build. The REAL build, not the unlocked one (the
-  save's copy is off in the unlocked build), so the legends you see are the
-  ones you knocked out. Installed on the iPhone on 9 December 2026.
-  Never merged itself: each branch is merged on its own.
+- `test/2026-12-10`, from main at `03f9990b`: the four branches above
+  (clearer-tells, legends-online, save-follows, begin-again; not
+  settle-decisions, docs only) merged, `fd7d2dac`. One conflict, the
+  expected one in `src/save.ts` (both fields kept). `npm run check`,
+  `check:again`, `check:phoenix` and `check:look` pass on it. The REAL
+  build, not the unlocked one (the save's copy is off in the unlocked
+  build), so the legends you see are the ones you knocked out, and Begin
+  again shows only once this phone's own campaign has won the finale.
+  Installed over `test/2026-12-09` on the iPhone on 10 December 2026 and
+  launched. Nothing deployed. Never merged itself: each branch is merged
+  on its own. (`test/2026-12-09`, `ac55a4b4`, the first three only, was
+  deleted the same day: all of it is in this one.)
 
 ## Still to test (merged before the owner tried them)
 
