@@ -51,7 +51,8 @@ server parts of legends-online, save-follows and begin-again are live.
   `web/puppet/player.ts`. The first try also eased into the pose at 0.6x;
   on the iPhone that looked wonky and showed where the arms join (your
   words, 10 December), so the move into the pose is back at the speed it
-  was drawn (the second commit). **To try** (iPhone, `test/2026-12-10`):
+  was drawn (the second commit). In TestFlight 1.1 (3) (`test/2026-12-15`),
+  unmerged. **To try** (TestFlight, or `test/2026-12-10` on the iPhone):
   sit at the White House and Athens and watch the figures while you are
   folded: do the gestures look like they did before, only held longer, and
   does a tell now catch the eye?
@@ -73,13 +74,23 @@ server parts of legends-online, save-follows and begin-again are live.
   delete it once clearer-tells is merged or dropped. Never merged itself: each branch is merged
   on its own. (`test/2026-12-09`, `ac55a4b4`, the first three only, was
   deleted the same day: all of it is in this one.)
+- `test/2026-12-15`, from main at `642b3069` (#14 to #16 merged, build
+  1.1 (3)): `claude/clearer-tells` merged in, `137a0ca5`,
+  no conflicts; the same code as `test/2026-12-10` plus the build number.
+  Typecheck and `ik-check` pass on it (main's `npm run check` and
+  `check:again` passed on the same code without clearer-tells). **Uploaded
+  to App Store Connect as TestFlight build 1.1 (3)** on 15 December 2026,
+  at the owner's word ("whatever has the most latest changes"): the locked
+  store build (`build:app`, not the unlocked one), Release, team
+  3UPB73492K, "Upload succeeded", processing there. Never merged itself;
+  delete it with `test/2026-12-10` once clearer-tells is merged or dropped.
 
 ## Still to test (merged before the owner tried them)
 
 These went into main at the owner's word before their device tests, so
 the tests are kept here until done. Tick each off by deleting it.
 
-Merged on 15 December 2026, to be tried on TestFlight (the owner: "see if
+Merged on 15 December 2026, to be tried on TestFlight 1.1 (3) (the owner: "see if
 it works on other phones too"); their server parts are live on
 `legends-poker`, online testing still on:
 
@@ -284,6 +295,12 @@ Still here:
   names this branch.
 
 ## Merged (the last two weeks)
+
+- `claude/build-1.1.3` (1 commit, `d942e1b1`): the iOS build number to 3
+  (`CURRENT_PROJECT_VERSION`; still version 1.1; Android and package.json
+  unchanged) for the TestFlight upload. Merged 15 December 2026 at the
+  owner's word (`642b3069`). Pushed to GitHub's main 15 December 2026.
+  Uploaded as 1.1 (3) from `test/2026-12-15` (main plus clearer-tells).
 
 - `claude/begin-again` (2 commits, `e9115681`), PR
   [#16](https://github.com/dornanchris/legendspoker/pull/16): Begin again,
