@@ -83,8 +83,12 @@ export const SAVE_VERSION = 1
  *    the Cheshire Cat, Nemo, Holmes, Javert (the owner: the two blue coats sat
  *    side by side on the left and the two greys on the right, and then the Cat
  *    was hard to see against the wall in seat 2). The order deals differently.
+ * 20: Transylvania's two-man chair (Jekyll or Hyde) and the Headless Horseman
+ *    swapped seats: Van Helsing, the Horseman, the Wolf Man, Jekyll/Hyde (the
+ *    owner: Van Helsing and Jekyll looked alike side by side). The order
+ *    deals differently, and the 50/50 toss is keyed by the chair's index.
  */
-export const ENGINE_VERSION = 19
+export const ENGINE_VERSION = 20
 
 export type Pace = 'unhurried' | 'normal' | 'brisk'
 export type DialogueLevel = 'all' | 'less' | 'story' | 'off'

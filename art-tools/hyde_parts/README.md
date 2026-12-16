@@ -1,7 +1,10 @@
 # Mr. Hyde's kit
 
-Transylvania's seat 2, one half of a two-man chair (Jekyll or Hyde, 50/50 a
-sitting; the rules are in CLAUDE.md). Gothic sheets in `sources/` from
+Transylvania's seat 4, one half of a two-man chair (Jekyll or Hyde, 50/50 a
+sitting; the rules are in CLAUDE.md). Drawn facing right; the game mirrors
+him to face the table's centre. The chair was seat 2, unmirrored, until it
+and the Horseman swapped (ENGINE_VERSION 20, the owner: Van Helsing and
+Jekyll looked alike side by side). Gothic sheets in `sources/` from
 `POSES.md` (`poses_spec.json`, the Horseman's sheet as the style image).
 
 Built the way JFK and Loki are, from a short `rig_spec.json`:

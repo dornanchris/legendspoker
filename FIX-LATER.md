@@ -293,7 +293,7 @@ the next game. Not KISS (their face paints are trademarks, rule 5).
   (it gives the tell away a little; reroll if it shows in play). The rules
   as asked:
   - **One seat, two men, 50/50 per sitting:** each sitting deals either Dr.
-    Jekyll or Mr. Hyde in seat 2. Pick it from the sitting's seed so a resume
+    Jekyll or Mr. Hyde in seat 2 (seat 4 since ENGINE_VERSION 20). Pick it from the sitting's seed so a resume
     replays the same man (never from the live game RNG after the deal starts).
   - **The return is a trigger, not a timer:** once Dracula has arrived and
     Jekyll/Hyde has been knocked out, the OTHER one comes back into an empty

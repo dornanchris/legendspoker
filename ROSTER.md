@@ -833,32 +833,32 @@ Seward describes him as a man with a temper of the ice-brook and the kindliest a
 
 **Public domain.** Stoker's Dracula (1897) is public domain. Build him from the novel: clean-shaven, reddish hair, bushy brows, a professor's black coat. Nothing from the 2004 Van Helsing film: no broad-brimmed hat, long leather coat, crossbow or gadgets, and no likeness of any actor who has played him. His Dutch English is used lightly, never as a comic accent.
 
-### Dr. Henry Jekyll — *The Physician of Cavendish Square*
+### The Headless Horseman — *The Galloping Hessian*
 
-Literature · Strange Case of Dr Jekyll and Mr Hyde (Stevenson, 1886)
+Literature · The Legend of Sleepy Hollow (Irving, 1820)
 
-> One body came to me, in a coat too large for it, with two men's names attached. I am still not certain which of them I collected.
+> A hired soldier in a foreign war. Lost his head to a cannonball, and has been in a hurry ever since.
 
-Henry Jekyll, M.D., D.C.L., LL.D., F.R.S., of Robert Louis Stevenson's Strange Case of Dr Jekyll and Mr Hyde (1886): a large, well-made, smooth-faced man of fifty, with every mark of capacity and kindness, who gives good dinners in a handsome old house in a square. Behind it stands the dissecting theatre he bought from a celebrated surgeon's heirs, and its blistered door opens on a by-street. Convinced that man is not truly one, but truly two, he mixed a draught that set his lesser half loose in a body of its own, and called him Edward Hyde. He took rooms for him in Soho, told his servants to obey him as they would their master, and made a will leaving him everything.
+The Headless Horseman haunts Washington Irving's The Legend of Sleepy Hollow (1820), set in a drowsy Dutch valley near Tarry Town on the Hudson. The country folk say he is the ghost of a Hessian trooper, one of the German soldiers hired by the British, whose head was carried away by a cannonball in some nameless battle of the Revolutionary War. He rides out nightly in search of it, hurrying to be back in the churchyard before daybreak.
 
-His friends are few and loyal: Utterson the lawyer, who would not stop asking; Lanyon, who saw the change with his own eyes and did not survive the shock; Poole, the butler, who heard the wrong voice behind the cabinet door. The salt that fixed the draught ran out, and the new supply would not serve; the first had been impure. He wrote his full statement under the last of the old powders, locked in his cabinet, and was never seen again. He accepted this invitation on condition that he would come as himself. Nobody can promise him that any more, the dealer included.
+He is Irving's great joke, and he never gets the punchline. When he chases the schoolmaster Ichabod Crane to the church bridge and hurls his head, all that is found next morning is a hat and a shattered pumpkin, and Irving hints that the rider was a local rival called Brom Bones. The Horseman has never commented. He has no mouth. He sits at this table because nobody here will ask whether he is real.
 
-**At the table.** Tight and patient. He comes into few pots, folds to a big raise without a real hand, and is plainly sorry to be playing at all; he seldom bluffs and bets small when he bets. But once he has put a share of his stack in, he will not be bet out of the pot: he sees things through, which has always been his difficulty. Losses get under his skin faster than his manners suggest, and when he tilts he plays like a looser, rougher man.
+**At the table.** Always in a hurry: he raises unopened pots before the flop just to have done with them. He does not tilt; there is nothing left to lose his head over. His best work is at the end of the chase. Checked to on the river he will often charge, and what he hurls at you then is sometimes a head and sometimes, as the schoolmaster found, a pumpkin.
 
 | aggression | tightness | bluff | tilt | adaptivity | bet respect | skill | noise |
 |---|---|---|---|---|---|---|---|
-| .30 | .72 | .06 | .70 | .45 | .60 | .68 | .40 |
+| .60 | .55 | .30 | .10 | .45 | .55 | .68 | .45 |
 
-- Quirk: `patient` (minEquity 0.58) — Folds to any raise before the flop without a premium hand, unless it is an ordinary open against the big blind or an all-in that costs next to nothing.
-- Quirk: `committed` (fraction 0.3) — Once a share of the stack is in the pot, will not fold a hand with a real chance.
-- Tell (tilted, 0.66): *his hand, for a moment, is not his own; he pulls his cuff over it*
-- Tell (strong, 0.64): *holds the phial up to the light*
-- Tell (weak, 0.62): *dabs his brow with a handkerchief*
-- Idle noise: *rubs his hands as if they were cold*; *taps the phial with a fingernail*; *consults his pocket watch*; *glances toward the door*
+- Quirk: `river_bluff` (chance 0.35) — Checked to on the river with nothing, tells a story.
+- Quirk: `steal` (chance 0.4, minEquity 0.32) — Raises unopened pots before the flop with a wide range.
+- Tell (strong, 0.6): *the candle in his pumpkin burns brighter*
+- Tell (bluffing, 0.58): *the flame in his pumpkin gutters*
+- Tell (weak, 0.6): *drums a gauntlet on the table*
+- Idle noise: *settles the pumpkin on his collar*; *his sword rattles in its scabbard*; *turns his whole body to look at you*; *a smell of cold leaves drifts from him*
 
-**Look.** Silhouette: large and well made, upright, broad-shouldered, a little heavy at fifty. Smooth-faced and clean-shaven, a fine forehead, dark hair greying and neatly brushed, the face of a respectable physician with something tired at the eyes. A dark frock coat, a grey waistcoat with a watch chain across it, a black cravat, a white handkerchief. Hands large, firm, white and comely. Prop: a small glass phial of blood-red draught standing on the felt by his hand; picking it up is the tell surface. **Prop:** A phial of blood-red draught.
+**Look.** Silhouette: huge, cloaked and square-shouldered, stopping abruptly at the collar; the missing head is the strongest shape at the table. A Hessian trooper's coat under a heavy riding cloak, gauntlets, a cavalry sword. On his collar sits a carved pumpkin with a plain candle inside, and its light is the tell surface. No leering flaming grin, no laugh. **Prop:** A candlelit pumpkin.
 
-**Public domain.** Stevenson's novella (1886) is public domain. Build him from the text only: a large, smooth-faced, kindly gentleman of fifty. No likeness of any actor who has played him (Barrymore 1920, March 1931, Tracy 1941 or later), no top hat and opera cape from the stage versions, no bubbling laboratory of coloured flasks, no green potion, and nothing from The League of Extraordinary Gentlemen. One phial, blood-red, as Lanyon found it.
+**Public domain.** Irving's story (1820) is public domain. Disney's 1949 cartoon and Tim Burton's 1999 film are not: no flaming jack-o'-lantern with a leering grin, no cackle, no filed teeth, no actor's head, no tree of the dead. The candle in the pumpkin is our own addition, not Irving's, and should stay a plain candle.
 
 ### The Wolf Man — *Loup-Garou*
 
@@ -887,32 +887,32 @@ In the oldest stories he is seldom a villain by choice: he is cursed, or born to
 
 **Public domain.** The werewolf is European folklore, told from Petronius onward, and belongs to nobody. Universal owns its Wolf Man films and their lore: no Larry Talbot, no silver-headed cane, no pentagram, no fortune-teller's verse, and no hairy-faced human makeup. Build him from folklore, as a wolf's head on a man's frame.
 
-### The Headless Horseman — *The Galloping Hessian*
+### Dr. Henry Jekyll — *The Physician of Cavendish Square*
 
-Literature · The Legend of Sleepy Hollow (Irving, 1820)
+Literature · Strange Case of Dr Jekyll and Mr Hyde (Stevenson, 1886)
 
-> A hired soldier in a foreign war. Lost his head to a cannonball, and has been in a hurry ever since.
+> One body came to me, in a coat too large for it, with two men's names attached. I am still not certain which of them I collected.
 
-The Headless Horseman haunts Washington Irving's The Legend of Sleepy Hollow (1820), set in a drowsy Dutch valley near Tarry Town on the Hudson. The country folk say he is the ghost of a Hessian trooper, one of the German soldiers hired by the British, whose head was carried away by a cannonball in some nameless battle of the Revolutionary War. He rides out nightly in search of it, hurrying to be back in the churchyard before daybreak.
+Henry Jekyll, M.D., D.C.L., LL.D., F.R.S., of Robert Louis Stevenson's Strange Case of Dr Jekyll and Mr Hyde (1886): a large, well-made, smooth-faced man of fifty, with every mark of capacity and kindness, who gives good dinners in a handsome old house in a square. Behind it stands the dissecting theatre he bought from a celebrated surgeon's heirs, and its blistered door opens on a by-street. Convinced that man is not truly one, but truly two, he mixed a draught that set his lesser half loose in a body of its own, and called him Edward Hyde. He took rooms for him in Soho, told his servants to obey him as they would their master, and made a will leaving him everything.
 
-He is Irving's great joke, and he never gets the punchline. When he chases the schoolmaster Ichabod Crane to the church bridge and hurls his head, all that is found next morning is a hat and a shattered pumpkin, and Irving hints that the rider was a local rival called Brom Bones. The Horseman has never commented. He has no mouth. He sits at this table because nobody here will ask whether he is real.
+His friends are few and loyal: Utterson the lawyer, who would not stop asking; Lanyon, who saw the change with his own eyes and did not survive the shock; Poole, the butler, who heard the wrong voice behind the cabinet door. The salt that fixed the draught ran out, and the new supply would not serve; the first had been impure. He wrote his full statement under the last of the old powders, locked in his cabinet, and was never seen again. He accepted this invitation on condition that he would come as himself. Nobody can promise him that any more, the dealer included.
 
-**At the table.** Always in a hurry: he raises unopened pots before the flop just to have done with them. He does not tilt; there is nothing left to lose his head over. His best work is at the end of the chase. Checked to on the river he will often charge, and what he hurls at you then is sometimes a head and sometimes, as the schoolmaster found, a pumpkin.
+**At the table.** Tight and patient. He comes into few pots, folds to a big raise without a real hand, and is plainly sorry to be playing at all; he seldom bluffs and bets small when he bets. But once he has put a share of his stack in, he will not be bet out of the pot: he sees things through, which has always been his difficulty. Losses get under his skin faster than his manners suggest, and when he tilts he plays like a looser, rougher man.
 
 | aggression | tightness | bluff | tilt | adaptivity | bet respect | skill | noise |
 |---|---|---|---|---|---|---|---|
-| .60 | .55 | .30 | .10 | .45 | .55 | .68 | .45 |
+| .30 | .72 | .06 | .70 | .45 | .60 | .68 | .40 |
 
-- Quirk: `river_bluff` (chance 0.35) — Checked to on the river with nothing, tells a story.
-- Quirk: `steal` (chance 0.4, minEquity 0.32) — Raises unopened pots before the flop with a wide range.
-- Tell (strong, 0.6): *the candle in his pumpkin burns brighter*
-- Tell (bluffing, 0.58): *the flame in his pumpkin gutters*
-- Tell (weak, 0.6): *drums a gauntlet on the table*
-- Idle noise: *settles the pumpkin on his collar*; *his sword rattles in its scabbard*; *turns his whole body to look at you*; *a smell of cold leaves drifts from him*
+- Quirk: `patient` (minEquity 0.58) — Folds to any raise before the flop without a premium hand, unless it is an ordinary open against the big blind or an all-in that costs next to nothing.
+- Quirk: `committed` (fraction 0.3) — Once a share of the stack is in the pot, will not fold a hand with a real chance.
+- Tell (tilted, 0.66): *his hand, for a moment, is not his own; he pulls his cuff over it*
+- Tell (strong, 0.64): *holds the phial up to the light*
+- Tell (weak, 0.62): *dabs his brow with a handkerchief*
+- Idle noise: *rubs his hands as if they were cold*; *taps the phial with a fingernail*; *consults his pocket watch*; *glances toward the door*
 
-**Look.** Silhouette: huge, cloaked and square-shouldered, stopping abruptly at the collar; the missing head is the strongest shape at the table. A Hessian trooper's coat under a heavy riding cloak, gauntlets, a cavalry sword. On his collar sits a carved pumpkin with a plain candle inside, and its light is the tell surface. No leering flaming grin, no laugh. **Prop:** A candlelit pumpkin.
+**Look.** Silhouette: large and well made, upright, broad-shouldered, a little heavy at fifty. Smooth-faced and clean-shaven, a fine forehead, dark hair greying and neatly brushed, the face of a respectable physician with something tired at the eyes. A dark frock coat, a grey waistcoat with a watch chain across it, a black cravat, a white handkerchief. Hands large, firm, white and comely. Prop: a small glass phial of blood-red draught standing on the felt by his hand; picking it up is the tell surface. **Prop:** A phial of blood-red draught.
 
-**Public domain.** Irving's story (1820) is public domain. Disney's 1949 cartoon and Tim Burton's 1999 film are not: no flaming jack-o'-lantern with a leering grin, no cackle, no filed teeth, no actor's head, no tree of the dead. The candle in the pumpkin is our own addition, not Irving's, and should stay a plain candle.
+**Public domain.** Stevenson's novella (1886) is public domain. Build him from the text only: a large, smooth-faced, kindly gentleman of fifty. No likeness of any actor who has played him (Barrymore 1920, March 1931, Tracy 1941 or later), no top hat and opera cape from the stage versions, no bubbling laboratory of coloured flasks, no green potion, and nothing from The League of Extraordinary Gentlemen. One phial, blood-red, as Lanyon found it.
 
 ### Count Dracula — *The Un-Dead*
 

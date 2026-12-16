@@ -5,9 +5,9 @@
   "name": "Transylvania",
   "seats": [
     "van_helsing",
-    "jekyll",
+    "headless_horseman",
     "wolf_man",
-    "headless_horseman"
+    "jekyll"
   ],
   "champion": "dracula",
   "arrival": {
@@ -36,5 +36,5 @@
     "hooves pacing in the courtyard"
   ],
   "presence": "The chair by the fire is not empty.",
-  "writer_notes": "No dial looks wrong to me. Two small flags. (1) The Horseman's tells assume a candle in his pumpkin. Irving never lights it; it is our addition and it works, but the art must keep it a plain candle, not Disney's flaming grin. (2) Seat 2 is Jekyll OR Hyde, 50/50 per sitting (`other` in their character files); once Dracula has sat down and that one is knocked out, the other walks back in when the player wins holding the ranks that beat him. Frankenstein's Monster held this chair until the owner's call (his gothic sheet read as a handsome actor)."
+  "writer_notes": "No dial looks wrong to me. Two small flags. (1) The Horseman's tells assume a candle in his pumpkin. Irving never lights it; it is our addition and it works, but the art must keep it a plain candle, not Disney's flaming grin. (2) Seat 4 is Jekyll OR Hyde, 50/50 per sitting (`other` in their character files); once Dracula has sat down and that one is knocked out, the other walks back in when the player wins holding the ranks that beat him. Frankenstein's Monster held this chair (then seat 2) until the owner's call (his gothic sheet read as a handsome actor); the two-man chair and the Horseman swapped seats in ENGINE_VERSION 20, to put the Horseman between Van Helsing and Jekyll, who looked too alike side by side."
 }

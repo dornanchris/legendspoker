@@ -1033,9 +1033,11 @@ elbow, his spectacles the strong tell (off, polished, back on). **Transylvania's
 across (a presence piece, mirrored to face the table) until he sits down;
 the hearth fire flickers at the far right (wider than 16:9 only), the
 candelabrum's three flames at 39%.
-**Jekyll and Hyde take Frankenstein's Monster's chair** (seat 2; the owner's
+**Jekyll and Hyde take Frankenstein's Monster's chair** (the owner's
 call, ENGINE_VERSION 13: the Monster's gothic sheet read as a handsome actor,
-kept in `monster_parts/sources/rejected/`). ONE chair, TWO men: each sitting
+kept in `monster_parts/sources/rejected/`), now seat 4, mirrored (seat 2
+until ENGINE_VERSION 20, when the chair and the Horseman swapped: the owner,
+Van Helsing and Jekyll looked too alike side by side). ONE chair, TWO men: each sitting
 deals Jekyll OR Hyde, 50/50, tossed once from the sitting's seed
 (`sittingSeats` in content.ts; the save keeps the seats it was dealt). At an
 open table the player picks, and may seat both. Once Dracula has sat down and the one dealt
@@ -1057,8 +1059,8 @@ pose_rig's `fill_rail`. **The Wolf Man is built** (`#/puppet/wolf_man`, 24
 clips, seat 3, mirrored), redrawn gothic (his Cerberus-style sheets were never
 built): a real wolf's head, his ears the tell surface, a howl for a big win.
 **The Headless Horseman is built** (`#/puppet/headless_horseman`, 24 clips,
-seat 4, mirrored): a pumpkin on his collar is his face, and its candle the tell
-surface (burning brighter, guttering); he talks by the light in his own
+seat 2; seat 4, mirrored, until ENGINE_VERSION 20): a pumpkin on his collar is
+his face, and its candle the tell surface (burning brighter, guttering); he talks by the light in his own
 carving brightening, and never blinks. **Count Dracula is built**
 (`#/puppet/dracula`, 24 clips, any chair, mirrored as the seat needs), in the
 owner's look (young, caped, red-eyed, fanged; the cape is the 1927 stage
