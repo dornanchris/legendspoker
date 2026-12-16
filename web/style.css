@@ -1130,19 +1130,25 @@ blockquote cite { display: block; font-style: normal; font-family: var(--sans); 
    words under the plate (the owner). They go to the screen reader's log. */
 .felt.staged .seat .tell { display: none; }
 /* speech goes over the head, not under the plate */
-.felt.staged .seat .say { top: auto; bottom: calc(100% + var(--lift, 160px) + 6px); left: 50%; right: auto; width: 210px; margin-left: -105px; }
-/* --shift: table.ts moves a bubble that would leave the screen or sit under
-   the Menu back into view; its pointer stays over the speaker. */
-.felt.staged .seat .say::before { top: auto; bottom: -6px; left: 50%; margin-left: calc(-6px - var(--shift, 0px)); border-bottom: 0; border-top: 6px solid var(--parchment); }
+.felt.staged .seat .say { top: auto; bottom: calc(100% + var(--lift, 160px) + 6px - var(--drop, 0px)); left: 50%; right: auto; --say-w: 210px; width: var(--say-w); margin-left: calc(var(--say-w) / -2 + var(--shift, 0px)); }
+/* --shift and --drop: table.ts moves a bubble that would leave the screen,
+   sit in the notch or under the bar back into view; its pointer (--tip) stays
+   over the speaker as far as the bubble reaches. */
+.felt.staged .seat .say::before { top: auto; bottom: -6px; left: 50%; margin-left: calc(-6px + var(--tip, 0px)); border-bottom: 0; border-top: 6px solid var(--parchment); }
 .felt.staged .seat .say.stage::before { border-top-color: #2a2622; }
-.felt.staged .seat .callout { top: auto; bottom: calc(100% + var(--lift, 160px) + 4px); max-width: 200px; margin-left: var(--shift, 0px); }
+/* past its corner (seat 1, beside the Menu) the pointer slants back to the speaker */
+.felt.staged .seat .say:is(.lean-l, .lean-r)::before { border: 0; width: 22px; height: 11px; bottom: -10px; background: var(--parchment); }
+.felt.staged .seat .say.lean-l::before { margin-left: calc(var(--tip, 0px) - 18px); clip-path: polygon(0 100%, 12px 0, 100% 0); }
+.felt.staged .seat .say.lean-r::before { margin-left: calc(var(--tip, 0px) - 4px); clip-path: polygon(100% 100%, 0 0, 10px 0); }
+.felt.staged .seat .say.stage:is(.lean-l, .lean-r)::before { background: #2a2622; }
+.felt.staged .seat .callout { top: auto; bottom: calc(100% + var(--lift, 160px) + 4px - var(--drop, 0px)); max-width: 200px; margin-left: var(--shift, 0px); }
 .felt.staged .dealer {
   position: absolute; z-index: 2; transform: translateX(-50%); margin: 0; flex-direction: column; align-items: center; gap: 0;
   padding: 3px 14px 4px; border: 1px solid #6d604f; border-radius: 9px; background: #141116e0; box-shadow: 0 4px 14px #0008;
 }
 .felt.staged .dealer-name { color: var(--ink); font-size: calc(.74rem * var(--s2, 1)); }
 .felt.staged .dealer-line {
-  position: absolute; left: 50%; bottom: calc(100% + var(--lift, 160px) + 8px); transform: translateX(-50%);
+  position: absolute; left: 50%; bottom: calc(100% + var(--lift, 160px) + 8px - var(--drop, 0px)); transform: translateX(-50%); margin-left: var(--shift, 0px);
   width: max-content; max-width: min(30em, 70vw); text-align: center; padding: 5px 12px; border-radius: 8px;
   background: #0b0a09e0; border: 1px solid #c9a22744; opacity: 0;
 }
@@ -1213,7 +1219,7 @@ blockquote cite { display: block; font-style: normal; font-family: var(--sans); 
 
 /* The words grow with the plates (--s2, set by table.ts from the screen's
    height; 1 on a phone): tells, lines, callouts, Death's lines, your buttons. */
-.felt.staged .seat .say { font-size: calc(.86rem * var(--s2, 1)); width: calc(210px * var(--s2, 1)); margin-left: calc(-105px * var(--s2, 1) + var(--shift, 0px)); }
+.felt.staged .seat .say { font-size: calc(.86rem * var(--s2, 1)); --say-w: calc(210px * var(--s2, 1)); }
 .felt.staged .seat .callout { font-size: calc(.8rem * var(--s2, 1)); max-width: calc(200px * var(--s2, 1)); }
 .felt.staged .dealer-line { font-size: calc(.85rem * var(--s2, 1)); }
 .felt.staged .controls, .felt.staged .prompt { font-size: calc(.85rem * var(--s2, 1)); }
@@ -1336,6 +1342,8 @@ blockquote cite { display: block; font-style: normal; font-family: var(--sans); 
 
   /* the room shows what the presence line says (the wreath on its cushion) */
   .felt.staged .presence { display: none; }
+  /* a line wider and so shorter: over the heads there is only a few lines' room */
+  .felt.staged .seat .say { --say-w: min(300px, 36vw); }
   /* the plates nearest the middle put their bets beside them, toward Death */
   .felt.staged .seat[data-near] .bet { top: 50%; transform: translateY(-50%); }
   .felt.staged .seat[data-near][data-side="l"] .bet { left: calc(100% + 6px); }
