@@ -34,6 +34,36 @@ phones too: they are merged untested, one by one, their tests moved to
 `test/2026-12-10` (`fd2f2c3c`) the same day, at the owner's word: the
 server parts of legends-online, save-follows and begin-again are live.
 
+- `claude/bubbles-in-view` (1 commit, `ac61d532`), from main at `c9f39cf0`.
+  **Stage 2, checks pass** (`npm run check`; looked at in the browser).
+  Your note of 16 December 2026: on the iPhone, speech bubbles were off the
+  screen or covered things. On a phone held sideways a long line ran up to
+  44 px off the top, an end seat's ran into the notch, and the Menu and
+  hand count (drawn over the room) hid their words. Now a bubble keeps
+  inside the screen, out of the notch, clear of the Menu, fast-forward and
+  hand count: sideways first; seat 1's line sits beside the Menu with its
+  pointer slanted back to the speaker; down over the speaker's own head
+  only where it must. On a phone a line is wider (300 px, was 210), so a
+  long one is three lines tall, not five. Death's lines too. Checked at the
+  iPhone 16 Pro's size with its notch faked, the Pro Max's and the SE's, in
+  every room and the finale; a sitting played through, nothing out of
+  place. The Cyclops and Cerberus (big figures) still take a long line
+  about 30 px into the top of their heads. **To try** on the iPhone: sit at
+  the White House and watch Lincoln (seat 1, under the Menu) and Washington
+  (seat 4, under the hand count) talk; then Athens (the Cyclops). Does
+  anything run off the screen, sit in the notch, or cover a face, the
+  Menu, your cards or the buttons? Not pushed.
+- `claude/rail-hairline` (2 commits, `582b62cc` and `d60fb845`), from main
+  at `c9f39cf0`. **Stage 2, checks pass** (typecheck in `npm run check` on
+  the bubbles branch's base; looked at in the browser). OWNER-TODO.md's
+  Ready now item: near the table's ends a hairline of the rail's edge could
+  show through a forearm. The table now covers a figure only below both its
+  own line and the rim (`web/puppet/stage.ts`, redone from cool-curie's
+  `fef744de`). Magnified, the end seats' forearms are whole; the figures
+  sway, so an exact before and after was not caught. **To try**: at any
+  table, look closely at the end seats' (1 and 4) forearms where they cross
+  the rail: no thin line through the sleeve or cuff, and nothing else
+  changed. Not pushed.
 - `claude/beta-road` (1 commit, `3090b0fe`), from main at `d1adaf61`.
   **Stage 2, checks pass** (`check:data`). Docs only: CLAUDE.md's "Next
   milestone" rewritten as the road to the beta (LAUNCH.md's stages 1 and
@@ -89,6 +119,20 @@ server parts of legends-online, save-follows and begin-again are live.
 
 These went into main at the owner's word before their device tests, so
 the tests are kept here until done. Tick each off by deleting it.
+
+Merged on 16 December 2026 from `claude/keen-pasteur-f2a9io` (another
+session's three changes, brought in at the owner's word; in no test build
+yet):
+
+- **Transylvania reseated**: Van Helsing, the Headless Horseman, the Wolf
+  Man, then Jekyll or Hyde (the Horseman and the two-man chair swapped, so
+  Van Helsing and Jekyll no longer sit side by side). ENGINE_VERSION 20: a
+  Transylvania seat saved before is released with an explanation.
+- **The board on a short screen**: once moved clear of your cards it grows
+  to the right; to the river at Rome, the last card no longer lies on your
+  own.
+- **Lincoln's chin**: no second chin in his all in, collect, lean back, bet
+  and peek poses.
 
 Merged on 15 December 2026, to be tried on TestFlight 1.1 (3) (the owner: "see if
 it works on other phones too"); their server parts are live on
@@ -291,11 +335,18 @@ Still here:
 
 - `origin/claude/cool-curie-2nbhme` (2 commits, 18 October): the Knight's
   holly clean-up (ported in `claude/knight-seams`) and a rail hairline fix
-  in `web/puppet/stage.ts` that is NOT ported: it touches every figure, so
-  it wants its own branch (FIX-LATER.md). ART-PIPELINE.md's prompt still
-  names this branch.
+  in `web/puppet/stage.ts`, redone in `claude/rail-hairline` (16 December
+  2026): delete this one once that is merged. ART-PIPELINE.md's prompt
+  still names this branch.
 
 ## Merged (the last two weeks)
+
+- `claude/keen-pasteur-f2a9io` (3 commits, `1b302a49` to `989449bd`,
+  another session's, on GitHub): Transylvania reseated (ENGINE_VERSION 20),
+  the board grows right once moved clear of your cards, Lincoln's second
+  chin gone. Merged 16 December 2026 at the owner's word (`c9f39cf0`), no
+  conflicts; `npm run check` passes. Pushed to GitHub's main the same day.
+  Its tests are under "Still to test".
 
 - `claude/settle-decisions` (1 commit, `6811265a`): the owner's answers of
   9 December 2026 written into OWNER-TODO.md, ONLINE-PLAN.md, the design
