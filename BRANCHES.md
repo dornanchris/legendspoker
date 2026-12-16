@@ -55,40 +55,6 @@ server parts of legends-online, save-follows and begin-again are live.
   sit at the White House and Athens and watch the figures while you are
   folded: do the gestures look like they did before, only held longer, and
   does a tell now catch the eye?
-- `claude/begin-again` (2 commits, `e9115681`), PR
-  [#16](https://github.com/dornanchris/legendspoker/pull/16), from `claude/legends-online`
-  at `ec9b2301` (merged into main 15 December 2026, so the PR now shows
-  only its own two commits). **Stage 2, checks pass** (typecheck, the new
-  `check:again`, `check:data`, `check:replay`, `check:phoenix`,
-  `check:look`, `check:ledger`, `check:links`, `check:appcheck`,
-  `check:metrics`, all four `check:emu` suites; tried in the browser on a
-  finished save). Your calls of
-  10 December 2026, the prestige: once the finale is won, Settings has
-  **Begin again**, which sends the tour back to the White House (every later
-  table sealed, respect starting over, a seat at a tour table given up) and
-  takes nothing won: everyone beaten, every figure, mark and look, the
-  record, the open tables (still open, even at tables sealed on the new
-  tour), the Phoenix's progress. It earns **the Revenant** (the Stranger in
-  ash grey, your colour kept; made from his drawings, no new art), and you
-  play the new tour as him (your figure is set to him; the Ledger can change
-  it). Also Death's
-  second invitation ("The Invitational, Again", your name already signed)
-  and a secret mark, "The Second Invitation". Online the Revenant is free,
-  like the Stranger, and listed once you have begun again (CATALOG_VERSION
-  4; needs the functions deployed, like the legends; the server cannot see
-  a campaign, so anyone who calls it directly could wear him: cosmetic
-  only). Forget everything still erases the
-  campaign whole. Merging with `claude/save-follows` conflicts in
-  `src/save.ts` only (each adds a field to the save: keep both); with it,
-  the account's copy picks up a Begin again at the next table's end. **To
-  try** (iPhone, `test/2026-12-10`): win the finale (or use a save that
-  has), Settings, Begin again:
-  the second invitation, then the map with only the White House open and
-  every open table still offered; at the White House your face beside your
-  name is the Revenant's; the Ledger's Your figure has him chosen (try a
-  colour), Marks has the new one; sit heads up at an open table and you are
-  the Revenant; online (once deployed) Choose your figure offers him free. Settings no longer offers Begin again until the
-  finale is won again.
 - `test/2026-12-10`, from main at `03f9990b`: the four branches above
   (clearer-tells, legends-online, save-follows, begin-again; not
   settle-decisions, docs only) merged, `fd7d2dac`; clearer-tells'
@@ -103,8 +69,8 @@ server parts of legends-online, save-follows and begin-again are live.
   was locked, so it was not launched). The functions on `legends-poker`
   were deployed from it (`fd2f2c3c`) on 15 December 2026, after `npm run
   check`, `check:again` and all four `check:emu` suites passed on it.
-  Delete it once clearer-tells is merged or dropped (the other three are
-  being merged). Never merged itself: each branch is merged
+  Its other three branches were merged into main on 15 December 2026;
+  delete it once clearer-tells is merged or dropped. Never merged itself: each branch is merged
   on its own. (`test/2026-12-09`, `ac55a4b4`, the first three only, was
   deleted the same day: all of it is in this one.)
 
@@ -137,6 +103,19 @@ it works on other phones too"); their server parts are live on
   changes; asked again next launch). On TestFlight, the same between two
   phones signed in to one account. Forget everything replaces the account's
   copy too.
+- **Begin again** (from `claude/begin-again`, PR #16): offered in Settings
+  only once this device's campaign has won the finale. Then: Death's
+  second invitation ("The Invitational, Again", your name already signed),
+  the map with only the White House open and every open table still
+  offered; at the White House your face beside your name is the
+  Revenant's (the Stranger in ash grey); the Ledger's Your figure has him
+  chosen (try a colour), Marks has "The Second Invitation"; heads up at an
+  open table you are the Revenant; Online, Choose your figure offers him
+  free; Settings no longer offers Begin again. Without a won finale, the
+  quickest way is the unlocked build (`npm run ios:test`): every table is
+  cleared there, so Begin again shows at once; it keeps its own save (the
+  real campaign is untouched), opens everything again at its next launch,
+  and never sends its save to the account.
 
 The two merged on 9 December 2026 were in no test build:
 
@@ -305,6 +284,16 @@ Still here:
   names this branch.
 
 ## Merged (the last two weeks)
+
+- `claude/begin-again` (2 commits, `e9115681`), PR
+  [#16](https://github.com/dornanchris/legendspoker/pull/16): Begin again,
+  the prestige: back to the White House as the Revenant once the finale
+  is won, nothing won taken. Merged 15 December 2026 at the owner's word,
+  untested on a device (`91441a01`; the expected conflict in `src/save.ts`,
+  both fields kept, `cloud` and `prestige`; its test is under "Still to
+  test"). `npm run check` and `check:again` pass on main. Pushed to
+  GitHub's main 15 December 2026. The Revenant online is live on
+  `legends-poker` since the same day.
 
 - `claude/save-follows` (1 commit, `58b626a6`), PR
   [#15](https://github.com/dornanchris/legendspoker/pull/15): the campaign
