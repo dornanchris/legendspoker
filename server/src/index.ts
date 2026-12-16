@@ -53,6 +53,7 @@ import { CATALOG_VERSION, DEFAULT_FIGURE } from './catalog'
 import { escrowTotal, nextReset, validId } from './ledger'
 import { askToKeep, keepFacts, linkedFrom, switchTarget } from './links'
 import { claimSteam, steamWebApi } from './store'
+import { checkPut, readSave, writeSave } from './saves'
 import { TESTING, TEST_CHIPS } from './testing'
 import { packOf, stakeFor } from './stakes'
 import { actAt, createPrivate as startPrivate, dueTables, hereAt, joinPrivate as joinByCode, leaveAt, quickSeat as seatAt, rebuyAt, tickAt } from './tables'
@@ -288,6 +289,27 @@ export const linkToken = onCall(PLAYER, async (req) => {
 export const switchToken = onCall(PLAYER, async (req) =>
   switchTarget(db, req.data?.idToken, req.auth?.uid ?? null,
     (t) => getAuth().verifyIdToken(t, true), (other) => getAuth().createCustomToken(other)))
+
+// ---- The campaign save ------------------------------------------------------------
+
+/**
+ * The campaign save kept for this account (saves.ts): `peek` for just when it
+ * was written, its hash and summary; otherwise the save too. The game reads
+ * it at launch, only on a device that already has an account.
+ */
+export const campaignSave = onCall(PLAYER, async (req) => {
+  const uid = who(req)
+  return readSave(db, uid, req.data?.peek === true)
+})
+
+/** Keep this save for the account, written at a table's end. Refused
+ *  ('conflict') if another device wrote since this one last looked. */
+export const putCampaignSave = onCall(PLAYER, async (req) => {
+  const uid = who(req)
+  const put = checkPut(req.data)
+  if ('error' in put) return put
+  return writeSave(db, uid, put)
+})
 
 // ---- Analytics ------------------------------------------------------------------
 

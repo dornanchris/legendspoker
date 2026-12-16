@@ -162,6 +162,12 @@ web/
                   remind.ts (the top-up reminder: a LOCAL notification at
                   the next window while the chips are under 2,000; the apps
                   only; fed by every wallet read and the table's stack),
+                  cloudsave.ts (the campaign save follows the account: sent
+                  at a table's end, looked at once the account is known;
+                  another device's newer copy offered back, "Keep this
+                  device's save or the account's?" (screens/cloud-save.ts),
+                  taken quietly where nothing was played; never makes an
+                  account; off in the unlocked test build),
                   keep.ts (keeping the account: Google and Apple linked
                   onto the anonymous user in a browser, Game Center /
                   Play Games / Apple / Google through the native plugin in
@@ -265,7 +271,12 @@ server/           the online backend, its own npm package (cd server; npm instal
   src/admin.ts    the admin calls: the admin claim, all logged (a second
                   factor too only if REQUIRE_SECOND_FACTOR: off, the owner)
   src/account.ts  deleting an account: the ledger's close (a tombstone),
-                  the player's data, then the sign-in
+                  the player's data (the campaign save's copy too), then
+                  the sign-in
+  src/saves.ts    the campaign save kept per account (campaign_saves/{uid},
+                  `campaignSave` and `putCampaignSave`): size and shape
+                  checked, never read; a write over another device's newer
+                  copy is refused ('conflict') for the game to ask
   src/links.ts    keeping an account, PURE but for two reads: what is
                   linked (the ID token's identities + Steam's claim), when
                   to ask (beta figure > a figure > chips over the 2,000

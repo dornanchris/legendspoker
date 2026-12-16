@@ -162,11 +162,29 @@ export function update(fn: (s: Save) => void): void {
   persist()
 }
 
-/** Start over. A fresh save is written, not the old one deleted: see the top of this file. */
+/** Start over. A fresh save is written, not the old one deleted: see the top of this file.
+ *  It keeps which account copy it last matched, so the fresh save replaces
+ *  that copy too (online/cloudsave.ts) rather than being offered it back. */
 export function erase(): void {
+  const cloud = save.cloud
   save = freshSave()
+  save.cloud = cloud
   dirty = false
   write(JSON.stringify(save))
+}
+
+/**
+ * Play on from another copy of the save: the one kept for the online account
+ * (online/cloudsave.ts). This device's settings stay as they are (a phone and
+ * a desktop want their own sound and pace). The caller redraws the screen.
+ */
+export function adopt(next: unknown, cloud: { uid: string; at: number }): void {
+  const settings = save.settings
+  save = migrate(next)
+  save.settings = settings
+  save.cloud = cloud
+  if (UNLOCK_ALL) unlockEverything(save)
+  persist()
 }
 
 const MAX_HABITS = 16

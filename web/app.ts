@@ -14,6 +14,7 @@ import * as sound from './sound.js'
 import { assertPatchedEngine } from '../src/engine-guard.js'
 import * as telemetry from './online/telemetry.js'
 import { initReminders } from './online/remind.js'
+import * as cloudsave from './online/cloudsave.js'
 import { go } from './dom.js'
 
 /**
@@ -107,6 +108,10 @@ async function boot() {
   route()
   lift()
   telemetry.track('session_start')
+  // the account's copy of the campaign save, looked at once the account is
+  // known; only on the title or the map is the save changed under the player
+  // (web/online/cloudsave.ts)
+  cloudsave.watch(() => ['', 'tour'].includes(location.hash.replace(/^#\/?/, '').split('/')[0]))
   // a tap on a top-up reminder opens Online (web/online/remind.ts; the apps only)
   initReminders(go)
 }

@@ -19,6 +19,7 @@ import { Stage, PRIO, DEALER as DEATH, type Prio, type SeatSpot } from '../puppe
 import { markTitle, avatarPuppet, avatarFace } from './shared.js'
 import { toggleSetting, choiceSetting, PACES, DIALOGUE_LEVELS, DIALOGUE_HINT, LOG_HINT, canLog } from './settings.js'
 import * as telemetry from '../online/telemetry.js'
+import * as cloudsave from '../online/cloudsave.js'
 
 /**
  * THE TABLE.
@@ -2444,6 +2445,8 @@ export function tableScreen(root: HTMLElement): () => void {
       s.active = null
     })
     flushTime()
+    // the account's copy follows (online/cloudsave.ts)
+    cloudsave.push()
     telemetry.track('campaign_table_end', { table: table.id, result: won ? 'won' : quit ? 'quit' : 'lost', place: outcome.place, hands: outcome.hands })
     if (won && table.kind === 'finale') telemetry.track('campaign_complete')
     const result = { outcome, effects: effects!, marks: newMarks, facts, sitting }

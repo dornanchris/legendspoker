@@ -1543,6 +1543,11 @@ blockquote cite { display: block; font-style: normal; font-family: var(--sans); 
 .table-menu.ask .menu-panel { width: min(460px, 100%); }
 .table-menu.ask p { margin: 0; color: var(--ink); font-family: var(--serif); line-height: 1.4; }
 .ask-actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+/* the account's campaign save, offered back (screens/cloud-save.ts) */
+.table-menu.ask.cloud-ask .menu-panel { width: min(560px, 100%); }
+.cloud-saves { margin: 0; padding-left: 1.1rem; color: var(--ink); font-family: var(--serif); line-height: 1.4; }
+.cloud-saves li { margin: .2rem 0; }
+.table-menu.ask p.cloud-note { color: var(--dim); font-size: .85rem; }
 
 /*
  * The Station's turn: the gravity lets go, every pile of chips lifts off

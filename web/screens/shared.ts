@@ -2,6 +2,7 @@ import { CHARACTERS, MARKS, TABLE_BY_ID, sittingSeats, type CharacterData } from
 import { applyOutcome, openTableCast, isOpenCast } from '../../src/tour.js'
 import { tableRecord, ENGINE_VERSION } from '../../src/save.js'
 import * as store from '../store.js'
+import * as cloudsave from '../online/cloudsave.js'
 import { PUPPETS, LOOKS } from '../puppet/cast.js'
 import { UNLOCK_ALL, storeFigures } from '../unlock.js'
 import { accentFor } from '../puppet/accent.js'
@@ -138,6 +139,7 @@ export function forfeitActive(): void {
     })
     s.active = null
   })
+  cloudsave.push()
 }
 
 /**
