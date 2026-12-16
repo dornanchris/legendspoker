@@ -8,12 +8,12 @@ Before the beta:
 
 1. ~~**Push main to GitHub?**~~ Done (your call, 9 December 2026): everything merged since Release 1.1 is on GitHub's `main`. A merge changes only this Mac's `main`; GitHub has it once it is pushed.
 2. ~~**`claude/one-voice`**~~ Done: you tested it, merged and pushed 9 December 2026; `test/2026-12-07b` deleted.
-3. **The three old GitHub branches:** delete `confident-hamilton` (already in main); `cool-curie` once its rail fix is redone on a branch of its own ("Coding left"); `iphone-setup-testing` (`npm run web` prints the Wi-Fi address a phone should open, 9 lines): take it or delete it.
-4. **Who you can be online: the design doc and the build disagree.** The design doc says the legends you beat, and Death once you win, become figures to play as online ("the single-player gauntlet is the unlock engine"). What is built does the opposite: the online figures are the Stranger and the store figures, the legends stay in the campaign (rule 3: they are there to be read), and nothing online reads the campaign save (a save on the device can be edited, so it must never grant anything). Pick one and I will make the design doc and `ONLINE-PLAN.md` say it. If Death should be an online figure (FIX-LATER.md: "rather have them and not need them"), he needs another way to be earned: a condition the server can check, a grant, or the store.
-5. **The campaign save following the account** (FIX-LATER.md): unblocked since account linking was built. Before the beta, at launch, or later?
-6. **Tells in combinations (rule 2).** The design's real tell model (meaning only in combinations during a hand) was Phase 7, planned on the Rive rig, which is shelved. Today a tell is one signal on 35% of decisions plus noise (CLAUDE.md, "Known gaps"). Keep combinations as a goal on the drawn puppets, or call the current model the game's?
-7. **Vite and React** (CLAUDE.md, "Next milestone", asks you to decide): the shell runs well without them. I would settle it as no and take the line out.
-8. **The ending's ledger:** `data/story.json` still has Death leave "the ledger on the bench by the door", while Pravuil keeps the books at the finale. Death's ledger, or Pravuil's? (FIX-LATER.md, "The finale's new format".)
+3. ~~**The three old GitHub branches**~~ Settled (9 December 2026): `confident-hamilton` and `iphone-setup-testing` deleted (their tips are in BRANCHES.md); `cool-curie` goes once its rail fix is redone ("Coding left").
+4. ~~**Who you can be online**~~ Settled (your call, 9 December 2026): knock a legend out at a campaign table and they can be bought online for a few chips, 100 to 500 each, a purchase on the account that the server grants ("You have to beat them face up"). Built: nothing yet ("Coding left"). The design doc and ONLINE-PLAN.md now say so.
+5. ~~**The campaign save following the account**~~ Settled (your call, 9 December 2026): at launch ("Coding left").
+6. ~~**Tells in combinations (rule 2).**~~ Answered (your call, 9 December 2026): a tell is very hard to pick up at the speed the figures move, so make them more obvious ("Coding left"). Combinations (rule 2, planned on the shelved Rive rig) stay the design's goal.
+7. ~~**Vite and React**~~ Settled (your call, 9 December 2026): no. CLAUDE.md says so.
+8. ~~**The ending's ledger**~~ Settled (your call, 9 December 2026): Death's own, as `data/story.json` already has it. Nothing changes.
 
 Already put off, listed so none is lost: the Phantom's window (decision 5), pack sizes and prices (7), new concepts for the Victory characters (6: "Rocky", "The Babe" and a 1980 goalie all break rule 5), bots in public seats (3: none at launch unless queues stay empty), keeping `act` and `tick` warm (`minInstances`, about $8 a month each) if the playtest finds them slow, Google or Apple sign-in on the Steam build (wait until someone asks), and Apple's rule 3.1.3 on showing the Steam figures at iPhone tables (check before submitting a build with online for review).
 
@@ -28,11 +28,11 @@ Sorted by what each waits on. None of it is started.
 - **CLAUDE.md's "Next milestone" is out of date:** it still names Phase 4 (a real device; Android "is `npx cap add android`"), but your iPhone has run every build since and Android is scaffolded. Rewrite it as what comes next: the beta.
 - **One callout is over the length guide** (FDR's "didn't have a leg to stand on", 81 characters): check:data's only warning.
 
-**Waits on a decision above:**
+**Decided on 9 December 2026, to build (say which):**
 
-- The campaign save following the account (5).
-- Death, or the beaten legends, as online figures (4).
-- Tells in combinations (6).
+- **Beaten legends online, for chips** (decision 4): a legend the player has knocked out at a campaign table can be bought online for 100 to 500 chips, Death too once knocked out at the finale. The server sells it (a catalogue item per legend, the `purchase` ledger step); the campaign's record only opens the purchase, so an edited save can buy early but never free. Online a legend plays only cosmetic moves, never a tell clip (rule 3). Prices, and whether an open table's knockout counts, are yours to set as it is built.
+- **The campaign save follows the account, at launch** (decision 5): a small document per account, written at a table's end, offered back on a new device ("Keep this device's save or the account's?"). FIX-LATER.md, "Keeping the campaign save safe".
+- **Tells easier to see** (decision 6): at the speed the figures move, a tell is very hard to pick up. Ways to try: hold the pose longer than 2.5 s, move into it more slowly, keep the rest of the table still while one is held, bigger poses. Still never words on the staged table.
 
 **Waits on a setup step or a date:**
 

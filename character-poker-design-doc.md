@@ -36,7 +36,9 @@ gauntlet because he is auditioning a **successor**. Winning does not mean
 escaping him; it means inheriting the deck.
 
 There is also a **multiplayer mode** where the legends you defeat become
-playable avatars — the single-player gauntlet is the unlock engine.
+playable avatars — the single-player gauntlet is the unlock engine. (The
+owner, 9 December 2026: a legend you knock out in the campaign can then be
+bought online for a few chips; see MULTIPLAYER.)
 
 This is the spiritual successor to Candywriter's *Imagine Poker* (2008),
 which had themed opponents but no connective tissue between them. The tour
@@ -997,10 +999,14 @@ woven into how a character sits while thinking has to be learned.
   **choose** an avatar — e.g. play as Blackbeard.
 - **Avatars are unlocked by beating them in the single-player tour.** The
   gauntlet is the unlock engine; the two modes feed each other rather than
-  being bolted together.
+  being bolted together. **How (the owner, 9 December 2026):** knock a legend out at a campaign table and they can be bought online for a few chips, 100 to 500 each,
+  so the figure is a purchase on the player's account, granted by the
+  server. The campaign's record only opens the purchase; it never grants a
+  figure free (a save on a phone can be edited). Online a legend plays only
+  cosmetic moves, never a tell (below).
 - **Beating the game unlocks Death as a playable avatar** — which *is* the
   successor storyline's payoff. Story reward and mechanical reward are the
-  same event.
+  same event. (Bought the same way, once he is knocked out at the finale.)
 
 ### Multiplayer tells rule (important)
 
