@@ -34,6 +34,13 @@ phones too: they are merged untested, one by one, their tests moved to
 `test/2026-12-10` (`fd2f2c3c`) the same day, at the owner's word: the
 server parts of legends-online, save-follows and begin-again are live.
 
+- `claude/beta-road` (1 commit, `3090b0fe`), from main at `d1adaf61`.
+  **Stage 2, checks pass** (`check:data`). Docs only: CLAUDE.md's "Next
+  milestone" rewritten as the road to the beta (LAUNCH.md's stages 1 and
+  2: what is left, cheapest first), and OWNER-TODO.md's "Coding left"
+  brought up to date (the 9 and 10 December decisions built, revoking Sign
+  in with Apple moved to Ready now, TestFlight 1.1 (3) to try). Nothing to
+  try on a device: read it and merge. Not pushed.
 - `claude/clearer-tells` (2 commits, `a76ada5e`), PR
   [#13](https://github.com/dornanchris/legendspoker/pull/13), from main at `8e594215`.
   **Stage 2, checks pass** (typecheck, `npx tsx web/puppet/ik-check.ts`;
@@ -89,7 +96,8 @@ it works on other phones too"); their server parts are live on
 
 - **Beaten legends online** (from `claude/legends-online`, PR #14): Online,
   Choose your figure: only legends you have personally knocked out (taken
-  their last chip, at a table that then ended) are listed, tagged Legend,
+  their last chip; it counts as that hand is played, at any table) are
+  listed, tagged Legend,
   with a note under the figures while any are hidden; no Buy button while
   testing is on (every listed one is free to wear). Knock out someone new
   (an open table heads up is quickest; the Ledger says "You have knocked
