@@ -24,6 +24,11 @@ what main lacks: `git branch -a --no-merged main`, or `git cherry -v main
 
 ## Open branches
 
+The four in `test/2026-12-10` were pushed to GitHub on 15 December 2026,
+each with its own pull request (#13 to #16), to be merged one by one as
+each is tested; `claude/settle-decisions` is not pushed. A PR merged on
+GitHub needs `git pull` on main here afterwards.
+
 - `claude/settle-decisions` (1 commit, `6811265a`), from main at `26dc1d41`.
   **Stage 2, checks pass** (`check:data`). Docs only: the owner's answers of
   9 December 2026 written into OWNER-TODO.md, ONLINE-PLAN.md, the design
@@ -31,7 +36,8 @@ what main lacks: `git branch -a --no-merged main`, or `git cherry -v main
   the save following the account at launch, tells made more obvious, no
   Vite or React, the ending's ledger Death's). Nothing to try on a device:
   read it and merge. Not pushed.
-- `claude/clearer-tells` (2 commits, `a76ada5e`), from main at `8e594215`.
+- `claude/clearer-tells` (2 commits, `a76ada5e`), PR
+  [#13](https://github.com/dornanchris/legendspoker/pull/13), from main at `8e594215`.
   **Stage 2, checks pass** (typecheck, `npx tsx web/puppet/ik-check.ts`;
   watched on the bench). Your call of 9 December 2026: a tell was too fast to
   catch. Every held gesture now holds its pose 1.6 times as long (about 4 s,
@@ -44,7 +50,8 @@ what main lacks: `git branch -a --no-merged main`, or `git cherry -v main
   sit at the White House and Athens and watch the figures while you are
   folded: do the gestures look like they did before, only held longer, and
   does a tell now catch the eye?
-- `claude/legends-online` (1 commit, `ec9b2301`), from main at `8e594215`.
+- `claude/legends-online` (1 commit, `ec9b2301`), PR
+  [#14](https://github.com/dornanchris/legendspoker/pull/14), from main at `8e594215`.
   **Stage 2, checks pass** (typecheck, `check:data`, `check:ledger`,
   `check:metrics`, `check:links`, `check:appcheck`, all four `check:emu`
   suites; tried in the browser against the emulators). Your call of 9
@@ -62,7 +69,8 @@ what main lacks: `git branch -a --no-merged main`, or `git cherry -v main
   figure: only legends you have knocked out are there, tagged Legend; knock
   out someone new in the campaign and they appear; sit down as one and watch
   them at the table.
-- `claude/save-follows` (1 commit, `58b626a6`), from main at `8e594215`.
+- `claude/save-follows` (1 commit, `58b626a6`), PR
+  [#15](https://github.com/dornanchris/legendspoker/pull/15), from main at `8e594215`.
   **Stage 2, checks pass** (typecheck, `check:replay`, `check:data`,
   `check:appcheck`, `check:links`, all four `check:emu` suites with twelve
   new save checks; tried in the browser against the emulators: the copy
@@ -83,7 +91,8 @@ what main lacks: `git branch -a --no-merged main`, or `git cherry -v main
   Try both answers, and Escape (nothing changes; asked again next launch).
   The phone's save carries the unlocked test builds' unlocks, so its copy
   will too: fine while testing; Forget everything clears both.
-- `claude/begin-again` (2 commits, `e9115681`), from `claude/legends-online`
+- `claude/begin-again` (2 commits, `e9115681`), PR
+  [#16](https://github.com/dornanchris/legendspoker/pull/16), from `claude/legends-online`
   at `ec9b2301`, so it carries that branch too: merge legends-online first,
   or the two together. **Stage 2, checks pass** (typecheck, the new
   `check:again`, `check:data`, `check:replay`, `check:phoenix`,
