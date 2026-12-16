@@ -55,28 +55,6 @@ server parts of legends-online, save-follows and begin-again are live.
   sit at the White House and Athens and watch the figures while you are
   folded: do the gestures look like they did before, only held longer, and
   does a tell now catch the eye?
-- `claude/save-follows` (1 commit, `58b626a6`), PR
-  [#15](https://github.com/dornanchris/legendspoker/pull/15), from main at `8e594215`.
-  **Stage 2, checks pass** (typecheck, `check:replay`, `check:data`,
-  `check:appcheck`, `check:links`, all four `check:emu` suites with twelve
-  new save checks; tried in the browser against the emulators: the copy
-  sent, the choice, its three answers, a quiet relaunch after). Your call of
-  9 December 2026: the campaign save follows the account. A copy per account
-  (`server/src/saves.ts`, two new functions), sent at a table's end, looked
-  at once the account is known; another device's newer copy is offered back,
-  "Keep this device's save or the account's?", or taken quietly where this
-  device has played nothing; each device keeps its own settings. Never makes
-  an account; off in the unlocked test build. Forget everything replaces the
-  account's copy too and says so; deleting the account deletes it. The
-  privacy draft and LAUNCH.md's disclosures say where the save now goes.
-  **Needs the functions deployed to `legends-poker`.** **To try** (once
-  deployed): finish a table on the iPhone (`test/2026-12-10`); then open the
-  game in Chrome on the Mac (`npm run web`, no `?emu`), Settings, Keep your
-  account, Google, and switch to your account when it offers: the iPhone's
-  save comes back (quietly if Chrome has played nothing, else the choice).
-  Try both answers, and Escape (nothing changes; asked again next launch).
-  The phone's save carries the unlocked test builds' unlocks, so its copy
-  will too: fine while testing; Forget everything clears both.
 - `claude/begin-again` (2 commits, `e9115681`), PR
   [#16](https://github.com/dornanchris/legendspoker/pull/16), from `claude/legends-online`
   at `ec9b2301` (merged into main 15 December 2026, so the PR now shows
@@ -147,6 +125,18 @@ it works on other phones too"); their server parts are live on
   (an open table heads up is quickest; the Ledger says "You have knocked
   him out N times" for those already done) and they are listed. Sit down
   as one: they act out the table and fidget, never a tell.
+- **The save follows the account** (from `claude/save-follows`, PR #15):
+  first check on the iPhone that Settings, Keep your account lists Google
+  (it is the sign-in Chrome will use; on 9 December Google was found on
+  another online account and offered the switch). Finish a table on the
+  iPhone, then open the game in Chrome on the Mac (`npm run web`, no
+  `?emu`: this test needs the live account), Settings, Keep your account,
+  Google, and switch to your account when it offers: the iPhone's save
+  comes back (quietly if Chrome has played nothing, else "Keep this
+  device's save or the account's?"). Try both answers, and Escape (nothing
+  changes; asked again next launch). On TestFlight, the same between two
+  phones signed in to one account. Forget everything replaces the account's
+  copy too.
 
 The two merged on 9 December 2026 were in no test build:
 
@@ -315,6 +305,15 @@ Still here:
   names this branch.
 
 ## Merged (the last two weeks)
+
+- `claude/save-follows` (1 commit, `58b626a6`), PR
+  [#15](https://github.com/dornanchris/legendspoker/pull/15): the campaign
+  save follows the account (`server/src/saves.ts`, `campaignSave` and
+  `putCampaignSave`; `web/online/cloudsave.ts`). Merged 15 December 2026
+  at the owner's word, untested on a device (`28054ffc`, no conflicts; its
+  test is under "Still to test"). `npm run check` passes on main. Pushed to
+  GitHub's main 15 December 2026. Live on `legends-poker` since the same
+  day.
 
 - `claude/legends-online` (1 commit, `ec9b2301`), PR
   [#14](https://github.com/dornanchris/legendspoker/pull/14): every
