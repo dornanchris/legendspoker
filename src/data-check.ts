@@ -16,6 +16,7 @@ import { QUIRKS } from './quirks.js'
 import { CONDITION_TYPES, conditionErrors } from './marks.js'
 import { CALLOUT_ACTIONS, SHOWDOWN_POOLS, HAND_POOLS, RERAISED, BEAT_PREFIX, isStage } from './chatter.js'
 import { readdirSync, readFileSync, existsSync } from 'node:fs'
+import { LEGENDS } from '../server/src/catalog.js'
 import { fileURLToPath } from 'node:url'
 
 const errors: string[] = []
@@ -520,6 +521,28 @@ for (const c of PEOPLE) {
     if (Object.values(CHARACTERS).some((x) => x.id !== l.id && x.short === l.short)) err(w, `nameplate "${l.short}" is someone else's`)
     for (const t of TABLES) if (fullCast(t).includes(l.id)) err(w, `seated at ${t.id}: a second look sits only at open tables`)
   }
+}
+
+// ---------------------------------------------------------------- legends online
+//
+// Every legend can be bought online once the player has knocked them out in
+// the campaign (the owner, 9 December 2026; server/src/catalog.ts, LEGENDS):
+// one item each, under its character's name, 100 to 500 chips, drawn as a
+// puppet that exists.
+
+{
+  const forSale = new Map(LEGENDS.map((i) => [i.legend!, i]))
+  if (forSale.size !== LEGENDS.length) err('online catalogue', 'a legend is listed twice')
+  for (const c of PEOPLE) {
+    const w = `character ${c.id}`
+    const i = forSale.get(c.id)
+    if (!i) { err(w, 'is not in the online catalogue (LEGEND_LIST in server/src/catalog.ts)'); continue }
+    if (i.id !== `legend_${c.id}`) err(w, `its online item is "${i.id}", not "legend_${c.id}"`)
+    if (i.name !== c.name) err(w, `is sold online as "${i.name}", not "${c.name}"`)
+    if (!(i.price !== null && i.price >= 100 && i.price <= 500)) err(w, `costs ${i.price} chips online: a legend costs 100 to 500 (the owner)`)
+    if (!existsSync(`${art}${i.puppet}/anim.json`)) err(w, `is drawn online as web/art/${i.puppet}/, which does not exist`)
+  }
+  for (const id of forSale.keys()) if (!PEOPLE.some((c) => c.id === id)) err(`online catalogue legend_${id}`, 'no such character')
 }
 
 // ---------------------------------------------------------------- report

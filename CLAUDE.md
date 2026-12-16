@@ -239,7 +239,11 @@ server/           the online backend, its own npm package (cd server; npm instal
   src/wallet.ts   runs a ledger request in one Firestore transaction,
                   idempotent by the entry id; writes a purchase's alert
   src/catalog.ts  the store's catalogue (versioned, stable ids, shared with
-                  the client): the Stranger, five Fortune skins, three Steam
+                  the client): the Stranger, five Fortune skins, three Steam,
+                  and every campaign legend (`legend_<id>`, 100-500 chips by
+                  table; the picker lists one once the save says the player
+                  knocked them out: the owner, 9 December 2026). Online a
+                  legend plays fidgets and public actions, never a tell
   src/beta.ts     the beta testers' figure (the Diver, `beta_tester`): the
                   hand that settles grants it to everyone dealt in while
                   testing, or before BETA_UNTIL; kept for good, never sold

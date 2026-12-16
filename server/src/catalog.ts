@@ -9,7 +9,7 @@
  * change never rewrites what someone paid.
  */
 
-export const CATALOG_VERSION = 2
+export const CATALOG_VERSION = 3
 
 /** How an item is acquired. */
 export type Source = 'free' | 'chips' | 'steam' | 'steam_bonus' | 'beta'
@@ -17,7 +17,7 @@ export type Source = 'free' | 'chips' | 'steam' | 'steam_bonus' | 'beta'
 export type Item = {
   id: string
   name: string
-  collection: 'base' | 'fortune' | 'steam' | 'beta'
+  collection: 'base' | 'fortune' | 'steam' | 'beta' | 'legends'
   /** Chips, for a 'chips' item; otherwise null. */
   price: number | null
   source: Source
@@ -29,7 +29,48 @@ export type Item = {
   /** Shown in the figure picker only to those who own it (and while online
    *  play is tested): it cannot be had any other way. */
   unlisted?: boolean
+  /** A campaign legend's character id (data/characters): the picker offers it
+   *  once the player has knocked them out in the campaign (LEGENDS). */
+  legend?: string
 }
+
+/**
+ * The campaign's legends, online (the owner, 9 December 2026: "You have to
+ * beat them face up"): knock one out at a campaign table and they can be
+ * bought online for a few chips, so the figure is a purchase on the account.
+ * Priced by their home table: 100 at the White House, 50 more a table, 450 at
+ * the Station and for Loki, 500 for the Phoenix and Death. The sale is the
+ * server's (the `purchase` ledger step); the campaign's record only puts the
+ * figure in the picker (the save's knockouts, read on the device), so an
+ * edited save can buy early, never free. Online a legend plays its random
+ * fidgets and the table's public actions, never a tell (rule 3).
+ * [character id, name, chips]; the item is `legend_<id>`, drawn as the
+ * character's puppet, Death as a player (`death_player`). check:data holds
+ * this list to data/characters.
+ */
+const LEGEND_LIST: readonly (readonly [string, string, number])[] = [
+  ['lincoln', 'Abraham Lincoln', 100], ['roosevelt', 'Theodore Roosevelt', 100], ['fdr', 'Franklin D. Roosevelt', 100],
+  ['washington', 'George Washington', 100], ['jfk', 'John F. Kennedy', 100],
+  ['socrates', 'Socrates', 150], ['leonidas', 'Leonidas', 150], ['medusa', 'Medusa', 150],
+  ['cyclops', 'Polyphemus the Cyclops', 150], ['odysseus', 'Odysseus', 150],
+  ['kidd', 'Captain William Kidd', 200], ['silver', 'Long John Silver', 200], ['davy_jones', 'Davy Jones', 200],
+  ['blackbeard', 'Blackbeard', 200],
+  ['merlin', 'Merlin', 250], ['lancelot', 'Sir Lancelot', 250], ['green_knight', 'The Green Knight', 250], ['arthur', 'King Arthur', 250],
+  ['spartacus', 'Spartacus', 300], ['pope', 'Pope Alexander VI', 300], ['cerberus', 'Cerberus', 300], ['scipio', 'Scipio Africanus', 300],
+  ['caesar', 'Julius Caesar', 300],
+  ['cheshire_cat', 'The Cheshire Cat', 350], ['nemo', 'Captain Nemo', 350], ['sherlock', 'Sherlock Holmes', 350],
+  ['javert', 'Inspector Javert', 350],
+  ['van_helsing', 'Abraham Van Helsing', 400], ['jekyll', 'Dr. Henry Jekyll', 400], ['hyde', 'Edward Hyde', 400],
+  ['wolf_man', 'The Wolf Man', 400], ['headless_horseman', 'The Headless Horseman', 400], ['dracula', 'Count Dracula', 400],
+  ['grey_alien', 'The Grey', 450], ['martian', 'The Martian', 450], ['robot', 'The Robot', 450], ['astronaut', 'The Astronaut', 450],
+  ['the_ai', 'The AI', 450], ['loki', 'Loki', 450],
+  ['phoenix', 'The Phoenix', 500], ['death', 'Death', 500],
+]
+
+export const LEGENDS: readonly Item[] = LEGEND_LIST.map(([id, name, price]) => ({
+  id: `legend_${id}`, name, collection: 'legends' as const, price, source: 'chips' as const, steamOnly: false,
+  puppet: id === 'death' ? 'death_player' : id, legend: id,
+}))
 
 export const CATALOG: readonly Item[] = [
   { id: 'stranger', name: 'The Stranger', collection: 'base', price: null, source: 'free', steamOnly: false, puppet: 'stranger' },
@@ -43,6 +84,8 @@ export const CATALOG: readonly Item[] = [
   { id: 'phantom', name: 'The Phantom of the Opera', collection: 'steam', price: null, source: 'steam_bonus', steamOnly: true, puppet: 'phantom' },
   // the beta testers' figure (beta.ts): granted on the server, never sold (CATALOG_VERSION 2)
   { id: 'beta_tester', name: 'The Diver', collection: 'beta', price: null, source: 'beta', steamOnly: false, puppet: 'diver', unlisted: true },
+  // the campaign's legends, once knocked out (CATALOG_VERSION 3)
+  ...LEGENDS,
 ]
 
 export const DEFAULT_FIGURE = 'stranger'

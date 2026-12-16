@@ -173,6 +173,18 @@ eq(new Set(PACKS.map((p) => p.id)).size, PACKS.length, 'pack ids are unique')
   eq(step(acct({ wallet: 250_000, escrow: { t1: 2000 }, topUpWindow: windowOf(T0) }), 'p', { kind: 'purchase', item: 'money_bags' }, T0).account.escrow,
     { t1: 2000 }, 'chips at a table are never spent')
 }
+// A campaign legend (catalog.ts, LEGENDS): sold for a few chips the same way, worn
+// anywhere once owned; it counts toward no Fortune set.
+{
+  const a = acct({ wallet: 2000, topUpWindow: windowOf(T0) })
+  eq(step(a, 'p', { kind: 'figure', figure: 'legend_lincoln', platform: 'ios' }, T0).error, 'not-owned', 'a legend not yet bought')
+  const r = step(a, 'p', { kind: 'purchase', item: 'legend_lincoln' }, T0)
+  eq([r.error, r.account.wallet, r.entries.map((e) => [e.kind, e.amount, e.to, e.ref]), r.alert, r.account.fortuneDone],
+    [undefined, 1900, [['purchase', 100, 'burn', 'legend_lincoln']], undefined, undefined], 'Lincoln bought for 100')
+  eq(step(r.account, 'p', { kind: 'figure', figure: 'legend_lincoln', platform: 'android' }, T0).account.figure, 'legend_lincoln', 'and worn')
+  eq(step(acct({ wallet: 499, topUpWindow: windowOf(T0) }), 'p', { kind: 'purchase', item: 'legend_death' }, T0).error, 'insufficient', 'Death costs 500')
+  eq(itemOf('legend_death')?.puppet, 'death_player', 'Death is drawn as a player, not as the dealer')
+}
 // All five Fortune skins: the completion alert, exactly once.
 {
   let a = acct({ wallet: 9_250_000, topUpWindow: windowOf(T0) })

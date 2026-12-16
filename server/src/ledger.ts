@@ -249,8 +249,9 @@ function act(a: Account, r: Request, now: number): Outcome {
       return { account: b, entries: [entry(b, key, 'correction', r.amount, 'wallet', 'burn', r.ref, now)] }
     }
     case 'purchase': {
-      // A Fortune skin, in one step: price checked, chips taken from the
-      // wallet and burned, the entitlement recorded with this entry as its proof.
+      // A figure for chips (a Fortune skin, a legend: catalog.ts), in one step:
+      // price checked, chips taken from the wallet and burned, the entitlement
+      // recorded with this entry as its proof.
       const item = itemOf(r.item)
       if (!item || item.source !== 'chips' || !chips(item.price)) return refuse(a, 'not-for-sale')
       if (owns(a.owned, item.id)) return refuse(a, 'owned')
