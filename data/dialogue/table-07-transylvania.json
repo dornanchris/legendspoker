@@ -14,7 +14,7 @@
     "banter": "Pair keys join ids that themselves contain underscores; parse against the id list. headless_horseman_table follows the washington_table pattern: it fires after the Horseman contests a pot, using the exchange whose other speaker was in that pot. van_helsing_dracula can only fire after the arrival.",
     "seating": "Two of the four seats are gone by the time Dracula sits down, so nothing scripted after the arrival depends on a particular guest. The arrival reaction is narration; the plant is Van Helsing's even if he is out (tv_elim_vh_02 has him stay to watch). Anywhere else, skip a line whose speaker is out. Each tier can be announced by a second line if the first speaker has gone.",
     "leak_rule": "No line may reference hand strength while cards are live.",
-    "seat_2": "One chair, two men. Each sitting deals Dr. Jekyll OR Mr. Hyde into seat 2, never both, so every Jekyll line has a Hyde twin (banter pairs, player_directed, eliminated) and neither is written to answer the other. Each knows of the other: Jekyll apologises for Hyde and will not say his name if he can help it; Hyde calls him 'Harry' and 'the doctor' and spends his money. Once Dracula is seated and the one dealt in is knocked out, the other walks in when the player wins holding the two ranks that beat him; that scene lives in their character files (`other`), not here. Everything is from Stevenson's novella: no film lines, no film looks.",
+    "seat_4": "One chair, two men. Each sitting deals Dr. Jekyll OR Mr. Hyde into seat 4 (seat 2 until ENGINE_VERSION 20), never both, so every Jekyll line has a Hyde twin (banter pairs, player_directed, eliminated) and neither is written to answer the other. Each knows of the other: Jekyll apologises for Hyde and will not say his name if he can help it; Hyde calls him 'Harry' and 'the doctor' and spends his money. Once Dracula is seated and the one dealt in is knocked out, the other walks in when the player wins holding the two ranks that beat him; that scene lives in their character files (`other`), not here. Everything is from Stevenson's novella: no film lines, no film looks.",
     "voice": "Champion (Dracula) + Death are voiced. Van Helsing, Jekyll or Hyde and the Wolf Man are text + vocalization. The Horseman is silent."
   },
 
@@ -37,7 +37,7 @@
       "speaker": "death",
       "text": "Most of this table has met me before. They were not, on the whole, cooperative.",
       "trigger": "table_open",
-      "note": "True: Dracula and the Horseman have both been through Death's hands once, and so has seat 2: one body was found behind the cabinet door, for two men."
+      "note": "True: Dracula and the Horseman have both been through Death's hands once, and so has the two-man chair: one body was found behind the cabinet door, for two men."
     },
     {
       "id": "tv_intro_03",

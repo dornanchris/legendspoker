@@ -910,7 +910,7 @@
   250
  ],
  "frames": {
-  "bet": {
+  "bet": { "head": [18, 5],
    "pose": "A5",
    "cut_head": true,
    "props": [
@@ -934,7 +934,7 @@
     ]
    ]
   },
-  "all_in": {
+  "all_in": { "head": [-6, -16],
    "pose": "A6",
    "cut_head": true,
    "props": [
@@ -958,7 +958,7 @@
     ]
    ]
   },
-  "collect": {
+  "collect": { "head": [-10, -20],
    "pose": "A9",
    "cut_head": true,
    "props": [
@@ -990,7 +990,7 @@
    "pose": "B2",
    "head": "own"
   },
-  "lean_back": {
+  "lean_back": { "head": [-40, -21],
    "pose": "B3",
    "cut_head": true,
    "head_margin": 26
@@ -1059,7 +1059,7 @@
    "pose": "C12",
    "head": "own"
   },
-  "peek": {
+  "peek": { "head": [-6, 20],
    "pose": "A2",
    "cut_head": true
   },

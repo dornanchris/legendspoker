@@ -405,6 +405,9 @@ export function tableScreen(root: HTMLElement): () => void {
     screenEl.style.setProperty('--s2', plateScale.toFixed(3))
   }
 
+  /** Where the board's middle lies across the felt (set by layoutStage). */
+  let boardX = 0
+
   /**
    * Lay the plates, Death's plate, his deck and the middle of the table over
    * the room as it is drawn at this size. Each plate sits on the felt just in
@@ -463,6 +466,8 @@ export function tableScreen(root: HTMLElement): () => void {
     }
     if (mid) {
       mid.style.left = `${d.x}px`
+      mid.style.transform = ''
+      boardX = d.x
       mid.style.top = `${Math.max(d.line + 128 * g.k, below, plates)}px`
       // ... and clear of your own cards: on a short screen they come up beside
       // it, so it moves right (as far as the screen allows) rather than under
@@ -477,11 +482,22 @@ export function tableScreen(root: HTMLElement): () => void {
       const at = els.board.getBoundingClientRect()
       const pot = (els.pot.parentElement as HTMLElement).getBoundingClientRect()
       const right = mid.getBoundingClientRect().right - els.fx.getBoundingClientRect().left
+      const box = (mid.offsetParent as HTMLElement | null)?.getBoundingClientRect()
+      const midLeft = mid.getBoundingClientRect().left - (box?.left ?? 0)
       for (const p of probes) p.remove()
       let dx = 0
       if (at.bottom > you.top - 4) dx = Math.max(dx, you.right + 10 - at.left)
       if (pot.bottom > you.top - 4 && pot.top < you.bottom) dx = Math.max(dx, you.right + 10 - pot.left)
-      if (dx > 0) mid.style.left = `${d.x + Math.min(dx, Math.max(0, width - safeR - 8 - right))}px`
+      if (dx > 0) {
+        // Moved right, it is pinned by its LEFT edge: the pot beside the board
+        // grows as the hand goes on (its figure, its chips, the winning hand
+        // named), and centred it would grow back over your cards (the owner's
+        // river card on an iPhone 16 Pro, December 2026). Now it grows right.
+        const shift = Math.min(dx, Math.max(0, width - safeR - 8 - right))
+        mid.style.left = `${midLeft + shift}px`
+        mid.style.transform = 'none'
+        boardX = midLeft + shift + (at.right - at.left) / 2
+      }
     }
     // Cards leave his deck from just under his plate, never across it (on a
     // short screen the plate is not drawn, and they leave his hands).
@@ -514,7 +530,7 @@ export function tableScreen(root: HTMLElement): () => void {
     // the board as wide as five cards, and the pot under it
     const card = boardCard()
     const boardHalf = (5 * card + 4 * 6 * s) / 2 + 10
-    const mx = parseFloat(mid.style.left)
+    const mx = boardX
     const boardTop = mid.offsetTop, boardBottom = mid.offsetTop + Math.max(mid.offsetHeight, card * 1.4 + 30 * s)
     const box = els.fx.getBoundingClientRect(), mine = els.youCards.getBoundingClientRect()
     const cards = { left: mine.left - box.left, top: mine.top - box.top }

@@ -1,6 +1,9 @@
 # The Headless Horseman's kit
 
-Transylvania's seat 4, drawn facing right and mirrored. Gothic sheets in
+Transylvania's seat 2, drawn facing right, as the game shows him there (he
+sat in seat 4, mirrored, until he and the Jekyll/Hyde chair swapped:
+ENGINE_VERSION 20, the owner: Van Helsing and Jekyll looked alike side by
+side). Gothic sheets in
 `sources/` (his own approved character sheet is the style image for the rest
 of the cast); the first, flat-cartoon sheet is in `sources/rejected/`.
 

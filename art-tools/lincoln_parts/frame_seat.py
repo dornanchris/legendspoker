@@ -15,7 +15,9 @@ comes apart) down onto the table. The lean back also goes a little left
 rest pose, so it read as leaning in. Idempotent: the offsets are written
 against the clips as they were before this fix (commit d8207d9, `BASE`), so
 re-running never adds them twice; a later hand edit to these clips' torso
-tracks would need to go into that base instead.
+tracks would need to go into that base instead. The head tracks are kept as
+they are now: they follow each frame's head offset in rig.json (the double
+chin fix moved lean_back's head onto the face it was drawn with).
 """
 import json, os, subprocess
 
@@ -77,6 +79,8 @@ for name, clip in anim['clips'].items():
     on = next(t for t, s in on_off if s)
     off = next((t for t, s in on_off if s is None and t > on), clip['duration'])
     tracks = json.loads(json.dumps(base['clips'][name]['tracks']))
+    if 'head' in clip['tracks']:                           # the head's place on the frame is pose_rig's (rig.json frames), kept as it is now
+        tracks['head'] = clip['tracks']['head']
     torso = tracks.setdefault('torso', {})
     for ch, d in FIX[shown[0]].items():
         torso[ch] = shifted(torso.get(ch), on, off, d)
