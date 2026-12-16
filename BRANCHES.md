@@ -25,8 +25,8 @@ what main lacks: `git branch -a --no-merged main`, or `git cherry -v main
 ## Open branches
 
 The four in `test/2026-12-10` were pushed to GitHub on 15 December 2026,
-each with its own pull request (#13 to #16), to be merged one by one;
-`claude/settle-decisions` is not pushed. A PR merged on GitHub needs
+each with its own pull request (#13 to #16), to be merged one by one.
+A PR merged on GitHub needs
 `git pull` on main here afterwards. On 15 December 2026 the owner chose to
 skip the iPhone tests of #14 to #16 and try them on TestFlight, on other
 phones too: they are merged untested, one by one, their tests moved to
@@ -34,13 +34,6 @@ phones too: they are merged untested, one by one, their tests moved to
 `test/2026-12-10` (`fd2f2c3c`) the same day, at the owner's word: the
 server parts of legends-online, save-follows and begin-again are live.
 
-- `claude/settle-decisions` (1 commit, `6811265a`), from main at `26dc1d41`.
-  **Stage 2, checks pass** (`check:data`). Docs only: the owner's answers of
-  9 December 2026 written into OWNER-TODO.md, ONLINE-PLAN.md, the design
-  doc, FIX-LATER.md and CLAUDE.md (beaten legends bought online for chips,
-  the save following the account at launch, tells made more obvious, no
-  Vite or React, the ending's ledger Death's). Nothing to try on a device:
-  read it and merge. Not pushed.
 - `claude/clearer-tells` (2 commits, `a76ada5e`), PR
   [#13](https://github.com/dornanchris/legendspoker/pull/13), from main at `8e594215`.
   **Stage 2, checks pass** (typecheck, `npx tsx web/puppet/ik-check.ts`;
@@ -295,6 +288,12 @@ Still here:
   names this branch.
 
 ## Merged (the last two weeks)
+
+- `claude/settle-decisions` (1 commit, `6811265a`): the owner's answers of
+  9 December 2026 written into OWNER-TODO.md, ONLINE-PLAN.md, the design
+  doc, FIX-LATER.md and CLAUDE.md. Docs only. Merged 15 December 2026 at
+  the owner's word (`e0c3c620`), no conflicts; `check:data` passes. Never
+  pushed as a branch; pushed to GitHub's main 15 December 2026.
 
 - `claude/build-1.1.3` (1 commit, `d942e1b1`): the iOS build number to 3
   (`CURRENT_PROJECT_VERSION`; still version 1.1; Android and package.json
