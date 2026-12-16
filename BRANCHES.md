@@ -25,9 +25,14 @@ what main lacks: `git branch -a --no-merged main`, or `git cherry -v main
 ## Open branches
 
 The four in `test/2026-12-10` were pushed to GitHub on 15 December 2026,
-each with its own pull request (#13 to #16), to be merged one by one as
-each is tested; `claude/settle-decisions` is not pushed. A PR merged on
-GitHub needs `git pull` on main here afterwards.
+each with its own pull request (#13 to #16), to be merged one by one;
+`claude/settle-decisions` is not pushed. A PR merged on GitHub needs
+`git pull` on main here afterwards. On 15 December 2026 the owner chose to
+skip the iPhone tests of #14 to #16 and try them on TestFlight, on other
+phones too: they are merged untested, one by one, their tests moved to
+"Still to test". The functions on `legends-poker` were deployed from
+`test/2026-12-10` (`fd2f2c3c`) the same day, at the owner's word: the
+server parts of legends-online, save-follows and begin-again are live.
 
 - `claude/settle-decisions` (1 commit, `6811265a`), from main at `26dc1d41`.
   **Stage 2, checks pass** (`check:data`). Docs only: the owner's answers of
@@ -50,25 +55,6 @@ GitHub needs `git pull` on main here afterwards.
   sit at the White House and Athens and watch the figures while you are
   folded: do the gestures look like they did before, only held longer, and
   does a tell now catch the eye?
-- `claude/legends-online` (1 commit, `ec9b2301`), PR
-  [#14](https://github.com/dornanchris/legendspoker/pull/14), from main at `8e594215`.
-  **Stage 2, checks pass** (typecheck, `check:data`, `check:ledger`,
-  `check:metrics`, `check:links`, `check:appcheck`, all four `check:emu`
-  suites; tried in the browser against the emulators). Your call of 9
-  December 2026: every campaign legend is in the online catalogue
-  (`legend_<id>`, CATALOG_VERSION 3), 100 chips at the White House up to 450
-  at the Station and for Loki, 500 for the Phoenix and Death (as a player).
-  Choose your figure lists a legend only once this device's save says you
-  knocked them out (or the account owns them), with a note while any are
-  hidden; buying is the Fortune skins' purchase. Online they act out the
-  table and fidget, never a tell. **Needs the functions deployed to
-  `legends-poker`** (the live server does not know the legends yet). While
-  online play is tested every listed figure is free to wear, so the Buy
-  button shows only once testing is off (`check:ledger` buys one). **To
-  try** (iPhone, `test/2026-12-10`, once deployed): Online, Choose your
-  figure: only legends you have knocked out are there, tagged Legend; knock
-  out someone new in the campaign and they appear; sit down as one and watch
-  them at the table.
 - `claude/save-follows` (1 commit, `58b626a6`), PR
   [#15](https://github.com/dornanchris/legendspoker/pull/15), from main at `8e594215`.
   **Stage 2, checks pass** (typecheck, `check:replay`, `check:data`,
@@ -93,8 +79,8 @@ GitHub needs `git pull` on main here afterwards.
   will too: fine while testing; Forget everything clears both.
 - `claude/begin-again` (2 commits, `e9115681`), PR
   [#16](https://github.com/dornanchris/legendspoker/pull/16), from `claude/legends-online`
-  at `ec9b2301`, so it carries that branch too: merge legends-online first,
-  or the two together. **Stage 2, checks pass** (typecheck, the new
+  at `ec9b2301` (merged into main 15 December 2026, so the PR now shows
+  only its own two commits). **Stage 2, checks pass** (typecheck, the new
   `check:again`, `check:data`, `check:replay`, `check:phoenix`,
   `check:look`, `check:ledger`, `check:links`, `check:appcheck`,
   `check:metrics`, all four `check:emu` suites; tried in the browser on a
@@ -136,7 +122,11 @@ GitHub needs `git pull` on main here afterwards.
   again shows only once this phone's own campaign has won the finale.
   Installed over `test/2026-12-09` on the iPhone on 10 December 2026 and
   launched; installed again the same day with the tells fixed (the phone
-  was locked, so it was not launched). Nothing deployed. Never merged itself: each branch is merged
+  was locked, so it was not launched). The functions on `legends-poker`
+  were deployed from it (`fd2f2c3c`) on 15 December 2026, after `npm run
+  check`, `check:again` and all four `check:emu` suites passed on it.
+  Delete it once clearer-tells is merged or dropped (the other three are
+  being merged). Never merged itself: each branch is merged
   on its own. (`test/2026-12-09`, `ac55a4b4`, the first three only, was
   deleted the same day: all of it is in this one.)
 
@@ -144,6 +134,19 @@ GitHub needs `git pull` on main here afterwards.
 
 These went into main at the owner's word before their device tests, so
 the tests are kept here until done. Tick each off by deleting it.
+
+Merged on 15 December 2026, to be tried on TestFlight (the owner: "see if
+it works on other phones too"); their server parts are live on
+`legends-poker`, online testing still on:
+
+- **Beaten legends online** (from `claude/legends-online`, PR #14): Online,
+  Choose your figure: only legends you have personally knocked out (taken
+  their last chip, at a table that then ended) are listed, tagged Legend,
+  with a note under the figures while any are hidden; no Buy button while
+  testing is on (every listed one is free to wear). Knock out someone new
+  (an open table heads up is quickest; the Ledger says "You have knocked
+  him out N times" for those already done) and they are listed. Sit down
+  as one: they act out the table and fidget, never a tell.
 
 The two merged on 9 December 2026 were in no test build:
 
@@ -312,6 +315,15 @@ Still here:
   names this branch.
 
 ## Merged (the last two weeks)
+
+- `claude/legends-online` (1 commit, `ec9b2301`), PR
+  [#14](https://github.com/dornanchris/legendspoker/pull/14): every
+  campaign legend in the online catalogue (CATALOG_VERSION 3), listed in
+  Choose your figure once this device's save says you knocked them out,
+  for chips once testing is off. Merged 15 December 2026 at the owner's
+  word, untested on a device (`3307868d`; its test is under "Still to
+  test"). `npm run check` passes on main. Pushed to GitHub's main
+  15 December 2026. Live on `legends-poker` since the same day.
 
 - `claude/xcode-capabilities` (4 commits, `80305ead` to `81a14baa`): the
   iPhone's sign-ins to keep an account. The Xcode steps are written into
