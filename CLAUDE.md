@@ -1280,8 +1280,9 @@ new art against that layout.
   `TELL_RATE` of them since ENGINE_VERSION 15) plus ambient noise. The design doc's real model — meaning only in COMBINATIONS
   during a live hand — is Phase 7's cluster logic and needs the Rive rig,
   which is shelved. **The owner, 9 December 2026:** a tell is very hard to
-  pick up at the speed the figures move; make them more obvious
-  (OWNER-TODO.md, "Coding left").
+  pick up at the speed the figures move; make them more obvious.
+  `claude/clearer-tells` (#13) holds every gesture about 4 s (was 2.5):
+  in TestFlight 1.1 (3), not merged.
 - **All content is draft.** Profiles, table text and dialogue were written to
   the design doc's rules and pass `check:data`, but no human has edited them.
   The facts below were checked against the primary texts (Gutenberg,
@@ -1615,34 +1616,60 @@ new art against that layout.
 
 ## NEXT MILESTONE
 
-Phase 4 — the platform shell. What is left of it: a real device (Capacitor
-is scaffolded for iOS; Android is `npx cap add android`),
-and checking the safe-area handling and the audio unlock on hardware (the
-unlock is built; iOS is where it breaks if it breaks).
-The screen shell and the save schema are done. **No Vite or React** (the
-owner, 9 December 2026): every screen stays a plain render function, built
-by esbuild.
+**The beta: stages 1 and 2 of LAUNCH.md's staged playtest.** Phase 4, the
+platform shell, is done: the owner's iPhone runs every build, App Store
+Connect has 1.1 (2) and 1.1 (3) for TestFlight, the Android and Steam
+(Electron) projects build, and online play is live on `legends-poker` with
+`ONLINE_TESTING` on. No Vite or React (the owner, 9 December 2026): every
+screen stays a plain render function, built by esbuild.
 
-**Its exit test needs a physical phone, so it is yours to run**, the same way
-3b's was: the ugly DOM game running on a real device in landscape with one
-sound on a button press.
+Stage 1 is internal: 5 to 20 people on the real project (TestFlight
+internal, Play internal testing, a Steam beta branch). Stage 2 is closed:
+12+ testers on Google Play for 14 days (Play requires it before
+production), TestFlight external (Apple reviews it) and Steam keys. Each
+stage passes on the admin page's dashboard and alerts; LAUNCH.md has the
+bars. What stands between here and there, cheapest first:
 
-Order within the phase, cheapest-risk first:
-1. ~~Seedable deck.~~ Done (patch).
-2. ~~Save schema, capturing MID-HAND state.~~ Done (seed + decision log;
-   `npm run check:replay`).
-3. ~~Capacitor scaffolding~~ (iOS and Android), then the device test.
+1. **Try what was merged untested** (BRANCHES.md, "Still to test"), now on
+   TestFlight 1.1 (3): the legends online, the save following the account,
+   Begin again, and the older device tests listed there. Then merge or
+   drop `claude/clearer-tells` (#13: in 1.1 (3), not in main).
+2. **The alarms before the people** (OWNER-TODO.md, "Accounts and setup"):
+   the "Trigger Email from Firestore" extension with `ADMIN_EMAIL`, a
+   billing budget alert and a function-error alert. Stage 1 is judged by
+   them.
+3. **Android on a phone** (from the PC: `npm install`, `npm run android`),
+   then the Play Console: the app, internal testing, the SHA fingerprints,
+   Play Integrity and Play Games (OWNER-TODO.md, "App Check" and "Account
+   linking"). Each Android sign-in goes into `READY` once tried.
+4. **The public pages** (`server/site/`): the placeholders filled, a
+   qualified read, the hosting deployed. Both stores want the privacy
+   policy's address before outside testers; the `noindex` header stays
+   until launch.
+5. **The code left before outside testers** (OWNER-TODO.md, "Coding
+   left"): revoking Sign in with Apple when an account is deleted (Apple
+   asks at review; it can be tried once Apple's key is in Firebase), the
+   Sign in with Apple button's style, the rail hairline, FDR's long
+   callout.
+6. **Steam, if the beta includes it:** the app ID and Web API key
+   (`desktop/steam.json`), `claimSteamItems` run against real Steam, then
+   a beta branch or Playtest.
+7. **For stage 2, the switches** (OWNER-TODO.md, "The launch switches"):
+   `ONLINE_TESTING` out and deployed (with `BETA_UNTIL` if the Diver is
+   still to be granted); `ENFORCE_APP_CHECK` once every build players use
+   carries App Check and the dashboard agrees.
 
-Also owed before Phase 5: a human edit pass on the draft dialogue (it is all
-voiced now: a changed line is voiced again by `npm run voice -- lines all
---go`, in its own voice, or waits on a retired one; art-tools/voice/README.md). The
-naming decisions are settled (the owner): "The AI" stays the AI, the Pope is
-Alexander VI, "The Wolf Man" stays (ASSETS.md).
+Also owed, since before Phase 5 and not blocking stage 1: a human edit pass
+on the draft dialogue (it is all voiced now: a changed line is voiced again
+by `npm run voice -- lines all --go`, in its own voice, or waits on a
+retired one; art-tools/voice/README.md). The naming decisions are settled
+(the owner): "The AI" stays the AI, the Pope is Alexander VI, "The Wolf
+Man" stays (ASSETS.md).
 
-**Dev machine is Windows; iOS builds happen on the owner's Mac** (Xcode
-only runs there). A free Apple ID installs to the owner's own iPhone for 7
-days at a time; TestFlight and the store need the $99/yr account. Android is
-$25 one-off and works from Windows.
+**Two machines.** This checkout is on the owner's Mac, which makes every
+iOS build and TestFlight upload (Xcode, the $99/yr Apple account; the
+owner tests on their own iPhone, not simulators). Android has been built
+from a Windows PC, so Node scripts must still not assume POSIX paths.
 
 ## HOUSE STYLE
 
