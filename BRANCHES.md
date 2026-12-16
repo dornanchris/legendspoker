@@ -54,8 +54,8 @@ server parts of legends-online, save-follows and begin-again are live.
   anything run off the screen, sit in the notch, or cover a face, the
   Menu, your cards or the buttons? Not pushed.
 - `claude/rail-hairline` (2 commits, `582b62cc` and `d60fb845`), from main
-  at `c9f39cf0`. **Stage 2, checks pass** (typecheck in `npm run check` on
-  the bubbles branch's base; looked at in the browser). OWNER-TODO.md's
+  at `c9f39cf0`. **Stage 2, checks pass** (`npm run check`; looked at in the
+  browser). OWNER-TODO.md's
   Ready now item: near the table's ends a hairline of the rail's edge could
   show through a forearm. The table now covers a figure only below both its
   own line and the rim (`web/puppet/stage.ts`, redone from cool-curie's
