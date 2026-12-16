@@ -388,14 +388,18 @@ export type MarkData = {
   when: MarkCondition
 }
 
+export type InvitationData = {
+  heading: string
+  body: string[]
+  signature: string
+  sign_prompt: string
+  accept: string
+}
+
 export type StoryData = {
-  invitation: {
-    heading: string
-    body: string[]
-    signature: string
-    sign_prompt: string
-    accept: string
-  }
+  invitation: InvitationData
+  /** The one Death sends a player who has won the finale and begun again (tour.ts beginAgain). */
+  invitation_again: InvitationData
   ending: { title: string; paragraphs: string[] }
   epigraph: string
 }

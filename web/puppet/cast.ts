@@ -237,6 +237,8 @@ export const PUPPETS: Record<string, CastEntry> = {
   death_player: { rig: deathPlayerRig as unknown as RigData, anim: deathPlayerAnim as unknown as AnimData, base: 'art/death_player/' },
   // the player, seen once (the finale's left-hand chair), in their own colour; later the online avatar
   stranger: { rig: strangerRig as unknown as RigData, anim: strangerAnim as unknown as AnimData, base: 'art/stranger/' },
+  // the Revenant: the Stranger come back, for beginning again (tour.ts beginAgain); his rig and clips, recoloured images (art-tools/avatar_parts/revenant.py)
+  revenant: { rig: strangerRig as unknown as RigData, anim: strangerAnim as unknown as AnimData, base: 'art/revenant/' },
   // the store's figures (server/src/catalog.ts `puppet`): online avatars, cosmetic loops only, no tells (rule 3)
   money_bags: { rig: moneyBagsRig as unknown as RigData, anim: moneyBagsAnim as unknown as AnimData, base: 'art/money_bags/' },
   dr_diamonds: { rig: drDiamondsRig as unknown as RigData, anim: drDiamondsAnim as unknown as AnimData, base: 'art/dr_diamonds/' },

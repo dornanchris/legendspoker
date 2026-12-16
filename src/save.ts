@@ -158,6 +158,12 @@ export type TableRecord = {
   fastestWin: number | null
   /** The open table the player last set here: who sits in each of the room's chairs (null: empty). */
   openChairs?: (string | null)[]
+  /**
+   * The losses here before the player last began again (tour.ts beginAgain):
+   * the tally stays the whole career's, and `losses - priorLosses` is this
+   * tour's, which is what Death's welcome back to a table goes by.
+   */
+  priorLosses?: number
 }
 
 /**
@@ -250,6 +256,13 @@ export type Save = {
    * copy was written. Null until it has been sent there once.
    */
   cloud: { uid: string; at: number } | null
+  /**
+   * How many times the player has begun again after winning the finale
+   * (tour.ts beginAgain; the owner's prestige). Never on screen as a number:
+   * it earns the Revenant figure and Death's second invitation, and nothing
+   * the player won is taken away by it.
+   */
+  prestige: number
 }
 
 export const defaultSettings = (): Settings => ({
@@ -324,6 +337,7 @@ export function freshSave(): Save {
     story: { firstMapSeen: false, endingSeen: false, lastPlayed: null },
     phoenix: { seconds: [], open: false, attempts: 0 },
     cloud: null,
+    prestige: 0,
   }
 }
 
@@ -359,6 +373,7 @@ export function migrate(raw: unknown): Save {
       seconds: Array.isArray(r.phoenix?.seconds) ? [...r.phoenix.seconds] : [],
     },
     cloud: r.cloud && typeof r.cloud.uid === 'string' && typeof r.cloud.at === 'number' ? { uid: r.cloud.uid, at: r.cloud.at } : null,
+    prestige: Number.isSafeInteger(r.prestige) && r.prestige! > 0 ? r.prestige! : 0,
   }
 }
 

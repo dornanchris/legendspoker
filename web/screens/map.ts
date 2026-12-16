@@ -1,5 +1,5 @@
 import { CHARACTERS, DEALER, DIALOGUE, TABLES, TABLE_BY_ID, fullCast, ledgerId, type Line, type TableData } from '../../src/content.js'
-import { tableState, isVisible, canPlayOpenTable } from '../../src/tour.js'
+import { tableState, isVisible, canPlayOpenTable, lossesThisTour } from '../../src/tour.js'
 import * as store from '../store.js'
 import { h, go } from '../dom.js'
 import { header, face, startTable, isArrivalHidden } from './shared.js'
@@ -158,6 +158,10 @@ export function mapScreen(root: HTMLElement, params: string[] = []): (() => void
         h('h2', null, t.kind === 'tour' ? t.name : 'Sealed'),
         t.kind === 'tour' ? h('p', { class: 'place' }, [text(t.place), text(t.region)].filter(Boolean).join(' · ')) : null,
         h('p', { class: 'sealed-note' }, before ? `Sealed. Clear ${before.name} to open it.` : 'Sealed. The tour has to take you further first.'),
+        // cleared on a tour before this one: its open game stays open
+        canPlayOpenTable(save, t) ? h('div', { class: 'panel-actions' },
+          h('button', { type: 'button', class: 'open-table', onclick: () => go(`/intro/${t.id}/open`) },
+            save.active?.table === t.id && save.active.mode === 'open' ? 'Back to the open table' : 'Open table')) : null,
       ].filter(Boolean) as Node[]
     }
     const cast = fullCast(t)
@@ -239,7 +243,8 @@ export function introScreen(root: HTMLElement, params: string[]): void {
   const save = store.get()
   const table = TABLE_BY_ID[params[0]]
   const mode: 'tour' | 'open' = params[1] === 'open' ? 'open' : 'tour'
-  if (!save.player || !table || tableState(save, table.id) === 'sealed') { go('/tour'); return }
+  // (an open table stays open when the tour begins again, sealed or not)
+  if (!save.player || !table || (mode === 'tour' && tableState(save, table.id) === 'sealed')) { go('/tour'); return }
   if (mode === 'open' && !canPlayOpenTable(save, table)) { go('/tour'); return }
   const d = DIALOGUE[table.id]
   const rec = save.tables[table.id]
@@ -253,12 +258,12 @@ export function introScreen(root: HTMLElement, params: string[]): void {
   }
   if (resuming) lines = dealer('resume')
   else if (mode === 'open') lines = dealer('open_table')
-  else if (table.kind === 'finale' && (rec?.losses ?? 0) > 0) {
-    const n = Math.min(5, (rec?.losses ?? 0) + 1)
+  else if (table.kind === 'finale' && lossesThisTour(save, table.id) > 0) {
+    const n = Math.min(5, lossesThisTour(save, table.id) + 1)
     lines = d?.rematch_ladder?.[String(n)] ?? d?.table_intro ?? []
   } else if (table.kind === 'hidden') lines = d?.table_intro ?? [] // every sitting is its first
   else if (rec?.cleared) lines = dealer('replay_cleared')
-  else if ((rec?.losses ?? 0) > 0) lines = dealer('rematch_table')
+  else if (lossesThisTour(save, table.id) > 0) lines = dealer('rematch_table')
   else lines = d?.table_intro ?? []
 
   const quote = h('div', { class: 'intro-lines' })

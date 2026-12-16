@@ -45,7 +45,8 @@ export function titleScreen(root: HTMLElement): void {
  */
 export function invitationScreen(root: HTMLElement): void {
   const save = store.get()
-  const inv = STORY.invitation
+  // a player who has won the finale and begun again gets Death's second invitation, their name already signed
+  const inv = save.prestige > 0 ? STORY.invitation_again : STORY.invitation
   const input = h('input', {
     type: 'text', maxlength: '14', autocomplete: 'given-name', spellcheck: 'false', autocapitalize: 'words',
     placeholder: 'your first name', 'aria-label': inv.sign_prompt, value: save.player?.name ?? '',

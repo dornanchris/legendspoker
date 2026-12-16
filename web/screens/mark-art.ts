@@ -1,5 +1,5 @@
 import { CHARACTERS, TABLE_BY_ID, type MarkData } from '../../src/content.js'
-import { tableState } from '../../src/tour.js'
+import { tableKnown } from '../../src/tour.js'
 import type { Card } from '../../src/equity.js'
 import * as store from '../store.js'
 import { h } from '../dom.js'
@@ -51,6 +51,8 @@ const ART: Record<string, Art> = {
   eight_tables: { kind: 'image', url: 'art/map.webp' },
   the_deck: { kind: 'backs', n: 5, deck: true },
   again: { kind: 'face', id: 'death_player' },
+  // what beginning again earns: the Stranger who came back
+  the_second_invitation: { kind: 'face', id: 'revenant' },
   regulars: { kind: 'image', url: 'art/rooms/table.webp' },
   nothing_but_time: { kind: 'glyph', glyph: 'hourglass' },
   full_ledger: { kind: 'glyph', glyph: 'ledger' },
@@ -113,7 +115,7 @@ function fill(frame: HTMLElement, art: Art, earned: boolean) {
       const rec = c && save.characters[c.id]
       // a face is shown once they have been met, or once their table is open to you
       const known = earned || !!rec?.met || (!!c && c.role !== 'guest' && c.table !== null && !c.arrives
-        && tableState(save, c.table) !== 'sealed') || c?.role === 'dealer'
+        && tableKnown(save, c.table)) || c?.role === 'dealer'
       const base = PUPPETS[art.id]?.base
       if (!known || !base) { frame.classList.replace('k-face', 'k-none'); frame.append(h('span', { class: 'mark-q' }, '?')); return }
       frame.classList.add(`t-${c?.table ?? 'none'}`)
@@ -123,7 +125,7 @@ function fill(frame: HTMLElement, art: Art, earned: boolean) {
     case 'room': {
       frame.style.backgroundImage = `url(art/rooms/${art.table}/backdrop.webp)`
       const t = TABLE_BY_ID[art.table]
-      if (!earned && (!t || tableState(save, art.table) === 'sealed')) frame.classList.add('veiled')
+      if (!earned && (!t || !tableKnown(save, art.table))) frame.classList.add('veiled')
       return
     }
     case 'image':

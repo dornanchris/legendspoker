@@ -9,7 +9,7 @@
  * change never rewrites what someone paid.
  */
 
-export const CATALOG_VERSION = 3
+export const CATALOG_VERSION = 4
 
 /** How an item is acquired. */
 export type Source = 'free' | 'chips' | 'steam' | 'steam_bonus' | 'beta'
@@ -17,7 +17,7 @@ export type Source = 'free' | 'chips' | 'steam' | 'steam_bonus' | 'beta'
 export type Item = {
   id: string
   name: string
-  collection: 'base' | 'fortune' | 'steam' | 'beta' | 'legends'
+  collection: 'base' | 'fortune' | 'steam' | 'beta' | 'legends' | 'campaign'
   /** Chips, for a 'chips' item; otherwise null. */
   price: number | null
   source: Source
@@ -32,6 +32,9 @@ export type Item = {
   /** A campaign legend's character id (data/characters): the picker offers it
    *  once the player has knocked them out in the campaign (LEGENDS). */
   legend?: string
+  /** Listed once the player has won the campaign's finale and begun again
+   *  (the save's `prestige`, read on the device). */
+  begunAgain?: boolean
 }
 
 /**
@@ -86,6 +89,10 @@ export const CATALOG: readonly Item[] = [
   { id: 'beta_tester', name: 'The Diver', collection: 'beta', price: null, source: 'beta', steamOnly: false, puppet: 'diver', unlisted: true },
   // the campaign's legends, once knocked out (CATALOG_VERSION 3)
   ...LEGENDS,
+  // the Revenant, the Stranger come back (CATALOG_VERSION 4): free like the Stranger, and listed once the
+  // campaign is won and begun again (the owner, 10 December 2026). The server cannot see a campaign, so it
+  // lets anyone wear it who asks; the picker offers it only to those who have begun again. Cosmetic only.
+  { id: 'revenant', name: 'The Revenant', collection: 'campaign', price: null, source: 'free', steamOnly: false, puppet: 'revenant', begunAgain: true },
 ]
 
 export const DEFAULT_FIGURE = 'stranger'
@@ -103,8 +110,8 @@ export const platformOf = (p: unknown): Platform => (p === 'steam' || p === 'ios
 /** One owned item: how, when, under which catalogue, and the record that proves it. */
 export type Owned = { source: Source; at: number; catalog: number; ref: string }
 
-/** Whether an account's `owned` map holds an item (the Stranger is everyone's). */
-export const owns = (owned: Record<string, Owned> | undefined, id: string) => id === DEFAULT_FIGURE || !!owned?.[id]
+/** Whether an account's `owned` map holds an item (a free one, the Stranger or the Revenant, is everyone's). */
+export const owns = (owned: Record<string, Owned> | undefined, id: string) => id === DEFAULT_FIGURE || itemOf(id)?.source === 'free' || !!owned?.[id]
 
 /** Whether this item can be worn from this platform. */
 export const wearable = (item: Item, platform: Platform) => !item.steamOnly || platform === 'steam'
