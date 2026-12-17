@@ -52,7 +52,8 @@ server parts of legends-online, save-follows and begin-again are live.
   the White House and watch Lincoln (seat 1, under the Menu) and Washington
   (seat 4, under the hand count) talk; then Athens (the Cyclops). Does
   anything run off the screen, sit in the notch, or cover a face, the
-  Menu, your cards or the buttons? Not pushed.
+  Menu, your cards or the buttons? Not pushed. In `test/2026-12-16` on
+  the iPhone.
 - `claude/rail-hairline` (2 commits, `582b62cc` and `d60fb845`), from main
   at `c9f39cf0`. **Stage 2, checks pass** (`npm run check`; looked at in the
   browser). OWNER-TODO.md's
@@ -63,7 +64,7 @@ server parts of legends-online, save-follows and begin-again are live.
   sway, so an exact before and after was not caught. **To try**: at any
   table, look closely at the end seats' (1 and 4) forearms where they cross
   the rail: no thin line through the sleeve or cuff, and nothing else
-  changed. Not pushed.
+  changed. Not pushed. In `test/2026-12-16` on the iPhone.
 - `claude/beta-road` (1 commit, `3090b0fe`), from main at `d1adaf61`.
   **Stage 2, checks pass** (`check:data`). Docs only: CLAUDE.md's "Next
   milestone" rewritten as the road to the beta (LAUNCH.md's stages 1 and
@@ -114,6 +115,15 @@ server parts of legends-online, save-follows and begin-again are live.
   store build (`build:app`, not the unlocked one), Release, team
   3UPB73492K, "Upload succeeded", processing there. Never merged itself;
   delete it with `test/2026-12-10` once clearer-tells is merged or dropped.
+- `test/2026-12-16`, from main at `b46069bc` (keen-pasteur in it):
+  `claude/rail-hairline`, `claude/bubbles-in-view` and
+  `claude/clearer-tells` merged in, `14ddf4d9`, no conflicts. `npm run
+  check` passes on it. The locked store build (`build:app`), Debug,
+  **installed on the iPhone on 16 December 2026 and launched**, at the
+  owner's word ("send to my iphone"). So the phone now has keen-pasteur's
+  three changes too (below, under Still to test). Never merged itself;
+  delete it once its three branches are merged or dropped (with
+  `test/2026-12-10` and `test/2026-12-15`).
 
 ## Still to test (merged before the owner tried them)
 
@@ -121,8 +131,8 @@ These went into main at the owner's word before their device tests, so
 the tests are kept here until done. Tick each off by deleting it.
 
 Merged on 16 December 2026 from `claude/keen-pasteur-f2a9io` (another
-session's three changes, brought in at the owner's word; in no test build
-yet):
+session's three changes, brought in at the owner's word; in
+`test/2026-12-16` on the iPhone):
 
 - **Transylvania reseated**: Van Helsing, the Headless Horseman, the Wolf
   Man, then Jekyll or Hyde (the Horseman and the two-man chair swapped, so
