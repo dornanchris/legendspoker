@@ -20,9 +20,20 @@ import type { ClipData } from './clip.js'
 export const SNAP = 3
 /** A held pose played briskly is held this long (s). */
 export const BRISK = 0.5
+/**
+ * A held gesture (a clip with ClipData.hold: a tell, an idle, a fidget) is
+ * held this many times its baked hold (2.5 s, tell_hold.py): about 4 s. The
+ * owner, 9 December 2026: at the speed the figures moved, a tell was very hard
+ * to pick up. It moves into its pose at the speed it was drawn at: eased in
+ * slower (0.6x, the first try) it looked wonky and showed where the arms join
+ * (the owner, 10 December 2026). Every held clip alike, never the tells alone,
+ * or the length would be the tell (rule 2); a brisk act keeps its pace.
+ * Presentation only.
+ */
+export const GESTURE_HOLD = 1.6
 
 /** `held`: seconds spent so far in the clip's hold (ClipData.hold). */
-/** `holdFor`: how long its held pose is held (s), the clip's own hold unless played briskly. */
+/** `holdFor`: how long its held pose is held (s): the clip's own hold x GESTURE_HOLD, or BRISK. */
 type Playing = { name: string; clip: ClipData; t: number; loop: boolean; held: number; holdFor: number }
 
 /**
@@ -128,7 +139,7 @@ export class PuppetPlayer {
     const clip = this.entry.anim.clips[this.resolve(name)]
     if (!clip) return 0
     const hold = clip.hold
-    return hold ? hold[0] + hold[1] + (clip.duration - hold[0]) / SNAP : clip.duration
+    return hold ? hold[0] + hold[1] * GESTURE_HOLD + (clip.duration - hold[0]) / (clip.snap ?? SNAP) : clip.duration
   }
 
   /** The clip played for a name holds a pose (a gesture to read: ClipData.hold). */
@@ -151,7 +162,7 @@ export class PuppetPlayer {
     this.release(this.playing.filter((p) => p.name === name))
     this.playing = this.playing.filter((p) => p.name !== name)
     const hold = clip.hold?.[1] ?? 0
-    this.playing.push({ name, clip, t: 0, loop, held: 0, holdFor: brisk ? Math.min(hold, BRISK) : hold })
+    this.playing.push({ name, clip, t: 0, loop, held: 0, holdFor: brisk ? Math.min(hold, BRISK) : hold * GESTURE_HOLD })
   }
 
   stop(name?: string): void {
