@@ -1,6 +1,6 @@
 # What I need from you
 
-A running list, kept while you sleep. The newest items are at the bottom of each section. Tick them off or tell me which to drop. Last checked against git, `BRANCHES.md`, `FIX-LATER.md`, `ONLINE-PLAN.md` and the code itself on 9 December 2026 (the second pass that day: what is left to code, and what is left to decide).
+A running list, kept while you sleep. The newest items are at the bottom of each section. Tick them off or tell me which to drop. Last checked against git, `BRANCHES.md`, `FIX-LATER.md`, `ONLINE-PLAN.md` and the code itself on 9 December 2026 (the second pass that day: what is left to code, and what is left to decide); "Coding left" brought up to date on 15 December 2026, once #14 to #16 were merged.
 
 ## To settle (yours)
 
@@ -9,9 +9,9 @@ Before the beta:
 1. ~~**Push main to GitHub?**~~ Done (your call, 9 December 2026): everything merged since Release 1.1 is on GitHub's `main`. A merge changes only this Mac's `main`; GitHub has it once it is pushed.
 2. ~~**`claude/one-voice`**~~ Done: you tested it, merged and pushed 9 December 2026; `test/2026-12-07b` deleted.
 3. ~~**The three old GitHub branches**~~ Settled (9 December 2026): `confident-hamilton` and `iphone-setup-testing` deleted (their tips are in BRANCHES.md); `cool-curie` goes once its rail fix is redone ("Coding left").
-4. ~~**Who you can be online**~~ Settled (your call, 9 December 2026): knock a legend out at a campaign table and they can be bought online for a few chips, 100 to 500 each, a purchase on the account that the server grants ("You have to beat them face up"). Built: nothing yet ("Coding left"). The design doc and ONLINE-PLAN.md now say so.
-5. ~~**The campaign save following the account**~~ Settled (your call, 9 December 2026): at launch ("Coding left").
-6. ~~**Tells in combinations (rule 2).**~~ Answered (your call, 9 December 2026): a tell is very hard to pick up at the speed the figures move, so make them more obvious ("Coding left"). Combinations (rule 2, planned on the shelved Rive rig) stay the design's goal.
+4. ~~**Who you can be online**~~ Settled (your call, 9 December 2026): knock a legend out at a campaign table and they can be bought online for a few chips, 100 to 500 each, a purchase on the account that the server grants ("You have to beat them face up"). Built: PR #14, merged 15 December 2026. The design doc and ONLINE-PLAN.md now say so.
+5. ~~**The campaign save following the account**~~ Settled (your call, 9 December 2026): at launch. Built: PR #15, merged 15 December 2026.
+6. ~~**Tells in combinations (rule 2).**~~ Answered (your call, 9 December 2026): a tell is very hard to pick up at the speed the figures move, so make them more obvious. Built on `claude/clearer-tells` (PR #13), not merged yet. Combinations (rule 2, planned on the shelved Rive rig) stay the design's goal.
 7. ~~**Vite and React**~~ Settled (your call, 9 December 2026): no. CLAUDE.md says so.
 8. ~~**The ending's ledger**~~ Settled (your call, 9 December 2026): Death's own, as `data/story.json` already has it. Nothing changes.
 
@@ -19,24 +19,25 @@ Already put off, listed so none is lost: the Phantom's window (decision 5), pack
 
 ## Coding left (mine)
 
-Sorted by what each waits on. None of it is started.
+Sorted by what each waits on.
 
 **Ready now (say which):**
 
-- ~~**The iPhone's Xcode steps, written into the project instead.**~~ Done on `claude/xcode-capabilities` (9 December 2026, BRANCHES.md): App Attest (production), Game Center and Sign in with Apple in a new `ios/App/App/App.entitlements`, and Google's URL scheme in `Info.plist`. Your next signed build adds the three capabilities to the App ID (Xcode's automatic signing). Players see nothing new until a sign-in is listed in `READY` (`web/online/keep.ts`). Your console steps stay yours (Apple's Services ID and key, Game Center in App Store Connect).
 - **The rail hairline** (FIX-LATER.md, from `origin/claude/cool-curie-2nbhme`'s `web/puppet/stage.ts`): near the table's ends a hairline of rail can show through a forearm. About 15 lines, but it touches every figure, so its own branch and a look at every room.
-- **CLAUDE.md's "Next milestone" is out of date:** it still names Phase 4 (a real device; Android "is `npx cap add android`"), but your iPhone has run every build since and Android is scaffolded. Rewrite it as what comes next: the beta.
 - **One callout is over the length guide** (FDR's "didn't have a leg to stand on", 81 characters): check:data's only warning.
+- **Revoke Sign in with Apple when an account is deleted** (Apple asks for it at review): `server/src/account.ts` deletes the account but does not revoke Apple's token. It can be written now, but only tried once Apple's Services ID and key are in Firebase ("Account linking"): revoking goes through them.
+- ~~**The iPhone's Xcode steps, written into the project instead.**~~ Done on `claude/xcode-capabilities` (9 December 2026).
+- ~~**CLAUDE.md's "Next milestone" is out of date.**~~ Rewritten as the road to the beta (`claude/beta-road`, 15 December 2026).
 
-**Decided on 9 December 2026, to build (say which):**
+**Built from the decisions of 9 and 10 December 2026:** their device tests are in BRANCHES.md ("Still to test", and clearer-tells' entry), to try on TestFlight 1.1 (3).
 
-- **Beaten legends online, for chips** (decision 4): a legend the player has knocked out at a campaign table can be bought online for 100 to 500 chips, Death too once knocked out at the finale. The server sells it (a catalogue item per legend, the `purchase` ledger step); the campaign's record only opens the purchase, so an edited save can buy early but never free. Online a legend plays only cosmetic moves, never a tell clip (rule 3). Prices, and whether an open table's knockout counts, are yours to set as it is built.
-- **The campaign save follows the account, at launch** (decision 5): a small document per account, written at a table's end, offered back on a new device ("Keep this device's save or the account's?"). FIX-LATER.md, "Keeping the campaign save safe".
-- **Tells easier to see** (decision 6): at the speed the figures move, a tell is very hard to pick up. Ways to try: hold the pose longer than 2.5 s, move into it more slowly, keep the rest of the table still while one is held, bigger poses. Still never words on the staged table.
+- ~~**Beaten legends online, for chips**~~ (decision 4): PR #14, merged 15 December 2026 untested, live on `legends-poker`. 100 chips at the White House up to 450 at the Station and for Loki, 500 for the Phoenix and Death; listed once this device's save says you knocked them out (counted as the hand is played, at any table, open tables too); free to wear while online testing is on.
+- ~~**The campaign save follows the account, at launch**~~ (decision 5): PR #15, merged 15 December 2026 untested, live on `legends-poker`.
+- ~~**Tells easier to see**~~ (decision 6): on `claude/clearer-tells` (PR #13): every held gesture holds about 4 s (was 2.5), moving into it at the drawn speed. In TestFlight 1.1 (3), not merged: yours to try. The other ideas (the rest of the table kept still while one is held, bigger poses) wait on how this plays.
+- ~~**Begin again**~~ (your calls of 10 December 2026, the prestige): PR #16, merged 15 December 2026 untested; the Revenant is live online.
 
 **Waits on a setup step or a date:**
 
-- **Revoke Sign in with Apple when an account is deleted** (Apple asks for it at review): `server/src/account.ts` deletes the account but does not revoke Apple's token. It needs Apple's key in Firebase ("Account linking": the Services ID and key).
 - **Each sign-in in the apps:** add it to `READY` in `web/online/keep.ts` once its setup is done and tried. The iPhone's three are listed and work (`claude/xcode-capabilities`, 9 December 2026); Android's wait on the Play Console. The Steam build's list is empty too, so it offers no link at all until `'steam'` is added, after the Steam app exists.
 - **Steam:** run `claimSteamItems`'s Web API calls against real Steam (written, never run); Steam achievements from the ledger's marks; Steam Cloud pointed at `save.json` (a Steamworks setting, LAUNCH.md).
 - **The join page** (`/join/CODE` on the hosting, and the share text pointing at it): waits on the store links. Then, if you want them, share cards for marks and won tables (FIX-LATER.md, "Sharing").
@@ -152,6 +153,7 @@ What it is: a player's online account stays anonymous, and they can link Google,
 - [ ] **Phase A:** install Android Studio; play the campaign on an Android phone, an iPhone and the Steam build; check saves survive a restart.
 - [ ] **Phase D:** five people at one online table across Steam, iPhone and Android (needs the Firebase project).
 - [ ] **The staged playtest** in `LAUNCH.md`.
+- [ ] **TestFlight 1.1 (3)** (uploaded 15 December 2026 from `test/2026-12-15`: main plus clearer-tells, the locked store build): once App Store Connect has processed it, give it to your testers (Info.plist answers export compliance). Install it over the current app, never delete it first. What to try is BRANCHES.md's "Still to test" and clearer-tells' entry.
 - [ ] **The branches to try:** `BRANCHES.md` lists them under "Still to test": the device tests of branches merged before you tried them (Release 1.1's eight, the five of 5 December, and `claude/talk-faces` and `claude/baker-seats`, merged 9 December).
 
 ## Art
