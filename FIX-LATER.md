@@ -65,12 +65,10 @@ is done, and say so in the commit.
     box shows left of his hair (the body where the resting head was cut
     out); and the bare holly's top-left leaf has a pinhole where its white
     fleck was (it joins the paper through the grey outline).
-    Not ported: cool-curie's rail hairline fix in `web/puppet/stage.ts`
-    (fef744d: the table covers a figure only below both its own line and the
-    rim, as web/puppet/README.md says; main clips at the figure's line only,
-    so near the table's ends a hairline of rail can show through a forearm).
-    It touches every figure, so it wants its own branch and a look at all of
-    them; `claude/cool-curie-2nbhme` stays until then.
+    Cool-curie's rail hairline fix (fef744d: the table covers a figure only
+    below both its own line and the rim, as web/puppet/README.md says) is
+    redone in `claude/rail-hairline` (16 December 2026);
+    `claude/cool-curie-2nbhme` can go once that is merged.
 - **More drawn poses, less rigging** (the owner: "lean into the stop motion
   stuff a bit more"). When a gesture looks stiff as a tweened arm, the fix is
   another whole-figure drawing, not another bone.

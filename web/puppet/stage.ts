@@ -129,6 +129,8 @@ export class Stage {
   private gutters: number[][] = []
   private clock = 0
   private rimPath: Path2D
+  /** The region above the rim, wound the way a rect is, so a rect added to it makes their union. */
+  private aboveRim: Path2D
   /** Each seat's chair, [centre x, scale, sink], seat 1 first. */
   private chairs: [number, number, number][]
   /** Clips play at this rate (the presentation clock's pace); the face and idles never change speed. */
@@ -161,6 +163,12 @@ export class Stage {
     p.lineTo(xs[xs.length - 1], 5000)
     p.closePath()
     this.rimPath = p
+    const q = new Path2D()
+    q.moveTo(xs[xs.length - 1], -5000)
+    for (let i = xs.length - 1; i >= 0; i--) q.lineTo(xs[i], r.y[i] ?? 5000)
+    q.lineTo(xs[0], -5000)
+    q.closePath()
+    this.aboveRim = q
   }
 
   /** Whether this room has chairs for this many opponents (or for these chairs of its own: see chairsFor). */
@@ -577,13 +585,16 @@ export class Stage {
       set(D)
       ctx.drawImage(this.table, d.table.x, d.table.y, d.table.w, d.table.h)
     }
-    // each puppet above its own line, over the table
+    // each puppet above its own line, or above the rim where the rim runs below
+    // that line (near the table's ends), over the table: the table covers a
+    // figure only below both (README.md), or a hairline of the rail's edge
+    // shows through a forearm
     order.forEach((a, i) => {
       ctx.save()
       set(D)
-      ctx.beginPath()
-      ctx.rect(-5000, -5000, 10000, a.line + 5000)
-      ctx.clip()
+      const above = new Path2D(this.aboveRim)
+      above.rect(-5000, -5000, 10000, a.line + 5000)
+      ctx.clip(above)
       ctx.globalAlpha = a.fade
       a.player.puppet.paint(ctx, views[i])
       ctx.restore()
