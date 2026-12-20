@@ -760,8 +760,11 @@ plus a first pass of Phase 7 and 9 *content*, all still without art:
   hid the mouth for a third of every line), the mouth stops with its bubble,
   and a `talk` gesture that would hide the mouth is skipped (`hidesMouth`;
   41 of 44 do: they wait for a redraw with the moving head riding on the
-  frame, Lincoln's way). Bubbles keep on screen and clear of the Menu
-  (`keepInView`); the winning hand is named on the felt; heads-up losses no
+  frame, Lincoln's way). Bubbles keep on screen, out of the notch and
+  clear of the bar (Menu, fast-forward, hand count; `keepInView`): sideways
+  while the pointer reaches the speaker, then beside the Menu with the pointer
+  slanted back (seat 1), down over the speaker's own head only where they
+  must; on a phone a line is wider (300 px), so shorter; the winning hand is named on the felt; heads-up losses no
   longer say "Second place"; places stop repeating when someone sits down
   mid-table; `ask()` in dom.ts replaces `confirm()`.
 - **Fast-forward:** offered when folded / all in; presentation clock only;

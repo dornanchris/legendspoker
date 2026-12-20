@@ -92,6 +92,8 @@ function readingTime(text: string): number {
   return Math.max(1500, Math.min(5200, 900 + text.length * 48))
 }
 
+/** How far past its corner a bubble may sit from its speaker, its pointer slanted back to them (px). */
+const LEAN = 80
 /** A callout's time on screen, before pace: long enough to read, short enough to keep up. */
 function calloutTime(text: string): number {
   return Math.max(1400, Math.min(3000, 700 + text.length * 40))
@@ -605,21 +607,54 @@ export function tableScreen(root: HTMLElement): () => void {
   }
 
   /**
-   * A seat's bubble is centred over its figure, and an end seat's ran off the
-   * edge of a phone, or under the Menu (seat 1 at the White House). Move it
-   * sideways into view; its pointer stays over the speaker (--shift, style.css).
+   * A bubble (a seat's line or callout, Death's line) goes over its speaker's
+   * head, and on a phone held sideways there is little room there: an end
+   * seat's ran off the side or under the notch, a long line ran off the top,
+   * and the bar's Menu, fast-forward and hand count (drawn over the room) hid
+   * its words. Move it into the safe area and clear of the bar: sideways while
+   * its pointer can still reach the speaker, then sideways with the pointer
+   * slanted back to them (seat 1, beside the Menu), and down only where it
+   * must, over the speaker's own head (--shift, --drop, the pointer's --tip
+   * and .lean-l/.lean-r, style.css).
    */
   function keepInView(el: HTMLElement) {
-    el.style.removeProperty('--shift')
+    for (const v of ['--shift', '--drop', '--tip']) el.style.removeProperty(v)
+    el.classList.remove('lean-l', 'lean-r')
     const r = el.getBoundingClientRect()
+    if (!r.width) return
     const box = screenEl.getBoundingClientRect()
+    const probe = getComputedStyle(safeProbe)
     const pad = 8
+    const left = box.left + (parseFloat(probe.paddingLeft) || 0) + pad
+    const right = box.right - (parseFloat(probe.paddingRight) || 0) - pad
+    const top = box.top + (parseFloat(probe.paddingTop) || 0) + pad
     let dx = 0
-    if (r.left < box.left + pad) dx = box.left + pad - r.left
-    else if (r.right > box.right - pad) dx = box.right - pad - r.right
-    const m = menuButton.getBoundingClientRect()
-    if (m.width && r.top < m.bottom + pad && r.left + dx < m.right + pad && r.right + dx > m.left) dx = m.right + pad - r.left
+    let dy = 0
+    if (r.left < left) dx = left - r.left
+    else if (r.right > right) dx = right - r.right
+    if (r.top < top) dy = top - r.top
+    // the pointer stays on the bubble, short of its rounded corners; past
+    // that a line's pointer slants (a callout has none), as far as LEAN
+    const pointer = el.classList.contains('say')
+    const reach = Math.max(0, r.width / 2 - 16)
+    const lean = pointer ? reach + LEAN : reach
+    const bar = [menuButton, els.ff, screenEl.querySelector<HTMLElement>('.table-bar .where')]
+    for (const o of bar) {
+      const q = o?.getBoundingClientRect()
+      if (!q?.width) continue
+      const hits = r.top + dy < q.bottom + pad && r.bottom + dy > q.top - pad && r.left + dx < q.right + pad && r.right + dx > q.left - pad
+      if (!hits) continue
+      const side = [q.right + pad - r.left, q.left - pad - r.right]
+        .filter((s) => Math.abs(s) <= lean && r.left + s >= left && r.right + s <= right)
+        .sort((a, b) => Math.abs(a) - Math.abs(b))[0]
+      if (side !== undefined) dx = side
+      else dy = Math.max(dy, q.bottom + pad - r.top)
+    }
     if (dx) el.style.setProperty('--shift', `${Math.round(dx)}px`)
+    if (dy) el.style.setProperty('--drop', `${Math.round(dy)}px`)
+    if (dx) el.style.setProperty('--tip', `${Math.round(Math.max(-reach, Math.min(reach, -dx)))}px`)
+    if (pointer && dx > reach) el.classList.add('lean-l')
+    else if (pointer && dx < -reach) el.classList.add('lean-r')
   }
 
   /**
@@ -1012,7 +1047,7 @@ export function tableScreen(root: HTMLElement): () => void {
     el.classList.remove('show')
     void el.offsetWidth
     el.classList.add('show')
-    if (staged && el.closest('.seat')) keepInView(el)
+    if (staged && (el.closest('.seat') || el === els.dealerLine)) keepInView(el)
     const r = el.getBoundingClientRect()
     for (const o of screenEl.querySelectorAll<HTMLElement>('.say.show, .callout.show, .dealer-line.show, .narration.show')) {
       if (o === el) continue
