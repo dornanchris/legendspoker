@@ -34,44 +34,6 @@ phones too: they are merged untested, one by one, their tests moved to
 `test/2026-12-10` (`fd2f2c3c`) the same day, at the owner's word: the
 server parts of legends-online, save-follows and begin-again are live.
 
-- `claude/bubbles-in-view` (1 commit, `ac61d532`), from main at `c9f39cf0`.
-  **Stage 2, checks pass** (`npm run check`; looked at in the browser).
-  Your note of 16 December 2026: on the iPhone, speech bubbles were off the
-  screen or covered things. On a phone held sideways a long line ran up to
-  44 px off the top, an end seat's ran into the notch, and the Menu and
-  hand count (drawn over the room) hid their words. Now a bubble keeps
-  inside the screen, out of the notch, clear of the Menu, fast-forward and
-  hand count: sideways first; seat 1's line sits beside the Menu with its
-  pointer slanted back to the speaker; down over the speaker's own head
-  only where it must. On a phone a line is wider (300 px, was 210), so a
-  long one is three lines tall, not five. Death's lines too. Checked at the
-  iPhone 16 Pro's size with its notch faked, the Pro Max's and the SE's, in
-  every room and the finale; a sitting played through, nothing out of
-  place. The Cyclops and Cerberus (big figures) still take a long line
-  about 30 px into the top of their heads. **To try** on the iPhone: sit at
-  the White House and watch Lincoln (seat 1, under the Menu) and Washington
-  (seat 4, under the hand count) talk; then Athens (the Cyclops). Does
-  anything run off the screen, sit in the notch, or cover a face, the
-  Menu, your cards or the buttons? Not pushed. In `test/2026-12-16` on
-  the iPhone.
-- `claude/rail-hairline` (2 commits, `582b62cc` and `d60fb845`), from main
-  at `c9f39cf0`. **Stage 2, checks pass** (`npm run check`; looked at in the
-  browser). OWNER-TODO.md's
-  Ready now item: near the table's ends a hairline of the rail's edge could
-  show through a forearm. The table now covers a figure only below both its
-  own line and the rim (`web/puppet/stage.ts`, redone from cool-curie's
-  `fef744de`). Magnified, the end seats' forearms are whole; the figures
-  sway, so an exact before and after was not caught. **To try**: at any
-  table, look closely at the end seats' (1 and 4) forearms where they cross
-  the rail: no thin line through the sleeve or cuff, and nothing else
-  changed. Not pushed. In `test/2026-12-16` on the iPhone.
-- `claude/beta-road` (1 commit, `3090b0fe`), from main at `d1adaf61`.
-  **Stage 2, checks pass** (`check:data`). Docs only: CLAUDE.md's "Next
-  milestone" rewritten as the road to the beta (LAUNCH.md's stages 1 and
-  2: what is left, cheapest first), and OWNER-TODO.md's "Coding left"
-  brought up to date (the 9 and 10 December decisions built, revoking Sign
-  in with Apple moved to Ready now, TestFlight 1.1 (3) to try). Nothing to
-  try on a device: read it and merge. Not pushed.
 - `claude/clearer-tells` (2 commits, `a76ada5e`), PR
   [#13](https://github.com/dornanchris/legendspoker/pull/13), from main at `8e594215`.
   **Stage 2, checks pass** (typecheck, `npx tsx web/puppet/ik-check.ts`;
@@ -121,14 +83,32 @@ server parts of legends-online, save-follows and begin-again are live.
   check` passes on it. The locked store build (`build:app`), Debug,
   **installed on the iPhone on 16 December 2026 and launched**, at the
   owner's word ("send to my iphone"). So the phone now has keen-pasteur's
-  three changes too (below, under Still to test). Never merged itself;
-  delete it once its three branches are merged or dropped (with
+  three changes too (below, under Still to test). Rail-hairline and
+  bubbles-in-view were merged into main on 20 December 2026; never merged
+  itself; delete it once clearer-tells is merged or dropped (with
   `test/2026-12-10` and `test/2026-12-15`).
 
 ## Still to test (merged before the owner tried them)
 
 These went into main at the owner's word before their device tests, so
 the tests are kept here until done. Tick each off by deleting it.
+
+Merged on 20 December 2026 at the owner's word ("get all three into
+main", so a pull on the PC has everything); in `test/2026-12-16` on the
+iPhone:
+
+- **Speech bubbles** (from `claude/bubbles-in-view`): on a phone held
+  sideways a bubble keeps inside the screen, out of the notch, clear of
+  the Menu, fast-forward and hand count; seat 1's line sits beside the
+  Menu with its pointer slanted back to the speaker; a line is 300 px wide
+  on a phone (was 210). Sit at the White House and watch Lincoln (seat 1,
+  under the Menu) and Washington (seat 4, under the hand count) talk; then
+  Athens (the Cyclops, whose long lines still dip about 30 px into the top
+  of his head, as Cerberus's do). Nothing off the screen, in the notch, or
+  over a face, the Menu, your cards or the buttons?
+- **The rail hairline** (from `claude/rail-hairline`): at any table, look
+  closely at the end seats' (1 and 4) forearms where they cross the rail:
+  no thin line through the sleeve or cuff, and nothing else changed.
 
 Merged on 16 December 2026 from `claude/keen-pasteur-f2a9io` (another
 session's three changes, brought in at the owner's word; in
@@ -351,6 +331,23 @@ Still here:
 
 ## Merged (the last two weeks)
 
+- `claude/rail-hairline` (2 commits, `582b62cc` and `d60fb845`): the
+  table covers a figure only below both its own line and the rim
+  (`web/puppet/stage.ts`, redone from cool-curie's `fef744de`). Merged 20
+  December 2026 at the owner's word, before its device test (`633cc4dd`);
+  `npm run check` passes on main. Its test is under "Still to test".
+  `origin/claude/cool-curie-2nbhme`, the old fix, can now be deleted.
+- `claude/bubbles-in-view` (1 commit, `ac61d532`): speech bubbles keep on
+  screen and clear of the bar (`keepInView` in `web/screens/table.ts`).
+  Merged 20 December 2026 at the owner's word, before its device test
+  (`02824549`); `npm run check` passes on main. Its test is under "Still
+  to test".
+- `claude/beta-road` (1 commit, `3090b0fe`): docs only, CLAUDE.md's "Next
+  milestone" as the road to the beta and OWNER-TODO.md's "Coding left"
+  brought up to date. Merged 20 December 2026 (`666412aa`); `check:data`
+  passes. `claude/hairline-done` (1 commit, `199b9013`) then took the
+  rail hairline off Coding left, the milestone's list and FIX-LATER.md
+  (`14a6b3ba`).
 - `claude/keen-pasteur-f2a9io` (3 commits, `1b302a49` to `989449bd`,
   another session's, on GitHub): Transylvania reseated (ENGINE_VERSION 20),
   the board grows right once moved clear of your cards, Lincoln's second
