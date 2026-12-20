@@ -1654,8 +1654,7 @@ bars. What stands between here and there, cheapest first:
 5. **The code left before outside testers** (OWNER-TODO.md, "Coding
    left"): revoking Sign in with Apple when an account is deleted (Apple
    asks at review; it can be tried once Apple's key is in Firebase), the
-   Sign in with Apple button's style, the rail hairline, FDR's long
-   callout.
+   Sign in with Apple button's style, FDR's long callout.
 6. **Steam, if the beta includes it:** the app ID and Web API key
    (`desktop/steam.json`), `claimSteamItems` run against real Steam, then
    a beta branch or Playtest.

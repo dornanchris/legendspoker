@@ -67,8 +67,8 @@ is done, and say so in the commit.
     fleck was (it joins the paper through the grey outline).
     Cool-curie's rail hairline fix (fef744d: the table covers a figure only
     below both its own line and the rim, as web/puppet/README.md says) is
-    redone in `claude/rail-hairline` (16 December 2026);
-    `claude/cool-curie-2nbhme` can go once that is merged.
+    redone in `claude/rail-hairline` (16 December 2026) and merged on 20
+    December 2026; `claude/cool-curie-2nbhme` can go.
 - **More drawn poses, less rigging** (the owner: "lean into the stop motion
   stuff a bit more"). When a gesture looks stiff as a tweened arm, the fix is
   another whole-figure drawing, not another bone.

@@ -23,7 +23,7 @@ Sorted by what each waits on.
 
 **Ready now (say which):**
 
-- **The rail hairline** (FIX-LATER.md, from `origin/claude/cool-curie-2nbhme`'s `web/puppet/stage.ts`): near the table's ends a hairline of rail can show through a forearm. About 15 lines, but it touches every figure, so its own branch and a look at every room.
+- ~~**The rail hairline**~~ Done on `claude/rail-hairline`, merged 20 December 2026 at your word, before its device test (BRANCHES.md, "Still to test").
 - **One callout is over the length guide** (FDR's "didn't have a leg to stand on", 81 characters): check:data's only warning.
 - **Revoke Sign in with Apple when an account is deleted** (Apple asks for it at review): `server/src/account.ts` deletes the account but does not revoke Apple's token. It can be written now, but only tried once Apple's Services ID and key are in Firebase ("Account linking"): revoking goes through them.
 - ~~**The iPhone's Xcode steps, written into the project instead.**~~ Done on `claude/xcode-capabilities` (9 December 2026).
