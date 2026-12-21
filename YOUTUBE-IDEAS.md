@@ -54,7 +54,11 @@ waits for the next round, so everyone needs the same number of wins.
 
 - **Weeks 1-5:** 25 characters drawn at random, five tables of five.
 - **Week 6:** the five winners at the final.
-- **Week 7 (suggested):** the champion heads up against Death.
+- **Week 7:** the champion heads up against Death (the owner: yes).
+- **Who can be drawn:** 37 regular characters (Jekyll and Hyde counted as
+  two), or 40 with the hidden guests, Loki, JFK and the Phoenix. Suggested:
+  37, with a guest as a later season's surprise. Not the online money
+  figures: they have no dials, tells or lines.
 - The 12 regular characters not drawn go into next season's draw first.
 
 If a season should hold nearly everyone: 35 characters, seven tables; the
