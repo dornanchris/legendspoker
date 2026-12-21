@@ -79,6 +79,11 @@ weeks), because whoever enters late has fewer tables to win.
 - **Betting means free predictions** (comments, a poll, a season's
   leaderboard of best guessers). Real money or prizes would bring in
   gambling law and YouTube's rules: check both first.
-- Choose the seed AFTER predictions close, from something public nobody
-  controls. Otherwise whoever runs it can know, or pick, the winner.
+- **Record the whole season at once and schedule it** (the owner, 21 December
+  2026): one version of the game for every episode, and no weekly work. The
+  results then exist before viewers predict, so: draw every seed once, never
+  re-roll a dull table, publish a fingerprint (hash) of the seed list, plus a
+  long random secret, with episode 1, and reveal both at the end. Whoever
+  has seen the results stays out of the predictions. Publish only the first
+  round's line-ups; later ones give away who won.
 - Keep the hidden guests (Loki, JFK, the Phoenix) out, or accept the spoiler.
