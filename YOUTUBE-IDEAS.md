@@ -21,13 +21,23 @@ wins. The winner advances. Rinse and repeat.
 - The rooms, puppets, voices and callouts, and different styles of play to
   argue over.
 
+**How five fit (the owner, 21 December 2026): a bot plays the POV seat.**
+Four characters sit in the room's chairs and the fifth plays from the
+player's own seat, so the table screen is used nearly as it is: no fifth
+chair to draw, and the viewer has someone to sit with. The POV character's
+face can already sit in the banner's ring (`avatarFace`).
+
 **What is missing**
 
-- A way to WATCH: the drawn table assumes a player in the bottom seat. It
-  needs a spectator mode (no action buttons, no player, perhaps every hand
-  face up), as a filming tool, not something in the shipped game.
-- A place for the fifth character: a room has four chairs and Death. Either
-  add a chair, or play four a week.
+- That character's brain in the player's seat: `decide()` with their dials,
+  in place of the buttons. Filming only, never in the shipped game.
+- The seat must be treated as a character, not as the player: today the
+  cast reads the player's habits harder than each other's, lines are said to
+  "Stranger", respect and marks are earned, and the hidden events trigger
+  from it. All of that off, or the POV seat plays a different game.
+- The table must play on to a winner when the POV character is knocked out.
+- Who gets the POV seat: last week's winner is the natural pick (follow the
+  champion). Only their cards show, so decide whether to turn everyone's up.
 - A small script that takes five ids and a seed and prints the result and
   the best hands, for the episode's script.
 
