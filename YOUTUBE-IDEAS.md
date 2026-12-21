@@ -59,9 +59,14 @@ waits for the next round, so everyone needs the same number of wins.
   two), or 40 with the hidden guests, Loki, JFK and the Phoenix. Suggested:
   37, with a guest as a later season's surprise. Not the online money
   figures: they have no dials, tells or lines.
+- The second looks, Bertilak (the Green Knight unhelmed) and Sherlock in the
+  deerstalker, are NOT in the 37: same dials, so the same player twice.
+- The Green Knight's return to his chair 20 hands after a knockout must be
+  off, or he gets two lives.
 - The 12 regular characters not drawn go into next season's draw first.
 
-If a season should hold nearly everyone: 35 characters, seven tables; the
+The bigger season, which the owner is leaning to (2 of the 37 left out;
+Death is then week 11): 35 characters, seven tables; the
 seven winners and three best runners-up (last to fall, by hands survived as
 a share of their table) make two semi-finals; the top two of each and the
 better third make the final. 10 weeks, but harder to follow.
