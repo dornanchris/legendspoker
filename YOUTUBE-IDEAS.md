@@ -83,6 +83,14 @@ week 1, and the two not drawn get a moment in episode 1.
   names a release date, and the link (description, pinned comment, end
   screen) goes from wishlist to "play it now" on the day, old videos too.
 - The Steam page has to be live before week 1.
+- **Shorts too (the owner: yes):** several from each episode (a bad beat, a
+  big bluff, a funny line), each linking to the full one. Shorts are
+  vertical and the game is landscape only, so they are composed in the edit:
+  the figure above, the cards below. The results script should list each
+  table's best hands with their hand numbers, to find the clips. No Short
+  gives away a winner before its episode airs.
+- **Pacing (suggested):** record everything, schedule the first three weekly,
+  and go to two a week if views dip in the opening round.
 - **Open:** Death as the last opponent is a reveal in the game. Show the
   Death finale, or only tease it?
 
