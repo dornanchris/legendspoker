@@ -37,11 +37,19 @@ face can already sit in the banner's ring (`avatarFace`).
   from it. All of that off, or the POV seat plays a different game.
 - The table must play on to a winner when the POV character is knocked out.
 - Who gets the POV seat: last week's winner is the natural pick (follow the
-  champion). Only their cards show, so decide whether to turn everyone's up.
+  champion).
+- Every hand face up for the VIEWER, as televised poker does (the owner,
+  21 December 2026). The characters still know only their own cards: this is
+  drawing only, and `decide()` is never given another seat's hand.
 - A small script that takes five ids and a seed and prints the result and
   the best hands, for the episode's script.
 
-**Formats (to pick)**
+**The draw (the owner, 21 December 2026):** the characters are picked at
+random, and Claude sets them up in a format that works. Draw the whole
+season at once from its own recorded seed, so nobody can say the field was
+picked, and publish the schedule: viewers can see who is coming.
+
+**Formats (Claude's to set; winner stays is the suggestion)**
 
 - **Winner stays:** the winner meets four new faces each week. The 37
   characters who are not Death or a hidden guest fill exactly 9 weeks
