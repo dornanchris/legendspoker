@@ -74,6 +74,18 @@ better third make the final. 10 weeks, but harder to follow.
 Dropped: winner stays on against four new faces each week (all 37 in 9
 weeks), because whoever enters late has fewer tables to win.
 
+**What it is for (the owner, 21 December 2026):** promoting the game before
+it is out, and showing every character. All seven opening tables are shown in
+week 1, and the two not drawn get a moment in episode 1.
+
+- **The game comes out partway through the season**, once it is ready and the
+  videos are getting views, not when the tournament ends. So no episode
+  names a release date, and the link (description, pinned comment, end
+  screen) goes from wishlist to "play it now" on the day, old videos too.
+- The Steam page has to be live before week 1.
+- **Open:** Death as the last opponent is a reveal in the game. Show the
+  Death finale, or only tease it?
+
 **Watch for**
 
 - **Betting means free predictions** (comments, a poll, a season's
