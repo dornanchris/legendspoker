@@ -36,8 +36,8 @@ face can already sit in the banner's ring (`avatarFace`).
   "Stranger", respect and marks are earned, and the hidden events trigger
   from it. All of that off, or the POV seat plays a different game.
 - The table must play on to a winner when the POV character is knocked out.
-- Who gets the POV seat: last week's winner is the natural pick (follow the
-  champion).
+- Who gets the POV seat: drawn at random with the seats, since a winner now
+  waits for the final.
 - Every hand face up for the VIEWER, as televised poker does (the owner,
   21 December 2026). The characters still know only their own cards: this is
   drawing only, and `decide()` is never given another seat's hand.
@@ -49,14 +49,21 @@ random, and Claude sets them up in a format that works. Draw the whole
 season at once from its own recorded seed, so nobody can say the field was
 picked, and publish the schedule: viewers can see who is coming.
 
-**Formats (Claude's to set; winner stays is the suggestion)**
+**The format: a true tournament (the owner, 21 December 2026).** A winner
+waits for the next round, so everyone needs the same number of wins.
 
-- **Winner stays:** the winner meets four new faces each week. The 37
-  characters who are not Death or a hidden guest fill exactly 9 weeks
-  (5 + 8 x 4); week 10 is the champion heads up against Death. Simple to
-  follow, but whoever enters late has fewer tables to win.
-- **Bracket:** five tables of five, then the five winners at a final: 25
-  characters, 6 weeks. Fairer, and a proper final.
+- **Weeks 1-5:** 25 characters drawn at random, five tables of five.
+- **Week 6:** the five winners at the final.
+- **Week 7 (suggested):** the champion heads up against Death.
+- The 12 regular characters not drawn go into next season's draw first.
+
+If a season should hold nearly everyone: 35 characters, seven tables; the
+seven winners and three best runners-up (last to fall, by hands survived as
+a share of their table) make two semi-finals; the top two of each and the
+better third make the final. 10 weeks, but harder to follow.
+
+Dropped: winner stays on against four new faces each week (all 37 in 9
+weeks), because whoever enters late has fewer tables to win.
 
 **Watch for**
 
