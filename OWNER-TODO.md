@@ -17,6 +17,8 @@ Before the beta:
 
 Already put off, listed so none is lost: the Phantom's window (decision 5), pack sizes and prices (7), new concepts for the Victory characters (6: "Rocky", "The Babe" and a 1980 goalie all break rule 5), bots in public seats (3: none at launch unless queues stay empty), keeping `act` and `tick` warm (`minInstances`, about $8 a month each) if the playtest finds them slow, Google or Apple sign-in on the Steam build (wait until someone asks), and Apple's rule 3.1.3 on showing the Steam figures at iPhone tables (check before submitting a build with online for review).
 
+Ideas kept for later: a weekly **Legends bot royale** for the YouTube channel (five characters, one table, viewers guess the winner, the winner advances): `YOUTUBE-IDEAS.md`.
+
 ## Coding left (mine)
 
 Sorted by what each waits on.
