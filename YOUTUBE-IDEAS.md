@@ -107,3 +107,13 @@ week 1, and the two not drawn get a moment in episode 1.
   has seen the results stays out of the predictions. Publish only the first
   round's line-ups; later ones give away who won.
 - Keep the hidden guests (Loki, JFK, the Phoenix) out, or accept the spoiler.
+
+**Check before recording**
+
+- **Episode length:** a table runs roughly 50 hands, perhaps a long video at
+  normal speed. Film one test table, then choose the pace and the cuts.
+- **Voice rights:** the voices are ElevenLabs'. Confirm the plan they were
+  made on covers commercial use, YouTube included.
+- **YouTube's rules:** read the current policies on AI-generated voices
+  (whether a video must say so) and on gambling content (play-money poker
+  could draw an age restriction, which would cut the reach).
